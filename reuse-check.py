@@ -17,7 +17,8 @@ enforces three rules:
    read from the pin file itself, so this script carries no second list of
    them. Docstrings are prose and are not counted.
 3. Every script that names the ``klt`` command imports the shared module
-   and calls it. An import that is never used is not a check.
+   and calls ``ensure_capabilities``. An import that is never used is not a
+   check, and neither is a call to any other member of the module.
 
 Usage::
 
@@ -118,8 +119,8 @@ def _pin_names_in(tree: ast.AST, pin_only: frozenset[str]) -> list[str]:
     )
 
 
-def _shared_names(tree: ast.AST) -> set[str]:
-    """The names a script binds to the shared module or to something imported from it."""
+def _module_names(tree: ast.AST) -> set[str]:
+    """The names a script binds to the shared module itself."""
     names: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -128,27 +129,49 @@ def _shared_names(tree: ast.AST) -> set[str]:
                 for alias in node.names
                 if alias.name == SHARED_MODULE
             )
-        elif (
+    return names
+
+
+def _imported_names(tree: ast.AST, member: str | None = None) -> set[str]:
+    """The names a script binds, by importing from the shared module, to ``member``
+    -- or to anything the module holds when ``member`` is None."""
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if (
             isinstance(node, ast.ImportFrom)
             and node.module == SHARED_MODULE
             and node.level == 0
         ):
-            names.update(alias.asname or alias.name for alias in node.names)
+            names.update(
+                alias.asname or alias.name
+                for alias in node.names
+                if member is None or alias.name == member
+            )
     return names
 
 
-def _calls(tree: ast.AST, names: set[str]) -> bool:
-    """Whether a script calls one of ``names`` or something reached through it."""
+def _shared_names(tree: ast.AST) -> set[str]:
+    """The names a script binds to the shared module or to something imported from it."""
+    return _module_names(tree) | _imported_names(tree)
+
+
+def _calls_entry_point(tree: ast.AST) -> bool:
+    """Whether a script calls the shared entry point: as a member of the shared
+    module under any of its names, or by a name a ``from`` import bound to it.
+    A call to any other member of the module is not the check."""
+    modules = _module_names(tree)
+    bound = _imported_names(tree, SHARED_ENTRY_POINT)
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
         function = node.func
-        if isinstance(function, ast.Name) and function.id in names:
+        if isinstance(function, ast.Name) and function.id in bound:
             return True
         if (
             isinstance(function, ast.Attribute)
+            and function.attr == SHARED_ENTRY_POINT
             and isinstance(function.value, ast.Name)
-            and function.value.id in names
+            and function.value.id in modules
         ):
             return True
     return False
@@ -206,16 +229,15 @@ def scan(root: Path) -> Report:
         if not _names_klt(tree):
             continue
         runners.append(relative)
-        names = _shared_names(tree)
-        if not names:
+        if not _shared_names(tree):
             violations.append(
                 f"{relative}: runs klt without the shared check; import {SHARED_MODULE} and "
                 f"call {SHARED_ENTRY_POINT}() before the first klt run"
             )
-        elif not _calls(tree, names):
+        elif not _calls_entry_point(tree):
             violations.append(
-                f"{relative}: imports {SHARED_MODULE} but never calls it; call "
-                f"{SHARED_ENTRY_POINT}() before the first klt run"
+                f"{relative}: imports {SHARED_MODULE} but never calls {SHARED_ENTRY_POINT}(); "
+                f"call it before the first klt run"
             )
     return Report(runners=tuple(runners), violations=tuple(violations))
 
@@ -251,7 +273,8 @@ def main(argv: list[str] | None = None) -> int:
         noun = "klt runner" if len(report.runners) == 1 else "klt runners"
         verb = "calls" if len(report.runners) == 1 else "call"
         checked = (
-            f"{noun} {', '.join(report.runners)} {verb} {SHARED_MODULE} before klt"
+            f"{noun} {', '.join(report.runners)} {verb} "
+            f"{SHARED_MODULE}.{SHARED_ENTRY_POINT}() before klt"
         )
     else:
         checked = f"no script under {LAYOUT_DIR.as_posix()}/ names klt yet"

@@ -126,6 +126,37 @@ class LayoutTreeTest(ReuseCheckCase):
         )
         self.assertEqual(self.violations(), [])
 
+    def test_aliased_imports_of_the_module_and_the_entry_point_count_as_reuse(self):
+        for runner in (
+            'import subprocess\nimport toolchain_pin as tp\n\n'
+            'subprocess.run(tp.command_argv("klt"), check=True)\n'
+            'tp.ensure_capabilities("klt")\n',
+            'import subprocess\nfrom toolchain_pin import ensure_capabilities as ec\n\n'
+            'subprocess.run(["klt", "drc", "cell.gds"], check=True)\n'
+            'ec("klt")\n',
+        ):
+            with self.subTest(runner=runner):
+                self.good_tree()
+                write(self.root, "layout/run_drc.py", runner)
+                self.assertEqual(self.violations(), [])
+
+    def test_a_call_to_another_member_of_the_shared_module_is_not_the_check(self):
+        for runner in (
+            'import subprocess\nimport toolchain_pin\n\n'
+            'subprocess.run(toolchain_pin.command_argv("klt"), check=True)\n',
+            'import subprocess\nimport toolchain_pin as tp\n\n'
+            'subprocess.run(tp.command_argv("klt"), check=True)\n',
+            'import subprocess\nfrom toolchain_pin import command_argv\n\n'
+            'subprocess.run(command_argv("klt"), check=True)\n',
+        ):
+            with self.subTest(runner=runner):
+                self.good_tree()
+                write(self.root, "layout/fixture_runner.py", runner)
+                violations = self.violations()
+                self.assertEqual(len(violations), 1)
+                self.assertIn("layout/fixture_runner.py", violations[0])
+                self.assertIn("ensure_capabilities", violations[0])
+
     def test_fails_for_a_second_implementation_of_the_pin_check(self):
         self.good_tree()
         write(
@@ -200,6 +231,7 @@ class CliTest(ReuseCheckCase):
         code, out, err = self.run_cli(["--root", str(self.root)])
         self.assertEqual(code, 0, err)
         self.assertIn("layout/check_mini_ring.py", out)
+        self.assertIn("toolchain_pin.ensure_capabilities()", out)
         self.assertEqual(err, "")
 
     def test_exit_1_and_each_violation_on_failure(self):
