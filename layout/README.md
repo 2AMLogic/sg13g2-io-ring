@@ -8,7 +8,7 @@ calls.
 | File | What it is |
 |---|---|
 | [`toolchain.json`](toolchain.json) | The klt pin: an install URL at an exact commit, the commands this repo relies on, and an append-only history of how the pin was verified. |
-| [`toolchain_pin.py`](toolchain_pin.py) | The one shared check that klt lists every pinned command. Every script here imports it, and CI runs it. |
+| [`toolchain_pin.py`](toolchain_pin.py) | The one shared check that klt lists every pinned command. Every script here that runs klt goes through it, and CI runs it. |
 | [`check_mini_ring.py`](check_mini_ring.py) | Template: rail continuity for one cell or for the 4-corner abutted mini-ring, through `klt drc` and `klt lvs` on deck `sg13g2`. |
 | [`tests/`](tests/) | Hermetic tests for the three files above. They need no klt, no PDK and no layout. |
 
@@ -248,9 +248,9 @@ request, merge-queue trial merge and push to `main`:
 
 - the layout tests above;
 - `reuse-check.py`;
-- the simulation tests under `sim/tests/`, once that directory exists --
-  until then the step says so and passes, so this lands independently of the
-  simulation extractors;
+- the simulation tests under `sim/tests/`. If that directory is absent
+  the step says so and passes, so the layout and simulation tracks never
+  block each other;
 - `python3 layout/toolchain_pin.py --pinned`, the pin validated against the
   command list of the very build it installs.
 

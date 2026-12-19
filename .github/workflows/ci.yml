@@ -23,7 +23,7 @@ jobs:
       - name: Reuse hygiene check (one shared klt capability check, every layout runner uses it)
         run: python3 reuse-check.py
 
-      - name: Simulation tests (run once sim/tests exists, nothing to run until then)
+      - name: Simulation tests (skipped with a notice while sim/tests is absent)
         run: |
           if [ -d sim/tests ]; then
             python3 -m unittest discover -s sim/tests
