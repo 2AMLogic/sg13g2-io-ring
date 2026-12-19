@@ -79,7 +79,7 @@ Both are open questions in DR-0001, not omissions.
 | SUP.4 | Pad-facing devices | `sg13_hv_nmos` with L ≥ 0.6 µm and `sg13_hv_pmos` with L ≥ 0.5 µm on every node that can see `PAD` or `VDDIO` | — | — | PDK | `[PS]` §2.4 states the 3.3 V maximum gate voltage for HV-NMOS "for LG ≥ 0,6 µm" and §2.5 for HV-PMOS "for LG ≥ 0,5 µm". `[LR]` §6.8 recommends I/O MOS channel length ≥ 0.36 µm; the drawn minimum is `Gat.a3` 0.45 µm and `Gat.a4` 0.40 µm (`[LR]` §5.8). The longer of each pair is kept. |
 | SUP.5 | Core-side devices | `sg13_lv_nmos`, `sg13_lv_pmos` behind the level shifter, gate-source and gate-drain voltage ≤ 1.65 V in every bench of §8 | — | — | PDK | `[PS]` §2.1, §2.2: "VGS ≤ 1,65 V @ 125°C" for both 1.2 V devices. |
 | SUP.6 | Ground nets | `VSS` and `VSSIO` are two rail nets, each with its own pad cell and bus strip; inside the ring cells they are joined only through the common p-substrate | One ground net | — | target | README draft and issue #1 name four rails, and `check_mini_ring.py` checks all four. The substrate is common (`[LR]` §8.2), so the two are not isolated; whether they are bonded together is the integrator's choice. Open question in DR-0001. |
-| SUP.7 | ESD diodes | Pad to `VDDIO`: `dpantenna`. `VSSIO` to pad: `dantenna`. Both drawn as those device primitives | `sg13g2_esd.lib` `diodevdd_*` / `diodevss_*` | — | PDK | `[MODEL]` `diodes.lib` defines `dantenna` and `dpantenna` with `l`, `w` parameters. `[KLT]` lists exactly `dantenna` and `dpantenna` as device classes, so those two extract and compare; the `sg13g2_esd.lib` diodes have no layout class (klayout-tools#3854). |
+| SUP.7 | ESD diodes | Pad to `VDDIO`: `dpantenna`. `VSSIO` to pad: `dantenna`. Both drawn as those device primitives | `sg13g2_esd.lib` `diodevdd_*` / `diodevss_*` | — | PDK | `[MODEL]` `diodes.lib` defines `dantenna` and `dpantenna` with `l`, `w` parameters. `[KLT]` lists exactly `dantenna` and `dpantenna` as device classes, so those two extract and compare; the `sg13g2_esd.lib` diodes have no layout class (klayout-tools#3854, since closed; the deck still exposes no diode layout class beyond those two). |
 
 ## 3. GPIO function
 
@@ -106,7 +106,7 @@ matrix passes.
 | GE.6 | Tri-state leakage | `OE` low, `PD` low, `PAD` forced to 0, `VDDIO` / 2 and `VDDIO`: \|I_PAD\| ≤ 100 nA at `tt_25C_nn` and ≤ 1 µA at `ff_125C_hh` | ≤ 1 µA at `tt_25C_nn` | — | target, published | The issue names tri-state leakage; the README draft has no row. Numbers as `[SIB]` sky130-io-ring GE.6. Statistical (MC.1). |
 | GE.7 | Pull resistance | 20 kΩ to 60 kΩ with `PAD` at `VDDIO` / 2 and `PD` high, all 45 corners, at `res_typ`, `res_bcs` and `res_wcs` | 10 kΩ to 100 kΩ | — | target, published | Needed to make GF.4 checkable. Numbers as `[SIB]` sky130-io-ring GE.10. Statistical (MC.1). |
 | GE.8 | Analog pass-through capacitance | Total extracted capacitance of `PAD` to every other net ≤ 350 fF for `io_ana`; ≤ 150 fF for `io_ana_lc` | — | ≤ 100 fF | target, published | README draft. Measurement: extracted layout, 1 MHz, 10 mV, `PAD` at 0, `VDDIO` / 2 and `VDDIO`, `tt_25C_nn`; the largest value is the result. `[IO]` Liberty gives 0.189 pF for the `pad` pin of its 4 mA bidirectional cell. Pad metal alone is small: 13 aF/µm² between TopMetal2 and TopMetal1 (`[PS]` §2.17) is 57 fF for a 66 × 66 µm plate over a full TopMetal1 plane. The budget is spent on the ESD devices. |
-| GE.9 | Level-shifter levels | Each level-shifter output settles to ≥ 0.9 · `VDDIO` or ≤ 0.1 · `VDDIO` in both input states, all 45 corners and both cross-supply codes of §7 | — | — | target | The check behind NC-4. Measurement: 1 µs after each input transition. |
+| GE.9 | Level-shifter levels | Each level-shifter output settles to ≥ 0.9 · `VDDIO` or ≤ 0.1 · `VDDIO` in both input states, all 45 corners and both cross-supply codes of §7 | — | — | target | The check behind NC.4. Measurement: 1 µs after each input transition. |
 
 ## 5. Ring geometry and abutment
 
@@ -136,7 +136,7 @@ separate concerns; the second has its own row:
 
 | id | parameter | target | fallback | stretch | basis | rationale and measurement |
 |---|---|---|---|---|---|---|
-| RAIL.1 | Rail drop under the ESD pulse | ≤ 0.5 V between any pad cell's ESD diode and the nearest `io_clamp_vddio`, at 1.3 A | — | — | target | `TopMetal1` is 21 mΩ/sq at most (`[PS]` §2.13), so a 30 µm rail is 0.7 Ω/mm and drops 0.9 V per mm at 1.3 A. Measurement: ring assembly bench, §8. It sets how many clamp cells a ring needs; DR-0001 records the arithmetic. |
+| RAIL.1 | Rail drop under the ESD pulse | ≤ 0.5 V between any pad cell's ESD diode and the nearest `io_clamp_vddio`, at 1.3 A | — | — | target | `TopMetal1` is 21 mΩ/sq at most (`[PS]` §2.13), so a 30 µm rail is 0.7 Ω/mm and drops 0.9 V per mm at 1.3 A. Measurement: ring assembly bench, §8. It sets how many clamp cells a ring needs; DR-0001 (open question 5) records the arithmetic: at most 0.55 mm to the nearest clamp, one clamp per 1.1 mm of ring. |
 | RAIL.2 | Rail continuity | `VDD`, `VSS`, `VDDIO`, `VSSIO` each one net through the abutted 4-side mini-ring | — | — | target | README draft row. Measurement: `check_mini_ring.py ring` (§8). |
 
 ## 6. ESD network
@@ -144,8 +144,8 @@ separate concerns; the second has its own row:
 | id | parameter | target | fallback | stretch | basis | rationale |
 |---|---|---|---|---|---|---|
 | ESD.1 | Pad protection | On every pad cell: `dpantenna` from `PAD` to `VDDIO` and `dantenna` from `VSSIO` to `PAD` as the primary stage; before the receiver gate, a series resistor and a local diode pair as the secondary stage. The driver drain connects to `PAD` directly. | Primary stage only | — | PDK, published | Forward diodes are the part of the models that describes conduction best. `[LR]` §7.2.1 rule 2: the drain of an output device connects directly to the pad. `[IO]`: `DCPDiode`, `DCNDiode` and `SecondaryProtection` (586.9 Ω `rppd` plus diodes). Device areas are not fixed here; the capacitance budget GE.8 and the ceilings ESD.5 to ESD.8 bound them. |
-| ESD.2 | Rail clamp | `io_clamp_vddio`: RC-triggered `sg13_hv_nmos` with L ≥ 0.6 µm between `VDDIO` and `VSSIO`, trigger resistor in `rppd`; one RC discriminator per cell | Clamp inside `io_pad_vddio` | — | PDK, published | `[PS]` §2.4 for the length. `[IO]`: each of its `IOPadIOVdd` and `IOPadVdd` cells carries one RC-triggered clamp (24 series `rppd` segments of 5.239 kΩ, 172 `sg13_hv_nmos` of 0.6 µm). A grounded-gate clamp relies on snapback, which the models do not represent. |
-| ESD.3 | Trigger time constant | Not fixed. Chosen in the clamp design so that TB.1 and TB.4 both pass: far above the 110 ns pulse and far below the 100 µs power ramp | — | — | target | The two benches bound it from both sides. `[IO]`'s clamp uses 125.7 kΩ and a MOS gate as its capacitor and publishes no time constant. No value is invented here. |
+| ESD.2 | Rail clamp | `io_clamp_vddio`: RC-triggered `sg13_hv_nmos` with L ≥ 0.6 µm between `VDDIO` and `VSSIO`, trigger resistor in `rppd`; one RC discriminator per cell | Clamp inside `io_pad_vddio` | — | PDK, published | `[PS]` §2.4 for the length. `[IO]`: each of its `IOPadIOVdd` and `IOPadVdd` cells carries one RC-triggered clamp (26 series `rppd` segments of 5.239 kΩ, 172 `sg13_hv_nmos` of 0.6 µm). A grounded-gate clamp relies on snapback, which the models do not represent. |
+| ESD.3 | Trigger time constant | Not fixed. Chosen in the clamp design so that TB.1 and TB.4 both pass: far above the 110 ns pulse and far below the 100 µs power ramp | — | — | target | The two benches bound it from both sides. `[IO]`'s clamp uses 136.2 kΩ (26 × 5.239 kΩ) and a MOS gate as its capacitor and publishes no time constant. No value is invented here. |
 | ESD.4 | Pulse | Current forced into the clamped node: linear rise to 1.3 A in 10 ns, linear fall to 0 in 100 ns. Stress window 0 to 110 ns. | — | — | target | README draft: "1.3 A 100 ns HBM-equivalent pulse". Same waveform as `[HARNESS]` `extract_esd.py` (`HBM_PEAK_A` 1.3, `HBM_RISE_S` 10 ns, `HBM_DECAY_S` 100 ns). By arithmetic only, 2 kV across the 1.5 kΩ HBM network is 1.33 A; that is not a claim of any HBM level. |
 | ESD.5 | Ceiling, clamped rail | Peak V(`VDDIO`) − V(`VSSIO`) ≤ 4.0 V in the unpowered bench TB.1 | — | — | provisional | **Provisional budget, not a rating.** `[PS]` publishes no transient rating. 4.0 V is 1.2 × 3.3 V, the headroom ratio `gf180-io-ring` assumed for its own 5 V rail (DR-0003 Amendment 1) and its operator chose for its 3.3 V rail (DR-0008). |
 | ESD.6 | Ceiling, `sg13_hv` gates | Peak \|VGS\| and \|VGD\| ≤ 4.0 V on every `sg13_hv` gate, in every bench of §8 | — | — | provisional | **Provisional budget**, same derivation as ESD.5. The published continuous maximum is 3.3 V (`[PS]` §2.4, §2.5), which the +10 % corner already exceeds in normal operation (DR-0001, open question). |
@@ -161,7 +161,7 @@ not reproduce snapback, second breakdown or thermal failure. The benches in §8
 can therefore show that the clamp turns on, that the current takes the intended
 path, that node voltages stay inside the ceilings for one pulse, and that the
 clamp lets go afterwards. They cannot show a failure current, an HBM or CDM
-pass level, or latch-up immunity under a JESD78 test. The "hold-on" of NC-2 is
+pass level, or latch-up immunity under a JESD78 test. The "hold-on" of NC.2 is
 an electrical latch of the RC trigger, not the parasitic thyristor.
 
 The models themselves have limits that every record must state:
@@ -203,7 +203,7 @@ its column group.
 **Rail pairing and the cross-supply codes.** Pairing the rails is what keeps
 the evidence matrix at 45. It never stresses the level shifter, whose worst
 cases are the two codes where the rails move apart: `hl` (`VDDIO` 3.63 V,
-`VDD` 1.08 V) and `lh` (`VDDIO` 2.97 V, `VDD` 1.32 V). GE.9 and NC-4 therefore
+`VDD` 1.08 V) and `lh` (`VDDIO` 2.97 V, `VDD` 1.32 V). GE.9 and NC.4 therefore
 run at 75 points: the 45 plus the two cross codes at every process and
 temperature. `[SIB]` sky130-io-ring PVT.5 uses the same five codes as its
 75-corner set.
@@ -242,7 +242,7 @@ its limits from this table.
 | TB.2 | `esd_pad` — pad path | `io_gpio` or `io_ana`, rails 0 V, pulse ESD.4 forced into `PAD`, return `VSSIO` (positive) and into `VSSIO`, return `PAD` (negative); simulated to 1 µs | as TB.1, plus `PAD` − `VSSIO` | ESD.6, ESD.7, ESD.8 | `tt_25C_nn`, `ss_125C_ll`, `ff_m40C_hh` (unpowered, as TB.1: the code names the point) |
 | TB.3 | `esd_rail_powered` — recovery | `io_clamp_vddio`, `VDDIO` at 3.30 V through 50 Ω, `VSSIO` at 0 V, the same pulse injected at the cell's `VDDIO` terminal; simulated to 10 µs | current delivered by the `VDDIO` source; clamp gate | recovery leakage = largest \|current\| in the closed window 5 µs to 6 µs ≤ 100 nA. The peak rail voltage is not a pass rule here; a node beyond ESD.6, ESD.7 or ESD.8 is reported "outside published ratings" | `tt_25C_nn` at `res_typ`; other corners recorded |
 | TB.4 | `pwr_ramp` — false trigger | `io_clamp_vddio`, `VDDIO` ramped 0 → 3.63 V linearly in 100 µs (the fastest normal power-up ramp, issues #3 and #8), `VSSIO` at 0 V; simulated to 130 µs | current delivered by the `VDDIO` source; clamp gate | largest \|current\| in the closed window 120 µs to 130 µs ≤ 100 nA. A 10 µs ramp is recorded as the stretch condition, not required | `tt_25C_nn`, `ff_m40C_hh`, `ss_125C_ll` at `res_typ` |
-| TB.5 | `gpio_dc` — levels and leakage | GE.1, GE.2, GE.6, GE.7, GE.9 | `PAD`, `DIN`, level-shifter outputs | as their rows | 45 corners; GE.9 and NC-4 at 75 |
+| TB.5 | `gpio_dc` — levels and leakage | GE.1, GE.2, GE.6, GE.7, GE.9 | `PAD`, `DIN`, level-shifter outputs | as their rows | 45 corners; GE.9 and NC.4 at 75 |
 | TB.6 | `gpio_tran` — receiver and toggle | GE.3, GE.4, GE.5 | `PAD`, `DIN` | as their rows | 45 corners |
 | TB.7 | `cap_pad` — capacitance | GE.8 on the extracted layout | `PAD` | as its row | `tt_25C_nn` |
 | TB.8 | `ring_assembly` — mini-ring | One top cell: four `io_corner`, one of each pad cell, one `io_clamp_vddio`, fillers to close; reference netlist with the four rails as ports | DRC and LVS reports; rail resistance from every pad cell to the nearest clamp | RAIL.2: `check_mini_ring.py ring` passes. RAIL.1 at 1.3 A with 21 mΩ/sq rails. Rule classes the deck does not check are listed "not checked" | one assembly |

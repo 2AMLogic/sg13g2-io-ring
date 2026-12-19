@@ -70,7 +70,7 @@ uses are recommended rules; the `Passiv` and `TopMetal2` values are standard.
   exactly `dantenna` and `dpantenna` as layout device classes, so those are the
   ones a layout can extract and compare (row `SUP.7`).
 - **Rail clamp precedent.** `[IO]` gives every `VDD` and `VDDIO` supply pad
-  its own RC-triggered clamp: 24 series `rppd` resistors of 5.239 kΩ, an
+  its own RC-triggered clamp: 26 series `rppd` resistors of 5.239 kΩ, an
   inverter driver, and 172 `sg13_hv_nmos` of 0.6 µm length.
 - **Corner sections.** `cornerMOSlv.lib` and `cornerMOShv.lib` each define
   `mos_tt`, `mos_ss`, `mos_ff`, `mos_sf`, `mos_fs`, with `_mismatch` forms.
@@ -155,7 +155,7 @@ specification says more, or says something else, it is listed here.
 
 | # | README draft | This specification | Why |
 |---|---|---|---|
-| 1 | "across 45 PVT corners" | 5 process × 3 temperature × 3 supply codes with `VDD` and `VDDIO` paired; 75 points on the level-shifter rows | 45 is only reachable by pairing the rails. The paired codes never stress the level shifter, so the two cross codes are added where that is the failure mode (NC-4). |
+| 1 | "across 45 PVT corners" | 5 process × 3 temperature × 3 supply codes with `VDD` and `VDDIO` paired; 75 points on the level-shifter rows | 45 is only reachable by pairing the rails. The paired codes never stress the level shifter, so the two cross codes are added where that is the failure mode (NC.4). |
 | 2 | "`V_OH` / `V_OL` at `±4 mA` / `±8 mA`" | The current is defined at the limit voltage: 4 mA or 8 mA with `VOL` ≤ 0.4 V, at every corner including `ss_125C_ll` | The README states no convention. `[IO]` names its cells by the current with the pad at the opposite rail, which is larger. By a square-law estimate, the same device carries about 0.3 times as much at `VDS` = 0.4 V as at full rail, so a 4 mA cell here is roughly what `[IO]` calls a 16 mA to 30 mA cell, and the 8 mA setting at the slow corner needs more output device than `[IO]`'s largest cell. This is an estimate, not a design; it is listed so the area target is read with it. The levels are not relaxed. |
 | 3 | "Peak pad/internal gate voltage stays below `sg13_hv` transient SOA ceiling" | Three explicit ceilings: 4.0 V (provisional budget) on the rail and on `sg13_hv` gates, 5.3 V on `sg13_hv` drains, 1.65 V on `sg13_lv` gates | The PDK publishes no transient SOA. A ceiling with a number and a named basis can be checked; the phrase cannot. The 4.0 V figures are provisional and wait for the EE review. |
 | 4 | "`1.3 A` 100 ns HBM-equivalent pulse" | Rise 10 ns, fall 100 ns, peak 1.3 A, window 110 ns | "100 ns" alone does not fix a waveform. The triangular shape is what the committed extractor uses (`HBM_PEAK_A`, `HBM_RISE_S`, `HBM_DECAY_S`). `[SIB]` gf180-io-ring uses a 100 ns plateau after a 10 ns rise instead; the two are different stimuli and their records are not comparable. |
@@ -222,8 +222,13 @@ numbers (4.0 V) are the ones marked provisional.
    sibling's assumption, not from this PDK. Ratify, replace, or require a
    sourced transient rating before any stress result is read against them.
 5. **The rail drop budget** (`RAIL.1`, 0.5 V). It sets how many clamp cells a
-   ring needs; with 30 µm `TopMetal1` rails it is one clamp per 0.7 mm of
-   ring. A wider or stacked rail changes that arithmetic.
+   ring needs. Arithmetic from `RAIL.1`: a 30 µm `TopMetal1` rail at 21 mΩ/sq
+   is 0.70 Ω/mm and drops 0.91 V/mm at 1.3 A, so the 0.5 V budget allows at
+   most 0.55 mm between a pad's ESD diode and the nearest clamp. If the
+   farthest pad sits half a clamp spacing from its clamp, that is one clamp
+   per 1.1 mm of ring. This assumes the whole pulse current flows one way
+   along one rail; splitting it both ways around a closed ring would relax it,
+   and no row claims that. A wider or stacked rail changes the arithmetic.
 6. **Drive strength and area** (departure 2). If the 8 mA setting proves too
    large for the 80 × 250 µm target cell at the slow corner, the choice is
    between a taller cell and a weaker strong setting; that is a spec change
