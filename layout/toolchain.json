@@ -49,11 +49,32 @@
     "                         (klayout-tools' own pyproject.toml pins a",
     "                         floor of its own; recorded here so a drift",
     "                         in *this* repo's pin is visible next to",
-    "                         klt's)."
+    "                         klt's).",
+    "",
+    "PIN VERIFICATION (issue #6, 2026-12-19; klt_install UNCHANGED). The",
+    "bootstrap candidate above was verified rather than replaced:",
+    "`uvx --from git+https://github.com/2AMLogic/klayout-tools@",
+    "c3e630d28f19e0f309e8fe6709daf90b8f1cb6c2 klt --help` built and ran",
+    "(exit 0), and the subcommand list it prints contains both `drc` and",
+    "`lvs`. `klt version --format json` in that build reported git_commit",
+    "c3e630d28f19e0f309e8fe6709daf90b8f1cb6c2 (version",
+    "0.10.8.dev201+gc3e630d28f19), so klt_install and",
+    "klt_last_verified_commit agree. The KLayout package floor was",
+    "re-checked: klayout-tools' pyproject.toml at that commit (and on its",
+    "main, same day) still pins `klayout>=0.30`, so klayout_package_min is",
+    "unchanged; the throwaway environment resolved it to klayout 0.30.14.",
+    "`lvs` was ADDED to klt_required_commands because",
+    "layout/check_mini_ring.py runs `klt lvs` beside `klt drc`, and the",
+    "one shared checker layout/toolchain_pin.py now enforces this list",
+    "against `klt --help` (CI runs it against this very klt_install via",
+    "`--pinned`). NOT verified at this commit: a real DRC or LVS run -- no",
+    "cell layout exists yet, so the evidence above covers the capability",
+    "list only, never deck sg13g2 behaviour on this repo's geometry."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@c3e630d28f19e0f309e8fe6709daf90b8f1cb6c2",
   "klt_required_commands": [
-    "drc"
+    "drc",
+    "lvs"
   ],
   "klt_last_verified_commit": "c3e630d28f19e0f309e8fe6709daf90b8f1cb6c2",
   "klayout_package_min": "klayout>=0.30"
