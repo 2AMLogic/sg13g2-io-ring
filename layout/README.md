@@ -236,7 +236,8 @@ enforces three rules:
    or one of its entry names in a string. The entry names are read from
    `toolchain.json` itself, so the check carries no second list of them.
 3. Every script that names the `klt` command imports `toolchain_pin` *and
-   calls it*. An import that is never used is not a check.
+   calls `ensure_capabilities`*. An import that is never used is not a
+   check, and neither is a call to any other member of the module.
 
 A script under `layout/` that never names klt needs no import. Docstrings
 are prose and are not counted.
