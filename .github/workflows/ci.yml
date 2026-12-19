@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Layout and simulation tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+
+      - name: Layout tests (hermetic, no klt or PDK needed)
+        run: python3 -m unittest discover -s layout/tests
+
+      - name: Reuse hygiene check (one shared klt capability check, every layout runner uses it)
+        run: python3 reuse-check.py
+
+      - name: Simulation tests (run once sim/tests exists, nothing to run until then)
+        run: |
+          if [ -d sim/tests ]; then
+            python3 -m unittest discover -s sim/tests
+          else
+            echo "sim/tests/ does not exist yet; no simulation tests to run."
+          fi
+
+  toolchain:
+    name: Layout toolchain pin
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.13.9"
+          python-version: "3.13"
+
+      - name: Validate layout/toolchain.json against the command list of the pinned klt build
+        run: python3 layout/toolchain_pin.py --pinned
