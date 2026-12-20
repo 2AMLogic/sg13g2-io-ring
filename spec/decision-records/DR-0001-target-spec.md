@@ -1,11 +1,14 @@
 # DR-0001: Target specification for the SG13G2 1.2 V / 3.3 V I/O ring
 
 - **Status: proposed.** No row is ratified. A row becomes ratified only in the
-  way `CLAUDE.md` prescribes: a separate EE reviewer and a separate market
-  reviewer, neither the author of this record or of the design, review the
-  pull request that carries it; then the operator ratifies and the status
-  line is changed in the same pull request. The authors do not ratify their
-  own spec, and agents do not relax a ratified row to make a result pass.
+  way `CLAUDE.md` prescribes: the status change (`Status: RATIFIED`, or only
+  the ratified rows marked) is pushed in the ratifying pull request first;
+  then a separate EE reviewer and a separate market reviewer, neither the
+  author of this record or of the design, each review that head; then the
+  operator ratifies that same head and `2am/ratification` turns green. A
+  later push means the applicable reviews are repeated on the new head. The
+  authors do not ratify their own spec, and agents do not relax a ratified
+  row to make a result pass.
 - **Date:** 2026-12-19
 - **Rows:** every row of [`../io-ring.md`](../io-ring.md): `SUP`, `GF`, `GE`,
   `CELL`, `RAIL`, `ESD`, `PVT`, `MC`, `TB`, `NC`, `LU`, `SIGN`.
@@ -208,9 +211,9 @@ numbers (4.0 V, +5.0 V and −2.0 V) are the ones marked provisional.
 
 ## Alternatives considered
 
-- **75 corners on every row.** Rejected: it triples the cost of every bench
-  for 30 points that only matter where two devices of different rails
-  contend. The cross codes are run on those rows.
+- **75 corners on every row.** Rejected: it adds 30 runs (about 67% more)
+  to the 45-point matrix of every bench, for 30 points that only matter where
+  two devices of different rails contend. The cross codes are run on those rows.
 - **27 °C as the nominal temperature,** the models' `tnom` and the harness
   default. Rejected: the README's leakage limits are stated at 25 °C and
   `[IO]` is characterised at 25 °C; a row whose stated condition is not a

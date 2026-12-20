@@ -56,7 +56,7 @@ The PDK pin for this repository's simulation is a separate issue.
 | `io_ana_lc` | Lower-capacitance variant with the same connectivity as `io_ana` | 60 × 60 µm opening | all four | Both ESD stages (ESD.1), sized for the tighter GE.8 budget |
 | `io_pad_vddio`, `io_pad_vssio` | I/O supply pads: pad plate strapped to the named rail | 60 × 60 µm opening | all four | none: no pad-protection diodes (ESD.1 does not apply) |
 | `io_pad_vdd`, `io_pad_vss` | Core supply pads: pad plate strapped to the named rail | 60 × 60 µm opening | all four | none: no pad-protection diodes (ESD.1 does not apply) |
-| `io_clamp_vddio` | Active RC-triggered rail clamp between `VDDIO` and `VSSIO`; self-triggered, no trigger bus | none | all four | `sg13_hv` |
+| `io_clamp_vddio` | Active RC-triggered rail clamp between `VDDIO` and `VSSIO`; self-triggered, no trigger bus; width a positive multiple of 5 µm (CELL.14) | none | all four | `sg13_hv` |
 | `io_fill_05`, `io_fill_10`, `io_fill_20`, `io_fill_50` | Spacer / filler cells 5, 10, 20 and 50 µm wide; rails only | none | all four | none (well and substrate ties allowed) |
 | `io_corner` | 90-degree corner, 250 × 250 µm; turns all four rails; no pad | none | all four | none (ties allowed) |
 
@@ -148,6 +148,7 @@ copies of the same frame, never mirrored.
 | CELL.11 | Grid | Cell edges, rail bands and pad centres on the 0.005 µm grid; pitch, heights and band edges whole µm | — | — | PDK | All features are on a 5 nm grid (`[LR]` §3.1). |
 | CELL.12 | Filler widths | 5, 10, 20 and 50 µm | 5 and 20 µm | — | published, PDK | `[IO]` offers 5, 10, 20 and 50 µm fillers (and 1 and 2 µm). A cell narrower than 1.64 µm cannot hold a `TopMetal1` rail that passes `TM1.a` on its own, and every cell here passes DRC alone. Any side that is a multiple of 5 µm fills. |
 | CELL.13 | Core-side connection | Signal pins reach the core edge y = 250 on `Metal2`; rails connect to the core through `TopVia1` (0.42 µm, 0.10 µm `Metal5` enclosure, 0.42 µm `TopMetal1` enclosure) | — | — | PDK | `TV1.a`, `TV1.c`, `TV1.d` (`[LR]` §5.21). |
+| CELL.14 | Clamp width | `io_clamp_vddio` is a positive multiple of 5 µm wide; the final width stays open for clamp sizing | — | — | target | Pad cells (CELL.1) and the 250 µm corners (CELL.10) are multiples of 5 µm, and the CELL.12 fillers are 5, 10, 20 and 50 µm. A clamp width that is a multiple of 5 µm keeps both sides of TB.8 closable by fillers; a width such as 81 µm would leave a gap (for example 39 µm on a 200 µm span) that no combination of fillers can fill. Whole-µm pitches (CELL.11) alone do not guarantee this. |
 
 A rail's DC current capacity and its voltage drop under the ESD pulse are
 separate concerns; the second has its own row:
