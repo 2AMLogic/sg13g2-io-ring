@@ -62,9 +62,10 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
-from numbers import Complex, Real
+from numbers import Complex
 
-Window = tuple[float, float]
+from ._waveform import Window, _finite, _traces, _window
+
 _Crossing = tuple[int, float]  # Left sample index and fraction of its interval.
 
 _ROUNDOFF_REL_TOL = 1e-12
@@ -86,63 +87,6 @@ __all__ = [
     "extract_pad_capacitance",
     "extract_switching",
 ]
-
-
-def _finite(value: object, where: str) -> float:
-    """``value`` as a float, or ValueError naming ``where`` if it is not a finite number."""
-    try:
-        number = float(value)
-        valid = (
-            not isinstance(value, bool)
-            and isinstance(value, Real)
-            and math.isfinite(number)
-        )
-    except (TypeError, ValueError, OverflowError):
-        valid = False
-    if not valid:
-        raise ValueError(f"{where} must be a finite number, got {value!r}")
-    return number
-
-
-def _samples(values: Iterable[float], name: str) -> tuple[float, ...]:
-    out = tuple(_finite(v, f"{name}[{i}]") for i, v in enumerate(values))
-    if not out:
-        raise ValueError(f"{name} is empty: at least one sample is required")
-    return out
-
-
-def _traces(time_s: Iterable[float], **columns: Iterable[float]) -> tuple:
-    """Validated ``(time, *columns)``: finite, equal length, time strictly increasing."""
-    time = _samples(time_s, "time_s")
-    out = []
-    for name, values in columns.items():
-        column = _samples(values, name)
-        if len(column) != len(time):
-            raise ValueError(
-                f"{name} has {len(column)} samples but time_s has {len(time)}"
-            )
-        out.append(column)
-    for i in range(1, len(time)):
-        if not time[i] > time[i - 1]:
-            raise ValueError(
-                f"time_s must be strictly increasing: time_s[{i}]={time[i]!r} "
-                f"does not follow time_s[{i - 1}]={time[i - 1]!r}"
-            )
-    return (time, *out)
-
-
-def _window(window: object, name: str) -> Window:
-    try:
-        start, end = window
-    except (TypeError, ValueError):
-        raise ValueError(
-            f"{name} must be a (start, end) pair of times in seconds, got {window!r}"
-        ) from None
-    start = _finite(start, f"{name}[0]")
-    end = _finite(end, f"{name}[1]")
-    if not start < end:
-        raise ValueError(f"{name} must satisfy start < end, got ({start!r}, {end!r})")
-    return start, end
 
 
 def _in_window(time: tuple[float, ...], window: Window, name: str) -> list[int]:
