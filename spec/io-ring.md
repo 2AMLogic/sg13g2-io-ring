@@ -43,8 +43,8 @@ reviewer to ratify or replace.
 **PDK inspected:** IHP-Open-PDK release v0.3.0, commit `5cccb161f7492697cfa52eb14dc03beb00bdca9e`
 (`.fetched-version` 0.3.0; the same commit klt's deck provenance names).
 `[PS]`, `[LR]` and `[MODEL]` were read from that tree on 2026-12-19; `[IO]`
-was read from the same tree. No simulation and no layout was run for this
-document: it records what the sources say and what the design must meet.
+was read from the same tree. Device characterization and layout verification
+belong to the implementation benches.
 The PDK pin for this repository's simulation is a separate issue.
 
 ## 1. Cell family
@@ -104,9 +104,9 @@ matrix passes.
 | GE.4 | Input hysteresis | `VIH` − `VIL` ≥ 200 mV at each of the 45 corners | — | — | target | README draft. Measurement as GE.3; the smallest difference over the corners is the result. Statistical (MC.1). |
 | GE.5 | Maximum toggle rate | 50 MHz into 20 pF, output path (`DOUT` to `PAD`) and input path (`PAD` to `DIN`), at `ss_125C_ll` | 25 MHz | 100 MHz | target, published | README draft. Measurement: 50 MHz square wave, 20 pF from `PAD` to `VSSIO`, pad edges ≤ 2 ns; after 20 periods, 80 consecutive periods each show the far node crossing 10 % and 90 % of its swing before the next transition. `[IO]` `InputPerformance.html` simulates its input path at 10 to 200 MHz into 10 fF "to verify if 100MHz input frequency can be reached". |
 | GE.6 | Tri-state leakage | `OE` low, `PD` low, `PAD` forced to 0, `VDDIO` / 2 and `VDDIO`: \|I_PAD\| ≤ 100 nA at `tt_25C_nn` and ≤ 1 µA at `ff_125C_hh` | ≤ 1 µA at `tt_25C_nn` | — | target, published | The issue names tri-state leakage; the README draft has no row. Numbers as `[SIB]` sky130-io-ring GE.6. Statistical (MC.1). |
-| GE.7 | Pull resistance | 20 kΩ to 60 kΩ with `PAD` at `VDDIO` / 2 and `PD` high, all 45 corners, at `res_typ`, `res_bcs` and `res_wcs` | 10 kΩ to 100 kΩ | — | target, published | Needed to make GF.4 checkable. Numbers as `[SIB]` sky130-io-ring GE.10. Statistical (MC.1). |
+| GE.7 | Pull resistance | 20 kΩ to 60 kΩ with `PAD` at `VDDIO` / 2, `OE` low and `PD` high, all 45 corners, at `res_typ`, `res_bcs` and `res_wcs` | 10 kΩ to 100 kΩ | — | target, published | Needed to make GF.4 checkable. Numbers as `[SIB]` sky130-io-ring GE.10. Statistical (MC.1). |
 | GE.8 | Analog pass-through capacitance | Total extracted capacitance of `PAD` to every other net ≤ 350 fF for `io_ana`; ≤ 150 fF for `io_ana_lc` | — | ≤ 100 fF | target, published | README draft. Measurement: extracted layout, 1 MHz, 10 mV, `PAD` at 0, `VDDIO` / 2 and `VDDIO`, `tt_25C_nn`; the largest value is the result. `[IO]` Liberty gives 0.189 pF for the `pad` pin of its 4 mA bidirectional cell. Pad metal alone is small: 13 aF/µm² between TopMetal2 and TopMetal1 (`[PS]` §2.17) is 57 fF for a 66 × 66 µm plate over a full TopMetal1 plane. The budget is spent on the ESD devices. |
-| GE.9 | Level-shifter levels | Each level-shifter output settles to ≥ 0.9 · `VDDIO` or ≤ 0.1 · `VDDIO` in both input states, all 45 corners and both cross-supply codes of §7 | — | — | target | The check behind NC.4. Measurement: 1 µs after each input transition. |
+| GE.9 | Level-shifter logic and contention | For both paths in GF.5, a low input must give an output ≤ 0.1 · Vdest and a high input an output ≥ 0.9 · Vdest. In either state each supply must deliver ≤ 1 mA in magnitude to the shifter under test | — | — | target | Drive the input from ground to its source rail and back. Read the functional output relative to its local ground and the shifter's supply currents 1 µs after each transition, with its normal gate load and no external DC load. Vdest is `VDDIO` on the output path and `VDD` on the receiver path. The 1 mA static budget detects a pull-up fighting a pull-down (NC.4). Run all 75 points of §7. |
 
 ## 5. Ring geometry and abutment
 
@@ -147,7 +147,7 @@ separate concerns; the second has its own row:
 | ESD.2 | Rail clamp | `io_clamp_vddio`: RC-triggered `sg13_hv_nmos` with L ≥ 0.6 µm between `VDDIO` and `VSSIO`, trigger resistor in `rppd`; one RC discriminator per cell | Clamp inside `io_pad_vddio` | — | PDK, published | `[PS]` §2.4 for the length. `[IO]`: each of its `IOPadIOVdd` and `IOPadVdd` cells carries one RC-triggered clamp (26 series `rppd` segments of 5.239 kΩ, 172 `sg13_hv_nmos` of 0.6 µm). A grounded-gate clamp relies on snapback, which the models do not represent. |
 | ESD.3 | Trigger time constant | Not fixed. Chosen in the clamp design so that TB.1 and TB.4 both pass: far above the 110 ns pulse and far below the 100 µs power ramp | — | — | target | The two benches bound it from both sides. `[IO]`'s clamp uses 136.2 kΩ (26 × 5.239 kΩ) and a MOS gate as its capacitor and publishes no time constant. No value is invented here. |
 | ESD.4 | Pulse | Current forced into the clamped node: linear rise to 1.3 A in 10 ns, linear fall to 0 in 100 ns. Stress window 0 to 110 ns. | — | — | target | README draft: "1.3 A 100 ns HBM-equivalent pulse". Same waveform as `[HARNESS]` `extract_esd.py` (`HBM_PEAK_A` 1.3, `HBM_RISE_S` 10 ns, `HBM_DECAY_S` 100 ns). By arithmetic only, 2 kV across the 1.5 kΩ HBM network is 1.33 A; that is not a claim of any HBM level. |
-| ESD.5 | Ceiling, clamped rail | Peak V(`VDDIO`) − V(`VSSIO`) ≤ 4.0 V in the unpowered bench TB.1 | — | — | provisional | **Provisional budget, not a rating.** `[PS]` publishes no transient rating. 4.0 V is 1.2 × 3.3 V, the headroom ratio `gf180-io-ring` assumed for its own 5 V rail (DR-0003 Amendment 1) and its operator chose for its 3.3 V rail (DR-0008). |
+| ESD.5 | Ceiling, clamped rail | Peak \|V(`VDDIO`) − V(`VSSIO`)\| ≤ 4.0 V at the clamp terminals in TB.1 and positive TB.2 | — | — | provisional | **Provisional budget, not a rating.** `[PS]` publishes no transient rating. 4.0 V is 1.2 × 3.3 V, the headroom ratio `gf180-io-ring` assumed for its own 5 V rail (DR-0003 Amendment 1) and its operator chose for its 3.3 V rail (DR-0008). |
 | ESD.6 | Ceiling, `sg13_hv` gates | Peak \|VGS\| and \|VGD\| ≤ 4.0 V on every `sg13_hv` gate, in every bench of §8 | — | — | provisional | **Provisional budget**, same derivation as ESD.5. The published continuous maximum is 3.3 V (`[PS]` §2.4, §2.5), which the +10 % corner already exceeds in normal operation (DR-0001, open question). |
 | ESD.7 | Ceiling, `sg13_hv` drain | \|VDS\| ≤ 5.3 V on every `sg13_hv` device. A result beyond it is reported "outside published ratings", never as a pass | — | — | PDK | Minimum drain breakdown of the HV-NMOS is 5.3 V and of the HV-PMOS −5.3 V (`[PS]` §2.4, §2.5, measured at 100 pA/µm). It is a process-control figure, not a transient rating; nothing may exceed it at all. |
 | ESD.8 | Ceiling, `sg13_lv` gates | Peak \|VGS\| and \|VGD\| ≤ 1.65 V on every `sg13_lv` gate, in every bench of §8 | — | — | PDK | `[PS]` §2.1, §2.2: "VGS ≤ 1,65 V @ 125°C". |
@@ -203,9 +203,9 @@ its column group.
 **Rail pairing and the cross-supply codes.** Pairing the rails is what keeps
 the evidence matrix at 45. It never stresses the level shifter, whose worst
 cases are the two codes where the rails move apart: `hl` (`VDDIO` 3.63 V,
-`VDD` 1.08 V) and `lh` (`VDDIO` 2.97 V, `VDD` 1.32 V). GE.9 and NC.4 therefore
-run at 75 points: the 45 plus the two cross codes at every process and
-temperature. `[SIB]` sky130-io-ring PVT.5 uses the same five codes as its
+`VDD` 1.08 V) and `lh` (`VDDIO` 2.97 V, `VDD` 1.32 V). GE.9 therefore runs
+at 75 points, the 45 plus the two cross codes at every process and temperature.
+NC.4 seeds its fault at the cold `sf_m40C_hl` point of that sweep. `[SIB]` sky130-io-ring PVT.5 uses the same five codes as its
 75-corner set.
 
 The simulation harness has one supply axis and defaults to 27 °C
@@ -217,50 +217,85 @@ block-specific extension, to be added when the first testbench lands.
 | id | parameter | target | fallback | stretch | basis | rationale |
 |---|---|---|---|---|---|---|
 | MC.1 | Statistical rows | GE.3, GE.4, GE.6, GE.7, ESD.9 | — | — | target | A corner matrix moves devices together; it cannot show an offset between two devices on one die. |
-| MC.2 | Model sections | `mos_<p>_mismatch` of both MOS libraries and `res_typ_mismatch` (or the point's resistor corner), at the point's process, temperature and supplies | — | — | PDK | `[MODEL]`: `delvto = agauss(0, delvto_mm/sqrt(m*l*w*1e12), (mm_ok != 1 ? 0 : 1))` with `delvto_mm` 3.9 mV·µm (LV NMOS), 2.2 (LV PMOS), 7.0 (HV NMOS), 4.5 (HV PMOS); `mm_ok` defaults to 1. The corner files are skewed means, not samples of a process distribution (`cornerMOShv.lib` header), so process and mismatch are never drawn together. |
-| MC.3 | Points | Four: `tt_25C_nn`, `ff_m40C_hh`, `ss_125C_ll`, `ff_125C_hh` | Three, without `ff_125C_hh` | — | target | Nominal, the fast-cold-high and slow-hot-low extremes, and the leakage worst case. |
-| MC.4 | Sample count | N = 1200 draws per point | — | — | published | `[SIB]` sg13g2-bandgap ran 300 draws per point and its 3-sigma lower bound at 95 % confidence fell short; 1200 cleared it. 1200 draws with no failure bound the failing fraction below 0.25 % at 95 % confidence. |
+| MC.2 | Model sections | `mos_<p>_mismatch` of both MOS libraries and the `_mismatch` section of the selected resistor corner, at the point's process, temperature and supplies | — | — | PDK | `[MODEL]`: `delvto = agauss(0, delvto_mm/sqrt(m*l*w*1e12), (mm_ok != 1 ? 0 : 1))` with `delvto_mm` 3.9 mV·µm (LV NMOS), 2.2 (LV PMOS), 7.0 (HV NMOS), 4.5 (HV PMOS); `mm_ok` defaults to 1. The corner files are skewed means, not samples of a process distribution (`cornerMOShv.lib` header), so process and mismatch are never drawn together. |
+| MC.3 | Points | Use the row-specific matrix below | For GE.3, GE.4 and GE.7 only, omit `ff_125C_hh` | — | target | Thresholds, hysteresis and pull resistance cover nominal and three extremes. Leakage has limits at the points specified in GE.6 and ESD.9. |
+| MC.4 | Sample count | N = 1200 draws per applicable PVT point and resistor corner | — | — | published | `[SIB]` sg13g2-bandgap ran 300 draws per point and its 3-sigma lower bound at 95 % confidence fell short; 1200 cleared it. 1200 draws with no failure bound the failing fraction below 0.25 % at 95 % confidence. |
 | MC.5 | Seed policy | `seed = SEED_BASE + i` for draw `i` = 0 … N−1, one `SEED_BASE` per record, written into the record. ngspice `.option rndseed=<seed>`. The same seed must reproduce the same draw | — | — | target | Verified 2026-12-19 on ngspice-47 with a one-device deck: the same seed gave the same `agauss` draw twice, a different seed a different draw. Draws are never pooled across records; a new `SEED_BASE` is a new record. |
-| MC.6 | Pass criterion | Every draw meets the row's limit. One failing draw fails the point; a draw that does not converge fails | Mean ± 3 sigma inside the limit | — | target | Stated before any result exists. The record also reports N, number passing, mean, sigma, minimum and maximum, so a later record can revise the criterion with data. |
-| MC.7 | Monte Carlo control | The same seeds against the plain sections (`mos_tt`, `res_typ`) give exactly one distinct value per point | — | — | target | If they do not, the spread is not mismatch and every MC result is void. |
+| MC.6 | Pass criterion | Every draw meets every applicable limit at every bias in its matrix entry. One failing draw fails the point; a draw that does not converge fails | Mean ± 3 sigma inside the limit | — | target | Stated before any result exists. The record also reports N, number passing, mean, sigma, minimum and maximum, so a later record can revise the criterion with data. |
+| MC.7 | Monte Carlo control | Repeat the same seeds, removing only `_mismatch` from the selected MOS and resistor sections. Each observable at fixed corner and bias must give exactly one distinct value | — | — | target | If they do not, the spread is not mismatch and every MC result is void. |
 
-Records commit the digest (per point: N, number passing, mean, sigma,
-minimum, maximum) and one representative deck and log per point, not all
-N decks; `[SIB]` sg13g2-bandgap set that convention. The ESD diodes have no
-mismatch model (§6.1), so no ESD result is statistical.
+| Row | Required mismatch points | Limits for each draw under the row's measurement conditions |
+|---|---|---|
+| `GE.3` | `tt_25C_nn`, `ff_m40C_hh`, `ss_125C_ll`, `ff_125C_hh` | Rising threshold ≤ 2.0 V and falling threshold ≥ 0.8 V |
+| `GE.4` | Same four points as GE.3 | Rising minus falling threshold ≥ 200 mV in the same draw |
+| `GE.6` | `tt_25C_nn`, `ff_125C_hh` | At all three pad biases, absolute pad current ≤ 100 nA at nominal and ≤ 1 µA at fast-hot-high |
+| `GE.7` | Same four points as GE.3 | 20–60 kΩ at midrail with the pull enabled and the driver off |
+| `ESD.9` | `tt_25C_nn` | Untriggered whole-clamp standby current ≤ 100 nA after 100 µs at nominal supplies |
+
+Use `res_typ` for GE.3, GE.4 and GE.6. Run GE.7 and ESD.9 at each of
+`res_typ`, `res_bcs` and `res_wcs` per PVT.4, selecting the corresponding
+mismatch sections for MC.2. ESD.9 samples mismatch in the clamp MOS devices
+and trigger resistor. Pad diodes remain typical in every draw and pulse run
+(§6.1). The stress-voltage ceilings are checked deterministically in §8.
+
+Records commit the digest (N, number passing, mean, sigma, minimum and
+maximum) and one representative deck and log per point and resistor corner,
+following the `[SIB]` sg13g2-bandgap convention.
 
 ## 8. Test benches
 
 Each bench names its cell, its stimulus, what it watches, and its pass rule.
-The ESD benches use the extractor of `[HARNESS]` `extract_esd.py`
-(`extract_pulse`, `extract_power_on_ramp`), which owns the windows and takes
-its limits from this table.
+Use `[HARNESS]` `extract_esd.py` for stress-window peaks and recovery leakage.
+The bench must also evaluate the discharge currents in TB.1/TB.2 and the
+in-ramp current in TB.4.
+
+**Unpowered fixture (TB.1 and TB.2).** Start each run with all nodes at 0 V
+and capacitors discharged. During the transient only `VSSIO` is grounded.
+Leave `VDDIO`, `VDD` and `VSS` high impedance at the fixture, retaining the
+DUT's substrate connections and parasitics. On the GPIO tie the control
+inputs low to local `VSS` and leave `DIN` unloaded. Leave analog pin `A`
+unloaded. Connect the two-terminal ESD.4 current source between `VSSIO` and
+the struck pin. Positive stress drives current **into** that pin. Negative
+pad stress draws current **out of** `PAD` into `VSSIO` through the source.
+
+In the 0–110 ns stress window integrate the signed conduction current in
+the intended return path, oriented as listed in the bench row. For the
+discharge NMOS use the PSP103 channel currents (`ids` plus `idedge`,
+with drain/source orientation) summed over the devices. Use this same
+channel trace for TB.4. The pulse delivers ½ × 1.3 A × 110 ns = 71.5 nC.
+The proposed minimum of 35.75 nC requires the designated protection path
+to carry at least half that charge, allowing for parallel conduction.
+Exclude capacitive current from the integral. Record the struck-pin
+voltage, delivered pulse and path charge for each polarity. An absent required
+path, missing trace or incomplete transient fails the bench.
 
 | id | bench | Stimulus | Watched nodes | Pass rule | Points |
 |---|---|---|---|---|---|
-| TB.1 | `esd_rail` — unpowered clamp | `io_clamp_vddio` alone, all rails 0 V, pulse ESD.4 forced into `VDDIO`, return `VSSIO`; simulated to 1 µs | `VDDIO` − `VSSIO`; VGS and VGD of every `sg13_hv` and `sg13_lv` device; VDS of every `sg13_hv` device | ESD.5, ESD.6, ESD.7, ESD.8 on the stress window (0 to 110 ns), peak = largest \|sample\| | 5 process × 3 temperatures × `res_typ`, `res_bcs`, `res_wcs` = 45 (unpowered, so no supply axis) |
-| TB.2 | `esd_pad` — pad path | `io_gpio` or `io_ana`, rails 0 V, pulse ESD.4 forced into `PAD`, return `VSSIO` (positive) and into `VSSIO`, return `PAD` (negative); simulated to 1 µs | as TB.1, plus `PAD` − `VSSIO` | ESD.6, ESD.7, ESD.8 | `tt_25C_nn`, `ss_125C_ll`, `ff_m40C_hh` (unpowered, as TB.1: the code names the point) |
+| TB.1 | `esd_rail` — unpowered clamp | One `io_clamp_vddio`, positive pulse at `VDDIO`, simulate to 1 µs | Rail differential, clamp discharge NMOS channel current from `VDDIO` to `VSSIO`, and device terminal voltages | Require the path charge above and ESD.5–ESD.8 on the stress window. Check VGS and VGD of every present HV and LV MOS and VDS of every HV MOS | 5 process × 3 temperatures × 3 resistor corners (PVT.4), 45 unpowered points |
+| TB.2 | `esd_pad` — unpowered pad and clamp | Connect each of `io_gpio`, `io_ana` and `io_ana_lc` in turn to one `io_clamp_vddio` on shared ring rails. Apply each polarity at `PAD` in a separate 1 µs run | `PAD` and the secondary protected node relative to `VSSIO`, rail differential at the clamp, MOS terminals in both cells. Positive path: upper pad diode into `VDDIO`, then clamp channel to `VSSIO`. Negative path: lower diode from `VSSIO` to `PAD` | Require the path charge above through each named element for its polarity. Check ESD.5 on positive stress and ESD.6–ESD.8 on all applicable MOS terminals for both polarities. For a diode-only pad the clamp supplies the HV devices to check. Record absent device classes as inapplicable | `tt` at 25 °C, `ss` at 125 °C and `ff` at −40 °C, each at the three PVT.4 resistor corners with supplies initially at 0 V |
 | TB.3 | `esd_rail_powered` — recovery | `io_clamp_vddio`, `VDDIO` at 3.30 V through 50 Ω, `VSSIO` at 0 V, the same pulse injected at the cell's `VDDIO` terminal; simulated to 10 µs | current delivered by the `VDDIO` source; clamp gate | recovery leakage = largest \|current\| in the closed window 5 µs to 6 µs ≤ 100 nA. The peak rail voltage is not a pass rule here; a node beyond ESD.6, ESD.7 or ESD.8 is reported "outside published ratings" | `tt_25C_nn` at `res_typ`; other corners recorded |
-| TB.4 | `pwr_ramp` — false trigger | `io_clamp_vddio`, `VDDIO` ramped 0 → 3.63 V linearly in 100 µs (the fastest normal power-up ramp, issues #3 and #8), `VSSIO` at 0 V; simulated to 130 µs | current delivered by the `VDDIO` source; clamp gate | largest \|current\| in the closed window 120 µs to 130 µs ≤ 100 nA. A 10 µs ramp is recorded as the stretch condition, not required | `tt_25C_nn`, `ff_m40C_hh`, `ss_125C_ll` at `res_typ` |
-| TB.5 | `gpio_dc` — levels and leakage | GE.1, GE.2, GE.6, GE.7, GE.9 | `PAD`, `DIN`, level-shifter outputs | as their rows | 45 corners; GE.9 and NC.4 at 75 |
+| TB.4 | `pwr_ramp` — false trigger | `io_clamp_vddio`, `VSSIO` grounded, `VDDIO` ramped linearly from 0 to 3.63 V in 100 µs then held to 130 µs (issues #3 and #8) | Sum of discharge NMOS channel currents across all fingers, clamp gate and whole-cell supply current | Both maxima must pass. During 0–100 µs, absolute discharge-channel current ≤ 100 µA. During 120–130 µs, absolute supply current ≤ 100 nA. The first is a proposed turn-on detection threshold on conduction alone, excluding normal capacitive and trigger-network charging. Save solver steps across the ramp with maximum step 1 ns to resolve a 10 ns trigger event | `tt` at 25 °C, `ff` at −40 °C and `ss` at 125 °C at `res_typ`; also record a 10 µs ramp as stretch |
+| TB.5 | `gpio_dc` — levels and leakage | GE.1, GE.2, GE.6, GE.7, GE.9 | `PAD`, `DIN`, level-shifter outputs and shifter supply currents | As their rows, including GE.9 voltage and static current in each state | Per row (GE.9 at 75 points); NC.4 at `sf_m40C_hl` |
 | TB.6 | `gpio_tran` — receiver and toggle | GE.3, GE.4, GE.5 | `PAD`, `DIN` | as their rows | 45 corners |
 | TB.7 | `cap_pad` — capacitance | GE.8 on the extracted layout | `PAD` | as its row | `tt_25C_nn` |
 | TB.8 | `ring_assembly` — mini-ring | One top cell: four `io_corner`, one of each pad cell, one `io_clamp_vddio`, fillers to close; reference netlist with the four rails as ports | DRC and LVS reports; rail resistance from every pad cell to the nearest clamp | RAIL.2: `check_mini_ring.py ring` passes. RAIL.1 at 1.3 A with 21 mΩ/sq rails. Rule classes the deck does not check are listed "not checked" | one assembly |
 
 ### 8.1 Negative controls
 
-A negative control seeds a fault that the bench must catch. Each control is
-run once beside its bench; **the control passes when the bench fails**, and a
-bench whose control passes is not evidence. No control run is recorded as a
-result.
+Keep the healthy and faulted runs paired at the same conditions. For NC.1–NC.4,
+accept the healthy run as evidence only if it meets its limits and the seeded
+fault fails the named check. An unrelated error or a fault that escapes
+detection invalidates the evidence. NC.5 checks the expected zero spread of
+the plain-model reference for each statistical run. Record the control outcome
+alongside the healthy result.
 
 | id | control | Seeded fault | Bench and what it measures | Result that must fail |
 |---|---|---|---|---|
-| NC.1 | Broken rail continuity | In the mini-ring, the `VDDIO` rectangle of one filler is shortened by 2 µm at its east seam, so the ring's `VDDIO` is cut at one place. In the reference netlist of the SPICE twin, the `VDDIO` wire between a pad cell and the clamp is opened | TB.8: LVS status and the `net.supply_fragmented` finding per rail. Twin: TB.2 on the opened netlist | `ring: FAIL`; the finding names `VDDIO` with at least two fragments, or the LVS status is `mismatch`. Twin: ESD.6 or ESD.7 fails, because the rail has no clamp |
+| NC.1 | Broken rail continuity | Place a filler on each side of `io_ana` in TB.8, with the only clamp on the other arc. Open a 2 µm full-width gap in `VDDIO` at **both** pad-facing filler seams, leaving the other rails intact. Label both islands for extraction. Keep the LVS reference intact. In the ring's SPICE twin open the same two links, giving the pad-side `VDDIO` island its own net name | TB.8 compares the damaged layout to the intact reference. In the twin apply positive TB.2 at the isolated pad and measure the charge carried by the remote clamp | TB.8 must report `VDDIO` fragmented or an LVS mismatch attributable to the split. The twin must fail the 35.75 nC clamp-path check |
 | NC.2 | Clamp hold-on | The trigger resistor is multiplied by 100, so the clamp gate stays high long after the pulse | TB.3: largest \|supply current\| in 5 µs to 6 µs | the recovery-leakage check: the current stays far above 100 nA, a clamp that has not released |
 | NC.3 | Oxide overvoltage under the pulse | The clamp NMOS width is divided by 10, so the clamped rail rises further and drives the trigger inverter's output and the pad diodes' return above their ceilings | TB.1 (and TB.2): peak rail voltage and gate voltages on the stress window | the voltage check: peak rail voltage above 4.0 V (ESD.5) or a gate above its ceiling |
-| NC.4 | Cold-corner level-shifter contention | The output level shifter's pull-down is weakened (its `sg13_hv_nmos` width divided by 4) at `sf_m40C_hl`: slow NMOS against fast PMOS, `VDDIO` at its high limit against `VDD` at its low limit, cold. The pull-down's gate drive is 1.08 V against a threshold of up to 0.77 V at 27 °C (`[PS]` §2.4), and less margin when cold | TB.5 (GE.9): settled level-shifter outputs in both input states, and the driver's `VDDIO` current 1 µs after each transition | GE.9: an output between 0.1 and 0.9 · `VDDIO`, or a static driver current above 1 mA, in at least one state |
-| NC.5 | Mismatch control | — (MC.7) | TB.5, TB.6 run against the plain sections with the MC seeds | passes when the spread is zero; any spread fails the Monte Carlo machinery |
+| NC.4 | Cold-corner level-shifter contention | The output level shifter's pull-down is weakened (its `sg13_hv_nmos` width divided by 4) at `sf_m40C_hl`: slow NMOS against fast PMOS, `VDDIO` at its high limit against `VDD` at its low limit, cold. The pull-down's gate drive is 1.08 V against a threshold of up to 0.77 V at 27 °C (`[PS]` §2.4), and less margin when cold | TB.5 (GE.9): settled level-shifter outputs in both input states, and the output shifter's `VDDIO` current 1 µs after each transition | GE.9 fails the expected low or high for the applied input, or the shifter draws more than 1 mA in either settled state |
+| NC.5 | Mismatch control | — (MC.7) | Repeat each MC.3 matrix entry, including ESD.9 standby, against the matching plain sections with the MC seeds | passes when the spread is zero; any spread fails the Monte Carlo machinery |
 
 `[HARNESS]` `corners.py` already carries its own control, `sabotage()`, which
 forces every corner to typical so a self-test can prove that switching corners

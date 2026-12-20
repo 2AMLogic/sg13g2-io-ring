@@ -127,26 +127,45 @@ models nor discloses `Passiv`, seal ring, metal slits, antenna,
    `io_clamp_vddio`, four fillers and `io_corner`.
 2. **45 corners with the rails paired.** Process `tt`, `ff`, `ss`, `fs`,
    `sf`; temperature −40, 25, 125 °C; three supply codes `ll`, `nn`, `hh`.
-   The level-shifter rows add the cross codes `hl` and `lh` and run 75 points.
+   GE.9 adds `hl` and `lh` for 75 points. Both input states are judged
+   against the destination rail, `VDDIO` for the up-shifter and `VDD` for
+   the down-shifter. The 1 mA settled supply-current budget applies to the
+   healthy shifters and to the cold up-shifter fault in NC.4.
 3. **Nominal temperature 25 °C**, the point the README draft and `[IO]` use.
-4. **Mismatch Monte Carlo:** N = 1200 draws per point, four points, seed =
-   base + draw index, pass = no failing draw, with a zero-spread control on
-   the plain sections.
+4. **Mismatch Monte Carlo.** Use 1200 draws per applicable PVT point and
+   resistor corner, seeded by base + draw index. GE.3, GE.4 and GE.7 use
+   the four MC.3 points. GE.6 uses its nominal and fast-hot-high limits.
+   ESD.9 uses the 100 nA nominal limit on the whole clamp, with its MOS
+   and resistor mismatch. Diode spread is unmodelled. Every draw must
+   meet its row limits, and each matching plain-model control must have
+   zero spread.
 5. **Stress waveform:** 1.3 A, 10 ns linear rise, 100 ns linear fall, stress
    window 0 to 110 ns, the waveform `extract_esd.py` already carries.
+   TB.1 and TB.2 start discharged with only `VSSIO` grounded. The pad bench
+   includes the separate rail clamp. To distinguish conduction from an
+   unpowered rail simply charging up, require the designated return path
+   to carry at least half the 71.5 nC pulse. This fraction is a proposed
+   bench target. On negative pad stress the return device is the lower pad
+   diode.
 6. **Ceilings for the stress benches:** 4.0 V on the clamped rail and on
    `sg13_hv` gates (provisional budgets), 5.3 V on `sg13_hv` drains (the
    published minimum breakdown, a hard bound), 1.65 V on `sg13_lv` gates (the
    published maximum).
 7. **Recovery and false-trigger checks** on a powered clamp: the clamp must
    let go after the pulse (TB.3) and must not fire on a 100 µs power ramp
-   (TB.4). The unpowered bench bounds the voltages; only a powered bench can
-   see a clamp that holds on.
+   (TB.4). During the ramp the proposed 100 µA maximum on discharge NMOS
+   channel current excludes normal charging of the timer and parasitics.
+   It detects a brief turn-on even if the clamp subsequently meets the
+   separate 100 nA whole-cell leakage limit at 120–130 µs.
 8. **Ring structure:** four rail nets on `TopMetal1` in fixed bands, no
    trigger bus, the rail clamp as its own pad-less cell, the four rails as the
    only nets that cross a seam.
-9. **Negative controls** NC.1 to NC.5 are part of the specification, not of
-   the implementation: each bench is evidence only when its control fails it.
+9. **Negative controls.** A healthy pass counts only when its paired control
+   gives the specified result. NC.1 opens both rail seams beside the analog
+   pad in the layout and the SPICE twin, isolating it from the clamp on the
+   opposite arc. The layout must detect the split and the twin must lose
+   the positive discharge path. NC.2–NC.4 must also fail their designated
+   checks. NC.5 must give zero spread on the matching plain sections.
 
 ## Departures from the README draft
 
