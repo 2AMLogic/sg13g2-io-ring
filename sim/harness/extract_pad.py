@@ -148,12 +148,18 @@ def _window(window: object, name: str) -> Window:
 def _in_window(time: tuple[float, ...], window: Window, name: str) -> list[int]:
     """Indices of the samples inside the closed ``window``; never empty."""
     start, end = window
-    if time[0] > start or time[-1] < end:
+    # Unit conversion can round nominally equal times to adjacent floats.
+    # Expand the containing interval by one float for each inclusion check.
+    if start < math.nextafter(time[0], -math.inf) or end > math.nextafter(
+        time[-1], math.inf
+    ):
         raise ValueError(
-            f"the trace spans {time[0]:.6g}..{time[-1]:.6g} s and does not cover "
-            f"{name} {start:.6g}..{end:.6g} s"
+            f"the trace spans {time[0]!r}..{time[-1]!r} s and does not cover "
+            f"{name} {start!r}..{end!r} s"
         )
-    indices = [i for i, t in enumerate(time) if start <= t <= end]
+    first = math.nextafter(start, -math.inf)
+    last = math.nextafter(end, math.inf)
+    indices = [i for i, t in enumerate(time) if first <= t <= last]
     if not indices:
         raise ValueError(f"no sample falls inside {name} {start:.6g}..{end:.6g} s")
     return indices
@@ -477,9 +483,11 @@ def extract_output_level(
     the output, which then reads ``V_OL``), negative for ``I_OH`` (sourced
     by it, reading ``V_OH``). ``window`` is a closed interval
     ``[start, end]`` of the settled reading; it must lie inside the trace
-    and hold at least one sample. ``i_pad_a`` is the pad current sampled
-    against ``time_s``, positive into the pad: every sample inside the
-    window must lie within ``load_tolerance`` (a fraction of ``|i_load_a|``)
+    and hold at least one sample. For coverage and sample selection,
+    timestamps one representable float apart count as equal at a boundary.
+    ``i_pad_a`` is the pad current sampled against ``time_s``, positive into
+    the pad. Every sample inside the window must lie within
+    ``load_tolerance`` (a fraction of ``|i_load_a|``)
     of the declared load, or ``ValueError`` names the offending sample, so a
     mis-wired load source or a flipped sign convention never reads as a
     level. The reported level is the worst sample in the window: the

@@ -650,6 +650,55 @@ class OutputLevelTest(unittest.TestCase):
         current = [0.0 if t < SETTLE_S else 4e-3 for t in time]
         self.assertTrue(output_level((time, pad, current), 4e-3).passed)
 
+    def test_rounded_window_endpoints_count_for_voltage_and_load(self):
+        # The two unit conversions round one float outside the closed window.
+        window = (1000 * 1e-9, 2e-6)
+        time = [1e-6, 1.5e-6, 2000 * 1e-9]
+        for endpoint in (0, 2):
+            with self.subTest(endpoint=endpoint):
+                pad = [0.3] * 3
+                current = [4e-3] * 3
+                pad[endpoint] = 0.5
+                result = output_level((time, pad, current), window=window)
+                self.assertEqual(result.n_samples, 3)
+                self.assertEqual(result.v_worst_v, 0.5)
+                self.assertFalse(result.passed)
+
+                current[endpoint] = 0.0
+                with self.assertRaisesRegex(ValueError, "declared load"):
+                    output_level((time, pad, current), 4e-3, window=window)
+
+    def test_samples_two_float_steps_outside_window_are_excluded(self):
+        window = (1000 * 1e-9, 2e-6)
+        time = [
+            math.nextafter(1e-6, -math.inf),
+            1.5e-6,
+            math.nextafter(2000 * 1e-9, math.inf),
+        ]
+        result = output_level(
+            (time, [0.5, 0.3, 0.5], [0, 4e-3, 0]), 4e-3, window=window
+        )
+        self.assertEqual(result.n_samples, 1)
+        self.assertEqual(result.v_worst_v, 0.3)
+        self.assertTrue(result.passed)
+
+    def test_trace_covers_window_with_one_float_step_of_roundoff(self):
+        window = (1e-6, 2000 * 1e-9)
+        first, last = 1000 * 1e-9, 2e-6
+        pad, current = [0.3, 0.3], [4e-3, 4e-3]
+        result = output_level(([first, last], pad, current), window=window)
+        self.assertEqual(result.n_samples, 2)
+        self.assertEqual(result.window, window)
+        for time in (
+            [math.nextafter(first, math.inf), last],
+            [first, math.nextafter(last, -math.inf)],
+        ):
+            with (
+                self.subTest(time=time),
+                self.assertRaisesRegex(ValueError, "does not cover"),
+            ):
+                output_level((time, pad, current), window=window)
+
     def test_window_without_samples_is_rejected(self):
         time, pad, current = dc_load_trace(4e-3)
         for window in [
