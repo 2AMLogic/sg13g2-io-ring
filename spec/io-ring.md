@@ -13,7 +13,7 @@ replace a target.
 |---|---|---|
 | GPIO (#7) | Shared stimuli and methods below | §1 `io_gpio` schematic topology, SUP.4–SUP.7, GF.1–GF.5, GE.1–GE.7, GE.9, LU.1, ESD.1 and the GPIO application of ESD.2–ESD.3, ESD.5–ESD.8 and ESD.11 in TB.2 with the standalone clamp. TB.2, TB.5–TB.6 (including ESD.6–ESD.8 in the powered GPIO benches) and NC.3–NC.5. |
 | Standalone clamp (#8) | Shared stimuli and methods below | §1 `io_clamp_vddio` schematic topology, applicable SUP.4–SUP.6, ESD.2–ESD.3, ESD.5–ESD.9, TB.1, TB.3–TB.4 and NC.2–NC.3, NC.5. SUP.5 and ESD.8 apply to any LV devices present. |
-| Both | SUP.1–SUP.3 as simulation stimuli, ESD.4 pulse, ESD.10 and §6.1 model limitations, PVT.1–PVT.3 and PVT.5–PVT.6, MC.1–MC.7 as statistical methods including the §7.1 point and seed policy | PVT.4 passive-corner coverage, §7.1 numerical limits and row-specific passive corners, §8 fixtures, measurement and pass limits, and §8.1 paired-control fixtures and criteria. |
+| Both | SUP.1–SUP.3 as simulation stimuli, ESD.4 pulse, ESD.10 and §6.1 model limitations, PVT.1–PVT.3 and PVT.5–PVT.6, MC.1–MC.4 and MC.6–MC.7 as statistical methods including the §7.1 point selection | PVT.4 passive-corner coverage, MC.5 seed procedure pending simulator replay, §7.1 numerical limits and row-specific passive corners, §8 fixtures, measurement and pass limits, and §8.1 paired-control fixtures and criteria. |
 
 The status takes effect when the independently reviewed and operator-ratified
 head merges with a passing `2am/ratification` check. For the dispositions
@@ -51,7 +51,7 @@ in ESD.6 and ESD.11 remain proposed in this amendment.
 |---|---|
 | `[PS]` | IHP SG13G2 open source Process Specification Rev. 1.2 (2023-12-20), `libs.doc/doc/SG13G2_os_process_spec.pdf`, sha256 `974d505886ee62932a50c52c22fbc290db4a70d8a7ce129c0ca8d7934aee160e` |
 | `[LR]` | IHP SG13G2 open source Layout Rules Rev. 0.4 (2024-12-19), `libs.doc/doc/SG13G2_os_layout_rules.pdf`, sha256 `66125e97386dd88ed058b50f4f8e8814c9633069e4060c2b19459d3e3e6450a2` |
-| `[MODEL]` | ngspice model libraries of the same PDK: `libs.tech/ngspice/models/` (`cornerMOSlv.lib`, `cornerMOShv.lib`, `cornerRES.lib`, `cornerCAP.lib`, `cornerDIO.lib`, `diodes.lib`, `sg13g2_esd.lib`, `sg13g2_bondpad.lib`, `sg13g2_mos*_mismatch.lib`) |
+| `[MODEL]` | ngspice model libraries of the same PDK: `libs.tech/ngspice/models/` (`cornerMOSlv.lib`, `cornerMOShv.lib`, `cornerRES.lib`, `cornerCAP.lib`, `capacitors_mod.lib`, `cornerDIO.lib`, `diodes.lib`, `sg13g2_esd.lib`, `sg13g2_bondpad.lib`, `sg13g2_mos*_mismatch.lib`) |
 | `[IO]` | The PDK's own I/O library `libs.ref/sg13g2_io` (generated from c4m-pdk-ihpsg13g2 v0.0.4, plus contributed Liberty files): `lef/sg13g2_io.lef`, `cdl/sg13g2_io.cdl`, `lib/sg13g2_io_*.lib`, `doc/DriveStrengthSim.html`, `doc/InputPerformance.html` |
 | `[KLT]` | `klt deck info` and `klt deck rules` for deck `sg13g2`, run 2026-12-19 on the pinned klt `c3e630d2` (`layout/toolchain.json`); deck content hash `sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208` |
 | `[SIB]` | `2AMLogic/sky130-io-ring` `spec/io-ring.md` at `9f40317`; `2AMLogic/gf180-io-ring` `spec/` at `fb081ed` (DR-0002, DR-0003, DR-0006, DR-0008); `2AMLogic/sg13g2-bandgap` `sim/closed-loop-vref-mc/README.md` at `922088e1` |
@@ -180,7 +180,7 @@ separate concerns; the second has its own row:
 
 | id | parameter | target | fallback | stretch | basis | rationale |
 |---|---|---|---|---|---|---|
-| ESD.1 | Pad protection | Each signal pad has a primary `dpantenna` from `PAD` to `VDDIO` and a primary `dantenna` from `VSSIO` to `PAD`. In `io_gpio`, a series resistor connects `PAD` to the receiver-gate node, with a secondary `dpantenna` from that node to `VDDIO` and a secondary `dantenna` from `VSSIO` to that node. The driver drain connects directly to `PAD`. In each of `io_ana` and `io_ana_lc`, an on-cell `rppd` connects `PAD` to the protected pin `A`. Each cell includes a secondary `dpantenna` from `A` to `VDDIO` and a secondary `dantenna` from `VSSIO` to `A`. The four supply pads strap the pad plate to their named rail as in §1. | Primary stage only on `io_gpio` | — | PDK, published, target | Forward diode conduction is supported by the models. `[LR]` §7.2.1 rule 2 gives the direct connection for the output drain. `[IO]` provides the primary diode precedent and uses 586.9 Ω of `rppd` plus diodes in `SecondaryProtection`, instantiated with `iovss` and `iovdd` in its CDL. The GPIO uses those I/O-domain returns and includes no secondary diode to core `VDD`. The analog topology is a design target. Choose the resistor and diode areas during implementation and evaluate the resulting cell against GE.8 and TB.2. |
+| ESD.1 | Pad protection | Each signal pad has a primary `dpantenna` from `PAD` to `VDDIO` and a primary `dantenna` from `VSSIO` to `PAD`. In `io_gpio`, a series resistor connects `PAD` to the receiver-gate node, with a secondary `dpantenna` from that node to `VDDIO` and a secondary `dantenna` from `VSSIO` to that node. The driver drain connects directly to `PAD`. In each of `io_ana` and `io_ana_lc`, an on-cell `rppd` connects `PAD` to the protected pin `A`. Each cell includes a secondary `dpantenna` from `A` to `VDDIO` and a secondary `dantenna` from `VSSIO` to `A`. The four supply pads strap the pad plate to their named rail as in §1. | Primary stage only on `io_gpio` | — | PDK, published, target | See §6.1 for the limits of the diode models under forward bias. `[LR]` §7.2.1 rule 2 gives the direct connection for the output drain. `[IO]` provides the primary diode precedent and uses 586.9 Ω of `rppd` plus diodes in `SecondaryProtection`, instantiated with `iovss` and `iovdd` in its CDL. The GPIO uses those I/O-domain returns and includes no secondary diode to core `VDD`. The analog topology is a design target. Choose the resistor and diode areas during implementation and evaluate the resulting cell against GE.8 and TB.2. |
 | ESD.2 | Rail clamp | `io_clamp_vddio`: RC-triggered `sg13_hv_nmos` with L ≥ 0.6 µm between `VDDIO` and `VSSIO`, an `rppd` timer resistor and an inverter driving the discharge gate, one RC discriminator per cell | Clamp inside `io_pad_vddio` | — | PDK, published | `[PS]` §2.4 for the length. `[IO]`: each of its `IOPadIOVdd` and `IOPadVdd` cells carries one RC-triggered clamp (26 series `rppd` segments of 5.239 kΩ, 172 `sg13_hv_nmos` of 0.6 µm). A grounded-gate clamp relies on snapback, which the models do not represent. |
 | ESD.3 | Trigger time constant | Choose the RC in the clamp design so that TB.1 and TB.4 both pass: far above the 110 ns pulse and far below the 100 µs power ramp. Propose `cap_cmim` for the timing capacitor and sweep its model extremes per PVT.4 | — | — | target | The two benches bound it from both sides. `[IO]`'s clamp uses 136.2 kΩ (26 × 5.239 kΩ) and a MOS gate as its capacitor and publishes no time constant. The implemented capacitor type, model, sizing and RC timing evidence are required for ratification. |
 | ESD.4 | Pulse | Current forced into the clamped node: linear rise to 1.3 A in 10 ns, linear fall to 0 in 100 ns. Stress window 0 to 110 ns. | — | — | target | README draft: "1.3 A 100 ns HBM-equivalent pulse". Same waveform as `[HARNESS]` `extract_esd.py` (`HBM_PEAK_A` 1.3, `HBM_RISE_S` 10 ns, `HBM_DECAY_S` 100 ns). By arithmetic only, 2 kV across the 1.5 kΩ HBM network is 1.33 A; that is not a claim of any HBM level. |
@@ -207,6 +207,13 @@ The models themselves have limits that every record must state:
 - **ESD diodes have no corner and no mismatch model.** `[MODEL]` `diodes.lib`
   and `sg13g2_esd.lib` are typical-only; `cornerDIO.lib` covers only the
   Schottky diode. A corner result says nothing about diode process spread.
+- **Forward diode behavior during a pad strike has limited model coverage.**
+  IHP describes `dantenna` and `dpantenna` as models intended for reverse
+  bias. The upper `dpantenna` model omits forward bipolar action. TB.2
+  forward-biases that diode on a positive strike. The resulting current
+  division and struck-pad peak are model estimates without high-current
+  validation. Report this limitation with the pad-strike results.
+  [Pinned IHP diode models](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/5cccb161f7492697cfa52eb14dc03beb00bdca9e/ihp-sg13g2/libs.tech/ngspice/models/diodes.lib)
 - **The bond pad has no model.** `sg13g2_bondpad.lib` says of itself that it is
   "a placeholder for a bondpad model". Pad capacitance comes from extraction
   only (GE.8), never from that subcircuit.
@@ -221,7 +228,7 @@ The models themselves have limits that every record must state:
 | PVT.1 | Process | `tt`, `ff`, `ss`, `fs`, `sf`. Each applies the same-named `.LIB mos_<p>` section of **both** `cornerMOSlv.lib` and `cornerMOShv.lib` | — | — | PDK | `[MODEL]`: both files define `mos_tt`, `mos_ss`, `mos_ff`, `mos_sf`, `mos_fs`, and their HV parameters differ per corner (for example `sg13g2_hv_nmos_mueo` is 1.0780 at `tt`, 1.1670 at `ss`, 0.9662 at `ff`). The first letter is NMOS, the second PMOS. |
 | PVT.2 | Temperature | −40 °C, 25 °C, 125 °C | — | — | target, published | Range is `[PS]` §1.2. The nominal point is 25 °C because the README draft states its leakage limits there and `[IO]` is characterised at 25 °C (`nom_temperature : 25`). The models' reference temperature is 27 °C (`tnom = 27`), so 25 °C is an ordinary temperature point. |
 | PVT.3 | Supply codes | Rails paired, three codes: `ll` (`VDD` 1.08 V, `VDDIO` 2.97 V), `nn` (1.20 V, 3.30 V), `hh` (1.32 V, 3.63 V) | — | — | target | README draft: 45 corners. 5 × 3 × 3 = 45 needs the two rails to move together. |
-| PVT.4 | Resistor and capacitor corners | Use `res_typ` and `cap_typ` at each required point. At each required GE.7 and ESD.9 standby point, also run `res_bcs` and `res_wcs` with `cap_typ`. At every TB.1–TB.4 point, cross `res_typ`, `res_bcs`, `res_wcs` with `cap_typ`, `cap_bcs`, `cap_wcs` for the proposed MIM timer (ESD.3). Use the row-specific mismatch matrix in §7.1 for DC criteria. | — | — | PDK, target | `[MODEL]` `cornerRES.lib` gives `rsh_rppd` of 260 Ω/sq typical, 234 at `res_bcs` and 286 at `res_wcs`. `cornerCAP.lib` gives ±10 %. The full independent R/C cross exercises the timing extremes (nominal RC scaled to 0.81–1.21 by these component tolerances) and their interaction with process, temperature and supply. |
+| PVT.4 | Resistor and capacitor corners | Use `res_typ` and `cap_typ` at each required point. At each required GE.7 and ESD.9 standby point, also run `res_bcs` and `res_wcs` with `cap_typ`. At every TB.1–TB.4 point, cross `res_typ`, `res_bcs`, `res_wcs` with `cap_typ`, `cap_bcs`, `cap_wcs` for the proposed MIM timer (ESD.3). Use the row-specific mismatch matrix in §7.1 for DC criteria. | — | — | PDK, target | `[MODEL]` `cornerRES.lib` gives `rsh_rppd` of 260 Ω/sq typical, 234 at `res_bcs` and 286 at `res_wcs`. The MIM corners scale the capacitance area coefficient by ±10 % with a fixed perimeter coefficient. Multiplying the two ±10 % factors gives a first-order estimate of 0.81–1.21× nominal RC. Use the full nine-pair sweep to measure the timing range for the chosen geometry, process, temperature and supplies. |
 | PVT.5 | Diodes | Typical only | — | — | PDK | No corner section exists (§6.1). Every ESD record states it. |
 | PVT.6 | Corner name | `<process>_<temperature>C_<code>`, for example `ss_125C_ll` | — | — | target | Same form as the harness's `corner_id` (`tt_27c_3.30v`) shortened by the supply code. |
 
@@ -269,10 +276,10 @@ block-specific extension, to be added when the first testbench lands.
 | MC.1 | Statistical rows | GE.3, GE.4, GE.6, GE.7, ESD.9 | — | — | target | A corner matrix moves devices together; it cannot show an offset between two devices on one die. |
 | MC.2 | Model sections | `mos_<p>_mismatch` of both MOS libraries and the `_mismatch` section of the selected resistor corner, at the point's process, temperature and supplies | — | — | PDK | `[MODEL]`: `delvto = agauss(0, delvto_mm/sqrt(m*l*w*1e12), (mm_ok != 1 ? 0 : 1))` with `delvto_mm` 3.9 mV·µm (LV NMOS), 2.2 (LV PMOS), 7.0 (HV NMOS), 4.5 (HV PMOS); `mm_ok` defaults to 1. The corner files are skewed means, not samples of a process distribution (`cornerMOShv.lib` header), so process and mismatch are never drawn together. |
 | MC.3 | Points | Use the row-specific matrix below | For GE.3, GE.4 and GE.7 only, omit `ff_125C_hh` | — | target | Thresholds, hysteresis and pull resistance cover nominal and three extremes. Leakage has limits at the points specified in GE.6 and ESD.9. |
-| MC.4 | Sample count | N = 1200 draws per applicable PVT point and resistor corner | — | — | published | `[SIB]` sg13g2-bandgap ran 300 draws per point and its 3-sigma lower bound at 95 % confidence fell short; 1200 cleared it. 1200 draws with no failure bound the failing fraction below 0.25 % at 95 % confidence. |
-| MC.5 | Seed policy | `seed = SEED_BASE + i` for draw `i` = 0 … N−1, one `SEED_BASE` per record, written into the record. ngspice `.option rndseed=<seed>`. The same seed must reproduce the same draw | — | — | target | Verified 2026-12-19 on ngspice-47 with a one-device deck: the same seed gave the same `agauss` draw twice, a different seed a different draw. Draws are never pooled across records; a new `SEED_BASE` is a new record. |
+| MC.4 | Sample count | N = 1200 independent draws per applicable PVT point and resistor corner. Count each planned seed once. Exclude replays and plain-model controls | — | — | published | `[SIB]` sg13g2-bandgap ran 300 draws per point and its 3-sigma lower bound at 95 % confidence fell short; 1200 cleared it. With the seed procedure verified and MC.7 passing, zero failures in 1200 independent draws gives a per-point upper failure bound below 0.25 % at 95 % confidence. |
+| MC.5 | Seed policy | For draw `i` = 0 … N−1 use `seed = SEED_BASE + i`. Record one `SEED_BASE` per record. In ngspice, run `setseed <seed>` before sourcing the deck that loads the selected model libraries. Reparse the full deck for every draw and replay | — | — | target | This procedure remains proposed until a committed replay supplies the deck, commands, simulator, PDK and OSDI revisions, and measured outputs for MC.7. Use a new record for a new `SEED_BASE` and evaluate each record separately. |
 | MC.6 | Pass criterion | Every draw meets every applicable limit at every bias in its matrix entry. One failing draw fails the point; a draw that does not converge fails | Mean ± 3 sigma inside the limit | — | target | Stated before any result exists. The record also reports N, number passing, mean, sigma, minimum and maximum, so a later record can revise the criterion with data. |
-| MC.7 | Monte Carlo control | Repeat the same seeds, removing only `_mismatch` from the selected MOS and resistor sections. Each observable at fixed corner and bias must give exactly one distinct value | — | — | target | If they do not, the spread is not mismatch and every MC result is void. |
+| MC.7 | Monte Carlo control | At each applicable point and resistor corner, record a mismatch-sensitive witness, such as a device current at fixed bias. With mismatch enabled, require at least two distinct witness values from different planned seeds. Reparse and replay two such seeds with mismatch enabled and reproduce the witness and measured outputs for each seed. Repeat the planned seeds with only the selected MOS and resistor sections changed to their plain equivalents. Every observable and the witness must be invariant across those seeds at each fixed bias | — | — | target | Missing or repeated seeds in the counted sample, a frozen witness, a failed replay or spread in the plain control invalidates the affected Monte Carlo point. |
 
 | Row | Required mismatch points | Limits for each draw under the row's measurement conditions |
 |---|---|---|
@@ -290,7 +297,9 @@ and trigger resistor. Pad diodes remain typical in every draw and pulse run
 
 Records commit the digest (N, number passing, mean, sigma, minimum and
 maximum) and one representative deck and log per point and resistor corner,
-following the `[SIB]` sg13g2-bandgap convention.
+following the `[SIB]` sg13g2-bandgap convention. Save the seeds and witness
+values for the mismatch and plain runs, and the selected seeds and outputs
+for the fixed-seed replays, so MC.7 can be checked from the record.
 
 ## 8. Test benches
 
@@ -334,8 +343,10 @@ channel trace for TB.4. The pulse delivers ½ × 1.3 A × 110 ns = 71.5 nC.
 The minimum of 35.75 nC requires the designated protection path
 to carry at least half that charge, allowing for parallel conduction.
 Exclude capacitive current from the integral. Record the struck-pin
-voltage, delivered pulse and path charge for each polarity. An absent required
-path, missing trace or incomplete transient fails the bench.
+voltage, delivered pulse and path charge for each polarity. Include the
+forward-diode caveat from §6.1 when reporting TB.2 current division and pad
+peaks. An absent required path, missing trace or incomplete transient fails
+the bench.
 
 | id | bench | Stimulus | Watched nodes | Pass rule | Points |
 |---|---|---|---|---|---|
@@ -363,8 +374,8 @@ at each bias for each variant.
 Keep the healthy and faulted runs paired at the same conditions. For NC.1–NC.4,
 accept the healthy run as evidence only if it meets its limits and the seeded
 fault fails the named check. An unrelated error or a fault that escapes
-detection invalidates the evidence. NC.5 checks the expected zero spread of
-the plain-model reference for each statistical run. Record the control outcome
+detection invalidates the evidence. NC.5 applies the MC.7 spread, replay and
+plain-model checks to each statistical run. Record the control outcome
 alongside the healthy result.
 
 | id | control | Seeded fault | Bench and what it measures | Result that must fail |
@@ -373,7 +384,7 @@ alongside the healthy result.
 | NC.2 | Clamp hold-on | The trigger resistor is multiplied by 100, so the clamp gate stays high long after the pulse | TB.3: largest \|supply current\| in 5 µs to 6 µs | the recovery-leakage check: the current stays far above 100 nA, a clamp that has not released |
 | NC.3 | Oxide overvoltage under the pulse | The clamp NMOS width is divided by 10, so the clamped rail rises further and drives the trigger inverter's output and the pad diodes' return above their ceilings | TB.1 (and TB.2): peak rail voltage and gate voltages on the stress window | the voltage check: peak rail voltage above 4.0 V (ESD.5) or a gate above its ceiling |
 | NC.4 | Cold-corner level-shifter contention | The output level shifter's pull-down is weakened (its `sg13_hv_nmos` width divided by 4) at `sf_m40C_hl`: slow NMOS against fast PMOS, `VDDIO` at its high limit against `VDD` at its low limit, cold. The pull-down's gate drive is 1.08 V against a threshold of up to 0.77 V at 27 °C (`[PS]` §2.4), and less margin when cold | TB.5 (GE.9): settled level-shifter outputs in both input states, and the output shifter's `VDDIO` current 1 µs after each transition | GE.9 fails the expected low or high for the applied input, or the shifter draws more than 1 mA in either settled state |
-| NC.5 | Mismatch control | — (MC.7) | Repeat each MC.3 matrix entry, including ESD.9 standby, against the matching plain sections with the MC seeds | passes when the spread is zero; any spread fails the Monte Carlo machinery |
+| NC.5 | Mismatch control | Use matching plain sections for the disabled-mismatch reference | Apply MC.7 at every MC.3 matrix entry and required resistor corner, including ESD.9 standby. Use the same seeds for the plain reference and replay two seeds with mismatch enabled | fails if the enabled witness is constant across different seeds, either fixed-seed replay differs, or any plain-model observable or witness varies across seeds |
 
 `[HARNESS]` `corners.py` already carries its own control, `sabotage()`, which
 forces every corner to typical so a self-test can prove that switching corners
