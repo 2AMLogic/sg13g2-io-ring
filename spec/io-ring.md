@@ -1,20 +1,25 @@
 # sg13g2 I/O ring target specification
 
-**Status: RATIFIED on merge for the schematic targets listed below.**
-The scope of each entry is the named cell and its schematic benches. All
-other cells, rows and layout requirements remain proposed. Use the target
-column for acceptance. Fallback and stretch values require a separate
-decision before they can replace a target.
+**Status: RATIFIED on merge for the simulation stimuli and statistical methods
+listed below.** Circuit topology, device limits and performance targets
+remain proposed pending evidence. All other cells, rows and layout
+requirements remain proposed. The SUP.2 high rail defines a simulation
+stimulus, with operating feasibility open under ESD.6. Use the target
+column for characterization and report the margin to each proposed bound.
+Fallback and stretch values require a separate decision before they can
+replace a target.
 
-| Applies to | Rows covered by partial ratification |
-|---|---|
-| GPIO (#7) | §1 `io_gpio` topology, SUP.1–SUP.7, GF.1–GF.5, GE.1–GE.7 and GE.9, LU.1 output-device connections. Use ESD.1, ESD.4–ESD.8, ESD.10 and ESD.11 in the GPIO application of TB.2. Apply ESD.6–ESD.8 also in the powered GPIO benches TB.5 and TB.6. Controls are NC.3 (TB.2), NC.4 and NC.5. |
-| Standalone clamp (#8) | §1 `io_clamp_vddio` topology, applicable supplies and devices in SUP.1–SUP.7, ESD.2–ESD.10, TB.1, TB.3 and TB.4. Controls are NC.2, NC.3 (TB.1) and NC.5. SUP.5 and ESD.8 apply only to LV devices present. SUP.7 defines the GPIO diodes in the combined bench. |
-| Both | §6.1 model limitations, PVT.1–PVT.6, MC.1–MC.7 and the row-specific §7.1 matrix. The fixtures, measurement windows, signed-current convention and paired controls in §8 are part of each listed bench. |
+| Applies to | Ratified on merge | Proposed pending circuit evidence |
+|---|---|---|
+| GPIO (#7) | Shared stimuli and methods below | §1 `io_gpio` schematic topology, SUP.4–SUP.7, GF.1–GF.5, GE.1–GE.7, GE.9, LU.1, ESD.1 and the GPIO application of ESD.2–ESD.3, ESD.5–ESD.8 and ESD.11 in TB.2 with the standalone clamp. TB.2, TB.5–TB.6 (including ESD.6–ESD.8 in the powered GPIO benches) and NC.3–NC.5. |
+| Standalone clamp (#8) | Shared stimuli and methods below | §1 `io_clamp_vddio` schematic topology, applicable SUP.4–SUP.6, ESD.2–ESD.3, ESD.5–ESD.9, TB.1, TB.3–TB.4 and NC.2–NC.3, NC.5. SUP.5 and ESD.8 apply to any LV devices present. |
+| Both | SUP.1–SUP.3 as simulation stimuli, ESD.4 pulse, ESD.10 and §6.1 model limitations, PVT.1–PVT.3 and PVT.5–PVT.6, MC.1–MC.7 as statistical methods including the §7.1 point and seed policy | PVT.4 passive-corner coverage, §7.1 numerical limits and row-specific passive corners, §8 fixtures, measurement and pass limits, and §8.1 paired-control fixtures and criteria. |
 
 The status takes effect when the independently reviewed and operator-ratified
 head merges with a passing `2am/ratification` check. For the dispositions
 and questions left open, see [DR-0001](decision-records/DR-0001-target-spec.md#partial-ratification-for-issues-7-and-8).
+The implementation evidence and subsequent review sequence are defined in
+[the evidence handoff](decision-records/DR-0001-target-spec.md#evidence-handoff-for-issues-7-and-8).
 
 Every number here is a **design target**, not a result and not a rating. **No
 cell is ESD-rated or qualified, and none will be called so before measured
@@ -37,7 +42,8 @@ The **basis** column says where the number comes from, one of:
 A row whose basis is a mixture names each part. A target marked
 **provisional** uses a numerical budget for which the PDK supplies no
 transient rating. Ratifying a budget makes it a simulation acceptance
-criterion. Its source basis stays provisional.
+criterion. Its source basis stays provisional. ESD.5, the pulse allowance
+in ESD.6 and ESD.11 remain proposed in this amendment.
 
 ## Sources
 
@@ -86,7 +92,7 @@ ESD.10 defines the scope of the ESD evidence.
 | id | parameter | target | fallback | stretch | basis | rationale |
 |---|---|---|---|---|---|---|
 | SUP.1 | Core supply `VDD` | 1.2 V ± 10 %: 1.08 / 1.20 / 1.32 V | — | — | PDK | `[PS]` §1: a thin gate oxide for the 1.2 V digital logic. `[IO]` Liberty `voltage_map (vdd, 1.2)`, corners at 1.08 V and 1.32 V. README draft row. |
-| SUP.2 | I/O supply `VDDIO` | 3.3 V ± 10 % at the rail terminals, 2.97 / 3.30 / 3.63 V. Check each HV gate differential separately per ESD.6 | — | — | PDK, published, target | `[PS]` §1 specifies the 3.3 V supply. `[IO]` Liberty has 3.0 V and 3.6 V corners. The wider ±10 % rail range is the README design target. |
+| SUP.2 | I/O supply `VDDIO` | 3.3 V ± 10 % at the rail terminals, 2.97 / 3.30 / 3.63 V. Check each HV gate differential separately per ESD.6. The 3.63 V level is a stimulus pending device-bias evidence | — | — | PDK, published, target | `[PS]` §1 specifies the 3.3 V supply. `[IO]` Liberty has 3.0 V and 3.6 V corners. The wider ±10 % rail range is the README design target. |
 | SUP.3 | Operating temperature | −40 °C to 125 °C | — | — | PDK | `[PS]` §1.2: coefficients are extracted for −40 °C < T < 125 °C. |
 | SUP.4 | Pad-facing devices | `sg13_hv_nmos` with L ≥ 0.6 µm and `sg13_hv_pmos` with L ≥ 0.5 µm on every node that can see `PAD` or `VDDIO` | — | — | PDK | `[PS]` §2.4 states the 3.3 V maximum gate voltage for HV-NMOS "for LG ≥ 0,6 µm" and §2.5 for HV-PMOS "for LG ≥ 0,5 µm". `[LR]` §6.8 recommends I/O MOS channel length ≥ 0.36 µm; the drawn minimum is `Gat.a3` 0.45 µm and `Gat.a4` 0.40 µm (`[LR]` §5.8). The longer of each pair is kept. |
 | SUP.5 | Core-side devices | `sg13_lv_nmos`, `sg13_lv_pmos` behind the level shifter, magnitudes of gate-source and gate-drain voltages ≤ 1.65 V in every bench of §8 | — | — | PDK, target | `[PS]` §2.1, §2.2: "VGS ≤ 1,65 V @ 125°C" for both 1.2 V devices. The VGD limit and extension across the temperature matrix are design targets. |
@@ -176,7 +182,7 @@ separate concerns; the second has its own row:
 |---|---|---|---|---|---|---|
 | ESD.1 | Pad protection | Each signal pad has a primary `dpantenna` from `PAD` to `VDDIO` and a primary `dantenna` from `VSSIO` to `PAD`. In `io_gpio`, a series resistor connects `PAD` to the receiver-gate node, with a secondary `dpantenna` from that node to `VDDIO` and a secondary `dantenna` from `VSSIO` to that node. The driver drain connects directly to `PAD`. In each of `io_ana` and `io_ana_lc`, an on-cell `rppd` connects `PAD` to the protected pin `A`. Each cell includes a secondary `dpantenna` from `A` to `VDDIO` and a secondary `dantenna` from `VSSIO` to `A`. The four supply pads strap the pad plate to their named rail as in §1. | Primary stage only on `io_gpio` | — | PDK, published, target | Forward diode conduction is supported by the models. `[LR]` §7.2.1 rule 2 gives the direct connection for the output drain. `[IO]` provides the primary diode precedent and uses 586.9 Ω of `rppd` plus diodes in `SecondaryProtection`, instantiated with `iovss` and `iovdd` in its CDL. The GPIO uses those I/O-domain returns and includes no secondary diode to core `VDD`. The analog topology is a design target. Choose the resistor and diode areas during implementation and evaluate the resulting cell against GE.8 and TB.2. |
 | ESD.2 | Rail clamp | `io_clamp_vddio`: RC-triggered `sg13_hv_nmos` with L ≥ 0.6 µm between `VDDIO` and `VSSIO`, an `rppd` timer resistor and an inverter driving the discharge gate, one RC discriminator per cell | Clamp inside `io_pad_vddio` | — | PDK, published | `[PS]` §2.4 for the length. `[IO]`: each of its `IOPadIOVdd` and `IOPadVdd` cells carries one RC-triggered clamp (26 series `rppd` segments of 5.239 kΩ, 172 `sg13_hv_nmos` of 0.6 µm). A grounded-gate clamp relies on snapback, which the models do not represent. |
-| ESD.3 | Trigger time constant | Not fixed. Chosen in the clamp design so that TB.1 and TB.4 both pass: far above the 110 ns pulse and far below the 100 µs power ramp | — | — | target | The two benches bound it from both sides. `[IO]`'s clamp uses 136.2 kΩ (26 × 5.239 kΩ) and a MOS gate as its capacitor and publishes no time constant. No value is invented here. |
+| ESD.3 | Trigger time constant | Choose the RC in the clamp design so that TB.1 and TB.4 both pass: far above the 110 ns pulse and far below the 100 µs power ramp. Propose `cap_cmim` for the timing capacitor and sweep its model extremes per PVT.4 | — | — | target | The two benches bound it from both sides. `[IO]`'s clamp uses 136.2 kΩ (26 × 5.239 kΩ) and a MOS gate as its capacitor and publishes no time constant. The implemented capacitor type, model, sizing and RC timing evidence are required for ratification. |
 | ESD.4 | Pulse | Current forced into the clamped node: linear rise to 1.3 A in 10 ns, linear fall to 0 in 100 ns. Stress window 0 to 110 ns. | — | — | target | README draft: "1.3 A 100 ns HBM-equivalent pulse". Same waveform as `[HARNESS]` `extract_esd.py` (`HBM_PEAK_A` 1.3, `HBM_RISE_S` 10 ns, `HBM_DECAY_S` 100 ns). By arithmetic only, 2 kV across the 1.5 kΩ HBM network is 1.33 A; that is not a claim of any HBM level. |
 | ESD.5 | Ceiling, clamped rail | Peak \|V(`VDDIO`) − V(`VSSIO`)\| ≤ 4.0 V at the clamp terminals in TB.1 and positive TB.2 | — | — | provisional | **Provisional budget, not a rating.** `[PS]` publishes no transient rating. 4.0 V rounds 1.2 × 3.3 V (3.96 V), using the headroom ratio `gf180-io-ring` assumed for its own 5 V rail (DR-0003 Amendment 1) and its operator chose for its 3.3 V rail (DR-0008). |
 | ESD.6 | Ceiling, `sg13_hv` gates | On every HV MOS, both peak \|VGS\| and peak \|VGD\| ≤ 3.30 V in normal operation, including DC, switching, standby and the entire power ramp. The 0–110 ns ESD.4 pulse window in TB.1–TB.3 has a provisional 4.0 V ceiling. Use 3.30 V outside that window. | — | — | PDK, target, provisional | `[PS]` §2.4–2.5 specify maximum VGS of 3.3 V at 27 °C for the SUP.4 lengths. Applying its magnitude to both differentials across the matrix is a design target. The 4.0 V pulse budget has the ESD.5 basis. |
@@ -215,9 +221,18 @@ The models themselves have limits that every record must state:
 | PVT.1 | Process | `tt`, `ff`, `ss`, `fs`, `sf`. Each applies the same-named `.LIB mos_<p>` section of **both** `cornerMOSlv.lib` and `cornerMOShv.lib` | — | — | PDK | `[MODEL]`: both files define `mos_tt`, `mos_ss`, `mos_ff`, `mos_sf`, `mos_fs`, and their HV parameters differ per corner (for example `sg13g2_hv_nmos_mueo` is 1.0780 at `tt`, 1.1670 at `ss`, 0.9662 at `ff`). The first letter is NMOS, the second PMOS. |
 | PVT.2 | Temperature | −40 °C, 25 °C, 125 °C | — | — | target, published | Range is `[PS]` §1.2. The nominal point is 25 °C because the README draft states its leakage limits there and `[IO]` is characterised at 25 °C (`nom_temperature : 25`). The models' reference temperature is 27 °C (`tnom = 27`), so 25 °C is an ordinary temperature point. |
 | PVT.3 | Supply codes | Rails paired, three codes: `ll` (`VDD` 1.08 V, `VDDIO` 2.97 V), `nn` (1.20 V, 3.30 V), `hh` (1.32 V, 3.63 V) | — | — | target | README draft: 45 corners. 5 × 3 × 3 = 45 needs the two rails to move together. |
-| PVT.4 | Resistor and capacitor corners | Use `res_typ` and `cap_typ` at each required point. At each required GE.7, ESD.9 standby or TB.1–TB.4 point, also run `res_bcs` and `res_wcs` with `cap_typ`. The rows and benches define the process, temperature and supply points to cross with these resistor corners. Use the row-specific mismatch matrix in §7.1. | — | — | PDK, target | `[MODEL]` `cornerRES.lib` gives `rsh_rppd` of 260 Ω/sq typical, 234 at `res_bcs` and 286 at `res_wcs`. `cornerCAP.lib` gives ±10 %. The chosen matrix tests both resistor extremes for the pulse and ramp criteria that bound the timer in ESD.3 and for the recovery check. |
+| PVT.4 | Resistor and capacitor corners | Use `res_typ` and `cap_typ` at each required point. At each required GE.7 and ESD.9 standby point, also run `res_bcs` and `res_wcs` with `cap_typ`. At every TB.1–TB.4 point, cross `res_typ`, `res_bcs`, `res_wcs` with `cap_typ`, `cap_bcs`, `cap_wcs` for the proposed MIM timer (ESD.3). Use the row-specific mismatch matrix in §7.1 for DC criteria. | — | — | PDK, target | `[MODEL]` `cornerRES.lib` gives `rsh_rppd` of 260 Ω/sq typical, 234 at `res_bcs` and 286 at `res_wcs`. `cornerCAP.lib` gives ±10 %. The full independent R/C cross exercises the timing extremes (nominal RC scaled to 0.81–1.21 by these component tolerances) and their interaction with process, temperature and supply. |
 | PVT.5 | Diodes | Typical only | — | — | PDK | No corner section exists (§6.1). Every ESD record states it. |
 | PVT.6 | Corner name | `<process>_<temperature>C_<code>`, for example `ss_125C_ll` | — | — | target | Same form as the harness's `corner_id` (`tt_27c_3.30v`) shortened by the supply code. |
+
+For a different timing capacitor, #8 must document the selected device,
+model, sizing and voltage-dependent capacitance as applicable. Identify and
+exercise the available capacitance extremes at each applicable resistor
+corner, or justify a typical-only model with a quantified coverage limit.
+The revised passive matrix and its run counts require review before
+PVT.4 is ratified. The cap_typ-only GE.7 and ESD.9 DC points and §7.1
+mismatch matrix establish no statistical coverage of RC timing. Record
+settling before the standby measurement.
 
 **The 45 corners.** Each entry is a corner name; its supplies are those of
 its column (PVT.3), its process those of its row and its temperature those of
@@ -288,7 +303,17 @@ In the schematic benches, record the peak absolute gate-source and gate-drain
 voltage for each HV device over the intervals in ESD.6, including the
 high-rail cases in TB.4 and TB.5. Check LV gate and HV drain differentials
 against ESD.8 and ESD.7. A functional pass also requires the applicable
-terminal checks to pass.
+terminal checks to pass. Record terminal potentials at the ESD.9 standby
+measurement as well. For GE.6 at `ff_125C_hh`, explicitly report each
+off output device's gate, drain, source and body potentials with the pad
+forced to both rails, and its |VGS|, |VGD| and |VDS| margins. In TB.5, TB.6
+and TB.4, save those terminal traces through bias changes, switching and
+the power ramp. A grounded-source NMOS with a 0 V gate and 3.63 V drain
+has |VGD| = 3.63 V, exceeding the proposed ESD.6 normal limit by 0.33 V.
+The GPIO candidate must demonstrate a bias or protection solution while
+meeting the high-impedance current limit. The clamp candidate must also
+meet ESD.6 through its ramp and standby states. Record failures against the
+proposed limits and retain them for review.
 
 **Unpowered fixture (TB.1 and TB.2).** Start each run with all nodes at 0 V
 and capacitors discharged. During the transient only `VSSIO` is grounded.
@@ -314,10 +339,10 @@ path, missing trace or incomplete transient fails the bench.
 
 | id | bench | Stimulus | Watched nodes | Pass rule | Points |
 |---|---|---|---|---|---|
-| TB.1 | `esd_rail` — unpowered clamp | One `io_clamp_vddio`, positive pulse at `VDDIO`, simulate to 1 µs | Rail differential, clamp discharge NMOS channel current from `VDDIO` to `VSSIO`, and device terminal voltages | Require the path charge above and ESD.5–ESD.8 on the stress window. Check VGS and VGD of every present HV and LV MOS and VDS of every HV MOS | 5 process × 3 temperatures × 3 resistor corners (PVT.4), 45 unpowered points |
-| TB.2 | `esd_pad` — unpowered pad and clamp | Connect each complete signal pad (`io_gpio`, `io_ana`, `io_ana_lc`) with both ESD.1 stages to one `io_clamp_vddio` on shared ring rails. Apply each polarity at `PAD` in a separate 1 µs run | Measure `PAD` and the protected node separately relative to `VSSIO`. The protected node is the HV receiver-gate node on `io_gpio` and the secondary side of the series resistor (`A`) on both analog cells. Watch the rail differential at the clamp and MOS terminals in both cells. The positive path runs through the upper primary diode into `VDDIO`, then through the clamp channel to `VSSIO`. The negative path runs from `VSSIO` through the lower primary diode to `PAD` | Require the path charge above through each named element for its polarity. Check ESD.5 on positive stress, ESD.11 on the struck pad for each polarity, and ESD.6–ESD.8 on all applicable MOS terminals for both polarities. Record the minimum and maximum protected-node voltage during the stress window. For the passive analog pads, the clamp supplies the HV MOS devices to check. Record absent device classes as inapplicable | `tt` at 25 °C, `ss` at 125 °C and `ff` at −40 °C, each at the three PVT.4 resistor corners with supplies initially at 0 V |
-| TB.3 | `esd_rail_powered` — recovery | `io_clamp_vddio`, `VDDIO` at 3.30 V through 50 Ω, `VSSIO` at 0 V, the same pulse injected at the cell's `VDDIO` terminal; simulated to 10 µs | current delivered by the `VDDIO` source; clamp gate | recovery leakage = largest \|current\| in the closed window 5 µs to 6 µs ≤ 100 nA. Record the rail peak for information. Apply ESD.6–ESD.8 at the device terminals, including ESD.6 during the pulse and subsequent recovery | Required at `tt_25C_nn` with each of `res_typ`, `res_bcs` and `res_wcs` (3 runs). Additional process, temperature or supply points may be recorded as informational |
-| TB.4 | `pwr_ramp` — false trigger | `io_clamp_vddio`, `VSSIO` grounded, `VDDIO` ramped linearly from 0 to the SUP.2 high rail (3.63 V) in 100 µs then held to 130 µs (issues #3 and #8) | Sum of discharge NMOS channel currents across all fingers, clamp gate and whole-cell supply current | Both maxima must pass. During 0–100 µs, absolute discharge-channel current ≤ 100 µA. During 120–130 µs, absolute supply current ≤ 100 nA. The first is a turn-on detection threshold on conduction alone, excluding normal capacitive and trigger-network charging. Save solver steps across the ramp with maximum step 1 ns to resolve a 10 ns trigger event | Required at `tt` at 25 °C, `ff` at −40 °C and `ss` at 125 °C, each with `res_typ`, `res_bcs` and `res_wcs` (9 runs). Report the 10 µs stretch ramp separately at the same points |
+| TB.1 | `esd_rail` — unpowered clamp | One `io_clamp_vddio`, positive pulse at `VDDIO`, simulate to 1 µs | Rail differential, clamp discharge NMOS channel current from `VDDIO` to `VSSIO`, and device terminal voltages | Require the path charge above and ESD.5 in the stress window. Check ESD.6–ESD.8 through the full run, using the ESD.6 pulse allowance only during the stress window | 5 process × 3 temperatures × 3 resistor × 3 capacitor corners (PVT.4), 135 unpowered points for the proposed MIM timer |
+| TB.2 | `esd_pad` — unpowered pad and clamp | Connect each complete signal pad (`io_gpio`, `io_ana`, `io_ana_lc`) with both ESD.1 stages to one `io_clamp_vddio` on shared ring rails. Apply each polarity at `PAD` in a separate 1 µs run | Measure `PAD` and the protected node separately relative to `VSSIO`. The protected node is the HV receiver-gate node on `io_gpio` and the secondary side of the series resistor (`A`) on both analog cells. Watch the rail differential at the clamp and MOS terminals in both cells. The positive path runs through the upper primary diode into `VDDIO`, then through the clamp channel to `VSSIO`. The negative path runs from `VSSIO` through the lower primary diode to `PAD` | Require the path charge above through each named element for its polarity. Check ESD.5 on positive stress, ESD.11 on the struck pad for each polarity, and ESD.6–ESD.8 on all applicable MOS terminals through the full run for both polarities, using the ESD.6 pulse allowance only during the stress window. Record the minimum and maximum protected-node voltage during the stress window. For the passive analog pads, the clamp supplies the HV MOS devices to check. Record absent device classes as inapplicable | `tt` at 25 °C, `ss` at 125 °C and `ff` at −40 °C, each at the nine PVT.4 R/C pairs with supplies initially at 0 V (27 runs per cell per polarity for the proposed MIM timer) |
+| TB.3 | `esd_rail_powered` — recovery | `io_clamp_vddio`, `VDDIO` at 3.30 V through 50 Ω, `VSSIO` at 0 V, the same pulse injected at the cell's `VDDIO` terminal; simulated to 10 µs | current delivered by the `VDDIO` source; clamp gate | recovery leakage = largest \|current\| in the closed window 5 µs to 6 µs ≤ 100 nA. Record the rail peak for information. Apply ESD.6–ESD.8 at the device terminals, including ESD.6 during the pulse and subsequent recovery | Required at `tt_25C_nn` with each of the nine PVT.4 R/C pairs (9 runs for the proposed MIM timer). Additional process, temperature or supply points may be recorded as informational |
+| TB.4 | `pwr_ramp` — false trigger | `io_clamp_vddio`, `VSSIO` grounded, `VDDIO` ramped linearly from 0 to the SUP.2 high rail (3.63 V) in 100 µs then held to 130 µs (issues #3 and #8) | Sum of discharge NMOS channel currents across all fingers, clamp gate and whole-cell supply current | Both maxima must pass. During 0–100 µs, absolute discharge-channel current ≤ 100 µA. During 120–130 µs, absolute supply current ≤ 100 nA. The first is a turn-on detection threshold on conduction alone, excluding normal capacitive and trigger-network charging. Save solver steps across the ramp with maximum step 1 ns to resolve a 10 ns trigger event | Required at `tt` at 25 °C, `ff` at −40 °C and `ss` at 125 °C, each with the nine PVT.4 R/C pairs (27 runs for the proposed MIM timer). Report the 10 µs stretch ramp separately at the same points |
 | TB.5 | `gpio_dc` — levels and leakage | GE.1, GE.2, GE.6, GE.7, GE.9 | `PAD`, `DIN`, level-shifter outputs and shifter supply currents | As their rows, including GE.9 voltage and static current in each state | Per row (GE.9 at 75 points); NC.4 at `sf_m40C_hl` |
 | TB.6 | `gpio_tran` — receiver and toggle | GE.3 and GE.4 receiver ramp, plus separate GE.5 toggle runs in each direction | `PAD`, `DIN` for the receiver ramp. For GE.5 use `DOUT` and `PAD` for the output path and `PAD` and `DIN` for the input path | Apply GE.3 and GE.4 to the ramp. Apply the GE.5 crossing rule to every input half-cycle in the 80-period window | All 45 corners for GE.3 and GE.4. GE.5 at `ss_125C_ll` in both directions |
 | TB.7 | `cap_pad` — capacitance | Excite `PAD` relative to `VSSIO` at 1 MHz and 10 mV AC at each DC bias (0 V, `VDDIO` / 2, `VDDIO`). Use the complete extracted layout of each analog variant as described below | AC voltage and current into `PAD` | Compute the input capacitance at each bias. The largest value must meet that variant's GE.8 limit | `tt_25C_nn`, with supply rails AC grounded and `VSS` and `VSSIO` at 0 V |
@@ -376,7 +401,8 @@ here.
 ## 11. Open questions
 
 [DR-0001](decision-records/DR-0001-target-spec.md#partial-ratification-for-issues-7-and-8)
-records the supply and pulse-budget decisions, the GPIO fixture assumptions,
-and the limits of the evidence available to #7 and #8. Ring clamp spacing,
+records the unresolved supply, gate-bias and pulse budgets, the GPIO fixture
+assumptions, the passive-corner proposal, and the evidence required from #7
+and #8 before ratifying their remaining rows. Ring clamp spacing,
 layout area and physical signoff remain open. The PDK supplies no transient
 SOA, diode spread or bond-pad model for these checks.
