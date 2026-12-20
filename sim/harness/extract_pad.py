@@ -15,7 +15,9 @@ Waveform conventions
   when both traces are straight between those two samples (a linear ramp, a
   linear slew). An ideal step (the signal snaps between two samples) is
   reported at the midpoint of its bracket, so it is resolved to within half
-  the sampling step; sample finer than the feature being timed.
+  the sampling step; sample finer than the feature being timed. Midpoint
+  crossings require a change of side, with a plateau timed at first contact
+  if it continues to the opposite side. Slew endpoints include equality.
 * Current into the pad is positive. ``I_OL`` (the output sinking current) is
   positive and ``I_OH`` (the output sourcing current) negative.
 
@@ -35,8 +37,9 @@ Measurements
   and every edge is timed. The propagation delay is from the source's 50 %
   crossing to the destination's 50 % crossing; the rise time is the
   destination's 10 % to 90 % crossing interval, the fall time 90 % to 10 %.
-  Each check uses the slowest edge, so one bad edge cannot hide behind the
-  others.
+  Each destination transition must reach its endpoint in the corresponding
+  stimulus half-cycle. Each check uses the slowest edge, so one bad edge
+  cannot hide behind the others.
 * **Capacitance** (:func:`extract_pad_capacitance`): ``C_pad = Im(Y_in) /
   omega`` with ``Y_in = I_ac / V_ac``, the small-signal current into ``PAD``
   per volt at one frequency. Nothing is de-embedded: a series resistance
@@ -159,17 +162,43 @@ def _swing(low: object, high: object, name: str) -> tuple[float, float]:
     return lo, hi
 
 
-def _crossings(values: tuple, level: float, rising: bool) -> list[tuple[int, float]]:
-    """``(k, f)`` for each crossing of ``level`` between samples ``k`` and ``k + 1``.
+def _midpoint_crossings(values: tuple, level: float) -> list[tuple[int, float, bool]]:
+    """Chronological ``(k, f, rising)`` crossings, requiring a strict side change.
 
-    ``f`` in ``[0, 1]`` interpolates the crossing between the two samples. A
-    sample sitting exactly on the level closes a rising crossing and opens a
-    falling one, so a dwell on the level is counted once.
+    Samples exactly at the midpoint form a plateau. Count it once, at first
+    contact with the level, only if the signal leaves it on the opposite side.
+    ``k`` and ``f`` identify the bracketing samples and interpolation fraction.
+    """
+    out = []
+    previous = None
+    for k, value in enumerate(values):
+        if value == level:
+            continue
+        if previous is not None:
+            a = values[previous]
+            if (a < level) != (value < level):
+                f = (level - a) / (values[previous + 1] - a)
+                out.append((previous, f, value > level))
+        previous = k
+    return out
+
+
+def _slew_crossings(
+    values: tuple, level: float, rising: bool, *, arriving: bool
+) -> list[tuple[int, float]]:
+    """Crossings of a slew boundary, including equality at the sample.
+
+    Start timing when the signal leaves the starting level or crosses it,
+    and end timing when it first reaches or crosses the target level.
     """
     out = []
     for k in range(len(values) - 1):
         a, b = values[k], values[k + 1]
-        if (a < level <= b) if rising else (a >= level > b):
+        if arriving:
+            crossed = a < level <= b if rising else a > level >= b
+        else:
+            crossed = a <= level < b if rising else a >= level > b
+        if crossed:
             out.append((k, (level - a) / (b - a)))
     return out
 
@@ -271,7 +300,9 @@ def extract_input_thresholds(
     ``time_s``. ``DIN`` is compared with the midpoint of its swing, from
     ``din_low_v`` to ``din_high_v``. Each crossing of that midpoint is
     interpolated between its bracketing samples and the ``PAD`` voltage at
-    the crossing is interpolated the same way. ``V_IH`` is the crossing on
+    the crossing is interpolated the same way. A crossing must change sides
+    of the midpoint. A dwell on the midpoint is timed at its first contact
+    if it subsequently changes sides. ``V_IH`` is the crossing on
     the rising ``PAD`` leg and ``V_IL`` the one on the falling leg; there
     must be exactly one of each, or the ramp is not a threshold measurement
     and ``ValueError`` is raised. The polarity of the receiver does not
@@ -286,15 +317,14 @@ def extract_input_thresholds(
     low, high = _swing(din_low_v, din_high_v, "din")
     mid = low + (high - low) / 2
     on_rising_leg, on_falling_leg = [], []
-    for leg_rising in (True, False):
-        for k, f in _crossings(din, mid, leg_rising):
-            step = pad[k + 1] - pad[k]
-            if step == 0:
-                raise ValueError(
-                    f"PAD is flat between {time[k]:.6g} s and {time[k + 1]:.6g} s "
-                    "where DIN crosses its midpoint: the ramp direction is undefined"
-                )
-            (on_rising_leg if step > 0 else on_falling_leg).append((k, f))
+    for k, f, _ in _midpoint_crossings(din, mid):
+        step = pad[k + 1] - pad[k]
+        if step == 0:
+            raise ValueError(
+                f"PAD is flat between {time[k]:.6g} s and {time[k + 1]:.6g} s "
+                "where DIN crosses its midpoint: the ramp direction is undefined"
+            )
+        (on_rising_leg if step > 0 else on_falling_leg).append((k, f))
     if len(on_rising_leg) != 1:
         raise ValueError(
             f"expected one DIN midpoint crossing on the rising PAD leg, "
@@ -589,21 +619,23 @@ def extract_switching(
     answer (``PAD`` or ``DIN``), sampled against ``time_s``. Each is
     compared with its own swing: the source from ``src_low_v`` to
     ``src_high_v``, the destination from ``dest_low_v`` to ``dest_high_v``.
-    Every 50 % crossing of the source is an edge; it pairs with the first
-    50 % crossing of the destination after it, of the same direction, or
-    the opposite one when ``inverting`` is true. The delay is between the
-    two interpolated crossing times. The destination's edge is then timed
-    from its 10 % to its 90 % crossing (a rise) or from 90 % to 10 % (a
-    fall). ``c_load_f`` is the load capacitance the bench attached to the
-    destination; it is recorded with the result and takes no part in the
-    arithmetic.
+    Every source midpoint crossing is an edge, with a strict side change
+    across the midpoint. It pairs with exactly one destination midpoint
+    crossing of the same direction (opposite direction when ``inverting``
+    is true) at or after the source edge and before the next source edge.
+    The delay is between the two interpolated times. The destination's
+    edge is timed from departure at its 10 % level to arrival at its 90 %
+    level (a rise), or from 90 % to 10 % (a fall). Both slew boundaries
+    must belong to the same destination transition. The endpoint must be
+    reached before the next source edge, or by the end of the trace for
+    the last edge. ``c_load_f`` is the load capacitance the bench attached
+    to the destination; it is recorded with the result and takes no part
+    in the arithmetic.
 
-    A source edge the destination never answers, or an edge that does not
-    start at the 10 % level or reach the 90 % level inside the trace,
-    raises ``ValueError`` naming the edge: a truncated trace or an output
-    that missed its edge is not a timing measurement. At least one
-    destination edge of each direction is required. Each check uses the
-    slowest edge of its kind against ``limits``. ``inverting`` must be a
+    An unanswered or ambiguous stimulus edge, or a transition missing
+    either slew boundary, raises ``ValueError`` naming the edge. At least
+    one destination edge of each direction is required. Each check uses
+    the slowest edge of its kind against ``limits``. ``inverting`` must be a
     bool; anything else raises ``TypeError``.
     """
     time, src, dest = _traces(time_s, src_v=src_v, dest_v=dest_v)
@@ -621,56 +653,71 @@ def extract_switching(
     def times(crossings: list[tuple[int, float]]) -> list[float]:
         return [_at(time, k, f) for k, f in crossings]
 
-    src_mid = level(s_low, s_high, 0.5)
-    dest_mid = {
-        r: _crossings(dest, level(d_low, d_high, 0.5), r) for r in (True, False)
-    }
+    source = [
+        (_at(time, k, f), r)
+        for k, f, r in _midpoint_crossings(src, level(s_low, s_high, 0.5))
+    ]
+    destination = [
+        (_at(time, k, f), r)
+        for k, f, r in _midpoint_crossings(dest, level(d_low, d_high, 0.5))
+    ]
     start_at = {
-        r: times(_crossings(dest, level(d_low, d_high, 0.1 if r else 0.9), r))
+        r: times(
+            _slew_crossings(
+                dest, level(d_low, d_high, 0.1 if r else 0.9), r, arriving=False
+            )
+        )
         for r in (True, False)
     }
     end_at = {
-        r: times(_crossings(dest, level(d_low, d_high, 0.9 if r else 0.1), r))
+        r: times(
+            _slew_crossings(
+                dest, level(d_low, d_high, 0.9 if r else 0.1), r, arriving=True
+            )
+        )
         for r in (True, False)
     }
 
-    def transition(rising: bool, t50: float) -> float:
-        starts = [t for t in start_at[rising] if t < t50]
-        ends = [t for t in end_at[rising] if t > t50]
+    def transition(j: int, next_src: float) -> float:
+        t50, rising = destination[j]
+        previous_mid = destination[j - 1][0] if j else -math.inf
+        next_mid = destination[j + 1][0] if j + 1 < len(destination) else math.inf
+        # Neighboring midpoints bound this destination transition. A start
+        # may precede the source midpoint, but the end must meet its deadline.
+        starts = [t for t in start_at[rising] if previous_mid < t < t50]
+        deadline = min(next_mid, next_src)
+        ends = [t for t in end_at[rising] if t50 < t < deadline]
         if not starts:
             raise ValueError(
                 f"the destination {_edge_name(rising)} edge at {t50:.6g} s has no "
-                f"{'10' if rising else '90'} % crossing before it: "
-                "the trace starts inside the edge"
+                f"{'10' if rising else '90'} % crossing in the same transition "
+                "before its midpoint"
             )
         if not ends:
             raise ValueError(
                 f"the destination {_edge_name(rising)} edge at {t50:.6g} s never "
-                f"reaches the {'90' if rising else '10'} % level before the trace "
-                "ends: the trace is too short or the output missed its edge"
+                f"reaches the {'90' if rising else '10'} % level in the same "
+                "transition before the next stimulus edge or the end of the trace"
             )
         return ends[0] - starts[-1]
 
-    source = sorted(
-        (k, f, r) for r in (True, False) for k, f in _crossings(src, src_mid, r)
-    )
     edges = []
-    answered = {True: 0, False: 0}
-    for k, f, src_rising in source:
-        t_src = _at(time, k, f)
+    for i, (t_src, src_rising) in enumerate(source):
+        next_src = source[i + 1][0] if i + 1 < len(source) else math.inf
         dest_rising = src_rising != inverting
-        candidates = times(dest_mid[dest_rising])
-        j = answered[dest_rising]
-        while j < len(candidates) and candidates[j] < t_src:
-            j += 1
-        if j >= len(candidates):
+        candidates = [
+            j
+            for j, (t, r) in enumerate(destination)
+            if t_src <= t < next_src and r == dest_rising
+        ]
+        if len(candidates) != 1:
             raise ValueError(
-                f"the destination never crosses 50 % {_edge_name(dest_rising)} "
-                f"after the source {_edge_name(src_rising)} edge at {t_src:.6g} s: "
-                "the trace is too short or the output missed its edge"
+                f"expected one destination {_edge_name(dest_rising)} 50 % crossing "
+                f"in the half-cycle starting with the source {_edge_name(src_rising)} "
+                f"edge at {t_src:.6g} s, found {len(candidates)}"
             )
-        answered[dest_rising] = j + 1
-        t_dest = candidates[j]
+        j = candidates[0]
+        t_dest, _ = destination[j]
         edges.append(
             Edge(
                 src_edge=_edge_name(src_rising),
@@ -678,7 +725,7 @@ def extract_switching(
                 src_time_s=t_src,
                 dest_time_s=t_dest,
                 delay_s=t_dest - t_src,
-                transition_s=transition(dest_rising, t_dest),
+                transition_s=transition(j, next_src),
             )
         )
     rises = [e for e in edges if e.dest_edge == "rising"]

@@ -345,6 +345,23 @@ class InputThresholdsTest(unittest.TestCase):
         self.assertAlmostEqual(result.v_ih_v, VIH_V, delta=V_EPS_V)
         self.assertAlmostEqual(result.v_il_v, VIL_V, delta=V_EPS_V)
 
+    def test_midpoint_plateau_crossing_uses_first_contact(self):
+        pad = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 0]
+        time = list(range(len(pad)))
+        for din in (
+            [0, 0, 0, 0.5, 0.5, 1, 1, 1, 0.5, 0.5, 0],
+            [1, 1, 1, 0.5, 0.5, 0, 0, 0, 0.5, 0.5, 1],
+        ):
+            with self.subTest(din=din):
+                result = thresholds(
+                    (time, pad, din),
+                    din_high_v=1,
+                    limits=extract_pad.InputLimits(1, 4, 0.5),
+                )
+                self.assertEqual((result.v_ih_v, result.v_il_v), (3, 2))
+                self.assertEqual((result.vih_time_s, result.vil_time_s), (3, 8))
+                self.assertTrue(result.passed)
+
     def test_planted_missing_hysteresis_reports_zero(self):
         """Planted fault: coincident thresholds, a plain inverter instead of a Schmitt."""
         for coincident in (1.5, 1.5005):
@@ -441,6 +458,17 @@ class InputThresholdsBadInputTest(unittest.TestCase):
         for din in ([0.0] * len(time), [VDD_V] * len(time), [VDD_V / 2] * len(time)):
             with self.subTest(din=din[0]), self.assertRaises(ValueError):
                 thresholds((time, pad, din))
+
+    def test_receiver_that_only_touches_midpoint_is_rejected(self):
+        pad = [0, 1, 2, 3, 2, 1, 0]
+        time = list(range(len(pad)))
+        for din in ([0, 0, 0.5, 0.5, 0.5, 0.5, 0], [1, 1, 0.5, 0.5, 0.5, 0.5, 1]):
+            with self.subTest(din=din), self.assertRaises(ValueError):
+                thresholds(
+                    (time, pad, din),
+                    din_high_v=1,
+                    limits=extract_pad.InputLimits(0.8, 2, 0.2),
+                )
 
     def test_one_leg_alone_is_not_a_measurement(self):
         """A ramp that only rises measures V_IH but says nothing about V_IL."""
@@ -695,20 +723,10 @@ class SwitchingTest(unittest.TestCase):
                 self.assertAlmostEqual(edge.transition_s, 1.6e-9, delta=T_EPS_S)
         self.assertTrue(result.passed)
 
-    def test_inverting_path_without_the_flag_pairs_the_wrong_edge(self):
-        """The flag is not cosmetic: without it each answer is the edge after the right one."""
-        result = switching(self.inverting_trace())
-        self.assertEqual(
-            [(e.src_edge, e.dest_edge) for e in result.edges],
-            [("rising", "rising"), ("falling", "falling")],
-        )
-        for edge in result.edges:
-            with self.subTest(edge=edge.src_edge):
-                self.assertAlmostEqual(edge.delay_s, 5.5e-9, delta=T_EPS_S)
-        self.assertFalse(result.tp_lh.passed)
-        self.assertFalse(result.tp_hl.passed)
-        self.assertTrue(result.rise.passed)
-        self.assertTrue(result.fall.passed)
+    def test_inverting_path_without_the_flag_is_rejected(self):
+        """The opposite-polarity response cannot borrow an edge from the next half-cycle."""
+        with self.assertRaises(ValueError):
+            switching(self.inverting_trace())
 
     def test_inverting_path_pairs_opposite_edges(self):
         result = switching(switching_trace(inverting=True), inverting=True)
@@ -788,6 +806,84 @@ class SwitchingTest(unittest.TestCase):
         ]
         with self.assertRaises(ValueError):
             switching((time, src, dest))
+
+    def test_incomplete_pulse_cannot_borrow_a_later_slew_endpoint(self):
+        src = [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1]
+        dest = [1, 1, 0, 0, 0, 0.8, 0.8, 0.8, 0, 0, 0, 1, 1]
+        time = [k * 1e-9 for k in range(len(src))]
+        limits = extract_pad.SwitchingLimits(10e-9, 10e-9, 10e-9, 10e-9)
+        for inverting in (False, True):
+            answer = [1 - v for v in dest] if inverting else dest
+            with self.subTest(inverting=inverting), self.assertRaises(ValueError):
+                switching(
+                    (time, src, answer),
+                    src_high_v=1,
+                    dest_high_v=1,
+                    inverting=inverting,
+                    limits=limits,
+                )
+
+    def test_slew_start_cannot_be_borrowed_from_an_earlier_pulse(self):
+        src = [0, 0, 0, 0, 1, 1, 1, 0, 0, 0]
+        dest = [0, 1, 1, 0.2, 0.2, 1, 1, 1, 0, 0]
+        time = [k * 1e-9 for k in range(len(src))]
+        with self.assertRaises(ValueError):
+            switching((time, src, dest), src_high_v=1, dest_high_v=1)
+
+    def test_responses_must_fit_their_stimulus_half_cycles(self):
+        limits = extract_pad.SwitchingLimits(10e-9, 10e-9, 10e-9, 10e-9)
+        cases = {
+            "out of order": (
+                [0, 0, 0, 1, 1, 1, 0, 0, 0, 0],
+                [0, 1, 1, 1, 1, 1, 1, 0, 0, 1],
+            ),
+            "midpoint on time but endpoint late": (
+                [0, 1, 1, 1, 0, 0, 0, 0],
+                [0, 0, 0.6, 0.8, 0.9, 1, 0, 0],
+            ),
+            "endpoint at next source midpoint": (
+                [0, 1, 1, 1, 0.5, 0, 0, 0],
+                [0, 0, 0.6, 0.8, 0.9, 1, 0, 0],
+            ),
+            "multiple answers": (
+                [0, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+                [0, 0, 1, 0, 1, 1, 1, 1, 0, 0],
+            ),
+        }
+        for case, (src, dest) in cases.items():
+            time = [k * 1e-9 for k in range(len(src))]
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                switching((time, src, dest), src_high_v=1, dest_high_v=1, limits=limits)
+
+    def test_slew_endpoint_is_inclusive_in_both_directions(self):
+        src = [0, 1, 1, 1, 0, 0, 0]
+        for inverting, dest in (
+            (False, [0, 0, 1, 1, 1, 0.1, 0.1]),
+            (True, [1, 1, 0, 0, 0, 0.9, 0.9]),
+        ):
+            for count in (6, 7):
+                time = [k * 1e-9 for k in range(count)]
+                with self.subTest(inverting=inverting, count=count):
+                    result = switching(
+                        (time, src[:count], dest[:count]),
+                        src_high_v=1,
+                        dest_high_v=1,
+                        inverting=inverting,
+                    )
+                    self.assertAlmostEqual(
+                        result.edges[-1].transition_s, 8e-9 / 9, delta=T_EPS_S
+                    )
+                    self.assertTrue(result.passed)
+
+    def test_slew_can_start_from_a_previous_inclusive_endpoint(self):
+        src = [0, 1, 1, 1, 0, 0, 0, 1, 1, 1]
+        dest = [0.1, 0.1, 0.9, 0.9, 0.9, 0.1, 0.1, 0.1, 0.9, 0.9]
+        time = [k * 1e-9 for k in range(len(src))]
+        result = switching((time, src, dest), src_high_v=1, dest_high_v=1)
+        self.assertTrue(result.passed)
+        self.assertEqual(len(result.edges), 3)
+        for edge in result.edges:
+            self.assertAlmostEqual(edge.transition_s, 1e-9, delta=T_EPS_S)
 
     def test_truncated_trace_is_rejected(self):
         """The trace ends inside an answer: no crossing, or no 90 % level."""
