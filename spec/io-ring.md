@@ -279,7 +279,7 @@ block-specific extension, to be added when the first testbench lands.
 | MC.4 | Sample count | N = 1200 independent draws per applicable PVT point and resistor corner. Count each planned seed once. Exclude replays and plain-model controls | — | — | published | `[SIB]` sg13g2-bandgap ran 300 draws per point and its 3-sigma lower bound at 95 % confidence fell short; 1200 cleared it. With the seed procedure verified and MC.7 passing, zero failures in 1200 independent draws gives a per-point upper failure bound below 0.25 % at 95 % confidence. |
 | MC.5 | Seed policy | For draw `i` = 0 … N−1 use `seed = SEED_BASE + i`. Record one `SEED_BASE` per record. In ngspice, run `setseed <seed>` before sourcing the deck that loads the selected model libraries. Reparse the full deck for every draw and replay | — | — | target | This procedure remains proposed until a committed replay supplies the deck, commands, simulator, PDK and OSDI revisions, and measured outputs for MC.7. Use a new record for a new `SEED_BASE` and evaluate each record separately. |
 | MC.6 | Pass criterion | Every draw meets every applicable limit at every bias in its matrix entry. One failing draw fails the point; a draw that does not converge fails | Mean ± 3 sigma inside the limit | — | target | Stated before any result exists. The record also reports N, number passing, mean, sigma, minimum and maximum, so a later record can revise the criterion with data. |
-| MC.7 | Monte Carlo control | At each applicable point and resistor corner, record a mismatch-sensitive witness, such as a device current at fixed bias. With mismatch enabled, require at least two distinct witness values from different planned seeds. Reparse and replay two such seeds with mismatch enabled and reproduce the witness and measured outputs for each seed. Repeat the planned seeds with only the selected MOS and resistor sections changed to their plain equivalents. Every observable and the witness must be invariant across those seeds at each fixed bias | — | — | target | Missing or repeated seeds in the counted sample, a frozen witness, a failed replay or spread in the plain control invalidates the affected Monte Carlo point. |
+| MC.7 | Monte Carlo control | At each applicable point and resistor corner, record a separate fixed-bias witness that isolates each device family credited with mismatch in the row. For each witness, select two planned seeds that give distinct values with mismatch enabled. Reparse and replay each selected seed and reproduce all witnesses and measured outputs for that seed. Repeat the planned seeds with only the selected MOS and resistor sections changed to their matching plain sections. Every witness and measured output must then be invariant across seeds at each fixed bias | — | — | target | Missing or repeated seeds in the counted sample, any missing or constant enabled witness, a failed replay or spread in the plain control invalidates the point. |
 
 | Row | Required mismatch points | Limits for each draw under the row's measurement conditions |
 |---|---|---|
@@ -291,15 +291,24 @@ block-specific extension, to be added when the first testbench lands.
 
 Use `res_typ` for GE.3, GE.4 and GE.6. Run GE.7 and ESD.9 at each of
 `res_typ`, `res_bcs` and `res_wcs` per PVT.4, selecting the corresponding
-mismatch sections for MC.2. ESD.9 samples mismatch in the clamp MOS devices
-and trigger resistor. Pad diodes remain typical in every draw and pulse run
-(§6.1). Use the per-draw limits in the table above. Check device voltages in the deterministic §8 benches.
+mismatch sections for MC.2. At all three corners ESD.9 requires both
+clamp MOS and trigger-resistor witnesses. Measure drain current at fixed
+terminal voltages for each credited MOS family. Separately, measure the
+trigger `rppd` current at fixed terminal voltages with a nonzero drop
+across the resistor. Derive each witness from the corresponding DUT
+instance, using its resolved model section, geometry and mismatch
+settings (including `mm_ok`).
+Apply the witness biases in a separate measurement so the whole-clamp
+standby current retains its specified operating conditions. Pad diodes
+remain typical in every draw and pulse run (§6.1). Use the per-draw limits
+in the table above. Check device voltages in the deterministic §8 benches.
 
 Records commit the digest (N, number passing, mean, sigma, minimum and
 maximum) and one representative deck and log per point and resistor corner,
-following the `[SIB]` sg13g2-bandgap convention. Save the seeds and witness
-values for the mismatch and plain runs, and the selected seeds and outputs
-for the fixed-seed replays, so MC.7 can be checked from the record.
+following the `[SIB]` sg13g2-bandgap convention. Identify each witness by
+device family, DUT instance and terminal biases. Save its values by seed
+for the mismatch and plain runs, plus all witness values and measured
+outputs for each selected seed and its replay.
 
 ## 8. Test benches
 
@@ -374,9 +383,9 @@ at each bias for each variant.
 Keep the healthy and faulted runs paired at the same conditions. For NC.1–NC.4,
 accept the healthy run as evidence only if it meets its limits and the seeded
 fault fails the named check. An unrelated error or a fault that escapes
-detection invalidates the evidence. NC.5 applies the MC.7 spread, replay and
-plain-model checks to each statistical run. Record the control outcome
-alongside the healthy result.
+detection invalidates the evidence. NC.5 applies the MC.7 per-family
+spread, replay and plain-model checks to each statistical run. Record
+the control outcome alongside the healthy result.
 
 | id | control | Seeded fault | Bench and what it measures | Result that must fail |
 |---|---|---|---|---|
@@ -384,7 +393,7 @@ alongside the healthy result.
 | NC.2 | Clamp hold-on | The trigger resistor is multiplied by 100, so the clamp gate stays high long after the pulse | TB.3: largest \|supply current\| in 5 µs to 6 µs | the recovery-leakage check: the current stays far above 100 nA, a clamp that has not released |
 | NC.3 | Oxide overvoltage under the pulse | The clamp NMOS width is divided by 10, so the clamped rail rises further and drives the trigger inverter's output and the pad diodes' return above their ceilings | TB.1 (and TB.2): peak rail voltage and gate voltages on the stress window | the voltage check: peak rail voltage above 4.0 V (ESD.5) or a gate above its ceiling |
 | NC.4 | Cold-corner level-shifter contention | The output level shifter's pull-down is weakened (its `sg13_hv_nmos` width divided by 4) at `sf_m40C_hl`: slow NMOS against fast PMOS, `VDDIO` at its high limit against `VDD` at its low limit, cold. The pull-down's gate drive is 1.08 V against a threshold of up to 0.77 V at 27 °C (`[PS]` §2.4), and less margin when cold | TB.5 (GE.9): settled level-shifter outputs in both input states, and the output shifter's `VDDIO` current 1 µs after each transition | GE.9 fails the expected low or high for the applied input, or the shifter draws more than 1 mA in either settled state |
-| NC.5 | Mismatch control | Use matching plain sections for the disabled-mismatch reference | Apply MC.7 at every MC.3 matrix entry and required resistor corner, including ESD.9 standby. Use the same seeds for the plain reference and replay two seeds with mismatch enabled | fails if the enabled witness is constant across different seeds, either fixed-seed replay differs, or any plain-model observable or witness varies across seeds |
+| NC.5 | Mismatch control | Use matching plain sections for the disabled-mismatch reference | Apply MC.7 at every MC.3 matrix entry and required resistor corner. Check each credited family separately, including the MOS and `rppd` witnesses for ESD.9. Replay the seeds selected for each witness and use the full planned seed set for the plain reference | fails if any required witness is missing or constant with mismatch enabled, any fixed-seed replay differs, or any plain-model observable or witness varies across seeds |
 
 `[HARNESS]` `corners.py` already carries its own control, `sabotage()`, which
 forces every corner to typical so a self-test can prove that switching corners

@@ -159,10 +159,15 @@ models nor discloses `Passiv`, seal ring, metal slits, antenna,
    the four MC.3 points. GE.6 uses its nominal and fast-hot-high limits.
    ESD.9 uses the 100 nA nominal limit on the whole clamp, with its MOS
    and resistor mismatch. Diode spread is unmodelled. Every draw must
-   meet its row limits. MC.7 requires a witness that varies across seeds
-   with mismatch enabled, reproduces on fixed-seed replay and shows zero
-   spread in the plain-model control. MC.5 specifies the proposed
-   seed-before-parse procedure and the replay evidence needed for ratification.
+   meet its row limits. A varying MOS current alone could mask a disabled
+   trigger-resistor mismatch model. MC.7 therefore requires a separate
+   fixed-bias witness for each credited device family. At each ESD.9 resistor
+   corner, the MOS drain currents and the trigger `rppd` current must each
+   vary across enabled seeds, reproduce on replay and show zero spread in
+   the matching plain control. MC.5 specifies the proposed seed-before-parse
+   procedure and the replay evidence needed for ratification.
+   [EE review on `e918c6c`](https://github.com/2AMLogic/sg13g2-io-ring/pull/19#issuecomment-7880198475),
+   [pinned `rppd` mismatch model](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/5cccb161f7492697cfa52eb14dc03beb00bdca9e/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod_mismatch.lib#L169-L197).
 5. **Stress waveform:** 1.3 A, 10 ns linear rise, 100 ns linear fall, stress
    window 0 to 110 ns, the waveform `extract_esd.py` already carries.
    TB.1 and TB.2 start discharged with only `VSSIO` grounded. The pad bench
@@ -193,7 +198,8 @@ models nor discloses `Passiv`, seal ring, metal slits, antenna,
    pad in the layout and the SPICE twin, isolating it from the clamp on the
    opposite arc. The layout must detect the split and the twin must lose
    the positive discharge path. NC.2–NC.4 must also fail their designated
-   checks. NC.5 must give zero spread on the matching plain sections.
+   checks. NC.5 applies the MC.7 enabled, replay and plain checks to every
+   credited family's witness.
 10. **Both analog variants include secondary protection.** The series
     `rppd` limits current from `PAD` into the secondary diodes at the
     protected pin `A`, which TB.2 monitors separately. Keep the same
@@ -413,9 +419,10 @@ increment of #17. It stays open through the follow-up ratification.
      standby current. Retain ESD.10 and §6.1 for qualification scope.
    - **Seed replay (EE review on `093d385`, F2–F3).** Commit the deck,
      commands, model and toolchain pins and measurement outputs required
-     by MC.5. Each cell's mismatch records include the MC.7 enabled
-     witness, fixed-seed replay and plain-model control at each point and
-     resistor corner.
+     by MC.5. At each point and resistor corner, record the DUT instance,
+     fixed biases and per-seed values for every MC.7 family witness,
+     including the trigger `rppd` for ESD.9. Include the fixed-seed
+     replays and matching plain-model controls.
 4. Use #17 to track the evidence-backed ratification of the remaining rows.
    Cite the committed evidence in the ratifying PRs. Record revised targets,
    with EE review, market review and operator approval on each status-bearing
