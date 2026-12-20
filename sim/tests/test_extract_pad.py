@@ -4,9 +4,9 @@ Run from the repository root::
 
     python3 -m unittest discover -s sim/tests -p test_extract_pad.py
 
-Every trace is synthetic and every limit is a made-up placeholder: the tests
-need neither a PDK nor ngspice, and no number here is a value from
-``spec/io-ring.md`` (not ratified when this was written).
+Every trace is synthetic and the tests need neither a PDK nor ngspice.
+Most limits are synthetic; boundary regressions also exercise the numerical
+values named in ``spec/io-ring.md``.
 
 Results are compared with an explicit ``delta``: the levels are interpolated
 in floating point, so a volt-scale answer is exact to about 1e-12 and a
@@ -362,6 +362,43 @@ class InputThresholdsTest(unittest.TestCase):
                 self.assertEqual((result.vih_time_s, result.vil_time_s), (3, 8))
                 self.assertTrue(result.passed)
 
+    def test_offset_midpoint_plateau_requires_side_change(self):
+        # The analytical 0.15 V midpoint rounds differently from the
+        # computed midpoint of the offset 0.1..0.2 V swing.
+        pad = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 0]
+        time = list(range(len(pad)))
+        din = [0.2, 0.2, 0.2, 0.15, 0.15, 0.1, 0.1, 0.1, 0.15, 0.15, 0.2]
+        kwargs = {
+            "din_low_v": 0.1,
+            "din_high_v": 0.2,
+            "limits": extract_pad.InputLimits(1, 4, 0.5),
+        }
+        result = thresholds((time, pad, din), **kwargs)
+        self.assertEqual((result.vih_time_s, result.vil_time_s), (3, 8))
+        self.assertTrue(result.passed)
+        touch = [0.2 if value == 0.1 else value for value in din]
+        with self.assertRaises(ValueError):
+            thresholds((time, pad, touch), **kwargs)
+
+    def test_inclusive_threshold_and_hysteresis_limits(self):
+        trace = schmitt_ramp(vil_v=1.5, vih_v=1.7)
+        limits = extract_pad.InputLimits(1.5, 1.7, 0.2)
+        result = thresholds(trace, limits=limits)
+        self.assertTrue(result.passed, result.failures())
+        self.assertEqual(result.limits, limits)
+        self.assertEqual(result.hysteresis.value, result.v_ih_v - result.v_il_v)
+        for bounds, expected in (
+            (extract_pad.InputLimits(1.500001, 1.7, 0.2), (False, True, True)),
+            (extract_pad.InputLimits(1.5, 1.699999, 0.2), (True, False, True)),
+            (extract_pad.InputLimits(1.5, 1.7, 0.200001), (True, True, False)),
+        ):
+            with self.subTest(bounds=bounds):
+                result = thresholds(trace, limits=bounds)
+                self.assertEqual(
+                    (result.vil.passed, result.vih.passed, result.hysteresis.passed),
+                    expected,
+                )
+
     def test_planted_missing_hysteresis_reports_zero(self):
         """Planted fault: coincident thresholds, a plain inverter instead of a Schmitt."""
         for coincident in (1.5, 1.5005):
@@ -571,6 +608,41 @@ class OutputLevelTest(unittest.TestCase):
             output_level(trace, 4e-3, load_tolerance=0.0)
         with self.assertRaises(ValueError):
             output_level(trace, 4e-3, load_tolerance=-0.1)
+
+    def test_load_tolerance_includes_both_boundaries(self):
+        for load in LOADS_A:
+            time, pad, _ = dc_load_trace(load)
+            for factor in (0.99, 1.01):
+                with self.subTest(load=load, factor=factor):
+                    current = [load * factor] * len(time)
+                    result = output_level((time, pad, current), load)
+                    self.assertTrue(result.passed)
+                    self.assertAlmostEqual(result.i_mean_a, current[0], delta=1e-18)
+            for factor in (0.989999, 1.010001):
+                with (
+                    self.subTest(load=load, factor=factor),
+                    self.assertRaises(ValueError),
+                ):
+                    output_level((time, pad, [load * factor] * len(time)), load)
+
+    def test_inclusive_output_voltage_limits(self):
+        limits = extract_pad.OutputLimits(0.036, 3.248)
+        for load, trace in (
+            (4e-3, dc_load_trace(4e-3, r_down=9)),
+            (-4e-3, dc_load_trace(-4e-3, r_up=13)),
+        ):
+            with self.subTest(load=load):
+                result = output_level(trace, limits=limits)
+                self.assertTrue(result.passed, result.failures())
+                self.assertEqual(result.check.value, trace[1][-1])
+                self.assertEqual(result.limits, limits)
+        tighter = extract_pad.OutputLimits(0.035999, 3.248001)
+        self.assertFalse(
+            output_level(dc_load_trace(4e-3, r_down=9), limits=tighter).passed
+        )
+        self.assertFalse(
+            output_level(dc_load_trace(-4e-3, r_up=13), limits=tighter).passed
+        )
 
     def test_current_outside_the_window_is_not_checked(self):
         """The load source switches on at the settling time: only the window counts."""
@@ -885,6 +957,79 @@ class SwitchingTest(unittest.TestCase):
         for edge in result.edges:
             self.assertAlmostEqual(edge.transition_s, 1e-9, delta=T_EPS_S)
 
+    def test_ge5_input_slew_endpoint_uses_first_contact(self):
+        src = [0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0]
+        time = [k * 1e-9 for k in range(len(src))]
+        limits = extract_pad.SwitchingLimits(3e-9, 3e-9, 2e-9, 3e-9)
+        for high_hold in (0.972, 1.08):
+            with self.subTest(high_hold=high_hold):
+                dest = [
+                    0,
+                    0,
+                    0.972,
+                    0.972,
+                    0.972,
+                    0.972,
+                    high_hold,
+                    high_hold,
+                    high_hold,
+                    0,
+                    0,
+                    0,
+                    0,
+                ]
+                result = switching(
+                    (time, src, dest), src_high_v=1, dest_high_v=1.08, limits=limits
+                )
+                self.assertTrue(result.passed, result.failures())
+                self.assertAlmostEqual(result.rise.value, 8e-9 / 9, delta=1e-21)
+
+        undershoot = [0, 0] + [0.971999] * 7 + [0] * 4
+        with self.assertRaisesRegex(ValueError, "never reaches the 90 % level"):
+            switching((time, src, undershoot), src_high_v=1, dest_high_v=1.08)
+
+        too_high = [0, 0] + [1.08] * 7 + [0.108001] * 4
+        with self.assertRaisesRegex(ValueError, "never reaches the 10 % level"):
+            switching((time, src, too_high), src_high_v=1, dest_high_v=1.08)
+
+    def test_ge5_slew_departures_from_endpoint_plateaus(self):
+        src = [0, 1, 1, 1, 0, 0, 0, 1, 1, 1]
+        time = [k * 1e-9 for k in range(len(src))]
+        for high, low_endpoint, high_endpoint in (
+            (1.08, 0.108, 0.972),
+            (2.97, 0.297, 2.673),
+        ):
+            dest = [
+                low_endpoint,
+                low_endpoint,
+                high_endpoint,
+                high_endpoint,
+                high_endpoint,
+                low_endpoint,
+                low_endpoint,
+                low_endpoint,
+                high_endpoint,
+                high_endpoint,
+            ]
+            with self.subTest(high=high):
+                result = switching((time, src, dest), src_high_v=1, dest_high_v=high)
+                self.assertTrue(result.passed)
+                for edge in result.edges:
+                    self.assertAlmostEqual(edge.transition_s, 1e-9, delta=1e-21)
+
+    def test_inclusive_timing_limits(self):
+        trace = switching_trace()
+        limits = extract_pad.SwitchingLimits(2.5e-9, 2.5e-9, 2.4e-9, 2.4e-9)
+        result = switching(trace, limits=limits)
+        self.assertTrue(result.passed, result.failures())
+        self.assertEqual(result.limits, limits)
+        self.assertEqual(result.rise.value, switching(trace).rise.value)
+        tighter = extract_pad.SwitchingLimits(
+            2.499999e-9, 2.499999e-9, 2.399999e-9, 2.399999e-9
+        )
+        result = switching(trace, limits=tighter)
+        self.assertEqual(len(result.failures()), 4)
+
     def test_truncated_trace_is_rejected(self):
         """The trace ends inside an answer: no crossing, or no 90 % level."""
         time, src, dest = switching_trace()
@@ -1060,6 +1205,19 @@ class PadCapacitanceTest(unittest.TestCase):
         self.assertFalse(result.passed)
         self.assertEqual(len(result.failures()), 1)
         self.assertIn("C_pad", result.failures()[0])
+
+    def test_inclusive_capacitance_limit(self):
+        f_hz = 13.56e6
+        i_ac = parallel_rc_i(f_hz, V_AC_V, 10e3, C_PAD_F)
+        limits = extract_pad.CapacitanceLimits(c_max_f=C_PAD_F)
+        result = self.extract(f_hz, V_AC_V, i_ac, limits=limits)
+        self.assertTrue(result.passed, result.failures())
+        self.assertEqual(result.limits, limits)
+        self.assertEqual(result.c_pad_f, self.extract(f_hz, V_AC_V, i_ac).c_pad_f)
+        excessive_i_ac = parallel_rc_i(f_hz, V_AC_V, 10e3, 150.0001e-15)
+        self.assertFalse(
+            self.extract(f_hz, V_AC_V, excessive_i_ac, limits=limits).passed
+        )
 
     def test_bad_frequency_and_phasors_are_rejected(self):
         i_ac = parallel_rc_i(F_HZ, V_AC_V, 10e3, C_PAD_F)

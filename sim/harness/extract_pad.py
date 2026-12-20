@@ -18,6 +18,8 @@ Waveform conventions
   the sampling step; sample finer than the feature being timed. Midpoint
   crossings require a change of side, with a plateau timed at first contact
   if it continues to the opposite side. Slew endpoints include equality.
+  Samples within 1e-12 times the declared swing of a crossing level count
+  as contact with that level, allowing for floating-point roundoff.
 * Current into the pad is positive. ``I_OL`` (the output sinking current) is
   positive and ``I_OH`` (the output sourcing current) negative.
 
@@ -50,6 +52,9 @@ Limits
 Each ``*Limits`` class carries the caller's pass/fail bounds. Every field is
 required and none has a default: this module holds no limit of its own, so a
 test can supply synthetic numbers before ``spec/io-ring.md`` is ratified.
+Inclusive numerical limit comparisons allow a relative roundoff tolerance
+of 1e-12 (including cancellation when subtracting interpolated times).
+Measured values and caller-supplied limits are reported without rounding.
 """
 
 from __future__ import annotations
@@ -60,6 +65,8 @@ from dataclasses import asdict, dataclass
 from numbers import Complex, Real
 
 Window = tuple[float, float]
+
+_ROUNDOFF_REL_TOL = 1e-12
 
 __all__ = [
     "CapacitanceLimits",
@@ -162,29 +169,43 @@ def _swing(low: object, high: object, name: str) -> tuple[float, float]:
     return lo, hi
 
 
-def _midpoint_crossings(values: tuple, level: float) -> list[tuple[int, float, bool]]:
+def _at_most(value: float, limit: float, *, abs_tol: float = 0.0) -> bool:
+    """Inclusive bound allowing only floating-point roundoff at the boundary."""
+    return value <= limit or math.isclose(
+        value, limit, rel_tol=_ROUNDOFF_REL_TOL, abs_tol=abs_tol
+    )
+
+
+def _at_least(value: float, limit: float) -> bool:
+    return _at_most(limit, value)
+
+
+def _midpoint_crossings(
+    values: tuple, level: float, level_tol: float
+) -> list[tuple[int, float, bool]]:
     """Chronological ``(k, f, rising)`` crossings, requiring a strict side change.
 
-    Samples exactly at the midpoint form a plateau. Count it once, at first
-    contact with the level, only if the signal leaves it on the opposite side.
+    Samples within level_tol of the midpoint form a plateau. Count it once,
+    at first contact with the level, if the signal leaves on the opposite side.
     ``k`` and ``f`` identify the bracketing samples and interpolation fraction.
     """
     out = []
     previous = None
     for k, value in enumerate(values):
-        if value == level:
+        if abs(value - level) <= level_tol:
             continue
         if previous is not None:
             a = values[previous]
             if (a < level) != (value < level):
-                f = (level - a) / (values[previous + 1] - a)
+                b = values[previous + 1]
+                f = 1.0 if abs(b - level) <= level_tol else (level - a) / (b - a)
                 out.append((previous, f, value > level))
         previous = k
     return out
 
 
 def _slew_crossings(
-    values: tuple, level: float, rising: bool, *, arriving: bool
+    values: tuple, level: float, level_tol: float, rising: bool, *, arriving: bool
 ) -> list[tuple[int, float]]:
     """Crossings of a slew boundary, including equality at the sample.
 
@@ -194,6 +215,12 @@ def _slew_crossings(
     out = []
     for k in range(len(values) - 1):
         a, b = values[k], values[k + 1]
+        # Snap numerical equality to the crossing level for both the
+        # crossing predicate and interpolation, preserving contact time.
+        if abs(a - level) <= level_tol:
+            a = level
+        if abs(b - level) <= level_tol:
+            b = level
         if arriving:
             crossed = a < level <= b if rising else a > level >= b
         else:
@@ -205,6 +232,8 @@ def _slew_crossings(
 
 def _at(time: tuple, k: int, f: float) -> float:
     """The interpolated time of a crossing ``(k, f)``."""
+    if f == 1.0:
+        return time[k + 1]
     return time[k] + f * (time[k + 1] - time[k])
 
 
@@ -317,7 +346,8 @@ def extract_input_thresholds(
     low, high = _swing(din_low_v, din_high_v, "din")
     mid = low + (high - low) / 2
     on_rising_leg, on_falling_leg = [], []
-    for k, f, _ in _midpoint_crossings(din, mid):
+    level_tol = _ROUNDOFF_REL_TOL * (high - low)
+    for k, f, _ in _midpoint_crossings(din, mid, level_tol):
         step = pad[k + 1] - pad[k]
         if step == 0:
             raise ValueError(
@@ -351,10 +381,12 @@ def extract_input_thresholds(
         din_low_v=low,
         din_high_v=high,
         limits=limits,
-        vil=Check(v_il, limits.vil_min_v, v_il >= limits.vil_min_v),
-        vih=Check(v_ih, limits.vih_max_v, v_ih <= limits.vih_max_v),
+        vil=Check(v_il, limits.vil_min_v, _at_least(v_il, limits.vil_min_v)),
+        vih=Check(v_ih, limits.vih_max_v, _at_most(v_ih, limits.vih_max_v)),
         hysteresis=Check(
-            hysteresis, limits.hysteresis_min_v, hysteresis >= limits.hysteresis_min_v
+            hysteresis,
+            limits.hysteresis_min_v,
+            _at_least(hysteresis, limits.hysteresis_min_v),
         ),
     )
 
@@ -465,8 +497,12 @@ def extract_output_level(
         raise ValueError(f"load_tolerance must be >= 0, got {tolerance!r}")
     bounds = _window(window, "window")
     indices = _in_window(time, bounds, "window")
+    max_deviation = tolerance * abs(load)
+    # Subtracting nearly equal currents can lose precision relative to the
+    # deviation. Allow one ULP of the declared load for a nonzero tolerance.
+    load_roundoff = math.ulp(load) if tolerance else 0.0
     for i in indices:
-        if abs(current[i] - load) > tolerance * abs(load):
+        if not _at_most(abs(current[i] - load), max_deviation, abs_tol=load_roundoff):
             raise ValueError(
                 f"the pad current is {current[i]:.6g} A at {time[i]:.6g} s but the "
                 f"declared load is {load:.6g} A (tolerance {tolerance:.6g}): check "
@@ -477,10 +513,10 @@ def extract_output_level(
     worst = max(samples) if sinking else min(samples)
     if sinking:
         level = "low"
-        check = Check(worst, limits.vol_max_v, worst <= limits.vol_max_v)
+        check = Check(worst, limits.vol_max_v, _at_most(worst, limits.vol_max_v))
     else:
         level = "high"
-        check = Check(worst, limits.voh_min_v, worst >= limits.voh_min_v)
+        check = Check(worst, limits.voh_min_v, _at_least(worst, limits.voh_min_v))
     return OutputLevel(
         level=level,
         i_load_a=load,
@@ -629,8 +665,9 @@ def extract_switching(
     must belong to the same destination transition. The endpoint must be
     reached before the next source edge, or by the end of the trace for
     the last edge. ``c_load_f`` is the load capacitance the bench attached
-    to the destination; it is recorded with the result and takes no part
-    in the arithmetic.
+    from ``PAD`` to ``VSSIO`` in GE.5, on the destination for the output path
+    and on the source for the input path (no external load on ``DIN``).
+    It is recorded with the result and takes no part in the arithmetic.
 
     An unanswered or ambiguous stimulus edge, or a transition missing
     either slew boundary, raises ``ValueError`` naming the edge. At least
@@ -653,18 +690,28 @@ def extract_switching(
     def times(crossings: list[tuple[int, float]]) -> list[float]:
         return [_at(time, k, f) for k, f in crossings]
 
+    src_level_tol = _ROUNDOFF_REL_TOL * (s_high - s_low)
+    dest_level_tol = _ROUNDOFF_REL_TOL * (d_high - d_low)
     source = [
         (_at(time, k, f), r)
-        for k, f, r in _midpoint_crossings(src, level(s_low, s_high, 0.5))
+        for k, f, r in _midpoint_crossings(
+            src, level(s_low, s_high, 0.5), src_level_tol
+        )
     ]
     destination = [
         (_at(time, k, f), r)
-        for k, f, r in _midpoint_crossings(dest, level(d_low, d_high, 0.5))
+        for k, f, r in _midpoint_crossings(
+            dest, level(d_low, d_high, 0.5), dest_level_tol
+        )
     ]
     start_at = {
         r: times(
             _slew_crossings(
-                dest, level(d_low, d_high, 0.1 if r else 0.9), r, arriving=False
+                dest,
+                level(d_low, d_high, 0.1 if r else 0.9),
+                dest_level_tol,
+                r,
+                arriving=False,
             )
         )
         for r in (True, False)
@@ -672,7 +719,11 @@ def extract_switching(
     end_at = {
         r: times(
             _slew_crossings(
-                dest, level(d_low, d_high, 0.9 if r else 0.1), r, arriving=True
+                dest,
+                level(d_low, d_high, 0.9 if r else 0.1),
+                dest_level_tol,
+                r,
+                arriving=True,
             )
         )
         for r in (True, False)
@@ -747,10 +798,10 @@ def extract_switching(
         inverting=inverting,
         edges=tuple(edges),
         limits=limits,
-        tp_lh=Check(tp_lh, limits.tp_lh_max_s, tp_lh <= limits.tp_lh_max_s),
-        tp_hl=Check(tp_hl, limits.tp_hl_max_s, tp_hl <= limits.tp_hl_max_s),
-        rise=Check(rise, limits.rise_max_s, rise <= limits.rise_max_s),
-        fall=Check(fall, limits.fall_max_s, fall <= limits.fall_max_s),
+        tp_lh=Check(tp_lh, limits.tp_lh_max_s, _at_most(tp_lh, limits.tp_lh_max_s)),
+        tp_hl=Check(tp_hl, limits.tp_hl_max_s, _at_most(tp_hl, limits.tp_hl_max_s)),
+        rise=Check(rise, limits.rise_max_s, _at_most(rise, limits.rise_max_s)),
+        fall=Check(fall, limits.fall_max_s, _at_most(fall, limits.fall_max_s)),
     )
 
 
@@ -869,5 +920,5 @@ def extract_pad_capacitance(
         y_imag_s=y.imag,
         c_pad_f=c_pad,
         limits=limits,
-        check=Check(c_pad, limits.c_max_f, c_pad <= limits.c_max_f),
+        check=Check(c_pad, limits.c_max_f, _at_most(c_pad, limits.c_max_f)),
     )
