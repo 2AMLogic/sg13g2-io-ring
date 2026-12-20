@@ -130,7 +130,10 @@ models nor discloses `Passiv`, seal ring, metal slits, antenna,
    GE.9 adds `hl` and `lh` for 75 points. Both input states are judged
    against the destination rail, `VDDIO` for the up-shifter and `VDD` for
    the down-shifter. The 1 mA settled supply-current budget applies to the
-   healthy shifters and to the cold up-shifter fault in NC.4.
+   healthy shifters and to the cold up-shifter fault in NC.4. The receiver
+   thresholds and hysteresis use all 45 corners. GE.5 runs in both directions
+   at `ss_125C_ll` and requires the destination to reach the expected level
+   in the half-cycle following each input edge.
 3. **Nominal temperature 25 °C**, the point the README draft and `[IO]` use.
 4. **Mismatch Monte Carlo.** Use 1200 draws per applicable PVT point and
    resistor corner, seeded by base + draw index. GE.3, GE.4 and GE.7 use
@@ -156,7 +159,11 @@ models nor discloses `Passiv`, seal ring, metal slits, antenna,
    (TB.4). During the ramp the proposed 100 µA maximum on discharge NMOS
    channel current excludes normal charging of the timer and parasitics.
    It detects a brief turn-on even if the clamp subsequently meets the
-   separate 100 nA whole-cell leakage limit at 120–130 µs.
+   separate 100 nA whole-cell leakage limit at 120–130 µs. PVT.4 requires
+   `res_typ`, `res_bcs` and `res_wcs` at every required point in both
+   benches. Recovery has three required runs at `tt_25C_nn` and any
+   additional points are informational. The 100 µs ramp has nine required
+   runs across the three specified process and temperature pairs.
 8. **Ring structure:** four rail nets on `TopMetal1` in fixed bands, no
    trigger bus, the rail clamp as its own pad-less cell, the four rails as the
    only nets that cross a seam.
@@ -166,6 +173,15 @@ models nor discloses `Passiv`, seal ring, metal slits, antenna,
    opposite arc. The layout must detect the split and the twin must lose
    the positive discharge path. NC.2–NC.4 must also fail their designated
    checks. NC.5 must give zero spread on the matching plain sections.
+10. **Both analog variants include secondary protection.** The series
+    `rppd` limits current from `PAD` into the secondary diodes at the
+    protected pin `A`, which TB.2 monitors separately. Keep the same
+    topology in `io_ana_lc` and size its devices for the tighter GE.8
+    limit. Issue #1 budgets the bond pad and both ESD stages together. TB.7
+    measures the complete extracted cell at `PAD` with the integrator's
+    load disconnected from `A`. It records the series resistance with
+    the input capacitance because the resistance also affects signal
+    bandwidth into the integrator's load.
 
 ## Departures from the README draft
 
@@ -182,7 +198,7 @@ specification says more, or says something else, it is listed here.
 | 6 | Rails "`VDD`, `VSS`, `VDDIO`, `VSSIO` continuous" | The same four, as four distinct nets; no trigger bus | Kept as written. Whether `VSS` and `VSSIO` should be one net is an open question below, not a change made here. |
 | 7 | No cell for the clamp | `io_clamp_vddio` is a pad-less cell; the fallback puts it inside `io_pad_vddio` | The clamp's number follows the rail budget (`RAIL.1`), which does not follow the number of supply pads. |
 | 8 | "Programmable slew & pull-up/pull-down" as stretch | One pull-down pin `PD` in the target; selectable pull and slew as stretch | The issue names a single "pull-control" pin for the target. |
-| 9 | "low-cap RF/high-speed variant ≤ 150 fF documented" | `io_ana_lc` is a cell of the family with its own capacitance row value | "Documented" needs a defined cell and a measurement to be more than a number. |
+| 9 | "low-cap RF/high-speed variant ≤ 150 fF documented" | `io_ana` and `io_ana_lc` have 350 fF and 150 fF budgets respectively, measured on the complete extracted cells with both protection stages | The measurement includes the secondary devices' load through the series resistor, as required by issue #1. |
 | 10 | Input receiver "`V_IH <= 2.0 V`, `V_IL >= 0.8 V`" | Unchanged | Not a departure. Noted because it is stricter than `[SIB]` sky130-io-ring's 0.3 / 0.7 · `VDDIO` (0.99 V and 2.31 V at 3.3 V), and no PDK or library source was found for 0.8 V / 2.0 V. It stays a design target. |
 | 11 | No geometry numbers | Pitch 80 µm, height ≤ 250 µm, opening 60 × 60 µm, rail bands | The issue asks for abutment coordinates and area and pitch targets. The values are targets or `[IO]` comparisons; the PDK limits they sit inside are cited per row. |
 | 12 | No tri-state leakage, pull resistance, level-shifter level, rail drop, tap distance or signoff rows | Added (`GE.6`, `GE.7`, `GE.9`, `RAIL.1`, `LU`, `SIGN`) | The issue names tri-state leakage, and its review checklist asks that each limit carry its measurement conditions. Each added row names its basis; where a sibling has the same number, it is a published comparison. |
