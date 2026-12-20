@@ -65,6 +65,7 @@ from dataclasses import asdict, dataclass
 from numbers import Complex, Real
 
 Window = tuple[float, float]
+_Crossing = tuple[int, float]  # Left sample index and fraction of its interval.
 
 _ROUNDOFF_REL_TOL = 1e-12
 
@@ -636,6 +637,12 @@ def _edge_name(rising: bool) -> str:
     return "rising" if rising else "falling"
 
 
+def _crosses_before(a: _Crossing, b: _Crossing) -> bool:
+    """Strict ordering across signals, with roundoff local to the sample interval."""
+    intervals = b[0] - a[0]
+    return intervals + (b[1] - a[1]) > _ROUNDOFF_REL_TOL
+
+
 def extract_switching(
     time_s: Iterable[float],
     src_v: Iterable[float],
@@ -659,9 +666,10 @@ def extract_switching(
     across the midpoint. It pairs with exactly one destination midpoint
     crossing of the same direction (opposite direction when ``inverting``
     is true) at or after the source edge and before the next source edge.
-    The delay is between the two interpolated times. The destination's
-    edge is timed from departure at its 10 % level to arrival at its 90 %
-    level (a rise), or from 90 % to 10 % (a fall). Both slew boundaries
+    Crossing positions within 1e-12 of one sample interval are treated as
+    simultaneous when comparing signals. Coincident midpoints give zero delay.
+    The destination edge is timed from departure at its 10 % level to arrival
+    at its 90 % level (a rise), or from 90 % to 10 % (a fall). Both slew boundaries
     must belong to the same destination transition. The endpoint must be
     reached before the next source edge, or by the end of the trace for
     the last edge. ``c_load_f`` is the load capacitance the bench attached
@@ -687,79 +695,93 @@ def extract_switching(
     def level(low: float, high: float, fraction: float) -> float:
         return low + (high - low) * fraction
 
-    def times(crossings: list[tuple[int, float]]) -> list[float]:
-        return [_at(time, k, f) for k, f in crossings]
+    def elapsed(start: _Crossing, end: _Crossing) -> float:
+        # Measure from the bracketing samples so a large time origin cannot
+        # round two distinct crossings to the same timestamp before subtraction.
+        i, f = start
+        j, g = end
+        if i == j:
+            return (g - f) * (time[i + 1] - time[i])
+        return (
+            (1 - f) * (time[i + 1] - time[i])
+            + (time[j] - time[i + 1])
+            + g * (time[j + 1] - time[j])
+        )
 
     src_level_tol = _ROUNDOFF_REL_TOL * (s_high - s_low)
     dest_level_tol = _ROUNDOFF_REL_TOL * (d_high - d_low)
     source = [
-        (_at(time, k, f), r)
+        ((k, f), r)
         for k, f, r in _midpoint_crossings(
             src, level(s_low, s_high, 0.5), src_level_tol
         )
     ]
     destination = [
-        (_at(time, k, f), r)
+        ((k, f), r)
         for k, f, r in _midpoint_crossings(
             dest, level(d_low, d_high, 0.5), dest_level_tol
         )
     ]
     start_at = {
-        r: times(
-            _slew_crossings(
-                dest,
-                level(d_low, d_high, 0.1 if r else 0.9),
-                dest_level_tol,
-                r,
-                arriving=False,
-            )
+        r: _slew_crossings(
+            dest,
+            level(d_low, d_high, 0.1 if r else 0.9),
+            dest_level_tol,
+            r,
+            arriving=False,
         )
         for r in (True, False)
     }
     end_at = {
-        r: times(
-            _slew_crossings(
-                dest,
-                level(d_low, d_high, 0.9 if r else 0.1),
-                dest_level_tol,
-                r,
-                arriving=True,
-            )
+        r: _slew_crossings(
+            dest,
+            level(d_low, d_high, 0.9 if r else 0.1),
+            dest_level_tol,
+            r,
+            arriving=True,
         )
         for r in (True, False)
     }
 
-    def transition(j: int, next_src: float) -> float:
-        t50, rising = destination[j]
-        previous_mid = destination[j - 1][0] if j else -math.inf
-        next_mid = destination[j + 1][0] if j + 1 < len(destination) else math.inf
+    past_trace = (len(time), 0.0)
+
+    def transition(j: int, next_src: _Crossing) -> float:
+        mid, rising = destination[j]
+        previous_mid = destination[j - 1][0] if j else (-1, 0.0)
+        next_mid = destination[j + 1][0] if j + 1 < len(destination) else past_trace
         # Neighboring midpoints bound this destination transition. A start
         # may precede the source midpoint, but the end must meet its deadline.
-        starts = [t for t in start_at[rising] if previous_mid < t < t50]
-        deadline = min(next_mid, next_src)
-        ends = [t for t in end_at[rising] if t50 < t < deadline]
+        starts = [p for p in start_at[rising] if previous_mid < p < mid]
+        ends = [
+            p
+            for p in end_at[rising]
+            if mid < p < next_mid and _crosses_before(p, next_src)
+        ]
         if not starts:
             raise ValueError(
-                f"the destination {_edge_name(rising)} edge at {t50:.6g} s has no "
+                f"the destination {_edge_name(rising)} edge at {_at(time, *mid):.6g} s has no "
                 f"{'10' if rising else '90'} % crossing in the same transition "
                 "before its midpoint"
             )
         if not ends:
             raise ValueError(
-                f"the destination {_edge_name(rising)} edge at {t50:.6g} s never "
+                f"the destination {_edge_name(rising)} edge at {_at(time, *mid):.6g} s never "
                 f"reaches the {'90' if rising else '10'} % level in the same "
                 "transition before the next stimulus edge or the end of the trace"
             )
-        return ends[0] - starts[-1]
+        return elapsed(starts[-1], ends[0])
 
     edges = []
-    for i, (t_src, src_rising) in enumerate(source):
-        next_src = source[i + 1][0] if i + 1 < len(source) else math.inf
+    for i, (src_mid, src_rising) in enumerate(source):
+        t_src = _at(time, *src_mid)
+        next_src = source[i + 1][0] if i + 1 < len(source) else past_trace
         dest_rising = src_rising != inverting
         candidates = [
             j
-            for j, (t, r) in enumerate(destination)
-            if t_src <= t < next_src and r == dest_rising
+            for j, (mid, r) in enumerate(destination)
+            if r == dest_rising
+            and not _crosses_before(mid, src_mid)
+            and _crosses_before(mid, next_src)
         ]
         if len(candidates) != 1:
             raise ValueError(
@@ -768,14 +790,16 @@ def extract_switching(
                 f"edge at {t_src:.6g} s, found {len(candidates)}"
             )
         j = candidates[0]
-        t_dest, _ = destination[j]
+        dest_mid, _ = destination[j]
+        if not _crosses_before(src_mid, dest_mid):
+            dest_mid = src_mid
         edges.append(
             Edge(
                 src_edge=_edge_name(src_rising),
                 dest_edge=_edge_name(dest_rising),
                 src_time_s=t_src,
-                dest_time_s=t_dest,
-                delay_s=t_dest - t_src,
+                dest_time_s=_at(time, *dest_mid),
+                delay_s=elapsed(src_mid, dest_mid),
                 transition_s=transition(j, next_src),
             )
         )

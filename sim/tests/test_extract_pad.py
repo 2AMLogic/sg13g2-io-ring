@@ -927,6 +927,57 @@ class SwitchingTest(unittest.TestCase):
             with self.subTest(case=case), self.assertRaises(ValueError):
                 switching((time, src, dest), src_high_v=1, dest_high_v=1, limits=limits)
 
+    def test_ge5_slew_endpoint_must_precede_next_stimulus_midpoint(self):
+        pad = [2.97] + [0] * 10 + [2.97] * 4
+        time = [k * 1e-9 for k in range(len(pad))]
+        limits = extract_pad.SwitchingLimits(10e-9, 10e-9, 10e-9, 10e-9)
+
+        def measure(scale):
+            # At scale 1, DIN reaches 0.108 V as PAD reaches 1.485 V at 10.5 ns.
+            din = [1.08] * 10 + [0.1188 * scale, 0.0972 * scale, 0, 1.08, 1.08]
+            return switching(
+                (time, pad, din), src_high_v=2.97, dest_high_v=1.08, limits=limits
+            )
+
+        self.assertTrue(measure(0.999).passed)
+        for scale in (1.0, 1.001):
+            with (
+                self.subTest(scale=scale),
+                self.assertRaisesRegex(ValueError, "never reaches the 10 % level"),
+            ):
+                measure(scale)
+
+    def test_ge5_coincident_midpoints_have_zero_delay(self):
+        pad = [0, 2.376, 2.97, 2.97, 0, 0]
+        din = [0, 0.864, 1.08, 1.08, 0, 0]
+
+        def measure(time, src, dest, scale):
+            response = dest.copy()
+            response[1] *= scale
+            return switching(
+                (time, src, response), src_high_v=max(src), dest_high_v=max(dest)
+            )
+
+        # Check both signs of interpolation roundoff by exchanging the rails.
+        for src, dest in ((pad, din), (din, pad)):
+            # At the later origin the distinct control delay is below one time ULP.
+            for origin in (0.0, 1e4):
+                time = [origin + k * 1e-9 for k in range(len(pad))]
+                with self.subTest(src_high=max(src), origin=origin):
+                    result = measure(time, src, dest, 1.0)
+                    self.assertTrue(result.passed)
+                    self.assertEqual(
+                        result.edges[0].src_time_s, result.edges[0].dest_time_s
+                    )
+                    self.assertEqual(result.edges[0].delay_s, 0.0)
+                    self.assertEqual(result.tp_lh.value, 0.0)
+                    # Lowering the first response sample postpones the midpoint.
+                    late = measure(time, src, dest, 0.999).edges[0]
+                    expected_delay = 0.625 * (1 / 0.999 - 1) * (time[1] - time[0])
+                    self.assertAlmostEqual(late.delay_s, expected_delay, delta=1e-21)
+                    with self.assertRaisesRegex(ValueError, "found 0"):
+                        measure(time, src, dest, 1.001)
+
     def test_slew_endpoint_is_inclusive_in_both_directions(self):
         src = [0, 1, 1, 1, 0, 0, 0]
         for inverting, dest in (
