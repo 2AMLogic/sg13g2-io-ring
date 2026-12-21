@@ -1,0 +1,22 @@
+{
+  "_comment": [
+    "Simulation toolchain pin, checked by harness/toolchain.py before any",
+    "run or selftest simulates. A drift refuses the run (exit 3) unless",
+    "--allow-toolchain-drift is given, which records the drift in the",
+    "record's Environment so a drifted record is never mistaken for a pinned",
+    "one. This history is append-only: record each later bump as a new",
+    "paragraph naming the issue, what changed and why; a correction to an",
+    "earlier paragraph gets its own paragraph.",
+    "",
+    "PIN (issue #26, 2026-12-21). pdk_version is the release the install",
+    "writes to .fetched-version (see pdk.json for the release and its",
+    "commit). ngspice_min_major 47 is the engine the first pdk-smoke record",
+    "was taken on (ngspice-47); an older engine is unvalidated and refused, a",
+    "newer one is allowed and recorded. python_min is the oldest interpreter",
+    "the hermetic suite under sim/tests was run on (3.10 to 3.13); Python does",
+    "not touch the simulated numbers, only whether the harness itself runs."
+  ],
+  "pdk_version": "0.3.0",
+  "ngspice_min_major": 47,
+  "python_min": "3.10"
+}

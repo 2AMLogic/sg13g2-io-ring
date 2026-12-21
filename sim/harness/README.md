@@ -18,11 +18,11 @@ re-derive it.
 
 | Module | Generic core covers |
 |---|---|
-| `pdk.py` | PDK discovery: env var / `PDK_ROOT` / `sim/pdk.local.json` / `sim/pdk.json` / built-in search-root resolution order. PDK name, variant scheme, and model-file paths come from `sim/pdk.json` (block-authored config, not part of this package) rather than being hardcoded. |
-| `corners.py` | The classic five MOS process corners (`tt`/`ff`/`ss`/`fs`/`sf`) as the default corner set, plus the PVT-grid arithmetic (`Corner`, `PvtPoint`, `build_grid`, `supply_points`, `resolve_corners`) and the `sabotage()` negative control. |
+| `pdk.py` | PDK discovery: env var / `PDK_ROOT` / `sim/pdk.local.json` / `sim/pdk.json` / built-in search-root resolution order. PDK name, variant scheme, and model-file paths come from `sim/pdk.json` (block-authored config, not part of this package) rather than being hardcoded: one model file per device family (`model_libs`) and the OSDI files every deck loads (`osdi`). Also reads the release marker for the toolchain pin. |
+| `corners.py` | The classic five MOS process corners (`tt`/`ff`/`ss`/`fs`/`sf`) as the default corner set, plus the PVT-grid arithmetic (`Corner`, `PvtPoint`, `build_grid`, `supply_points`, `resolve_corners`) and the `sabotage()` negative control. For SG13G2 each corner carries one section per device family in `FAMILIES` (`mos_lv`, `mos_hv`, `res`, `cap`). |
 | `toolchain.py` | Toolchain pin/drift checking against `sim/toolchain.json` (PDK version, ngspice floor, Python floor). Fully generic already — no block-specific content. |
 | `testbench.py` | The `tb.json` manifest schema: netlist-fragment discipline (forbidden directives and reserved PVT parameter names the harness owns), `checks` validation, `netlist_provenance` semantics. Fully generic already. |
-| `runner.py` | `compose_deck()` — assembles one complete ngspice deck from a testbench fragment, the resolved PDK's models, and one PVT point's corner sections. `run_point()` / `run_grid()` execute it and parse measurements. |
+| `runner.py` | `compose_deck()` — assembles one complete ngspice deck from a testbench fragment, the resolved PDK's models (its OSDI files first, then each family's corner section from that family's own file) and one PVT point. `run_point()` / `run_grid()` execute it and parse measurements. |
 | `evidence.py` | `BaseExtensions` — an open, unstructured evidence-record extension slot (`extra` dict + `notes`), so a fresh block has a working evidence path before it has ratified its own schema. |
 | `report.py` | Record-id minting (`<YYYYMMDD>-<HHMMSS>-<short-sha>`) and exclusive reservation of the record's `corners/<record-id>/` evidence bundle (raw per-point logs and composed decks, `INCOMPLETE` until the record is written), grid summaries, per-axis sensitivity, spec-check evaluation, and an append-only Markdown writer. |
 | `strict_json.py` | The `object_pairs_hook` both file loaders (`tb.json`, `toolchain.json`) decode through, refusing an object that declares the same key twice — the stdlib decoder would otherwise silently keep only the last value. Fully generic already — no block-specific content. |
@@ -40,10 +40,15 @@ This core deliberately does not know:
 
 - **This PDK's device model section names**, beyond the assumption that a
   `tt`/`ff`/`ss`/`fs`/`sf` sweep is the useful default (`corners.py`). Most
-  open PDKs' ngspice model libraries use exactly these section names for the
-  MOS family; if this PDK's do not, edit the `sections` tuples on
-  `corners.CORNERS`' built-in entries — that is the one PDK-specific edit
-  most blocks need before their first run.
+  open PDKs' ngspice model libraries use exactly these section names; if
+  this PDK's do not, edit the `sections` tuples on `corners.CORNERS`' built-in
+  entries — that is the one PDK-specific edit most blocks need before their
+  first run. **For SG13G2 that edit is made**: each corner carries
+  `mos_<p>` twice (the same-named section of `cornerMOSlv.lib` and of
+  `cornerMOShv.lib`, one family each) and then `res_typ` and `cap_typ`; the
+  file each family reads is `model_libs` in `sim/pdk.json`, so adding a
+  device family is a `FAMILIES` entry, a section per corner and one
+  `model_libs` line.
 - **Block-specific corners.** A capacitor-dominated block (e.g. a SAR ADC's
   CDAC) or a resistor/BJT-dominated one (e.g. a bandgap) needs corners this
   core does not define. Call `corners.register_corner()` /
@@ -90,15 +95,33 @@ stderr and exits 1. A recorded run still writes its error record first.
 ## Configuration this core reads (block-authored, not shipped here)
 
 - `sim/pdk.json` — required. `{"name": ..., "default_variant": ...,
-  "model_lib": "path/relative/to/variant/dir", "design_include": "...",
-  "search_roots": [...]}`. See `pdk.py`'s module docstring for the full
-  shape. Discovered install dirs (env var, `PDK_ROOT`, `search_roots`) are
-  anchored to an absolute, lexically normalized path (`os.path.abspath`; no
-  symlink resolution) against the cwd at discovery time, so a relative root
-  such as `PDK_ROOT=../pdks` keeps working when ngspice runs in its own
-  workdir. The `.include`/`.lib` lines in the deck are always absolute.
-- `sim/pdk.local.json` — optional, git-ignored, same shape, overrides
-  `pdk.json` per-machine.
+  "model_lib": "path/relative/to/variant/dir", "model_libs": {...},
+  "osdi": [...], "design_include": "...", "search_roots": [...]}`. See
+  `pdk.py`'s module docstring for the full shape. Discovered install dirs
+  (env var, `PDK_ROOT`, `search_roots`) are anchored to an absolute,
+  lexically normalized path (`os.path.abspath`; no symlink resolution)
+  against the cwd at discovery time, so a relative root such as
+  `PDK_ROOT=../pdks` keeps working when ngspice runs in its own workdir.
+  The `.include`/`.lib`/`pre_osdi` lines in the deck are always absolute.
+  - `model_libs` — optional. Device family (an entry in `corners.FAMILIES`)
+    → the model file its `.lib` corner sections are read from, relative to
+    the variant dir. A family not listed reads from `model_lib`. Present, it
+    must be a JSON object of nonblank family names to nonblank paths.
+  - `osdi` — optional. OSDI model files, relative to the variant dir, that
+    every composed deck loads ahead of the models. Present, it must be a
+    JSON array of nonblank paths; duplicates load once.
+  - Every file the config names must exist in the located install. A variant
+    directory that lacks one is refused with `PdkNotFound`, naming each
+    missing file, before anything is simulated.
+  - **The release an install records** (`Pdk.version`, what `pdk_version` is
+    checked against) is the first nonblank line in the first usable marker.
+    In order, these are `SOURCES`, `.fetched-version`, and
+    `../.fetched-version`, relative to the variant directory. An install
+    without a usable marker reports `"unknown"`, which a `pdk_version` pin
+    reports as drift. The record's Environment names the release and the
+    marker it was read from.
+- `sim/pdk.local.json` — optional, machine-local, same shape, overrides
+  `pdk.json` per key.
 - `sim/toolchain.json` — optional. `{"pdk_version": "...",
   "ngspice_min_major": N, "python_min": "3.11"}`. Absent means "nothing
   pinned" (reported, not a failure), as does a file holding only
@@ -166,6 +189,12 @@ stderr and exits 1. A recorded run still writes its error record first.
   "characterization", "data_provenance": "..."}`; its successful report reads
   `CHARACTERIZED` (status `characterized`), never "all spec checks satisfied".
 
+  A measurement can require a minimum spread between two named process
+  corners with `"corner_pair_spread": {"corners": ["tt", "ff"], "min_pct": 0.001}`.
+  At each temperature and supply, the check takes the absolute difference
+  of the two measurements as a percentage of their absolute mean. A missing
+  member of the pair or an undefined spread fails the check.
+
 ## Running it
 
 From `sim/`:
@@ -175,6 +204,26 @@ python3 -m harness.cli list
 python3 -m harness.cli run <experiment-slug> --corners mos
 python3 -m harness.cli selftest <experiment-slug>
 ```
+
+### Models in a composed deck
+
+For one PVT point, `compose_deck()` emits the models in this order:
+
+1. `design_include`, when the PDK config names one (`.include`).
+2. One `.lib "<file>" <section>` per device family, in `corners.FAMILIES`
+   order, each section read from that family's own file (`model_libs` in
+   `sim/pdk.json`; `model_lib` for a family the config does not list).
+3. At the top of the control block, before anything else, one
+   `pre_osdi '<file>'` per entry of `osdi`.
+
+`pre_osdi` is a pre-command. ngspice honours it only inside the control
+block — as a netlist card it fails with `model name is not found` — and it
+takes its path verbatim: single quotes are stripped and nothing else is, so
+the harness writes single-quoted absolute paths (a double-quoted path is
+looked up with its quotes, and an unquoted path is split on whitespace). A
+file missing there prints an `Error:` line and ngspice continues, which is
+why every file the config names is checked at PDK resolution rather than
+left to the deck.
 
 ### Which corners a run uses
 

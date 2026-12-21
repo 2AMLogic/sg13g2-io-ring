@@ -199,6 +199,7 @@ CHECK_KEYS = (
     "min_spread_pct",
     "min_spread_pct_by_axis",
     "max_spread_pct_by_axis",
+    "corner_pair_spread",
     "description",
 )
 
@@ -592,6 +593,19 @@ def _pvt_axes(manifest: dict, path: Path) -> tuple[float, float, tuple[float, ..
     )
 
 
+def _validate_corner_pair_spread(spec, name: str, path: Path) -> None:
+    where = f"check {name!r}: corner_pair_spread"
+    if not isinstance(spec, dict) or set(spec) != {"corners", "min_pct"}:
+        raise ValueError(f"{path}: {where} requires 'corners' and 'min_pct'")
+    corners = spec["corners"]
+    if (not isinstance(corners, list) or len(corners) != 2
+            or not all(isinstance(c, str) and c and c == c.strip() for c in corners)
+            or corners[0] == corners[1]):
+        raise ValueError(f"{path}: {where} requires two distinct corner names")
+    if _finite_number(spec["min_pct"], f"{where} min_pct", path) < 0:
+        raise ValueError(f"{path}: {where} min_pct must be nonnegative")
+
+
 def _validate_checks(checks: dict[str, dict], measure: dict[str, str], path: Path) -> None:
     for name, spec in checks.items():
         if name not in measure:
@@ -628,6 +642,8 @@ def _validate_checks(checks: dict[str, dict], measure: dict[str, str], path: Pat
                         f"{path}: check {name!r}: 'description' must be a string, "
                         f"got {type(limit).__name__}"
                     )
+            elif key == "corner_pair_spread":
+                _validate_corner_pair_spread(limit, name, path)
             elif key not in ("min_spread_pct_by_axis", "max_spread_pct_by_axis"):
                 _finite_number(limit, f"check {name!r}: {key!r}", path)
 
