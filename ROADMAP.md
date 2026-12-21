@@ -6,9 +6,17 @@ pass-through pads, four supply pads, a self-triggered `VDDIO` rail clamp,
 fillers and a corner cell that abut into a ring ([`spec/io-ring.md`](spec/io-ring.md) §1).
 It is driving toward every cell, and an abutted 4-side mini-ring, passing
 `klt drc` and `klt lvs` with `VDD`, `VSS`, `VDDIO` and `VSSIO` continuous, and
-toward recorded pre-silicon evidence for each row of the specification across
-its 45 PVT corners. As a canary it also reports every gap it meets in
-klayout-tools to that tool's tracker ([`CLAUDE.md`](CLAUDE.md)).
+toward recorded pre-silicon evidence for each row of the specification under
+the conditions that row names. As a canary it also reports every gap it meets
+in klayout-tools to that tool's tracker ([`CLAUDE.md`](CLAUDE.md)).
+
+The 45 PVT corners are the paired-rail matrix: five process corners, three
+temperatures and three supply codes in which `VDD` and `VDDIO` move together
+([`spec/io-ring.md`](spec/io-ring.md) §7, PVT.3). They are not every row's
+conditions. For example, GE.9 runs at 75 points, the 45 plus the 30
+cross-supply cases; GE.5 runs at the single `ss_125C_ll` corner; and TB.8 is
+one physical assembly. Plan each row from the row itself and from its bench
+in §8, not from the matrix.
 
 Status as of 2026-12-21, `main` @ `3e08cb0`. This file orders the work. It is
 not evidence and it sets no limit: the targets live in
@@ -97,13 +105,35 @@ The specification defines this work; no issue tracks it yet.
   ratification of PR #19 and on a later ratification of the electrical limits.
 - **The 3.63 V corner** (DR-0001, open question 1). `VDDIO` + 10 % exceeds the
   published 3.3 V `sg13_hv` gate maximum. `SUP.2` and `ESD.6` change together
-  or not at all; the EE review decides.
+  or not at all. The EE review assesses whether the published maximum is an
+  operating recommendation or a reliability limit. It does not settle the
+  rows: keeping or changing them is a ratification of specification bounds,
+  so it takes the procedure under Now, an EE review and a market review by
+  distinct reviewers on the status-bearing head, then the operator.
 - **The provisional ceilings** (`ESD.5`, `ESD.6`, `ESD.11`; DR-0001, open
-  question 4) wait for the EE review to ratify, replace or require a sourced
-  rating before any stress result is read against them.
-- **Full DRC signoff** waits on klayout-tools#9998: the `sg13g2` deck neither
-  models nor discloses several rule classes, so signoff carries a "not
-  checked" list until it is answered (SIGN.1, SIGN.3).
+  question 4). No stress result is read against them until they are ratified
+  as they stand, replaced, or backed by a sourced transient rating. The EE
+  review assesses which of the three applies. None takes effect on an EE
+  review alone: each is a bound, ratified by the same procedure.
+- **Full DRC signoff** waits on this repository, not on an upstream answer.
+  klayout-tools#9998 closed on 2026-12-20 when klayout-tools#10003 merged.
+  That change discloses the rule families SIGN.1 names (`Passiv`, seal ring,
+  metal slits, antenna, `ThickGateOxide`, HV gate length, densities) in the
+  deck's not-checked list. It adds no check. The pin in
+  [`layout/toolchain.json`](layout/toolchain.json) is still `c3e630d2`, which
+  predates it: at the pin, `klt deck info` reports 68 rules enforced and 46
+  not enforced, and names none of those families, so a `clean` report says
+  nothing about them. Two things remain, and no issue tracks either yet:
+  - **The written checks of SIGN.3.** The 46 not-enforced rules (the five
+    `LU.*` and nine `Pad.*` rules the row names, and the 32 via and metal
+    rules listed with them) are checked by a written procedure and recorded
+    with the deck hash. A cell is not signed off while any of them is
+    unchecked.
+  - **The "not checked" list of SIGN.1.** Every DRC record reports those
+    families "not checked", never "clean". At the pin this repository
+    writes that list itself. After a pin bump past the upstream merge,
+    recorded as a new paragraph in `layout/toolchain.json`, the deck lists
+    them. They stay unchecked either way.
 
 ## Not planned
 
