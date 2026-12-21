@@ -976,6 +976,7 @@ def render_markdown(record: dict) -> str:
     else:
         release += ", no revision marker in the install"
     osdi = pdk.get("osdi") or []
+    osdi_state = "requested" if status == "error" else "loaded"
     lines += [
         "",
         "## Environment",
@@ -983,7 +984,7 @@ def render_markdown(record: dict) -> str:
         f"- ngspice: {env['ngspice']}",
         (f"- PDK: {pdk.get('name')} {pdk.get('variant')} "
          f"({release}; via {pdk.get('discovered_via')})"),
-        "- OSDI files loaded: "
+        f"- OSDI files {osdi_state}: "
         + (", ".join(f"`{rel}`" for rel in osdi) if osdi else "(none named in sim/pdk.json)"),
         f"- Python: {env['python']} on {env['platform']}",
         f"- git: {env['git'].get('short')} on {env['git'].get('branch')}"

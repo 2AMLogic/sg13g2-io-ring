@@ -231,13 +231,16 @@ class PerFamilyComparisonTest(unittest.TestCase):
         self.assertEqual(summary[RPPD]["spread_pct"], 0.0)
 
 
-def _pdk(case: unittest.TestCase, release: str | None) -> Pdk:
+def _pdk(
+    case: unittest.TestCase, release: str | None, marker: str = ".fetched-version"
+) -> Pdk:
     """A PDK whose install records ``release`` (``None``: no marker file)."""
     hold = tempfile.TemporaryDirectory()
     case.addCleanup(hold.cleanup)
-    path = Path(hold.name)
+    path = Path(hold.name) / "ihp-sg13g2"
+    path.mkdir()
     if release is not None:
-        (path / ".fetched-version").write_text(release + "\n")
+        (path / marker).write_text(release + "\n")
     return Pdk(
         name="sg13g2", path=path, variant="ihp-sg13g2", source="SG13G2_PDK_PATH",
         model_lib_rel="libs.tech/ngspice/models/cornerMOSlv.lib", osdi_rel=OSDI,
@@ -267,11 +270,33 @@ class RecordTest(unittest.TestCase):
 
         self.assertIn(f"- ngspice: {NGSPICE}", environment)
 
+    def test_environment_identifies_a_release_marker_at_the_install_root(self):
+        record = _record(_results(), _pdk(self, RELEASE, "../.fetched-version"))
+        environment = self._environment(report.render_markdown(record))
+
+        self.assertIn(
+            f"- PDK: sg13g2 ihp-sg13g2 (release {RELEASE} from ../.fetched-version; "
+            "via SG13G2_PDK_PATH)",
+            environment,
+        )
+
     def test_environment_names_every_osdi_file_loaded(self):
         environment = self._environment(self._markdown(RELEASE))
 
         self.assertIn(
             "- OSDI files loaded: " + ", ".join(f"`{rel}`" for rel in OSDI),
+            environment,
+        )
+
+    def test_environment_reports_requested_osdi_files_when_a_point_errors(self):
+        results = _results()
+        results[0] = PointResult(point=results[0].point, status="error")
+        record = _record(results, _pdk(self, RELEASE))
+        environment = self._environment(report.render_markdown(record))
+
+        self.assertEqual(record["status"], "error")
+        self.assertIn(
+            "- OSDI files requested: " + ", ".join(f"`{rel}`" for rel in OSDI),
             environment,
         )
 

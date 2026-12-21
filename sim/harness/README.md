@@ -18,7 +18,7 @@ re-derive it.
 
 | Module | Generic core covers |
 |---|---|
-| `pdk.py` | PDK discovery: env var / `PDK_ROOT` / `sim/pdk.local.json` / `sim/pdk.json` / built-in search-root resolution order. PDK name, variant scheme, and model-file paths come from `sim/pdk.json` (block-authored config, not part of this package) rather than being hardcoded: one model file per device family (`model_libs`), the OSDI files every deck loads (`osdi`), and the release the install records (`SOURCES`, then `.fetched-version`). |
+| `pdk.py` | PDK discovery: env var / `PDK_ROOT` / `sim/pdk.local.json` / `sim/pdk.json` / built-in search-root resolution order. PDK name, variant scheme, and model-file paths come from `sim/pdk.json` (block-authored config, not part of this package) rather than being hardcoded: one model file per device family (`model_libs`) and the OSDI files every deck loads (`osdi`). Also reads the release marker for the toolchain pin. |
 | `corners.py` | The classic five MOS process corners (`tt`/`ff`/`ss`/`fs`/`sf`) as the default corner set, plus the PVT-grid arithmetic (`Corner`, `PvtPoint`, `build_grid`, `supply_points`, `resolve_corners`) and the `sabotage()` negative control. For SG13G2 each corner carries one section per device family in `FAMILIES` (`mos_lv`, `mos_hv`, `res`, `cap`). |
 | `toolchain.py` | Toolchain pin/drift checking against `sim/toolchain.json` (PDK version, ngspice floor, Python floor). Fully generic already — no block-specific content. |
 | `testbench.py` | The `tb.json` manifest schema: netlist-fragment discipline (forbidden directives and reserved PVT parameter names the harness owns), `checks` validation, `netlist_provenance` semantics. Fully generic already. |
@@ -114,11 +114,12 @@ stderr and exits 1. A recorded run still writes its error record first.
     directory that lacks one is refused with `PdkNotFound`, naming each
     missing file, before anything is simulated.
   - **The release an install records** (`Pdk.version`, what `pdk_version` is
-    checked against) is the first nonblank line of the first of `SOURCES`,
-    then `.fetched-version`, that the install carries; an install with
-    neither reports `"unknown"`, which a `pdk_version` pin reports as drift.
-    The record's Environment names the release and the marker it was read
-    from.
+    checked against) is the first nonblank line in the first usable marker.
+    In order, these are `SOURCES`, `.fetched-version`, and
+    `../.fetched-version`, relative to the variant directory. An install
+    without a usable marker reports `"unknown"`, which a `pdk_version` pin
+    reports as drift. The record's Environment names the release and the
+    marker it was read from.
 - `sim/pdk.local.json` — optional, machine-local, same shape, overrides
   `pdk.json` per key.
 - `sim/toolchain.json` — optional. `{"pdk_version": "...",

@@ -19,8 +19,9 @@ deleting one.
 - **PDK**: IHP-Open-PDK release v0.3.0, the release `spec/io-ring.md`
   inspected, installed as variant `ihp-sg13g2`. A record's numbers are taken
   against the release's model files, so the pin is exact: the install must
-  record `0.3.0`. The commit is written in `pdk.json`'s history; the install
-  does not record it, so the harness cannot check it.
+  record `0.3.0`. Some fetched trees also record the commit in
+  `.fetched-commit`. The harness checks the release string. The release's
+  commit is documented in `pdk.json`.
 - **ngspice**: floor 47, the engine the first record was taken on. A newer
   engine is allowed and recorded; an older one is refused as unvalidated.
 - **Python**: floor 3.10, the oldest interpreter the hermetic suite was run
@@ -43,7 +44,7 @@ exists:
 |---|---|---|
 | Install | the located variant directory holds every file `pdk.json` names | the run stops and names each missing file |
 | Pins file | `toolchain.json` is well-formed: known keys only, a nonblank release, an integer ngspice floor, a dotted Python floor | exit 1; `--allow-toolchain-drift` does not bypass it |
-| PDK release | the install's `.fetched-version` (or `SOURCES`) equals `pdk_version` | drift |
+| PDK release | the first usable marker equals `pdk_version` | drift |
 | ngspice | `ngspice --version` reports a major version of at least `ngspice_min_major` | drift |
 | Python | the running interpreter is at least `python_min` | drift |
 
@@ -78,6 +79,11 @@ With none of them set, the built-in roots are searched for the variant:
 `~/.volare`, `~/.ciel`, `/usr/share/pdk`, `/usr/local/share/pdk`,
 `~/share/pdk` and `/opt/pdk`. Which one was used, and the release it records,
 are in every record's Environment.
+
+The harness checks `SOURCES` and then `.fetched-version` in the variant
+directory. If neither supplies a release, it checks `../.fetched-version`
+for fetched trees that keep release metadata alongside the variant. The
+record names the marker relative to the variant directory.
 
 ## Tests
 

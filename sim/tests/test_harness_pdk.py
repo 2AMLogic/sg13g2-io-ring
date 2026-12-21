@@ -62,7 +62,7 @@ def _scratch(case: unittest.TestCase) -> Path:
 
 def _variant(case, files=CONFIG_FILES, **markers: str) -> Path:
     """A variant directory holding ``files`` and ``markers`` (name -> text)."""
-    root = _scratch(case) / "ihp-sg13g2"
+    root = _scratch(case) / "ihp-open-pdk" / "ihp-sg13g2"
     for relative in files:
         path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -79,12 +79,15 @@ def _sim_dir(case, config) -> Path:
     return sim
 
 
-def _find(case, config, variant: Path) -> pdk_mod.Pdk:
+def _find(case, config, variant: Path, *, via_root: bool = False) -> pdk_mod.Pdk:
     """``find_pdk`` on a temporary ``sim/`` holding ``config``, pointed at
     ``variant`` the way a host points the harness at its install."""
-    with mock.patch.dict(
-        os.environ, {"SG13G2_PDK_PATH": str(variant), "PDK_ROOT": "", "PDK": ""}
-    ):
+    env = {"SG13G2_PDK_PATH": "", "PDK_ROOT": "", "PDK": ""}
+    if via_root:
+        env["PDK_ROOT"] = str(variant.parent)
+    else:
+        env["SG13G2_PDK_PATH"] = str(variant)
+    with mock.patch.dict(os.environ, env):
         return pdk_mod.find_pdk(_sim_dir(case, config))
 
 
@@ -209,6 +212,24 @@ class VersionTest(unittest.TestCase):
         self.assertEqual(pdk.version, "unknown")
         self.assertIsNone(pdk.version_source)
 
+    def test_a_marker_above_the_install_root_is_ignored(self):
+        variant = _variant(self)
+        (variant.parent.parent / ".fetched-version").write_text(RELEASE)
+
+        pdk = _find(self, CONFIG, variant)
+
+        self.assertEqual(pdk.version, "unknown")
+        self.assertIsNone(pdk.version_source)
+
+    def test_a_variant_marker_takes_precedence_over_the_install_root(self):
+        variant = _variant(self, **{".fetched-version": "0.2.0"})
+        (variant.parent / ".fetched-version").write_text(RELEASE)
+
+        pdk = _find(self, CONFIG, variant)
+
+        self.assertEqual(pdk.version, "0.2.0")
+        self.assertEqual(pdk.version_source, ".fetched-version")
+
     def test_an_empty_marker_file_reports_unknown(self):
         pdk = _find(self, CONFIG, _variant(self, **{".fetched-version": "  \n"}))
 
@@ -246,14 +267,29 @@ class DriftTest(unittest.TestCase):
 
         self.assertEqual(self.drifts(pdk), [])
 
+    def test_the_install_root_marker_satisfies_the_pin_via_either_discovery_path(self):
+        variant = _variant(self)
+        (variant.parent / ".fetched-version").write_text(RELEASE + "\n")
+        for via_root, source in ((False, "SG13G2_PDK_PATH"), (True, "PDK_ROOT")):
+            with self.subTest(source=source):
+                pdk = _find(self, CONFIG, variant, via_root=via_root)
+
+                self.assertEqual(pdk.source, source)
+                self.assertEqual(pdk.provenance()["version_source"], "../.fetched-version")
+                self.assertEqual(self.drifts(pdk), [])
+
     def test_an_install_recording_another_release_is_drift(self):
-        pdk = _find(self, CONFIG, _variant(self, **{".fetched-version": "0.2.0"}))
+        for marker in (".fetched-version", "../.fetched-version"):
+            with self.subTest(marker=marker):
+                variant = _variant(self)
+                (variant / marker).write_text("0.2.0\n")
+                pdk = _find(self, CONFIG, variant)
 
-        drifts = self.drifts(pdk)
-
-        self.assertEqual([d.tool for d in drifts], ["pdk"])
-        self.assertEqual(drifts[0].pinned, RELEASE)
-        self.assertEqual(drifts[0].found, "0.2.0")
+                self.assertEqual(pdk.version_source, marker)
+                drifts = self.drifts(pdk)
+                self.assertEqual([d.tool for d in drifts], ["pdk"])
+                self.assertEqual(drifts[0].pinned, RELEASE)
+                self.assertEqual(drifts[0].found, "0.2.0")
 
     def test_an_install_recording_no_release_is_drift(self):
         pdk = _find(self, CONFIG, _variant(self))

@@ -125,14 +125,10 @@ class PdkNotFound(RuntimeError):
     """Raised when no usable PDK install can be located."""
 
 
-#: Files an install may record its revision in, in the order
-#: :attr:`Pdk.version` reads them: the first that exists and holds a
-#: nonblank line names the revision (its first nonblank line). ``SOURCES``
-#: is the marker this core has always read, wherever an install writes its
-#: revision there (an ``open_pdks`` hash for one kind of install);
-#: ``.fetched-version`` is what an IHP-Open-PDK release archive carries (the
-#: release tag, e.g. ``0.3.0``).
-VERSION_MARKERS: tuple[str, ...] = ("SOURCES", ".fetched-version")
+#: Marker paths relative to the variant directory, in lookup order.
+#: ``SOURCES`` is used by installs such as open_pdks. Fetched IHP-Open-PDK
+#: installs can put ``.fetched-version`` next to the variant directory.
+VERSION_MARKERS: tuple[str, ...] = ("SOURCES", ".fetched-version", "../.fetched-version")
 
 
 @dataclass(frozen=True)
@@ -177,7 +173,7 @@ class Pdk:
         return (self.path / self.design_include_rel) if self.design_include_rel else None
 
     def _version(self) -> tuple[str, str | None]:
-        """``(revision, marker file)`` the install records, if any."""
+        """``(revision, marker path relative to the variant)``, if present."""
         for marker in VERSION_MARKERS:
             file = self.path / marker
             if not file.is_file():
@@ -195,16 +191,15 @@ class Pdk:
     def version(self) -> str:
         """The revision the install records, or ``"unknown"``.
 
-        Read from the first of :data:`VERSION_MARKERS` the install carries
-        (``SOURCES``, then ``.fetched-version``): its first nonblank line,
-        verbatim. ``"unknown"`` is what :mod:`toolchain` reports as drift
-        when a ``pdk_version`` pin exists.
+        Use the first nonblank line from the first usable path in
+        :data:`VERSION_MARKERS`. :mod:`toolchain` reports ``"unknown"`` as
+        drift when a ``pdk_version`` pin exists.
         """
         return self._version()[0]
 
     @property
     def version_source(self) -> str | None:
-        """The marker file :attr:`version` was read from, or ``None``."""
+        """The marker path relative to the variant directory, or ``None``."""
         return self._version()[1]
 
     def missing_files(self) -> list[str]:
