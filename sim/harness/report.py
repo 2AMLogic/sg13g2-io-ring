@@ -32,6 +32,7 @@ from __future__ import annotations
 import datetime as _dt
 import getpass
 import hashlib
+import itertools
 import math
 import platform
 import re
@@ -42,7 +43,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from . import HARNESS_VERSION, UPSTREAM_PATTERN
-from .corners import DEFAULT_SUPPLY_TOLERANCE, DEFAULT_TEMPERATURES_C
+from .corners import DEFAULT_SUPPLY_TOLERANCE, DEFAULT_TEMPERATURES_C, FAMILIES
 from .evidence import BaseExtensions
 from .pdk import Pdk
 from .runner import PointResult
@@ -775,6 +776,18 @@ def _coverage_line(record: dict) -> str:
             f"{cov['expected']} combinations absent (e.g. {shown}).")
 
 
+def _sections(sections) -> str:
+    """A corner's ``.lib`` sections for the record, ``family=section`` per
+    entry in :data:`corners.FAMILIES`; a section beyond the families is
+    shown bare."""
+    pairs = [
+        f"{family}={section}" if family else str(section)
+        for family, section in itertools.zip_longest(FAMILIES, sections, fillvalue=None)
+        if section is not None
+    ]
+    return ", ".join(pairs)
+
+
 def render_markdown(record: dict) -> str:
     """Render a built record as a Markdown evidence record.
 
@@ -801,7 +814,10 @@ def render_markdown(record: dict) -> str:
     grid = record["grid"]
     lines += [
         "- **Corner matrix run**:",
-        "  - Process: " + ", ".join(c["name"] for c in grid["corners"]),
+        "  - Process: " + ", ".join(
+            f"{corner['name']} [{_sections(corner.get('sections') or ())}]"
+            for corner in grid["corners"]
+        ),
         "  - Temperature: " + ", ".join(f"{t:g} C" for t in grid["temperatures_c"]),
         "  - Supply: " + ", ".join(f"{v:.2f} V" for v in grid["supplies_v"]),
         f"  - Requested matrix coverage: {grid['points']} points requested",
@@ -917,13 +933,24 @@ def render_markdown(record: dict) -> str:
         )
 
     env = record["environment"]
+    pdk = env["pdk"]
+    # The release as the install records it, and which marker file it was
+    # read from -- "unknown" (no marker) is a toolchain drift, never a release.
+    release = f"release {pdk.get('version') or 'unknown'}"
+    if pdk.get("version_source"):
+        release += f" from {pdk['version_source']}"
+    else:
+        release += ", no revision marker in the install"
+    osdi = pdk.get("osdi") or []
     lines += [
         "",
         "## Environment",
         f"- Harness: v{env['harness_version']} (upstream pattern: {env['harness_upstream']})",
         f"- ngspice: {env['ngspice']}",
-        (f"- PDK: {env['pdk'].get('name')} {env['pdk'].get('variant')} "
-         f"({env['pdk'].get('version')}, via {env['pdk'].get('discovered_via')})"),
+        (f"- PDK: {pdk.get('name')} {pdk.get('variant')} "
+         f"({release}; via {pdk.get('discovered_via')})"),
+        "- OSDI files loaded: "
+        + (", ".join(f"`{rel}`" for rel in osdi) if osdi else "(none named in sim/pdk.json)"),
         f"- Python: {env['python']} on {env['platform']}",
         f"- git: {env['git'].get('short')} on {env['git'].get('branch')}"
         + (" (dirty)" if env["git"].get("dirty") else ""),

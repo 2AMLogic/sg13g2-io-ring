@@ -10,7 +10,8 @@ incomparable with every other record under ``sim/``. So the pins recorded in
 ``sim/toolchain.json`` are checked *before* any point is simulated:
 
 - **pdk_version** -- exact match against whatever :meth:`pdk.Pdk.version`
-  reports (an ``open_pdks`` hash for volare/ciel installs; ``"unknown"`` for
+  reports (an ``open_pdks`` hash for volare/ciel installs, the release tag
+  an IHP-Open-PDK archive writes to ``.fetched-version``; ``"unknown"`` for
   a PDK install that records no revision, which is itself reported as a
   drift).
 - **ngspice_min_major** -- a floor, not an exact match. Newer is allowed

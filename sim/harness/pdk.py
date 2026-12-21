@@ -32,6 +32,20 @@ EXTENSION POINT -- ``sim/pdk.json`` (block-authored, not part of this core):
                                                   // dir -- the file
                                                   // corners.py's ``.lib``
                                                   // sections are read from
+      "model_libs": {                            // optional -- a device
+        "mos": ".../cornerMOS.lib",              // family (an entry in
+        "res": ".../cornerRES.lib"               // corners.FAMILIES) -> the
+      },                                         // model file its sections
+                                                  // are read from instead,
+                                                  // relative to the variant
+                                                  // dir. A family not listed
+                                                  // reads from ``model_lib``.
+      "osdi": [                                  // optional -- OSDI model
+        "libs.tech/ngspice/osdi/psp103.osdi"     // files, relative to the
+      ],                                         // variant dir, that every
+                                                  // composed deck loads
+                                                  // (``pre_osdi``) ahead of
+                                                  // the models
       "design_include": "libs.tech/ngspice/design.ngspice", // optional --
                                                   // global switches/params
                                                   // included ahead of the
@@ -40,6 +54,11 @@ EXTENSION POINT -- ``sim/pdk.json`` (block-authored, not part of this core):
       "search_roots": ["/extra/pdk/store"]       // optional, prepended to
                                                   // the built-in roots
     }
+
+Every file the config names must exist in the located install: a variant
+directory that lacks one is not a usable install, and :func:`find_pdk`
+raises :class:`PdkNotFound` naming it rather than composing a deck that
+ngspice fails on later.
 
 A block with PDK-specific derived properties -- gf180-sar-adc's
 ``Pdk.mim_stack`` / ``Pdk.mim_subckt()``, which map a variant to the metal
@@ -53,7 +72,7 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 HARNESS_DIR = Path(__file__).resolve().parent
@@ -106,6 +125,16 @@ class PdkNotFound(RuntimeError):
     """Raised when no usable PDK install can be located."""
 
 
+#: Files an install may record its revision in, in the order
+#: :attr:`Pdk.version` reads them: the first that exists and holds a
+#: nonblank line names the revision (its first nonblank line). ``SOURCES``
+#: is the marker this core has always read, wherever an install writes its
+#: revision there (an ``open_pdks`` hash for one kind of install);
+#: ``.fetched-version`` is what an IHP-Open-PDK release archive carries (the
+#: release tag, e.g. ``0.3.0``).
+VERSION_MARKERS: tuple[str, ...] = ("SOURCES", ".fetched-version")
+
+
 @dataclass(frozen=True)
 class Pdk:
     """A located PDK install."""
@@ -116,26 +145,74 @@ class Pdk:
     source: str           # how it was found (for provenance)
     model_lib_rel: str    # relative path to the model .lib file, from config
     design_include_rel: str | None = None
+    #: ``model_libs`` from the config: device family (an entry in
+    #: ``corners.FAMILIES``) -> model file relative to the variant dir. A
+    #: family not listed reads its sections from ``model_lib``.
+    model_libs_rel: dict[str, str] = field(default_factory=dict)
+    #: ``osdi`` from the config: OSDI model files relative to the variant
+    #: dir, in load order.
+    osdi_rel: tuple[str, ...] = ()
 
     @property
     def model_lib(self) -> Path:
         """Model ``.lib`` file. ``corners.py`` sections are read from here."""
         return self.path / self.model_lib_rel
 
+    def model_lib_for(self, family: str | None) -> Path:
+        """The ``.lib`` file ``family``'s corner sections are read from.
+
+        ``None`` (or a family the config's ``model_libs`` does not name)
+        means :attr:`model_lib`.
+        """
+        return self.path / self.model_libs_rel.get(family or "", self.model_lib_rel)
+
+    @property
+    def osdi_files(self) -> tuple[Path, ...]:
+        """OSDI model files every composed deck loads, in order."""
+        return tuple(self.path / rel for rel in self.osdi_rel)
+
     @property
     def design_include(self) -> Path | None:
         """Global switches/params include, if the PDK config names one."""
         return (self.path / self.design_include_rel) if self.design_include_rel else None
 
+    def _version(self) -> tuple[str, str | None]:
+        """``(revision, marker file)`` the install records, if any."""
+        for marker in VERSION_MARKERS:
+            file = self.path / marker
+            if not file.is_file():
+                continue
+            try:
+                text = file.read_text()
+            except (OSError, UnicodeDecodeError):
+                continue
+            for line in text.splitlines():
+                if line.strip():
+                    return line.strip(), marker
+        return "unknown", None
+
     @property
     def version(self) -> str:
-        """Best-effort install revision, if the PDK records one in SOURCES."""
-        sources = self.path / "SOURCES"
-        if sources.is_file():
-            text = sources.read_text().strip()
-            if text:
-                return text.splitlines()[0].strip()
-        return "unknown"
+        """The revision the install records, or ``"unknown"``.
+
+        Read from the first of :data:`VERSION_MARKERS` the install carries
+        (``SOURCES``, then ``.fetched-version``): its first nonblank line,
+        verbatim. ``"unknown"`` is what :mod:`toolchain` reports as drift
+        when a ``pdk_version`` pin exists.
+        """
+        return self._version()[0]
+
+    @property
+    def version_source(self) -> str | None:
+        """The marker file :attr:`version` was read from, or ``None``."""
+        return self._version()[1]
+
+    def missing_files(self) -> list[str]:
+        """Config-named files (relative to the variant dir) the install lacks."""
+        named = [self.model_lib_rel, *self.model_libs_rel.values(), *self.osdi_rel]
+        if self.design_include_rel:
+            named.append(self.design_include_rel)
+        return [rel for rel in dict.fromkeys(named) if not (self.path / rel).is_file()]
 
     def provenance(self) -> dict:
         return {
@@ -143,7 +220,9 @@ class Pdk:
             "path": str(self.path),
             "variant": self.variant,
             "version": self.version,
+            "version_source": self.version_source,
             "discovered_via": self.source,
+            "osdi": list(self.osdi_rel),
         }
 
 
@@ -184,6 +263,75 @@ def _is_valid_variant_dir(path: Path, model_lib_rel: str) -> bool:
     return (path / model_lib_rel).is_file()
 
 
+def _config_model_libs(config: dict, sim_dir: Path) -> dict[str, str]:
+    """``model_libs`` from the config: device family -> model file.
+
+    Absent or ``{}`` means every family reads from ``model_lib``. Present
+    means a JSON object mapping nonblank family names to nonblank paths
+    relative to the variant dir.
+    """
+    value = config.get("model_libs")
+    if value is None:
+        return {}
+    where = f"{sim_dir / CONFIG_FILENAME}: 'model_libs'"
+    if not isinstance(value, dict):
+        raise PdkConfigError(
+            f"{where} must be a JSON object mapping a device family to a model file "
+            f"path relative to the variant dir, got {type(value).__name__}"
+        )
+    out: dict[str, str] = {}
+    for family, rel in value.items():
+        if (
+            not isinstance(family, str) or not family.strip()
+            or not isinstance(rel, str) or not rel.strip()
+        ):
+            raise PdkConfigError(
+                f"{where}: entry {family!r}: {rel!r} must map a nonblank family name "
+                "to a nonblank model file path relative to the variant dir"
+            )
+        out[family] = rel
+    return out
+
+
+def _config_osdi(config: dict, sim_dir: Path) -> tuple[str, ...]:
+    """``osdi`` from the config: OSDI model files relative to the variant dir.
+
+    Absent or ``[]`` means no OSDI file is loaded. Present means a JSON
+    array of nonblank paths, kept verbatim; duplicates load once.
+    """
+    value = config.get("osdi")
+    if value is None:
+        return ()
+    where = f"{sim_dir / CONFIG_FILENAME}: 'osdi'"
+    if not isinstance(value, list) or not all(
+        isinstance(rel, str) and rel.strip() for rel in value
+    ):
+        raise PdkConfigError(
+            f"{where} must be a JSON array of OSDI file paths relative to the "
+            f"variant dir, got {value!r}"
+        )
+    return tuple(dict.fromkeys(value))
+
+
+def _usable(pdk: Pdk) -> Pdk:
+    """``pdk`` if the install holds every file the config names, else raise.
+
+    A variant directory that was located by its ``model_lib`` but lacks a
+    file named by ``model_libs``, ``osdi`` or ``design_include`` is not an
+    install a composed deck can run against, so it is refused here, before
+    any simulator starts, naming each missing file.
+    """
+    missing = pdk.missing_files()
+    if missing:
+        raise PdkNotFound(
+            f"{pdk.path} is missing file(s) that sim/{CONFIG_FILENAME} names:\n  "
+            + "\n  ".join(missing)
+            + f"\n\nIt is not a usable {pdk.name} install. Re-install the release, or "
+            "point the harness at a complete one (see below).\n\n" + INSTALL_HINT
+        )
+    return pdk
+
+
 def find_pdk(sim_dir: Path | None = None) -> Pdk:
     """Locate a PDK install, or raise :class:`PdkNotFound` / :class:`PdkConfigError`."""
     sim_dir = sim_dir or SIM_DIR
@@ -192,11 +340,20 @@ def find_pdk(sim_dir: Path | None = None) -> Pdk:
     name = _require_config(config, "name", sim_dir)
     model_lib_rel = _require_config(config, "model_lib", sim_dir)
     design_include_rel = config.get("design_include")
+    model_libs_rel = _config_model_libs(config, sim_dir)
+    osdi_rel = _config_osdi(config, sim_dir)
     variant = os.environ.get("PDK") or config.get("variant") or config.get("default_variant")
     if not variant:
         raise PdkConfigError(
             f"{sim_dir / CONFIG_FILENAME}: missing 'default_variant' (or set $PDK)."
         )
+
+    def found(path: Path, variant_name: str, source: str) -> Pdk:
+        return _usable(Pdk(
+            name=name, path=path, variant=variant_name, source=source,
+            model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
+            model_libs_rel=model_libs_rel, osdi_rel=osdi_rel,
+        ))
 
     env_var = f"{name.upper()}_PDK_PATH"
     direct = os.environ.get(env_var)
@@ -207,10 +364,7 @@ def find_pdk(sim_dir: Path | None = None) -> Pdk:
                 f"${env_var}={direct} does not look like a {name} variant directory "
                 f"(expected {path / model_lib_rel}).\n\n" + INSTALL_HINT
             )
-        return Pdk(
-            name=name, path=path, variant=path.name, source=env_var,
-            model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
-        )
+        return found(path, path.name, env_var)
 
     tried: list[str] = []
 
@@ -219,20 +373,14 @@ def find_pdk(sim_dir: Path | None = None) -> Pdk:
         path = _expand(pdk_root) / variant
         tried.append(str(path))
         if _is_valid_variant_dir(path, model_lib_rel):
-            return Pdk(
-                name=name, path=path, variant=variant, source="PDK_ROOT",
-                model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
-            )
+            return found(path, variant, "PDK_ROOT")
 
     roots = list(config.get("search_roots") or ()) + list(BUILTIN_SEARCH_ROOTS)
     for root in roots:
         path = _expand(root) / variant
         tried.append(str(path))
         if _is_valid_variant_dir(path, model_lib_rel):
-            return Pdk(
-                name=name, path=path, variant=variant, source=f"search_root:{root}",
-                model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
-            )
+            return found(path, variant, f"search_root:{root}")
 
     raise PdkNotFound(
         "Looked for %s variant %r in:\n  %s\n\n%s"

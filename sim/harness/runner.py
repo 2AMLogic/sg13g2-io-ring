@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from collections.abc import Callable
 
-from .corners import PvtPoint, check_unique_artifact_ids
+from .corners import FAMILIES, PvtPoint, check_unique_artifact_ids
 from .pdk import Pdk
 from .testbench import (
     _reserved_param_message,
@@ -119,6 +119,12 @@ def compose_deck(
     top-level ``.param`` assignment to a reserved name (product#287)
     raises here as well as at manifest load, so a hand-built Testbench
     cannot bypass the validation.
+
+    Models: every OSDI file the PDK config names (``pdk.osdi_files``) is
+    loaded with ``pre_osdi`` at the top of the control block -- the one
+    place ngspice accepts it, and before the circuit is read -- and each
+    device family's corner section is taken from that family's own model
+    file (``pdk.model_lib_for``, ``model_libs`` in ``sim/pdk.json``).
     """
     for key in reserved_param_collisions(tb.params):
         raise ValueError(f"{tb.name}: {_reserved_param_message(key)}")
@@ -143,8 +149,12 @@ def compose_deck(
     lines += ["", f"* ---- {pdk.name} models -----------------------------------------------"]
     if pdk.design_include is not None:
         lines.append(f'.include "{absolute_path(pdk.design_include)}"')
-    for section in point.corner.sections:
-        lines.append(f'.lib "{absolute_path(pdk.model_lib)}" {section}')
+    for position, section in enumerate(point.corner.sections):
+        # Section i belongs to corners.FAMILIES[i]. A corner carrying more
+        # sections than there are families keeps one .lib per section, on the
+        # default model file, rather than silently dropping the extras.
+        family = FAMILIES[position] if position < len(FAMILIES) else None
+        lines.append(f'.lib "{absolute_path(pdk.model_lib_for(family))}" {section}')
 
     if extra_subckts is not None:
         lines += ["", *extra_subckts(pdk)]
@@ -163,6 +173,14 @@ def compose_deck(
         "",
         "* ---- measurement ----------------------------------------------------",
         ".control",
+    ]
+    # pre_osdi is a pre-command: ngspice honours it only inside the control
+    # block (as a netlist card it fails), and it takes its path verbatim --
+    # single quotes are stripped (and so may span spaces), double quotes
+    # are not. First in the block, so the models are loaded before any
+    # circuit is read.
+    lines += [f"pre_osdi '{absolute_path(osdi)}'" for osdi in pdk.osdi_files]
+    lines += [
         "set numdgt=10",
         "set noaskquit",
     ]
