@@ -4,6 +4,18 @@ Merged pull requests and closed issues.
 
 ## Entries
 
+### 2026-12-20
+
+- **PR #21**: refactor: share waveform validation between pad and ESD extractors
+- **PR #16**: feat: add pad DC, switching and AC-capacitance extractors with tests
+- **PR #14**: docs: add proposed I/O ring target specification and DR-0001
+- **Issue #20** (closed): Share identical waveform validation in pad and ESD extractors
+- **Issue #2** (closed): Bootstrap SG13G2 PSP103/ngspice pad-characterization and HBM pulse testbench harness plus klt DRC/LVS mini-ring CI
+- **Issue #4** (closed): Add SG13G2 pad DC, AC-capacitance and switching extractors with known-answer tests
+- **Issue #1** (closed): Draft target specification for SG13G2 1.2 V / 3.3 V GPIO, analog pass-through, supply, rail-clamp, and corner pad cells (spec/io-ring.md + DR-0001)
+
+### 2026-12-19
+
 - **PR #12**: fix: require an ensure_capabilities call in the klt reuse check
 - **PR #10**: feat: add klt pin checker, mini-ring rail template and CI
 - **PR #9**: feat: add TLP/HBM ESD transient extractor with planted-fault tests
