@@ -25,11 +25,11 @@
   },
   "checks": {
     "id_lv_a": {
-      "min_spread_pct_by_axis": {"process": 0.001},
+      "corner_pair_spread": {"corners": ["tt", "ff"], "min_pct": 0.001},
       "description": "LV MOS family (mos_<p> of cornerMOSlv.lib): the drain current must move between mos_tt and mos_ff. The floor is 0.001 %, one part in 1e5: a family that stays at its typical section gives exactly 0, and the nearest real section difference is tens of percent."
     },
     "id_hv_a": {
-      "min_spread_pct_by_axis": {"process": 0.001},
+      "corner_pair_spread": {"corners": ["tt", "ff"], "min_pct": 0.001},
       "description": "HV MOS family (mos_<p> of cornerMOShv.lib): the drain current must move between mos_tt and mos_ff. The floor is 0.001 %, one part in 1e5: a family that stays at its typical section gives exactly 0, and the nearest real section difference is tens of percent."
     }
   },

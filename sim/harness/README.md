@@ -188,6 +188,12 @@ stderr and exits 1. A recorded run still writes its error record first.
   "characterization", "data_provenance": "..."}`; its successful report reads
   `CHARACTERIZED` (status `characterized`), never "all spec checks satisfied".
 
+  A measurement can require a minimum spread between two named process
+  corners with `"corner_pair_spread": {"corners": ["tt", "ff"], "min_pct": 0.001}`.
+  At each temperature and supply, the check takes the absolute difference
+  of the two measurements as a percentage of their absolute mean. A missing
+  member of the pair or an undefined spread fails the check.
+
 ## Running it
 
 From `sim/`:

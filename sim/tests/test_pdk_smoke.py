@@ -21,6 +21,7 @@ mapping is the manifest's (``measure`` and ``checks``).
 
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
@@ -114,11 +115,28 @@ class ManifestTest(unittest.TestCase):
             with self.subTest(current=name):
                 self.assertIn(name, tb.measure)
                 self.assertEqual(
-                    tb.checks[name]["min_spread_pct_by_axis"], {"process": 0.001}
+                    tb.checks[name]["corner_pair_spread"],
+                    {"corners": ["tt", "ff"], "min_pct": 0.001},
                 )
-                self.assertEqual(set(tb.checks[name]["min_spread_pct_by_axis"]), {"process"})
         self.assertIn(RPPD, tb.measure)
         self.assertNotIn(RPPD, tb.checks)
+
+    def test_malformed_corner_pair_check_is_refused_at_load(self):
+        manifest = json.loads(tb.captured_manifest())
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path / tb.netlist.name).write_bytes(tb.captured_netlist())
+            for check in (
+                {},
+                {"corners": ["tt", "tt"], "min_pct": 0.001},
+                {"corners": ["tt", "ff"], "min_pct": "0.001"},
+                {"corners": ["tt", "ff"], "min_pct": -1},
+            ):
+                with self.subTest(check=check):
+                    manifest["checks"][LV]["corner_pair_spread"] = check
+                    (path / "tb.json").write_text(json.dumps(manifest))
+                    with self.assertRaisesRegex(ValueError, "corner_pair_spread"):
+                        load(path)
 
 
 class PerFamilyComparisonTest(unittest.TestCase):
@@ -138,7 +156,7 @@ class PerFamilyComparisonTest(unittest.TestCase):
         self.assertEqual(_stuck_families(results), [LV])
         self.assertEqual(
             [(f["kind"], f["axis"], f["value"]) for f in failures],
-            [("min_spread_pct_by_axis", "process", 0.0)],
+            [("corner_pair_spread", "process", 0.0)],
         )
         self.assertEqual(_record(results, _pdk(self, RELEASE))["status"], "fail")
 
@@ -150,7 +168,7 @@ class PerFamilyComparisonTest(unittest.TestCase):
         self.assertEqual(_stuck_families(results), [HV])
         self.assertEqual(
             [(f["kind"], f["axis"], f["value"]) for f in failures],
-            [("min_spread_pct_by_axis", "process", 0.0)],
+            [("corner_pair_spread", "process", 0.0)],
         )
         self.assertEqual(_record(results, _pdk(self, RELEASE))["status"], "fail")
 
@@ -158,6 +176,28 @@ class PerFamilyComparisonTest(unittest.TestCase):
         results = _results(**{LV: TT[LV], HV: TT[HV]})
 
         self.assertEqual(_stuck_families(results), [HV, LV])
+
+    def test_an_extra_corner_cannot_mask_a_flat_tt_ff_pair(self):
+        slow = PointResult(PvtPoint(CORNERS["ss"], TEMP_C, SUPPLY_V), "ok",
+                           {LV: 3.2e-3, HV: 4.0e-3, RPPD: TT[RPPD]})
+        self.assertEqual(_failures([slow, *_results()]), [])
+        for name in (LV, HV):
+            with self.subTest(current=name):
+                results = [slow, *_results(**{name: TT[name]})]
+                self.assertEqual(_stuck_families(results), [name])
+                self.assertEqual(_record(results, _pdk(self, RELEASE))["status"], "fail")
+
+    def test_missing_ff_cannot_be_replaced_with_ss(self):
+        typical, fast = _results()
+        slow = PointResult(PvtPoint(CORNERS["ss"], TEMP_C, SUPPLY_V), "ok", fast.measurements)
+        self.assertEqual(_stuck_families([typical, slow]), [HV, LV])
+
+    def test_comparison_requires_both_corners_at_the_same_bias_and_temperature(self):
+        typical, fast = _results()
+        for temp_c, vdd in ((125, SUPPLY_V), (TEMP_C, 1.08)):
+            with self.subTest(temp_c=temp_c, vdd=vdd):
+                other = PointResult(PvtPoint(CORNERS["ff"], temp_c, vdd), "ok", fast.measurements)
+                self.assertEqual(set(_stuck_families([typical, other])), {LV, HV})
 
     def test_each_fault_is_independent_of_the_other(self):
         lv_only = _stuck_families(_results(**{LV: TT[LV]}))
@@ -171,6 +211,9 @@ class PerFamilyComparisonTest(unittest.TestCase):
         barely_moved = TT[LV] * (1.0 + 1e-7)
 
         self.assertEqual(_stuck_families(_results(**{LV: barely_moved})), [LV])
+
+    def test_a_pair_with_zero_mean_has_no_measurable_relative_spread(self):
+        self.assertEqual(_stuck_families(_results(**{LV: -TT[LV]})), [LV])
 
     def test_the_resistor_current_is_never_a_failure(self):
         for flat in ({}, {LV: TT[LV]}, {HV: TT[HV]}, {LV: TT[LV], HV: TT[HV]}):

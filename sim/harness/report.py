@@ -281,6 +281,38 @@ def axis_sensitivity(results: list[PointResult], measure_names: list[str]) -> di
     return out
 
 
+def _corner_pair_failures(name: str, spec: dict, results: list[PointResult]) -> list[dict]:
+    """Check the named pair at each measured temperature and supply."""
+    first, second = spec["corners"]
+    floor = spec["min_pct"]
+    slices: dict[tuple[float, float], dict[str, float]] = defaultdict(dict)
+    for result in results:
+        point = result.point
+        samples = slices[point.temp_c, point.vdd]
+        corner = point.corner.name
+        if result.status == "ok" and corner in (first, second) and name in result.measurements:
+            samples[corner] = result.measurements[name]
+
+    failures = []
+    for (temp_c, vdd), samples in slices.items():
+        at = f"{first}/{second} at {temp_c:g} C, {vdd:g} V"
+        observed = _spread_pct(list(samples.values()))
+        missing = [corner for corner in (first, second) if corner not in samples]
+        if missing:
+            detail = "missing " + ", ".join(missing)
+        elif observed is None or not math.isfinite(observed):
+            detail = "relative spread is undefined"
+        elif observed < floor:
+            detail = f"spread {observed:g}% is below {floor:g}%"
+        else:
+            continue
+        failures.append({
+            "measurement": name, "kind": "corner_pair_spread", "axis": "process",
+            "at": at, "limit": floor, "value": observed, "note": f"{at}: {detail}",
+        })
+    return failures
+
+
 def evaluate_checks(
     checks: dict[str, dict],
     results: list[PointResult],
@@ -311,6 +343,8 @@ def evaluate_checks(
         )
 
     for name, spec in checks.items():
+        if "corner_pair_spread" in spec:
+            failures.extend(_corner_pair_failures(name, spec["corner_pair_spread"], results))
         low = spec.get("min")
         high = spec.get("max")
         if low is not None or high is not None:

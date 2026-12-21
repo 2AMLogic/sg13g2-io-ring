@@ -29,9 +29,9 @@ deleting one.
 The two MOS model files are one family each, because both carry the
 same-named `mos_<p>` sections (`spec/io-ring.md` PVT.1), and the resistor and
 capacitor sections come from their own files and stay typical in every MOS
-corner (PVT.4). Every deck loads the four OSDI files the PDK's own
-`.spiceinit` names; the harness runs ngspice in its own scratch directory,
-where no `.spiceinit` is read.
+corner (PVT.4). Every deck explicitly loads the four OSDI files named in
+the PDK's `.spiceinit`. The harness runs `ngspice -n -b` so user startup
+files in the scratch directory or home directory cannot change the run.
 
 ## How a host is checked against it
 

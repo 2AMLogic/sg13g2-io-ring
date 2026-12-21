@@ -28,11 +28,11 @@ capacitor is instantiated.
 
 ## The comparison
 
-Each drain current is checked on its own: `min_spread_pct_by_axis` on the
-process axis, with a floor of 0.001 %, one part in 10⁵. A family that stays
-at its typical section gives exactly 0, and the nearest real section
-difference is tens of percent, so the floor separates the two without
-inventing a limit on the current itself.
+For each drain current, `corner_pair_spread` compares `tt` and `ff` at the
+same temperature and supply. Both corners must be present, even when the
+run includes other corners. A family that stays at its typical section has
+zero spread. The floor of 0.001 % is well below the 19.1 % LV spread and
+12.0 % HV spread in the first record.
 
 - The record **passes** when both currents change between `mos_tt` and
   `mos_ff`.

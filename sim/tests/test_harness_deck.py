@@ -15,6 +15,7 @@ from, and that the corner table gives every family a section.
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -26,7 +27,7 @@ from harness import report  # noqa: E402
 from harness.corners import CORNERS, FAMILIES, PvtPoint  # noqa: E402
 from harness.corners import register_corner, resolve_corners, sabotage  # noqa: E402
 from harness.pdk import Pdk  # noqa: E402
-from harness.runner import compose_deck  # noqa: E402
+from harness.runner import compose_deck, run_point  # noqa: E402
 from harness.testbench import Testbench  # noqa: E402
 
 VARIANT = Path("/nonexistent/pdk/ihp-sg13g2")
@@ -78,6 +79,15 @@ def _osdi_lines(deck: str) -> list[str]:
 
 
 class OsdiLoadTest(unittest.TestCase):
+    def test_batch_invocation_skips_user_spiceinit(self):
+        with (tempfile.TemporaryDirectory() as directory,
+              mock.patch("harness.runner.subprocess.run") as run):
+            run.return_value = mock.Mock(stdout="m_id_a = 0.004", stderr="", returncode=0)
+            result = run_point(_testbench(), _pdk(), POINT, Path(directory))
+
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(run.call_args.args[0], ["ngspice", "-n", "-b", str(result.deck_path)])
+
     def test_every_osdi_file_loads_by_absolute_path(self):
         deck = compose_deck(_testbench(), _pdk(), POINT)
 

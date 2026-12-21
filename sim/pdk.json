@@ -34,9 +34,9 @@
     "files the PDK's own libs.tech/ngspice/.spiceinit loads; each backs a",
     "model card the corner sections define: psp103 -> psp103va (sg13_lv and",
     "sg13_hv), psp103_nqs -> pspnqs103va (their *_rf cards), r3_cmc -> rppd,",
-    "rsil and rhigh, mosvar -> sg13_hv_svaricap. The harness runs ngspice in",
-    "its own scratch directory, where no .spiceinit is read, so without",
-    "them a deck ends with 'Unknown model type' and no simulation."
+    "rsil and rhigh, mosvar -> sg13_hv_svaricap. The harness runs ngspice",
+    "with -n -b to skip user .spiceinit files. Each deck explicitly loads",
+    "the OSDI files above to resolve those model types."
   ],
   "name": "sg13g2",
   "default_variant": "ihp-sg13g2",

@@ -53,7 +53,7 @@ _ERROR_RE = re.compile(
     re.MULTILINE,
 )
 
-# Exit codes `ngspice -b` may return for a run to count as completed.
+# Exit codes ngspice may return for a batch run to count as completed.
 # Verified against ngspice-46: a clean batch run exits 0; a netlist/parse
 # error ("Error: ...", "Simulation interrupted due to error!") exits 1; an
 # explicit `quit N` in the control block exits N. Only 0 is success; there is
@@ -309,7 +309,7 @@ def run_point(
     started = time.monotonic()
     try:
         proc = subprocess.run(
-            [NGSPICE, "-b", str(deck_path)],
+            [NGSPICE, "-n", "-b", str(deck_path)],
             capture_output=True,
             text=True,
             timeout=timeout_s,
