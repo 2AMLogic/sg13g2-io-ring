@@ -249,9 +249,7 @@ request, merge-queue trial merge and push to `main`:
 
 - the layout tests above;
 - `reuse-check.py`;
-- the simulation tests under `sim/tests/`. If that directory is absent
-  the step says so and passes, so the layout and simulation tracks never
-  block each other;
+- the simulation tests under `sim/tests/`;
 - `python3 layout/toolchain_pin.py --pinned`, the pin validated against the
   command list of the very build it installs.
 
