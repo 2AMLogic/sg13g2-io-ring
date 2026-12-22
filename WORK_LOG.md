@@ -4,6 +4,12 @@ Merged pull requests and closed issues.
 
 ## Entries
 
+### 2026-12-21
+
+- **PR #27**: feat: pin the simulation PDK and load SG13G2 models in the harness
+- **PR #24**: docs: write the roadmap
+- **Issue #26** (closed): Pin the simulation PDK and toolchain, and load the SG13G2 models in the harness
+
 ### 2026-12-20
 
 - **PR #21**: refactor: share waveform validation between pad and ESD extractors
