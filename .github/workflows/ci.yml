@@ -23,13 +23,8 @@ jobs:
       - name: Reuse hygiene check (one shared klt capability check, every layout runner uses it)
         run: python3 reuse-check.py
 
-      - name: Simulation tests (skipped with a notice while sim/tests is absent)
-        run: |
-          if [ -d sim/tests ]; then
-            python3 -m unittest discover -s sim/tests
-          else
-            echo "sim/tests/ does not exist yet; no simulation tests to run."
-          fi
+      - name: Simulation tests (hermetic, no PDK or ngspice needed)
+        run: python3 -m unittest discover -s sim/tests
 
   toolchain:
     name: Layout toolchain pin
