@@ -156,11 +156,13 @@ def force(code, include, probe):
     # Every node, the pad and the rails included: a device-stress row needs all of
     # its terminal potentials.
     nodes = block_nodes("io_gpio", "XDUT", CELL_PINS, [])
-    meas = [{"name": "pad", "expr": "v(pad)", "unit": "V"},
+    # Node readings come first: a measurement named `pad` or `din` replaces that
+    # node's waveform for every later card of the step.
+    meas = nodes_meas(nodes) + [{"name": "pad", "expr": "v(pad)", "unit": "V"},
             {"name": "ipad", "expr": "@vpad[i]", "unit": "A"},
             {"name": "din", "expr": "v(din)", "unit": "V"},
             {"name": "ivdd", "expr": "-@vvdd[i]", "unit": "A"},
-            {"name": "ivddio", "expr": "-@vvddio[i]", "unit": "A"}] + nodes_meas(nodes)
+            {"name": "ivddio", "expr": "-@vvddio[i]", "unit": "A"}]
     hi = {"VDOUT": vdd, "VOE": vdd, "VDRV": vdd, "VPD": 0}
     off = {"VDOUT": 0, "VOE": 0, "VDRV": 0, "VPD": 0}
     steps = [

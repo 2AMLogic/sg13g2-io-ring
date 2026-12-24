@@ -137,6 +137,14 @@ class Stress(unittest.TestCase):
         read = {m["name"] for m in req["analysis_steps"][0]["measurements"]}
         self.assertEqual({gen.node_name(n) for n in self.nodes} - read, set())
 
+    def test_no_reading_follows_a_measurement_named_after_its_node(self):
+        req, _ = gen.force("nn", "x", False)
+        for step in req["analysis_steps"]:
+            named = set()
+            for m in step["measurements"]:
+                self.assertNotIn(m["expr"], {f"v({n})" for n in named})
+                named.add(m["name"])
+
     def test_every_device_is_graded_and_a_quiet_point_has_no_finding(self):
         stress = collect.device_stress([force_point("p", dict.fromkeys(self.nodes, 0.0))], self.subckts)
         self.assertEqual({r[-1] for r in collect.stress_table(stress)}, {"pass"})
