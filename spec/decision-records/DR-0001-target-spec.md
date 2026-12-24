@@ -1,22 +1,38 @@
 # DR-0001: Target specification for the SG13G2 1.2 V / 3.3 V I/O ring
 
-- **Status: proposed.** No row is ratified. A row becomes ratified only in the
-  way `CLAUDE.md` prescribes: the status change (`Status: RATIFIED`, or only
-  the ratified rows marked) is pushed in the ratifying pull request first;
-  then a separate EE reviewer and a separate market reviewer, neither the
-  author of this record or of the design, each review that head; then the
-  operator ratifies that same head and `2am/ratification` turns green. A
-  later push means the applicable reviews are repeated on the new head. The
-  authors do not ratify their own spec, and agents do not relax a ratified
-  row to make a result pass.
-- **Date:** 2026-12-19
-- **Rows:** every row of [`../io-ring.md`](../io-ring.md): `SUP`, `GF`, `GE`,
-  `CELL`, `RAIL`, `ESD`, `PVT`, `MC`, `TB`, `NC`, `LU`, `SIGN`.
-- **Scope:** documentation and specification only (issue #1). It changes no
-  design, no simulation, no layout and no signoff artifact, and it runs
-  nothing. It defines what issues #2, #3, #7 and #8 build and measure.
-- **Classification:** this record proposes spec rows and bounds, so it needs
-  both the EE review and the market review.
+- **Status: RATIFIED on merge for the stimuli and statistical methods listed in the #17 amendment.**
+  Circuit topology, electrical limits, passive-corner coverage, the MC.5
+  seed procedure and bench controls retain proposed status.
+- **Date:** 2026-12-19 proposal (#1, merged in PR #14), amended 2026-12-20 (#17).
+- **Classification:** spec targets and bounds. The ratifying PR must carry this
+  status before review. The EE and market reviewers use the centrally pinned
+  instructions, must be distinct, and neither may have authored the PR or
+  the design. The operator approves the same head after both reviews.
+  Merge requires a passing `2am/ratification` on that head. Pushing a change
+  requires fresh reviews and operator approval. The PR holds that evidence.
+
+## Partial ratification for issues 7 and 8
+
+| Applies to | Ratified on merge | Proposed pending circuit evidence |
+|---|---|---|
+| GPIO (#7) | Shared stimuli and methods below | §1 `io_gpio` schematic topology, SUP.4–SUP.7, GF.1–GF.5, GE.1–GE.7, GE.9, LU.1, ESD.1 and the GPIO application of ESD.2–ESD.3, ESD.5–ESD.8 and ESD.11 in TB.2 with the standalone clamp. TB.2, TB.5–TB.6 (including ESD.6–ESD.8 in the powered GPIO benches) and NC.3–NC.5. |
+| Standalone clamp (#8) | Shared stimuli and methods below | §1 `io_clamp_vddio` schematic topology, applicable SUP.4–SUP.6, ESD.2–ESD.3, ESD.5–ESD.9, TB.1, TB.3–TB.4 and NC.2–NC.3, NC.5. SUP.5 and ESD.8 apply to any LV devices present. |
+| Both | SUP.1–SUP.3 as simulation stimuli, ESD.4 pulse, ESD.10 and §6.1 model limitations, PVT.1–PVT.3 and PVT.5–PVT.6, MC.1–MC.4 and MC.6–MC.7 as statistical methods including the §7.1 point selection | PVT.4 passive-corner coverage, MC.5 seed procedure pending simulator replay, §7.1 numerical limits and row-specific passive corners, §8 fixtures, measurement and pass limits, and §8.1 paired-control fixtures and criteria. |
+
+The amendment retains the proposed numerical performance limits and records
+candidate supply, terminal-stress, fixture and timer decisions in the
+[dispositions below](#disposition-of-the-proposals-open-questions). The row
+status reflects the EE findings F1–F7 and Judge's changes request on
+`8857b92`. The market review at that head found the targets adequate for
+catalog use and requested margin and trace evidence.
+[EE review](https://github.com/2AMLogic/sg13g2-io-ring/pull/19#issuecomment-7879794820),
+[Judge review](https://github.com/2AMLogic/sg13g2-io-ring/pull/19#issuecomment-7879832545),
+[market review](https://github.com/2AMLogic/sg13g2-io-ring/pull/19#issuecomment-7879865379).
+The next EE review identified the forward-diode model gap and the need for
+seed replay and a positive mismatch control. This amendment adds the §6.1
+caveat and MC.7 checks, and keeps MC.5 proposed until a reproducible replay
+is committed. Fresh EE and market reviews and operator approval are required
+for this amendment's head. [EE review on `093d385`](https://github.com/2AMLogic/sg13g2-io-ring/pull/19#issuecomment-7880020066)
 
 ## Context
 
@@ -123,7 +139,7 @@ models nor discloses `Passiv`, seal ring, metal slits, antenna,
 (klayout-tools#9998, filed 2026-12-19 from this audit). Rows `SIGN.1` and
 `SIGN.3` turn that into the signoff rule: unchecked is never "clean".
 
-## Decision
+## Founding proposal (PR #14)
 
 1. **Adopt** `spec/io-ring.md` as the proposed target specification of the
    cell family: `io_gpio`, `io_ana`, `io_ana_lc`, four supply pad cells,
@@ -143,8 +159,15 @@ models nor discloses `Passiv`, seal ring, metal slits, antenna,
    the four MC.3 points. GE.6 uses its nominal and fast-hot-high limits.
    ESD.9 uses the 100 nA nominal limit on the whole clamp, with its MOS
    and resistor mismatch. Diode spread is unmodelled. Every draw must
-   meet its row limits, and each matching plain-model control must have
-   zero spread.
+   meet its row limits. A varying MOS current alone could mask a disabled
+   trigger-resistor mismatch model. MC.7 therefore requires a separate
+   fixed-bias witness for each credited device family. At each ESD.9 resistor
+   corner, the MOS drain currents and the trigger `rppd` current must each
+   vary across enabled seeds, reproduce on replay and show zero spread in
+   the matching plain control. MC.5 specifies the proposed seed-before-parse
+   procedure and the replay evidence needed for ratification.
+   [EE review on `e918c6c`](https://github.com/2AMLogic/sg13g2-io-ring/pull/19#issuecomment-7880198475),
+   [pinned `rppd` mismatch model](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/5cccb161f7492697cfa52eb14dc03beb00bdca9e/ihp-sg13g2/libs.tech/ngspice/models/resistors_mod_mismatch.lib#L169-L197).
 5. **Stress waveform:** 1.3 A, 10 ns linear rise, 100 ns linear fall, stress
    window 0 to 110 ns, the waveform `extract_esd.py` already carries.
    TB.1 and TB.2 start discharged with only `VSSIO` grounded. The pad bench
@@ -175,7 +198,8 @@ models nor discloses `Passiv`, seal ring, metal slits, antenna,
    pad in the layout and the SPICE twin, isolating it from the clamp on the
    opposite arc. The layout must detect the split and the twin must lose
    the positive discharge path. NC.2–NC.4 must also fail their designated
-   checks. NC.5 must give zero spread on the matching plain sections.
+   checks. NC.5 applies the MC.7 enabled, replay and plain checks to every
+   credited family's witness.
 10. **Both analog variants include secondary protection.** The series
     `rppd` limits current from `PAD` into the secondary diodes at the
     protected pin `A`, which TB.2 monitors separately. Keep the same
@@ -195,10 +219,10 @@ specification says more, or says something else, it is listed here.
 |---|---|---|---|
 | 1 | "across 45 PVT corners" | 5 process × 3 temperature × 3 supply codes with `VDD` and `VDDIO` paired; 75 points on the level-shifter rows | 45 is only reachable by pairing the rails. The paired codes never stress the level shifter, so the two cross codes are added where that is the failure mode (NC.4). |
 | 2 | "`V_OH` / `V_OL` at `±4 mA` / `±8 mA`" | The current is defined at the limit voltage: 4 mA or 8 mA with `VOL` ≤ 0.4 V, at every corner including `ss_125C_ll` | The README states no convention. `[IO]` names its cells by the current with the pad at the opposite rail, which is larger. By a square-law estimate, the same device carries about 0.3 times as much at `VDS` = 0.4 V as at full rail, so a 4 mA cell here is roughly what `[IO]` calls a 16 mA to 30 mA cell, and the 8 mA setting at the slow corner needs more output device than `[IO]`'s largest cell. This is an estimate, not a design; it is listed so the area target is read with it. The levels are not relaxed. |
-| 3 | "Peak pad/internal gate voltage stays below `sg13_hv` transient SOA ceiling" | Explicit ceilings: 4.0 V (provisional budget) on the rail and on `sg13_hv` gates, +5.0 V / −2.0 V (provisional budget, ESD.11) on the struck pad, 5.3 V on `sg13_hv` drains, 1.65 V on `sg13_lv` gates | The PDK publishes no transient SOA. A ceiling with a number and a named basis can be checked; the phrase cannot. The 4.0 V, +5.0 V and −2.0 V figures are provisional and wait for the EE review. The pad-voltage half of the README phrase is kept as ESD.11, not removed. |
+| 3 | "Peak pad/internal gate voltage stays below `sg13_hv` transient SOA ceiling" | Explicit ceilings: 4.0 V (provisional budget) on the rail and on `sg13_hv` gates, +5.0 V / −2.0 V (provisional budget, ESD.11) on the struck pad, 5.3 V on `sg13_hv` drains, 1.65 V on `sg13_lv` gates | The PDK publishes no transient SOA. A ceiling with a number and a named basis can be checked; the phrase cannot. Disposition 4 gives the basis and scope of the provisional 4.0 V, +5.0 V and −2.0 V pulse budgets. The pad-voltage half of the README phrase is kept as ESD.11, not removed. |
 | 4 | "`1.3 A` 100 ns HBM-equivalent pulse" | Rise 10 ns, fall 100 ns, peak 1.3 A, window 110 ns | "100 ns" alone does not fix a waveform. The triangular shape is what the committed extractor uses (`HBM_PEAK_A`, `HBM_RISE_S`, `HBM_DECAY_S`). `[SIB]` gf180-io-ring uses a 100 ns plateau after a 10 ns rise instead; the two are different stimuli and their records are not comparable. |
 | 5 | "DC leakage ≤ 100 nA at `25 °C`" | The untriggered current from `VDDIO` to `VSSIO` through one `io_clamp_vddio`, including its trigger inverter, at `tt_25C_nn` | The row needs a cell and a pair of nodes to be measurable. |
-| 6 | Rails "`VDD`, `VSS`, `VDDIO`, `VSSIO` continuous" | The same four, as four distinct nets; no trigger bus | Kept as written. Whether `VSS` and `VSSIO` should be one net is an open question below, not a change made here. |
+| 6 | Rails "`VDD`, `VSS`, `VDDIO`, `VSSIO` continuous" | The same four, as four distinct nets; no trigger bus | Kept as written. Disposition 2 defines the ground returns for schematic evidence. |
 | 7 | No cell for the clamp | `io_clamp_vddio` is a pad-less cell; the fallback puts it inside `io_pad_vddio` | The clamp's number follows the rail budget (`RAIL.1`), which does not follow the number of supply pads. |
 | 8 | "Programmable slew & pull-up/pull-down" as stretch | One pull-down pin `PD` in the target; selectable pull and slew as stretch | The issue names a single "pull-control" pin for the target. |
 | 9 | "low-cap RF/high-speed variant ≤ 150 fF documented" | `io_ana` and `io_ana_lc` have 350 fF and 150 fF budgets respectively, measured on the complete extracted cells with both protection stages | The measurement includes the secondary devices' load through the series resistor, as required by issue #1. |
@@ -232,33 +256,73 @@ numbers (4.0 V, +5.0 V and −2.0 V) are the ones marked provisional.
   revision would need.
 - **300 Monte Carlo draws.** Rejected: `sg13g2-bandgap` found 300 too few
   for a 95 % confidence statement about three sigma.
-- **One ground net,** as `sky130-io-ring` decided. Not decided here; it is
-  the second open question.
+- **One ground net,** as `sky130-io-ring` decided. The #17 amendment
+  retains two pins for the schematic fixtures (disposition 2).
 - **`sg13g2_esd.lib` diodes as the pad diodes.** Rejected as the target: the
   layout deck cannot recognise them, so a layout using them would not compare.
   Kept as the fallback.
 - **Fixing the trigger time constant here.** Rejected: two benches bound it,
   and a number without a design behind it would be invented.
 
-## Open questions for the EE review
+## Disposition of the proposal's open questions
 
-1. **3.63 V against a 3.3 V gate maximum.** `VDDIO` + 10 % puts 3.63 V on
-   every `sg13_hv` gate, and `[PS]` §2.4 and §2.5 state 3.3 V as the maximum.
-   The README draft specifies ±10 % and `[IO]` is characterised to 3.6 V. The
-   specification keeps ±10 % and does not decide whether the stated maximum
-   is an operating recommendation or a reliability limit. If it is a
-   reliability limit, `SUP.2` and `ESD.6` have to change together.
-2. **`VSS` and `VSSIO`.** On a common substrate they are joined through the
-   substrate whatever is drawn. Should the ring keep two nets and two pad
-   cells (as the README and issue #1 say), or one? This record keeps two and
-   does not bond them.
-3. **A core rail clamp.** The family has no `VDD` to `VSS` clamp, although
-   `[IO]` gives its core supply pad one and a stress path into the core rail
-   exists through the receiver's secondary protection. Should it be a cell of
-   this family or the integrator's?
-4. **The two 4.0 V budgets** (`ESD.5`, `ESD.6`). They are derived from a
-   sibling's assumption, not from this PDK. Ratify, replace, or require a
-   sourced transient rating before any stress result is read against them.
+1. **High supply and gate bias (SUP.2, ESD.6).** Retain the README's
+   3.63 V external I/O corner for #7 and #8. The PDK publishes a 3.3 V VGS
+   maximum at 27 °C for the SUP.4 lengths. The 3.6 V Liberty corner in
+   `[IO]` supplies no higher device rating. Replace the proposal's
+   all-bench 4.0 V HV gate allowance with a **3.30 V normal-operation**
+   bound on both |VGS| and |VGD| at every temperature, still proposed.
+   At `ff_125C_hh` in GE.6, a ground-referenced off output NMOS with
+   drain at 3.63 V has VGS = 0 V and VGD = −3.63 V. The latter exceeds
+   3.30 V by 0.33 V. Similarly, a clamp inverter powered directly from
+   3.63 V can impose the full rail differential on a device. The current
+   topology has no demonstrated bias or isolation circuit to resolve either
+   case. #7 and #8 must document the actual bias/protection implementation
+   and per-device differential extrema in all applicable operating states,
+   including pad forced high, switching, standby and the 3.63 V ramp.
+   The gate limit, direct-drain topology and related performance rows
+   remain proposed until that evidence receives EE review. Ratify SUP.2
+   only as a stimulus definition.
+
+   PVT.3 retains its three paired codes. GE.5 still requires 50 MHz into
+   20 pF in both directions at `ss_125C_ll` (1.08 V core, 2.97 V I/O).
+   GE.9 uses all 75 points including `hl` and `lh`. Its cold contention
+   control NC.4 uses `sf_m40C_hl` (1.08 V core, 3.63 V I/O) and checks
+   settled logic level and current after 1 µs. TB.4 ramps to 3.63 V under
+   the normal gate limit. Reducing the external range would remove coverage
+   that #7 requests and would require revising these conditions together.
+2. **Ground returns (SUP.6).** Keep distinct `VSS` and `VSSIO` pins and
+   common-substrate coupling in the cell. Both powered GPIO bench references
+   sit at 0 V. Only `VSSIO` is driven in TB.1/TB.2, so the fixture cannot
+   return pulse current through an artificial ground strap. Package bonding
+   remains an integrator decision.
+3. **GPIO secondary protection and core rail (ESD.1, TB.2).** Use a
+   resistor to the HV receiver gate and a local diode pair returning to
+   the I/O rails. `[IO]` CDL instantiates `SecondaryProtection` with
+   `iovss` and `iovdd`. The protected node and the struck pad are measured
+   separately. Omit a core-rail clamp in this fixture and record the floating
+   core supply differential. Device stress in the receiver still counts
+   against ESD.6–ESD.8. Whole-chip core-rail protection remains open.
+4. **Provisional pulse budgets (ESD.5, ESD.6, ESD.11).** Retain 4.0 V
+   at the clamp terminals for TB.1 and positive TB.2, and 4.0 V on HV
+   gate differentials only during the ESD.4 pulse in TB.1–TB.3. The
+   sibling-derived factor 1.2 × 3.3 V rounds to 4.0 V. For the TB.2 struck
+   pad, retain +5.0 V for a positive strike (rail budget plus one diode
+   drop) and −2.0 V for a negative strike (lower diode and return drop).
+   These candidate simulation budgets remain proposed. The PDK supplies no
+   transient SOA, and the diode voltage depends on conduction current,
+   device area and return resistance. The positive TB.2 strike drives
+   the upper `dpantenna` in forward bias. Its model omits forward bipolar
+   action, so current division and pad peaks lack high-current validation
+   (§6.1). #7 and #8 must supply the modeled pulse traces before the
+   budgets can be ratified. ESD.7 uses the 5.3 V process-control breakdown
+   magnitude as a design bound. ESD.8 extends the published LV VGS limit at
+   125 °C to both gate differentials across the benches. For TB.3, the rail peak is
+   informational. A TB.3 pass requires both the 5–6 µs recovery-current
+   check and the device-terminal checks. Report the row and measured
+   excursion for a failure, including which limits have a provisional
+   basis. Passing these checks supports only the modeled waveform and
+   fixture (§6.1, ESD.10).
 5. **The rail drop budget** (`RAIL.1`, 0.5 V). It sets how many clamp cells a
    ring needs. Arithmetic from `RAIL.1`: a 30 µm `TopMetal1` rail at 21 mΩ/sq
    is 0.70 Ω/mm and drops 0.91 V/mm at 1.3 A, so the 0.5 V budget allows at
@@ -276,9 +340,96 @@ numbers (4.0 V, +5.0 V and −2.0 V) are the ones marked provisional.
 8. **Diode spread.** The ESD diodes are typical-only in the models, so no ESD
    record can speak to diode process spread.
 
-None of these blocks issues #2, #3, #7 or #8 from starting: each is bounded
-by a row that states its own basis, and each is decided by revision of this
-record, not by a result.
+9. **Timer capacitor coverage (PVT.4, EE F5).** The founding matrix varied
+   R with `cap_typ` fixed, even though RC controls the trigger. Propose
+   `cap_cmim` for the timing device in ESD.3 and cross all three resistor
+   sections with all three capacitor sections at each TB.1–TB.4 point.
+   Multiplying the two ±10 % factors gives a first-order estimate of
+   0.81–1.21× nominal RC. The pinned MIM model scales the area coefficient
+   and holds the perimeter coefficient fixed, so the capacitance range
+   depends on device geometry. [Pinned IHP capacitor model](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/5cccb161f7492697cfa52eb14dc03beb00bdca9e/ihp-sg13g2/libs.tech/ngspice/models/capacitors_mod.lib#L45-L61)
+
+   Use the nine model pairs for the timing sweep. The proposed MIM matrix
+   calls for 135 TB.1 runs, 27 TB.2 runs per polarity
+   per pad cell, 9 TB.3 runs and 27 TB.4 runs. The original counts (45,
+   9 per polarity per cell, 3 and 9) belong to the founding proposal.
+   #8 must name the actual capacitor, model and dimensions and provide the
+   full applicable timing sweep. For a different device, document the model's
+   capacitance extremes and coverage or justify typical-only capacitance
+   and state its coverage limit. Keep PVT.4 proposed pending that evidence.
+
+Questions 5–7 remain for physical implementation. #7 must characterize both
+drive settings in schematic simulation, and #8 tests one clamp at its
+terminals. Neither bench establishes clamp spacing or layout signoff.
+For question 8, both issues report the typical-only diode assumption.
+There is no silicon ESD qualification or statistical coverage of diode
+spread. Cite the merged stimuli/methods revision in characterization and
+cite the later evidence-backed ratification before accepting the cells.
+
+## Evidence handoff for issues 7 and 8
+
+#17 owns ratification of the simulation stimuli and methods and of the
+remaining evidence-dependent rows. The partial ratification is one
+increment of #17. It stays open through the follow-up ratification.
+
+1. Merge the partial ratification of stimuli and methods after the EE and
+   market keys and operator approve the same head. #17 records the
+   remaining row statuses in both specification tables.
+2. Use the merged stimuli and methods and the listed proposed topology and
+   performance targets for exploratory implementation and simulation in #7
+   and #8, subject to the operator's decision on their staged acceptance.
+   The existing #7 operator decision and #8 dependency need to reflect
+   this sequence. Their initial evidence milestone depends on the merged
+   partial ratification and operator authorization. Final acceptance
+   depends on the subsequent evidence-based ratification tracked by #17.
+   #8 supplies the clamp netlist for the combined GPIO TB.2 bench in #7.
+   Merge the initial netlist and evidence PRs with non-closing links to
+   these issues so they remain open through the later ratification and
+   acceptance steps. If proposed limits fail, record the failure and the proposed
+   correction for review.
+3. Commit the following evidence with the design issues. Each record
+   identifies the DUT netlist hash, simulator/OSDI and PDK revisions,
+   runnable deck and commands, corner selections, measured values, failures
+   and paired controls. Record device dimensions, body ties, diode polarity,
+   receiver returns and shifter connections (EE F1, F7).
+
+   - **#7 (EE F1–F4, F6–F7).** Document the output-bias/protection solution
+     and gate/drain/source/body potentials, including GE.6 pad forced high.
+     Report DC drive at both currents (8 mA and 0.4 V imply at most 50 Ω
+     effective sink resistance), Schmitt ramps, leakage, pull resistance,
+     both GE.5 directions at `ss_125C_ll`, and the 75-point GE.9 sweep in
+     both states including NC.4. Run TB.2 in both polarities with the
+     clamp from #8 and record charge, rail/pad/terminal extrema and NC.3.
+     Apply the §6.1 forward-diode limitation when reporting TB.2 results.
+     Run the GE.3/GE.4/GE.6/GE.7 row-specific 1200-draw matrix and NC.5.
+   - **#8 (EE F1–F2, F4–F7).** Document the transistor-level bias and
+     protection, timer capacitor and RC sizing. Run TB.1 path-charge and
+     voltage checks, TB.3 pulse/recovery and TB.4 ramp traces and ESD.9
+     standby, with the applicable PVT.4 R/C cross, NC.2 and NC.3. Include
+     the ESD.9 1200-draw matrix per required resistor corner and NC.5.
+   - **Market evidence (#19 market review F1–F6).** At the low rail,
+     proposed GE.2 gives 2.376 V at −8 mA. For a receiver with the proposed
+     GE.3 2.0 V high threshold, this implies 0.376 V high-level margin;
+     record the measured margin and identify any intended external
+     receiver's VIH requirement separately. Document the always-on input,
+     pull-down-only control, 20–60 kΩ midrail resistance and 200 mV
+     hysteresis target as the proposed feature and noise-margin tradeoffs.
+     Publish both 50 MHz paths separately from the cold contention check,
+     4/8 mA loaded levels with gate margins, pulse voltage traces and
+     standby current. Retain ESD.10 and §6.1 for qualification scope.
+   - **Seed replay (EE review on `093d385`, F2–F3).** Commit the deck,
+     commands, model and toolchain pins and measurement outputs required
+     by MC.5. At each point and resistor corner, record the DUT instance,
+     fixed biases and per-seed values for every MC.7 family witness,
+     including the trigger `rppd` for ESD.9. Include the fixed-seed
+     replays and matching plain-model controls.
+4. Use #17 to track the evidence-backed ratification of the remaining rows.
+   Cite the committed evidence in the ratifying PRs. Record revised targets,
+   with EE review, market review and operator approval on each status-bearing
+   head and a passing `2am/ratification`. Final acceptance of #7 and #8
+   requires the applicable merged ratified rows and passing evidence
+   against those rows. Add evidence if the approved conditions change.
+   Close #17 after the remaining applicable rows are ratified.
 
 ## Consequences
 
@@ -288,14 +439,15 @@ record, not by a result.
   amendment of this one.
 - The simulation harness gains a block-specific extension when the first
   testbench lands: two paired supply rails, the 25 °C point, the resistor
-  corners, and seeded Monte Carlo. Nothing in `sim/harness/`'s generic core
-  changes for it.
+  and capacitor corners, and seeded Monte Carlo. These are block-specific
+  additions in the cell benches.
 - `layout/check_mini_ring.py ring` is the bench for `RAIL.2` and `NC.1` once
   the cells exist; its reference netlist must declare all four rails.
 - The deck-coverage gap is recorded upstream as klayout-tools#9998. Until it
   is answered, signoff carries a "not checked" list.
-- Issue #1 closes when this record merges with `Status: proposed`; closure
-  is not ratification.
+- PR #14 closed #1 with the founding proposal. The partial ratification
+  of stimuli and methods for #7 and #8 takes effect when its PR merges.
+  #17 remains open for the remaining rows in the evidence handoff above.
 
 ## PDK-independent part
 
