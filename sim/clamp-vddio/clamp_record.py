@@ -15,6 +15,7 @@ import json
 import math
 from pathlib import Path
 
+HIGH_RAIL_V = 3.63
 LIMITS_TEXT = {
     "path_charge_min_c": "35.75 nC (half of the 71.5 nC pulse, section 8)",
     "rail_peak_max_v": "4.0 V (ESD.5, provisional)",
@@ -94,9 +95,7 @@ def check_table(results: list[dict], kinds: tuple[str, ...]) -> tuple[list[str],
         rule = next(c["rule"] for r in kinds_results for c in r["checks"] if c["check"] == name)
         w = worst(kinds_results, name, rule)
         rows.append(dict(name=name, rule=rule, **w))
-        unit = "A" if ("current" in name or "charge" in name or "leakage" in name) else ("C" if "charge" in name else "V")
-        if "charge" in name:
-            unit = "C"
+        unit = "C" if "path charge" in name else ("A" if "current" in name or "leakage" in name else "V")
         cell = lambda v: str(v).replace("|", "\\|")  # noqa: E731
         lines.append(f"| {cell(name)} | {eng(w['limit'], unit)} | {eng(w['value'], unit)} | `{w['at']}` | "
                      f"{w['n_pass']} / {w['n']} | {', '.join('`' + f + '`' for f in w['failing'][:6])}"
@@ -274,27 +273,69 @@ def write_record(record_dir: Path) -> None:
                     w(f"- res_{res} {name}: {eng(d['mean'], 'A')} / {eng(d['sigma'], 'A')} / "
                       f"{eng(d['min'], 'A')} / {eng(d['max'], 'A')}")
         w("")
-        w("The two planned seeds selected per corner for the replay (MC.7) are draws 7 and 1199: their "
-          "witnesses differ from each other and from the mean in every corner. The third replay, draw "
-          "603, is kept as a spare. Per-draw values, witnesses and the replays are in `results.json`.")
+        replays = [r for r in results if r["kind"] == "mcr_mm" and "values" in r]
+        for res in mc:
+            seeds = []
+            for r in replays:
+                if r["point"]["res"] == res and all(
+                        r["values"]["w_ndrv_a"] != o["values"]["w_ndrv_a"] for o in seeds):
+                    seeds.append(r)
+            if len(seeds) >= 2:
+                w(f"- res_{res}: the two planned seeds of MC.7 are draws "
+                  f"{', '.join(str(r['point']['seed'] - manifest['seed_base']) for r in seeds[:2])} "
+                  f"(seeds {', '.join(str(r['point']['seed']) for r in seeds[:2])}); their driver-NMOS "
+                  f"witnesses are {', '.join(eng(r['values']['w_ndrv_a'], 'A') for r in seeds[:2])}.")
+        w("")
+        w("Per-draw values, witnesses and the replays are in `results.json`.")
         w("")
     w("## Negative controls (section 8.1)")
     w("")
-    w("| control | seeded fault | result that must fail | measured | healthy pair | outcome |")
+    w("A control counts only on the check section 8.1 names for it. A fault that trips another check, "
+      "or none, has escaped the check it was seeded for; that is recorded as such.")
+    w("")
+    w("| control | seeded fault | the check it must fail | faulted | healthy pair | outcome |")
     w("|---|---|---|---|---|---|")
+    designated = {
+        "nc3": ("clamp width / 10", "NC.3 ESD.5 rail peak 0-110 ns", "ESD.5 rail peak 0-110 ns"),
+        "nc2": ("timer resistor x 100", "recovery leakage, largest |supply current| 5-6 us",
+                "recovery leakage, largest |supply current| 5-6 us"),
+        "nc2open": ("driver pulldown open",
+                    "NC.2 (pulldown open) recovery leakage, largest |supply current| 5-6 us",
+                    "recovery leakage, largest |supply current| 5-6 us"),
+    }
+    healthy_check = "recovery leakage, largest |supply current| 5-6 us"
+    cell = lambda v: str(v).replace("|", "\\|")  # noqa: E731
     for r in results:
-        if r["kind"] in ("nc3", "nc2", "nc2open", "nc2_unpowered", "tb1long", "tb3_nocff"):
-            if "checks" not in r:
-                w(f"| {r['kind']} `{r['id']}` | - | - | no result | - | INVALID |")
+        kind = r["kind"]
+        if kind in designated:
+            fault, name, pair_name = designated[kind]
+            named = next((c for c in r.get("checks", []) if c["check"] == name), None)
+            pair = next((h for h in results if h["kind"] == ("tb1" if kind == "nc3" else "tb3")
+                          and all(h["point"].get(k) == r["point"].get(k) for k in ("proc", "temp_c", "res", "cap"))
+                          and "checks" in h), None)
+            if named is None:
+                w(f"| {kind} `{r['id']}` | {fault} | {cell(name)} | no result | - | INVALID |")
                 continue
-            failed = [c for c in r["checks"] if not c["pass"]]
-            named = next((c for c in failed if "ESD.5" in c["check"] or "recovery" in c["check"]
-                          or "NC.2" in c["check"]), failed[0] if failed else None)
-            text = (f"{named['check']}: {eng(named['value'], 'A' if 'leakage' in named['check'] else 'V')}"
-                    f" against {eng(named['limit'], 'A' if 'leakage' in named['check'] else 'V')}")
-            outcome = "fault detected" if named and not named["pass"] else "fault NOT detected"
-            w(f"| {r['kind']} `{r['id']}` | {r['point'].get('res', '')} | "
-              f"{named['check'] if named else 'none'} | {text} | see the bench table | {outcome} |")
+            paired = next((c for c in pair["checks"] if c["check"] == pair_name), None) if pair else None
+            unit = "V" if "peak" in name else "A"
+            healthy = "not run"
+            if paired:
+                healthy = (f"{eng(paired['value'], unit)}, "
+                           f"{'met' if pair['pass'] else 'met, but the healthy run is over another proposed limit'}")
+            outcome = "fault detected" if not named["pass"] else "fault NOT detected"
+            if pair is not None and not pair["pass"]:
+                outcome += " (the healthy pair is over another proposed limit, so it is not accepted as evidence)"
+            w(f"| {kind} `{r['id']}` | {fault} | {cell(name)} | {eng(named['value'], unit)} against "
+              f"{eng(named['limit'], unit)} | {healthy} | {outcome} |")
+        elif kind == "nc2_unpowered":
+            v = r.get("values", {})
+            h = next((x for x in results if x["kind"] == "tb1long"), None)
+            hv = h["values"] if h and "values" in h else {}
+            w(f"| {kind} `{r['id']}` | timer resistor x 100, unpowered, to 10 us (information) | none: "
+              f"the gate at 6 us | {eng(v.get('gate_at_6us_v'), 'V')} | "
+              f"{eng(hv.get('gate_at_6us_v'), 'V')} in the healthy run | the timer does not set the hold time |")
+        elif kind == "tb1long":
+            continue
     w("")
     w("## Measured failures against proposed limits, and proposed corrections")
     w("")
@@ -307,42 +348,52 @@ def write_record(record_dir: Path) -> None:
                     findings.append(f"- **TB.1 `{r['id']}`**: {c['check']} = {eng(c['value'], 'V')} "
                                     f"against {eng(c['limit'], 'V')}.")
     tb3_bad = [r for r in results if r["kind"] == "tb3" and "checks" in r and not r["pass"]]
-    seen3 = set()
+    tb3_post = {}
     for r in tb3_bad:
         for c in r["checks"]:
-            if not c["pass"] and c["check"] not in seen3:
-                seen3.add(c["check"])
-                n = sum(1 for q in tb3_bad for d in q["checks"] if d["check"] == c["check"] and not d["pass"])
-                findings.append(f"- **TB.3 {c['check']}**: {eng(c['value'], 'V')} against {eng(c['limit'], 'V')} "
-                                f"in {n} of 9 runs, first at `{r['id']}`. The pulse window ends at 110 ns "
-                                f"while the rail and the timer node are still above their standby value; "
-                                f"the driver's NMOS gate follows the timer node. Proposed correction: let "
-                                f"the ESD.6 pulse allowance cover the trigger network's recovery (a few RC "
-                                f"after the pulse), or state the post-window limit on the timer node as a "
-                                f"row of its own.")
+            if not c["pass"] and c["check"].endswith(" p") and "ESD.6" in c["check"]:
+                tb3_post.setdefault(c["check"], []).append(c["value"])
+    if tb3_post:
+        runs = len([r for r in results if r["kind"] == "tb3" and "checks" in r])
+        w(f"- **TB.3, ESD.6 after the pulse window**: "
+          + "; ".join(f"{name.replace('|', chr(92) + '|')} up to {eng(max(values), 'V')}"
+                      for name, values in tb3_post.items())
+          + f", against 3.3 V, in {sum(1 for r in tb3_bad if any(not c['pass'] and c['check'].endswith(' p') for c in r['checks']))}"
+          f" of {runs} runs. The window ends at 110 ns while the rail is still at its pulse peak and the "
+          f"timer node, charged through the timer resistor during the pulse, sits above standby for a few "
+          f"RC (about 1 us) afterwards; the driver's NMOS gate is that node. Proposed correction: let the "
+          f"ESD.6 pulse allowance cover the trigger network's recovery, a few RC after the pulse, or give "
+          f"the timer node a post-window limit of its own.")
     tb4_bad = [r for r in results if r["kind"] == "tb4" and "checks" in r and not r["pass"]]
-    seen4 = {}
+    tb4_all = [r for r in results if r["kind"] == "tb4" and "checks" in r]
+    rail_equal = {}
+    other = {}
     for r in tb4_bad:
         for c in r["checks"]:
-            if not c["pass"]:
-                seen4.setdefault(c["check"], (c, r["id"]))
-    for name, (c, uid) in seen4.items():
-        if "3.63" not in name and "ESD.6" in name:
-            findings.append(f"- **TB.4 {name}**: {eng(c['value'], 'V')} against {eng(c['limit'], 'V')} in "
-                            f"{sum(1 for q in tb4_bad for d in q['checks'] if d['check'] == name and not d['pass'])} "
-                            f"of 27 runs, first at `{uid}`. The rail is held at the 3.63 V stimulus (SUP.2), so "
-                            f"every gate differential that equals the rail exceeds 3.30 V by up to 0.33 V: the "
-                            f"discharge NMOS gate-to-drain, the driver PMOS gate-to-drain and the driver NMOS "
-                            f"gate-to-source. No rail clamp can avoid it without a cascode. Proposed correction: "
-                            f"exempt from ESD.6 a differential that equals the rail terminal voltage of its own "
-                            f"supply, or cap the SUP.2 high rail at 3.30 V for the ramp.")
+            if c["pass"]:
+                continue
+            name = c["check"].replace("|", chr(92) + "|")
+            target = rail_equal if (max(abs(c["value"]), 1e-12) >= HIGH_RAIL_V - 1e-3 and "ESD.6" in name) else other
+            target.setdefault(name, []).append(c["value"])
+    if rail_equal:
+        w(f"- **TB.4, ESD.6 on a differential that equals the rail**: "
+          + "; ".join(f"{name} {eng(max(values), 'V')}" for name, values in rail_equal.items())
+          + f", against 3.3 V, in {sum(1 for r in tb4_bad if any(not c['pass'] and max(abs(c['value']), 1e-12) >= HIGH_RAIL_V - 1e-3 and 'ESD.6' in c['check'] for c in r['checks']))}"
+          f" of {len(tb4_all)} runs. The ramp holds the rail at the {HIGH_RAIL_V} V stimulus of SUP.2, so "
+          f"every gate differential that equals the rail exceeds 3.30 V by up to 0.33 V: the discharge NMOS "
+          f"gate-to-drain, the driver PMOS gate-to-drain and the driver NMOS gate-to-source. No rail clamp "
+          f"avoids it without a cascode in the discharge path. Proposed correction: exempt from ESD.6 a "
+          f"differential that equals the terminal voltage of the device's own supply rail, or cap the SUP.2 "
+          f"high rail at 3.30 V for the ramp.")
+    for name, values in other.items():
+        w(f"- **TB.4 {name}**: {eng(max(values), chr(65) if 'current' in name else chr(86))}.")
     if findings:
         w("\n".join(findings))
         w("")
     nc2 = [r for r in results if r["kind"] == "nc2" and "checks" in r]
-    nc2_detected = [r for r in nc2 if not r["pass"]]
+    nc2_detected = [r for r in nc2 if not next(c for c in r["checks"] if c["check"] == healthy_check)["pass"]]
     if nc2 and len(nc2_detected) < len(nc2):
-        rec = [r["values"]["recovery_leakage_a"] for r in nc2 if r["pass"]]
+        rec = [next(c for c in r["checks"] if c["check"] == healthy_check)["value"] for r in nc2]
         healthy_rec = [value_of(results, r["id"].replace("nc2_", "tb3_", 1), "recovery_leakage_a") for r in nc2]
         healthy_rec = [h for h in healthy_rec if h is not None]
         w(f"- **NC.2 as proposed (timer resistor x 100) is not detected by TB.3**: the 5-6 us supply "

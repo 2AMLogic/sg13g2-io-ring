@@ -63,16 +63,23 @@ EOF
       args=(--submit-only --wait-for-capacity 600 --max-concurrent-jobs "$CONCURRENT" -o "$OUT/$g")
       if [ "$n" != "0" ]; then args+=(--max-units-per-job "$n"); fi
       echo "== submit $g"
-      klt sim "$GEN/$g.request.json" --backend batch "${args[@]}" 2>&1 | tee "$RECORD/klt/$g.submit.log"
+      klt sim "$GEN/$g.request.json" --backend batch "${args[@]}" 2>&1 | tee "$RECORD/klt/$g.submit.txt"
     done
     ;;
   attach)
+    # A split group is re-attached through its shard map, a single job through
+    # the job id of its submit receipt.
     g="$2"
-    args=(--attach "$OUT/$g/batch-shards.json" -o "$OUT/$g" --report-out "$RECORD/klt/$g.report.json.gz")
+    if [ -f "$OUT/$g/batch-shards.json" ]; then
+      target="$OUT/$g/batch-shards.json"
+    else
+      target="$(grep -oE 'klt-sim-[0-9a-f]{12}' "$RECORD/klt/$g.submit.txt" | head -1)"
+    fi
+    args=(--attach "$target" -o "$OUT/$g" --report-out "$RECORD/klt/$g.report.json.gz")
     n="$(units_per_job "$g")"
     if [ "$n" != "0" ]; then args+=(--max-units-per-job "$n"); fi
-    klt sim "$GEN/$g.request.json" --backend batch "${args[@]}" > "$RECORD/klt/$g.attach.log" 2>&1 || true
-    tail -3 "$RECORD/klt/$g.attach.log"
+    klt sim "$GEN/$g.request.json" --backend batch "${args[@]}" > "$RECORD/klt/$g.attach.txt" 2>&1 || true
+    tail -3 "$RECORD/klt/$g.attach.txt"
     ;;
   collect)
     pairs=()
