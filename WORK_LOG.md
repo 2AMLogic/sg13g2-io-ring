@@ -4,6 +4,15 @@ Merged pull requests and closed issues.
 
 ## Entries
 
+### 2026-12-24
+
+- **PR #19**: docs: ratify GPIO and rail-clamp simulation stimuli and methods
+
+### 2026-12-22
+
+- **PR #30**: fix: fail CI when the simulation test directory is missing
+- **Issue #25** (closed): Remove the absent-directory skip from the CI simulation test step
+
 ### 2026-12-21
 
 - **PR #27**: feat: pin the simulation PDK and load SG13G2 models in the harness
