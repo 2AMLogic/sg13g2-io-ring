@@ -24,10 +24,17 @@
 * pull-down gates never leave the core domain (|VGS| <= VDD). A cross-coupled HV
 * PMOS pair holds the state, so there is no static current once the latch has
 * flipped; the output inverter restores rail-to-rail I/O levels.
+*
+* Sizing: the latch is what pulls a node up, so its W/L sets the output-path
+* delay (GE.5). The pull-down must still win against a fully-on latch PMOS at
+* sf_m40C_hl. The pull-down-to-latch W/L ratio is 9.5. In single-corner probes
+* at that point the shifter stops flipping between ratios 4 and 6: the healthy
+* ratio is about twice that, and the NC.4 fault (pull-down width / 4) gives 2.4,
+* below it (design/README.md).
 * ---------------------------------------------------------------------------------------
 .subckt io_gpio_upshift in out vdd vss vddio vssio
-+ wpd=10u lpd=0.6u
-+ wpl=0.42u lpl=3.0u
++ wpd=20u lpd=0.6u
++ wpl=1.75u lpl=0.5u
 + won=10u lons=0.6u wop=13u lop=0.5u
 + wlvn=1.0u wlvp=1.5u llv=0.13u
 XMIN_N nli in vss vss sg13_lv_nmos w={wlvn} l={llv}

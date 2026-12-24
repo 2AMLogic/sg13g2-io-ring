@@ -280,6 +280,16 @@ def design_devices(connections: list[str], instance: str = "XDUT") -> list[dict]
                         instance, connections))
 
 
+def subckt_default(subckt: str, param: str) -> str:
+    """The default the design netlist gives a subcircuit parameter (`20u`)."""
+    return parse_netlist(DESIGN.read_text(encoding="utf-8"))[subckt].defaults[param]
+
+
+def scaled_width(value: str, factor: float) -> str:
+    """A width in µm (`20u`, `0.7u`) scaled by `factor`, spelled `<number>u`."""
+    return f"{float(value.rstrip('u')) * factor:g}u"
+
+
 # --- Reports and records ----------------------------------------------------------------
 def load_report(path: Path) -> dict:
     opener = gzip.open if str(path).endswith(".gz") else open

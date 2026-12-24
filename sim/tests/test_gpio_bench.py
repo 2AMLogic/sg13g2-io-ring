@@ -366,7 +366,8 @@ class Requests(unittest.TestCase):
         self.assertEqual(points, 45)
 
     def test_nc4_divides_the_pull_down_by_four(self):
-        self.assertEqual(float(gen.NC4_PULLDOWN_W.rstrip("u")) * 4, 10.0)
+        wpd = float(g.subckt_default("io_gpio_upshift", "wpd").rstrip("u"))
+        self.assertEqual(float(gen.NC4_PULLDOWN_W.rstrip("u")) * 4, wpd)
 
     def test_ge9_inputs_have_finite_edges_and_are_read_a_microsecond_after_each(self):
         import json
