@@ -16,15 +16,6 @@ import math
 from pathlib import Path
 
 HIGH_RAIL_V = 3.63
-LIMITS_TEXT = {
-    "path_charge_min_c": "35.75 nC (half of the 71.5 nC pulse, section 8)",
-    "rail_peak_max_v": "4.0 V (ESD.5, provisional)",
-    "hv_gate_pulse_max_v": "4.0 V (ESD.6, 0-110 ns, provisional)",
-    "hv_gate_max_v": "3.30 V (ESD.6, normal operation)",
-    "hv_drain_max_v": "5.3 V (ESD.7)",
-    "leakage_max_a": "100 nA",
-    "ramp_channel_max_a": "100 uA",
-}
 
 BENCHES = [
     ("tb1", "TB.1 esd_rail, unpowered clamp",
@@ -59,15 +50,6 @@ def eng(value: float, unit: str = "") -> str:
                   -3: "m", -6: "u", -9: "n", -12: "p", -15: "f", -18: "a"}.get(exponent, f"e{exponent}")
         text = f"{mantissa:.4g} {prefix}" if prefix else f"{mantissa:.4g} "
     return text + unit
-
-
-def fmt_point(point: dict) -> str:
-    if "draw" in point:
-        tag = "replay " if point.get("replay") else ""
-        return f"{tag}{point['mode']} {point['res']} seed {point['seed']}"
-    temp = point["temp_c"]
-    name = f"{point['proc']}_{temp if temp < 0 else '' if temp == 25 else ''}"
-    return f"{point['proc']} {'-' if temp < 0 else ''}{abs(temp)} C res_{point['res']} cap_{point['cap']}"
 
 
 def worst(results: list[dict], name: str, rule: str):

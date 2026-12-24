@@ -54,7 +54,6 @@ from harness import extract_clamp, extract_esd  # noqa: E402
 
 DUT_FILE = "io_clamp_vddio.spice"
 PDK_JSON = json.loads((SIM / "pdk.json").read_text())
-TOOLCHAIN_JSON = json.loads((SIM / "toolchain.json").read_text())
 PDK_VARIANT = PDK_JSON["default_variant"]
 PDK_REL = f"$PDK_ROOT/{PDK_VARIANT}"
 MODEL_LIBS = PDK_JSON["model_libs"]

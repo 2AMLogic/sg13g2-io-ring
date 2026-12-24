@@ -7,7 +7,6 @@ synthetic per-draw results, and a trace is a synthetic ``wrdata`` file.
 
 import json
 import re
-import shutil
 import sys
 import tempfile
 import unittest
@@ -234,7 +233,7 @@ class TestParser(unittest.TestCase):
 
 class TestChecks(unittest.TestCase):
     def test_synthetic_pass_everywhere(self):
-        for kind in ("tb1", "nc3", "tb3", "nc2", "tb3_nocff", "tb2" if False else "tb4", "esd9"):
+        for kind in ("tb1", "nc3", "tb3", "nc2", "tb3_nocff", "tb4", "esd9"):
             self.assertTrue(passing_checks(kind), kind)
         self.assertTrue(passing_checks("nc2open"))
         self.assertTrue(passing_checks("tb4_stretch"))
@@ -254,8 +253,7 @@ class TestChecks(unittest.TestCase):
     def test_windows_separate_the_pulse_allowance(self):
         m = synthetic("tb3", ndrv_vgs_p_max=3.31)
         self.assertEqual(failing("tb3", m), ["ESD.6 ndrv |VGS| p"])
-        self.assertEqual(passing_checks("tb3") if False else
-                         failing("tb3", synthetic("tb3", ndrv_vgs_w_max=3.9)), [])
+        self.assertEqual(failing("tb3", synthetic("tb3", ndrv_vgs_w_max=3.9)), [])
 
     def test_tb3_recovery_and_charge(self):
         self.assertEqual(failing("tb3", synthetic("tb3", irec=2e-7)), ["recovery leakage, largest |supply current| 5-6 us"])
@@ -280,7 +278,7 @@ class TestChecks(unittest.TestCase):
                                             "ESD.6 pdrv |VGD| h"])
 
     def test_required_measurements_cover_the_checks(self):
-        for kind in ("tb1", "nc3", "tb3", "nc2", "tb3_nocff", "tb2" if False else "tb4", "tb4_stretch",
+        for kind in ("tb1", "nc3", "tb3", "nc2", "tb3_nocff", "tb4", "tb4_stretch",
                      "esd9", "mc_mm", "nc2open", "tb1long", "nc2_unpowered"):
             m = synthetic(kind)
             cb.evaluate(kind, m)
