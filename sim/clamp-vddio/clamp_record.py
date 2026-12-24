@@ -145,6 +145,32 @@ def write_record(record_dir: Path) -> None:
           f"lack a measurement or a trace: {json.dumps(missing)}. Per the issue, a missing point, trace "
           f"or control fails the milestone; the tables below hold what was measured.")
     w("")
+    if env.get("jobs"):
+        w("**Evidence class**: the batch fleet ran every unit of this record (job ids under Identification).")
+    else:
+        w("**Evidence class**: LOCAL SINGLE-UNIT DEBUG PROBES. No fleet job is part of this record: every "
+          "unit below is one `klt sim --backend local` run of one deck kind on the dispatch host "
+          "(ngspice-47, IHP-Open-PDK 0.3.0). They exercise the decks and the record path and show the "
+          "design's order of magnitude; they are not a grid and not evidence for #17.")
+    w("")
+    submits = []
+    for group in ("tb1", "tb3", "tb4", "esd9", "mc"):
+        log = record_dir / "klt" / f"{group}.submit.txt"
+        if not log.exists():
+            submits.append(f"{group}: no submit log")
+            continue
+        text = log.read_text(errors="replace")
+        attempts = len([l for l in text.splitlines() if l.startswith("=== ") and " submit " in l])
+        refused = text.count("batch_no_capacity")
+        admitted = "submitted" in text and any(" submitted " in l for l in text.splitlines())
+        submits.append(f"{group}: {attempts} submit attempt(s), {refused} capacity refusals, "
+                       f"{'admitted' if admitted else 'not admitted'}")
+    if submits:
+        w("**Fleet submits** (`klt sim --backend batch --submit-only --wait-for-capacity`): "
+          + "; ".join(submits) + ". The refusal is `batch_no_capacity`: launch reservations in flight "
+          "exceeded the fleet's shared vCPU budget (`BATCH_MAX_VCPU=224`) for the whole run window. The "
+          "full logs are `klt/<group>.submit.txt`.")
+        w("")
     w("| Bench | Units | Every check met | Over a proposed limit |")
     w("|---|---|---|---|")
     for name, title, _ in BENCHES:
