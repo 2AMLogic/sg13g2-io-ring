@@ -120,6 +120,77 @@ class Grading(unittest.TestCase):
                                                          "supply_v": {"vvdd": 1.08, "vvddio": 3.63}}), "sf_m40C_hl")
 
 
+def force_point(name, nodes, status="pass"):
+    values = {f"{step}.{gen.node_name(n)}": v for step in gen.FORCE_STEPS for n, v in nodes.items()}
+    return collect.Point(name, {"status": status,
+                                "measurements": [{"name": k, "value": v} for k, v in values.items()]})
+
+
+class Stress(unittest.TestCase):
+    def setUp(self):
+        self.subckts = g.parse_netlist(g.DESIGN.read_text(encoding="utf-8"))
+        self.nodes = {n for d in g.design_devices(gen.CELL_PINS)
+                      if d["model"].startswith("sg13_") for n in d["nodes"].values()}
+
+    def test_force_requests_read_every_device_terminal(self):
+        req, _ = gen.force("nn", "x", False)
+        read = {m["name"] for m in req["analysis_steps"][0]["measurements"]}
+        self.assertEqual({gen.node_name(n) for n in self.nodes} - read, set())
+
+    def test_every_device_is_graded_and_a_quiet_point_has_no_finding(self):
+        stress = collect.device_stress([force_point("p", dict.fromkeys(self.nodes, 0.0))], self.subckts)
+        self.assertEqual({r[-1] for r in collect.stress_table(stress)}, {"pass"})
+        self.assertEqual(collect.stress_findings(stress), [])
+
+    def test_finding_and_status_follow_the_measurement(self):
+        nodes = dict.fromkeys(self.nodes, 0.0)
+        nodes["pad"] = 3.63
+        stress = collect.device_stress([force_point("tt_25C_hh_typ", nodes, "fail")], self.subckts)
+        verdicts = [r[-1] for r in collect.stress_table(stress)]
+        self.assertEqual(collect.record_status(verdicts, []), "FAIL")
+        found = " ".join(collect.stress_findings(stress))
+        self.assertIn("3.6300 V", found)
+        self.assertIn("tt_25C_hh_typ", found)
+        self.assertNotIn("ESD.8", found)
+
+    def test_missing_data_is_neither_a_pass_nor_a_finding(self):
+        stress = collect.device_stress([], self.subckts)
+        verdicts = [r[-1] for r in collect.stress_table(stress)]
+        self.assertEqual(set(verdicts), {"not run"})
+        self.assertEqual(collect.record_status(verdicts, []), "INCOMPLETE")
+        self.assertEqual(collect.stress_findings(stress), [])
+        self.assertEqual(collect.claim([("ESD.6", verdicts)]), "not established (no or partial data): ESD.6.")
+
+
+class Collector(unittest.TestCase):
+    """The whole collector on a synthetic force report."""
+
+    def test_leakage_is_graded_by_the_base_corner_name(self):
+        import json
+        import tempfile
+        from unittest import mock
+        corner = {"status": "pass", "process": "tt_typ", "temperature_c": 25.0,
+                  "supply_v": {"vvdd": 1.2, "vvddio": 3.3},
+                  "measurements": [{"name": f"{s}.ipad", "value": 2e-9} for s in ("leak0", "leakm", "leakh")]}
+        with tempfile.TemporaryDirectory() as tmp:
+            sim = Path(tmp)
+            record = sim / "corners" / "20260101-000000-abc"
+            (record / "klt" / "force_nn").mkdir(parents=True)
+            (record / "klt" / "force_nn" / "report.json").write_text(json.dumps({"corners": [corner]}))
+            (sim / "toolchain.json").write_text('{"pdk_version": "0.3.0"}')
+            libs = g.model_libs()
+            with mock.patch.object(g, "SIM_DIR", sim), mock.patch.object(g, "model_libs", lambda: libs), \
+                    mock.patch.object(sys, "argv", ["collect.py", str(record), str(record / "klt")]), \
+                    mock.patch("builtins.print"):
+                collect.main()
+            text = (sim / "gpio-dc" / "records" / f"{record.name}.md").read_text()
+        row = next(line for line in text.splitlines() if "VDDIO (tt_25C_nn)" in line)
+        self.assertIn("2e-09 A", row)
+        self.assertIn("| pass |", row)
+        self.assertIn("**Status**: INCOMPLETE", text)
+        self.assertNotIn("Recorded as a failure", text)
+
+
 class Requests(unittest.TestCase):
     def test_every_request_has_a_single_unit_twin_for_a_probe(self):
         import json

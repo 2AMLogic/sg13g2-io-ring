@@ -46,16 +46,7 @@ fault (pull-down width / 4) also meets it; single-point runs place the shifter's
 boundary at that corner between a pull-down width of 0.2 µm and 0.5 µm. The 45-corner and 75-point
 records are not run yet ([`sim/gpio-dc`](../sim/gpio-dc/README.md)).
 
-Receiver thresholds from single-point DC sweeps (ramp up, ramp down), not a TB.6 record:
-
-| Corner | `VIH` | `VIL` | hysteresis |
-|---|---|---|---|
-| `tt_25C_nn` | 1.635 V | 1.275 V | 0.360 V |
-| `ss_125C_ll` | 1.530 V | 1.185 V | 0.345 V |
-| `ss_m40C_ll` | 1.465 V | 1.105 V | 0.360 V |
-| `ff_m40C_hh` | 1.755 V | 1.370 V | 0.385 V |
-| `ff_125C_hh` | 1.840 V | 1.460 V | 0.380 V |
-| `sf_m40C_hl` | 1.820 V | 1.435 V | 0.385 V |
+Receiver thresholds (GE.3, GE.4) have no committed evidence yet; they are TB.6.
 
 ## Output bias and device stress (ESD.6–ESD.8)
 
@@ -90,6 +81,9 @@ of ESD.7. Switching extrema (TB.6) and the ESD pulse (TB.2, with the clamp from 
 
 ## Open items
 
+- `io_gpio_upshift` has no defined state with `VDD` down and `VDDIO` up: both HV pull-downs are off and
+  the latch holds an arbitrary value, so both driver gates can be asserted. ESD.6 includes the whole
+  power ramp; the sequencing behaviour is neither designed for nor simulated.
 - NC.4 as specified is void for this sizing: the pull-down has more than 4× margin at `sf_m40C_hl`.
   Either the shifter is re-sized to a smaller margin or the fault factor is changed by decision record.
 - Switching (GE.5) has not been simulated; the 10 µm pull-down at a 1.08 V gate drive may bound it.

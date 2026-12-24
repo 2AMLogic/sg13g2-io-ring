@@ -153,7 +153,9 @@ def force(code, include, probe):
         "* VPAD forces the pad relative to VSSIO and carries the cell's pad current.",
         "VPAD pad vssio 0",
         "XDUT pad din dout oe pd drv vdd vss vddio vssio io_gpio", ""])
-    nodes = block_nodes("io_gpio", "XDUT", CELL_PINS, ["pad", "din", "vdd", "vss", "vddio", "vssio"])
+    # Every node, the pad and the rails included: a device-stress row needs all of
+    # its terminal potentials.
+    nodes = block_nodes("io_gpio", "XDUT", CELL_PINS, [])
     meas = [{"name": "pad", "expr": "v(pad)", "unit": "V"},
             {"name": "ipad", "expr": "@vpad[i]", "unit": "A"},
             {"name": "din", "expr": "v(din)", "unit": "V"},
