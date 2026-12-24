@@ -1,0 +1,1506 @@
+{
+  "schema_version": 4,
+  "netlist": {
+    "path": "sim/gpio-dc/corners/20261224-165429-a91b663/ctl4_hl.spice",
+    "scope": "repo"
+  },
+  "status": "error",
+  "corner_count": 1,
+  "passed": 0,
+  "failed": 0,
+  "errored": 1,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "timeout": 1,
+      "measurement": 39
+    },
+    "by_severity": {
+      "error": 40
+    },
+    "corners_with_diagnostics": 1
+  },
+  "metrics": {
+    "sim__corner__count": 1,
+    "sim__corner__passed_count": 0,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 1,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": null,
+    "ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "none",
+      "lines": null,
+      "sha256": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "absent"
+    },
+    "models_lib_sha256": null,
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "dc5780afe3c20bd03082a6986d1ed5dd11d7ecd55e2a21ba9eff63d1efd1ef16",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": "sim/gpio-dc/corners/20261224-165429-a91b663/ctl4_hl.spice",
+        "scope": "repo",
+        "sha256": "dc5780afe3c20bd03082a6986d1ed5dd11d7ecd55e2a21ba9eff63d1efd1ef16"
+      },
+      {
+        "path": "design/io_gpio.spice",
+        "scope": "repo",
+        "sha256": "2b7cdfc48f1314f6cf55c3b5416badcfda4a8e6cdc70152d83418ced5b34f2fd"
+      }
+    ],
+    "max_workers": 1,
+    "netlist_identity": "sha256:54e6cde588e761721c381ca1e3b966e0f9ab98b471205dba32f9db60636849dc",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "corner_section_libs": [
+      {
+        "name": "cornerMOSlv.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67"
+      },
+      {
+        "name": "cornerMOShv.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a"
+      },
+      {
+        "name": "cornerRES.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+      },
+      {
+        "name": "cornerCAP.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+      },
+      {
+        "name": "cornerDIO.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b"
+      }
+    ],
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "flag",
+      "requested": "local"
+    },
+    "timeout_budget_hint": {
+      "max_unit_runtime_s": 300.107,
+      "timeout_s": 300,
+      "suggested_timeout_s": 660,
+      "units_timed_out": 1,
+      "message": "The longest unit ran 300.107s against options.timeout_s=300s; 1 unit(s) timed out. This is a per-unit time budget, not a netlist problem: raise options.timeout_s (for example to 660s) and re-run."
+    }
+  },
+  "coverage": {
+    "corners_simulated": 1,
+    "measurements_declared": 39,
+    "measurements_with_limits": 12,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [],
+    "skipped": [
+      {
+        "id": "limit:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"rx_i_vdd_hi\",\"max\"]",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "limit:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"rx_i_vdd_lo\",\"max\"]",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "limit:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"rx_i_vddio_hi\",\"max\"]",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "limit:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"rx_i_vddio_lo\",\"max\"]",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "limit:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"rx_out_hi\",\"min\"]",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "limit:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"rx_out_lo\",\"max\"]",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "limit:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"up_i_vdd_hi\",\"max\"]",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "limit:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"up_i_vdd_lo\",\"max\"]",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "limit:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"up_i_vddio_hi\",\"max\"]",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "limit:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"up_i_vddio_lo\",\"max\"]",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "limit:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"up_out_hi\",\"min\"]",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "limit:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"up_out_lo\",\"max\"]",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"din_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"din_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"in_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"irx_vdd_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"irx_vdd_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"irx_vddio_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"irx_vddio_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"iup_vdd_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"iup_vdd_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"iup_vddio_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"iup_vddio_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_rxh_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_rxh_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_rxi_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_rxi_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_xds_nxl_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_xds_nxl_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_xhy_n1_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_xhy_n1_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xup_la_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xup_la_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xup_lb_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xup_lb_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xup_nli_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xup_nli_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"out_hi\"]/observation",
+        "reason": "unavailable_measurement"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"out_lo\"]/observation",
+        "reason": "unavailable_measurement"
+      }
+    ],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"din_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"din_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"in_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"irx_vdd_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"irx_vdd_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"irx_vddio_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"irx_vddio_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"iup_vdd_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"iup_vdd_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"iup_vddio_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"iup_vddio_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_rxh_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_rxh_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_rxi_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_rxi_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_xds_nxl_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_xds_nxl_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_xhy_n1_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xrx_xhy_n1_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xup_la_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xup_la_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xup_lb_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xup_lb_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xup_nli_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"n_xup_nli_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"out_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C\",\"out_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": true,
+    "nothing_checked_reasons": [
+      "characterization_without_limits",
+      "unavailable_measurement"
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.12.dev27+g50462e3adec3",
+    "klt_git_commit": "50462e3adec38f1f3dbe3a6a6c5ea41a6cf11052",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@50462e3adec38f1f3dbe3a6a6c5ea41a6cf11052",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": "fetched:0.3.0",
+      "install": {
+        "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+        "version": "0.3.0",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T07:18:05Z"
+      },
+      "store_layout": "flat"
+    },
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:dc5780afe3c20bd03082a6986d1ed5dd11d7ecd55e2a21ba9eff63d1efd1ef16",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "in_hi",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "out_hi",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "out_lo",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "din_lo",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "din_hi",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "iup_vddio_hi",
+      "unit": "A",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "iup_vddio_lo",
+      "unit": "A",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "iup_vdd_hi",
+      "unit": "A",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "iup_vdd_lo",
+      "unit": "A",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "irx_vddio_hi",
+      "unit": "A",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "irx_vddio_lo",
+      "unit": "A",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "irx_vdd_hi",
+      "unit": "A",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "irx_vdd_lo",
+      "unit": "A",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xup_la_hi",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xup_lb_hi",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xup_nli_hi",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xrx_rxh_hi",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xrx_rxi_hi",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xrx_xds_nxl_hi",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xrx_xhy_n1_hi",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xup_la_lo",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xup_lb_lo",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xup_nli_lo",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xrx_rxh_lo",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xrx_rxi_lo",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xrx_xds_nxl_lo",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "n_xrx_xhy_n1_lo",
+      "unit": "V",
+      "limits": null,
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "up_out_lo",
+      "unit": "V",
+      "limits": {
+        "max": {
+          "frac_of": "vvddio",
+          "fraction": 0.1
+        }
+      },
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "up_out_hi",
+      "unit": "V",
+      "limits": {
+        "min": {
+          "frac_of": "vvddio",
+          "fraction": 0.9
+        }
+      },
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "up_i_vddio_lo",
+      "unit": "A",
+      "limits": {
+        "max": 0.001
+      },
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "up_i_vddio_hi",
+      "unit": "A",
+      "limits": {
+        "max": 0.001
+      },
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "up_i_vdd_lo",
+      "unit": "A",
+      "limits": {
+        "max": 0.001
+      },
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "up_i_vdd_hi",
+      "unit": "A",
+      "limits": {
+        "max": 0.001
+      },
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "rx_out_lo",
+      "unit": "V",
+      "limits": {
+        "max": {
+          "frac_of": "vvdd",
+          "fraction": 0.1
+        }
+      },
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "rx_out_hi",
+      "unit": "V",
+      "limits": {
+        "min": {
+          "frac_of": "vvdd",
+          "fraction": 0.9
+        }
+      },
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "rx_i_vddio_lo",
+      "unit": "A",
+      "limits": {
+        "max": 0.001
+      },
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "rx_i_vddio_hi",
+      "unit": "A",
+      "limits": {
+        "max": 0.001
+      },
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "rx_i_vdd_lo",
+      "unit": "A",
+      "limits": {
+        "max": 0.001
+      },
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    },
+    {
+      "name": "rx_i_vdd_hi",
+      "unit": "A",
+      "limits": {
+        "max": 0.001
+      },
+      "status": "error",
+      "worst_case": {
+        "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+        "value": null,
+        "margin": null
+      },
+      "min": null,
+      "max": null
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "sf/vrx=1.080_vrxio=3.630_vup=1.080_vupio=3.630_vvdd=1.080_vvddio=3.630V/-40C",
+      "process": "sf",
+      "supply_v": {
+        "vvdd": 1.08,
+        "vvddio": 3.63,
+        "vup": 1.08,
+        "vrx": 1.08,
+        "vupio": 3.63,
+        "vrxio": 3.63
+      },
+      "temperature_c": -40.0,
+      "status": "error",
+      "runtime_s": 300.107,
+      "peak_rss_bytes": 136994816,
+      "engine_exit_code": null,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "in_hi",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "out_hi",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "out_lo",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "din_lo",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "din_hi",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "iup_vddio_hi",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "iup_vddio_lo",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "iup_vdd_hi",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "iup_vdd_lo",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "irx_vddio_hi",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "irx_vddio_lo",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "irx_vdd_hi",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "irx_vdd_lo",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xup_la_hi",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xup_lb_hi",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xup_nli_hi",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xrx_rxh_hi",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xrx_rxi_hi",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xrx_xds_nxl_hi",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xrx_xhy_n1_hi",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xup_la_lo",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xup_lb_lo",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xup_nli_lo",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xrx_rxh_lo",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xrx_rxi_lo",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xrx_xds_nxl_lo",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "n_xrx_xhy_n1_lo",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "up_out_lo",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null,
+          "limits_resolved": {
+            "max": 0.363
+          }
+        },
+        {
+          "name": "up_out_hi",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null,
+          "limits_resolved": {
+            "min": 3.267
+          }
+        },
+        {
+          "name": "up_i_vddio_lo",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "up_i_vddio_hi",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "up_i_vdd_lo",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "up_i_vdd_hi",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "rx_out_lo",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null,
+          "limits_resolved": {
+            "max": 0.10800000000000001
+          }
+        },
+        {
+          "name": "rx_out_hi",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "margin": null,
+          "limits_resolved": {
+            "min": 0.9720000000000001
+          }
+        },
+        {
+          "name": "rx_i_vddio_lo",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "rx_i_vddio_hi",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "rx_i_vdd_lo",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        },
+        {
+          "name": "rx_i_vdd_hi",
+          "value": null,
+          "unit": "A",
+          "status": "error",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "timeout",
+          "message": "ngspice did not complete within 300s, killed"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'in_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'out_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'out_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'din_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'din_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'iup_vddio_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'iup_vddio_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'iup_vdd_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'iup_vdd_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'irx_vddio_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'irx_vddio_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'irx_vdd_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'irx_vdd_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xup_la_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xup_lb_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xup_nli_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xrx_rxh_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xrx_rxi_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xrx_xds_nxl_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xrx_xhy_n1_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xup_la_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xup_lb_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xup_nli_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xrx_rxh_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xrx_rxi_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xrx_xds_nxl_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'n_xrx_xhy_n1_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'up_out_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'up_out_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'up_i_vddio_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'up_i_vddio_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'up_i_vdd_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'up_i_vdd_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'rx_out_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'rx_out_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'rx_i_vddio_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'rx_i_vddio_hi' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'rx_i_vdd_lo' produced no value"
+        },
+        {
+          "severity": "error",
+          "code": "measurement",
+          "message": "measurement 'rx_i_vdd_hi' produced no value"
+        }
+      ],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ]
+}
