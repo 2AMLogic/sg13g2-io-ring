@@ -1,0 +1,107 @@
+# clamp-vddio
+
+Exploratory schematic-simulation evidence for `design/io_clamp_vddio.spice`
+(issue #8): the benches TB.1, TB.3 and TB.4, the standby row ESD.9, the ESD.9
+mismatch Monte Carlo of section 7.1, and the controls NC.2, NC.3 and NC.5 of
+[`spec/io-ring.md`](../../spec/io-ring.md). Pre-silicon simulation only: **no
+cell here is ESD-rated or qualified** and no HBM level is claimed (ESD.10).
+
+Every number is measured against the **proposed** rows under the operator
+ruling of 2026-12-24 on #17. A limit is never relaxed here. A value over a
+limit is recorded with its value, its conditions and a proposed correction;
+a missing point, trace or control fails the milestone.
+
+## What runs
+
+One self-contained ngspice deck per point, carried to the batch fleet as
+`klt sim` deck-list requests (there is no local fallback for a grid).
+
+| Group | Bench | Points | Decks |
+|---|---|---|---|
+| `tb1` | TB.1 `esd_rail`: unpowered clamp, one ESD.4 pulse into `VDDIO`, to 1 µs, solver step ≤ 50 ps | 5 process × 3 temperatures × 3 resistor × 3 capacitor corners | 135, plus NC.3 (clamp width ÷ 10) at `tt` 25 °C, `ff` −40 °C and `ss` 125 °C, plus two runs to 10 µs for information (healthy and NC.2's timer × 100) |
+| `tb3` | TB.3 `esd_rail_powered`: `VDDIO` at 3.30 V through 50 Ω, the same pulse, to 10 µs | `tt_25C_nn` × the nine R/C pairs | 9, plus NC.2 (timer × 100) × 9, the cell without its feed-forward capacitor × 9, and the driver pulldown open × 1 |
+| `tb4` | TB.4 `pwr_ramp`: 0 to 3.63 V in 100 µs, held to 130 µs, solver step ≤ 1 ns | `tt` 25 °C, `ff` −40 °C, `ss` 125 °C × the nine R/C pairs | 27, plus the 10 µs stretch ramp at the same 27 points, reported separately |
+| `esd9` | ESD.9 standby after 100 µs, terminal potentials and settling | `tt_25C_nn` at `res_typ`, `res_bcs`, `res_wcs` | 3 |
+| `mc` | ESD.9 mismatch Monte Carlo: standby and the four MC.7 witnesses in every unit | 1200 draws per resistor corner, mismatch sections and the plain control | 7218 with the replays |
+
+**Deck convention.** Models are the PDK's own `.lib` sections through
+`$PDK_ROOT`; the DUT is included by relative path; the control block opens
+with the four OSDI files of `../pdk.json`, pins one thread and prints every
+result as `m_<name> = <value>`. The discharge-channel trace is the PSP103
+`ids` plus `idedge` of `XClamp` (drain to source), saved explicitly, and the
+path charge is its trapezoidal integral over the closed 0–110 ns window: the
+capacitive current of the rail is excluded by construction. Each device
+differential is formed from node voltages and reduced per window with `MAX`
+and `MIN`; a check uses the larger magnitude. ESD.6 uses the 4.0 V allowance
+only inside the stress window and 3.30 V after it; ESD.7 covers the whole
+run. A 0 V source in the DUT's `VSSIO` lead makes the return current a
+measured vector (`qpulse`, the delivered pulse charge).
+
+**Seeding (MC.5).** Each Monte Carlo unit runs `setseed <seed>` and then
+`reset`, which re-parses the whole deck, before each of its two solves. On
+ngspice-47 that is the one route that pins the instance-parameter `agauss`
+draws of the `_mismatch` sections: a `setseed` in `.spiceinit`, an
+`.options seed=` card and a bare control-block `setseed` all leave them
+unseeded, and `setseed` followed by `source` (the wording of MC.5) cannot
+load the PDK libraries, because a deck sourced from a control block resolves
+each model before the subcircuit body that defines it. The seed is
+`SEED_BASE + draw` with `SEED_BASE = 20261224`.
+
+**Witnesses (MC.7).** Every standby deck carries fixed-bias copies of the
+four DUT instances with their geometry: the driver NMOS, the discharge NMOS
+and the driver PMOS at VDS = VGS = 3.30 V (PMOS VSD = VSG = 3.30 V), and the
+timer `rppd` with 1.0 V across it. They are solved at a separate operating
+point after the standby transient, so the whole-clamp current keeps its
+specified conditions.
+
+## Run
+
+```
+sim/clamp-vddio/run.sh gen            # decks and requests into /tmp/sg13g2-io-ring-clamp/gen
+sim/clamp-vddio/run.sh submit         # klt sim --submit-only, --wait-for-capacity 600, per group
+sim/clamp-vddio/run.sh attach GROUP   # collect one submitted group into RECORD/klt
+sim/clamp-vddio/run.sh collect        # parse, evaluate, write RECORD/results.json
+python3 sim/clamp-vddio/clamp_bench.py record RECORD
+sim/clamp-vddio/run.sh probe UNIT     # one unit locally through klt sim (debug only, not evidence)
+sim/clamp-vddio/run.sh selftest       # hermetic tests: no PDK, no ngspice, no fleet
+```
+
+`CLAMP_RECORD` names the record directory (default
+`records/<UTC stamp>/`). The generated decks stay outside the repository:
+`gen` regenerates them byte for byte from the committed code and the DUT,
+and the record keeps every deck's SHA-256 in `manifest.json` and one deck per
+kind under `decks/`.
+
+A single unit may be run locally (`run.sh probe`); a grid goes to the fleet.
+If the fleet refuses the launch, the error is reported with the record and
+the grid is not run locally.
+
+## Reading a record
+
+Records are in `records/<id>/`, append-only.
+
+- **`record.md`**: completeness, identification (spec revision, DUT hash,
+  simulator, PDK and OSDI, jobs, seed base), commands, one table per bench
+  with each check's worst value and failing points, the Monte Carlo digests
+  and NC.5, the controls, every measured failure with a proposed correction,
+  the model limitations of section 6.1, and the tool findings.
+- **`results.json`**: every unit's point, status, measurements, per-check
+  outcome, and the harness extractor values computed from its returned
+  trace; the Monte Carlo digests; the manifest's header fields and sha256
+  (the per-deck list stays in `manifest.json` only).
+- **`klt/`**: the requests as submitted and the `klt sim` envelopes.
+- **`decks/`** and **`traces/`**: one deck per kind, and its returned trace
+  (the solver's steps resampled at 1 ns, 2 ns or 50 ns).
+
+The in-deck `meas` reductions run on the solver's own steps and decide every
+check. The returned trace is put through `harness/extract_esd.py`
+(`extract_pulse`, `peak_voltage`) and `harness/extract_clamp.py`
+(`path_charge`, `window_abs_max`) as a cross-check, recorded beside them.
+
+## Tests
+
+`python3 -m unittest discover -s sim/tests` covers `extract_clamp.py` on
+synthetic traces, and `clamp_bench.py` without a PDK: the plan and its
+counts, every deck's text against the convention, the parser, each check
+against synthetic measurements that pass and that fail one at a time, the
+Monte Carlo control against synthetic draws, and the trace reader.

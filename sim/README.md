@@ -11,8 +11,9 @@ deleting one.
 | [`pdk.json`](pdk.json) | The PDK pin: the IHP-Open-PDK release, the model file of each device family, the OSDI files every deck loads, and the pin's append-only history. Read by `harness/pdk.py`. |
 | [`toolchain.json`](toolchain.json) | The toolchain pin: the PDK release string, an ngspice floor and a Python floor. Checked by `harness/toolchain.py`. |
 | [`pdk-smoke/`](pdk-smoke/) | The model-loading smoke test and its record ([README](pdk-smoke/README.md)). |
+| [`clamp-vddio/`](clamp-vddio/) | The `io_clamp_vddio` benches: TB.1, TB.3, TB.4, ESD.9, its mismatch Monte Carlo and the NC.2, NC.3 and NC.5 controls, run as `klt sim` deck lists on the batch fleet, with their records ([README](clamp-vddio/README.md)). |
 | [`harness/`](harness/) | PDK resolution, deck composition, the toolchain preflight and evidence records ([README](harness/README.md)). |
-| [`tests/`](tests/) | Hermetic tests of the harness and of `pdk-smoke`'s check. They need no PDK and no ngspice; CI runs them. |
+| [`tests/`](tests/) | Hermetic tests of the harness, of `pdk-smoke`'s check and of the `clamp-vddio` decks, checks and Monte Carlo control. They need no PDK and no ngspice; CI runs them. |
 
 ## What is pinned
 

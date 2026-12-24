@@ -1,0 +1,605 @@
+{
+ "backend": "batch",
+ "models": {
+  "pdk": "ihp-sg13g2"
+ },
+ "decks": [
+  {
+   "id": "tb4_tt_25C_typ_typ_100u",
+   "deck": "tb4_tt_25C_typ_typ_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_typ_typ_10u",
+   "deck": "tb4_tt_25C_typ_typ_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_typ_bcs_100u",
+   "deck": "tb4_tt_25C_typ_bcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_typ_bcs_10u",
+   "deck": "tb4_tt_25C_typ_bcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_typ_wcs_100u",
+   "deck": "tb4_tt_25C_typ_wcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_typ_wcs_10u",
+   "deck": "tb4_tt_25C_typ_wcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_bcs_typ_100u",
+   "deck": "tb4_tt_25C_bcs_typ_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_bcs_typ_10u",
+   "deck": "tb4_tt_25C_bcs_typ_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_bcs_bcs_100u",
+   "deck": "tb4_tt_25C_bcs_bcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_bcs_bcs_10u",
+   "deck": "tb4_tt_25C_bcs_bcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_bcs_wcs_100u",
+   "deck": "tb4_tt_25C_bcs_wcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_bcs_wcs_10u",
+   "deck": "tb4_tt_25C_bcs_wcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_wcs_typ_100u",
+   "deck": "tb4_tt_25C_wcs_typ_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_wcs_typ_10u",
+   "deck": "tb4_tt_25C_wcs_typ_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_wcs_bcs_100u",
+   "deck": "tb4_tt_25C_wcs_bcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_wcs_bcs_10u",
+   "deck": "tb4_tt_25C_wcs_bcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_wcs_wcs_100u",
+   "deck": "tb4_tt_25C_wcs_wcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_tt_25C_wcs_wcs_10u",
+   "deck": "tb4_tt_25C_wcs_wcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_typ_typ_100u",
+   "deck": "tb4_ff_m40C_typ_typ_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_typ_typ_10u",
+   "deck": "tb4_ff_m40C_typ_typ_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_typ_bcs_100u",
+   "deck": "tb4_ff_m40C_typ_bcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_typ_bcs_10u",
+   "deck": "tb4_ff_m40C_typ_bcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_typ_wcs_100u",
+   "deck": "tb4_ff_m40C_typ_wcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_typ_wcs_10u",
+   "deck": "tb4_ff_m40C_typ_wcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_bcs_typ_100u",
+   "deck": "tb4_ff_m40C_bcs_typ_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_bcs_typ_10u",
+   "deck": "tb4_ff_m40C_bcs_typ_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_bcs_bcs_100u",
+   "deck": "tb4_ff_m40C_bcs_bcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_bcs_bcs_10u",
+   "deck": "tb4_ff_m40C_bcs_bcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_bcs_wcs_100u",
+   "deck": "tb4_ff_m40C_bcs_wcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_bcs_wcs_10u",
+   "deck": "tb4_ff_m40C_bcs_wcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_wcs_typ_100u",
+   "deck": "tb4_ff_m40C_wcs_typ_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_wcs_typ_10u",
+   "deck": "tb4_ff_m40C_wcs_typ_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_wcs_bcs_100u",
+   "deck": "tb4_ff_m40C_wcs_bcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_wcs_bcs_10u",
+   "deck": "tb4_ff_m40C_wcs_bcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_wcs_wcs_100u",
+   "deck": "tb4_ff_m40C_wcs_wcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ff_m40C_wcs_wcs_10u",
+   "deck": "tb4_ff_m40C_wcs_wcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_typ_typ_100u",
+   "deck": "tb4_ss_125C_typ_typ_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_typ_typ_10u",
+   "deck": "tb4_ss_125C_typ_typ_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_typ_bcs_100u",
+   "deck": "tb4_ss_125C_typ_bcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_typ_bcs_10u",
+   "deck": "tb4_ss_125C_typ_bcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_typ_wcs_100u",
+   "deck": "tb4_ss_125C_typ_wcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_typ_wcs_10u",
+   "deck": "tb4_ss_125C_typ_wcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_bcs_typ_100u",
+   "deck": "tb4_ss_125C_bcs_typ_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_bcs_typ_10u",
+   "deck": "tb4_ss_125C_bcs_typ_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_bcs_bcs_100u",
+   "deck": "tb4_ss_125C_bcs_bcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_bcs_bcs_10u",
+   "deck": "tb4_ss_125C_bcs_bcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_bcs_wcs_100u",
+   "deck": "tb4_ss_125C_bcs_wcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_bcs_wcs_10u",
+   "deck": "tb4_ss_125C_bcs_wcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_wcs_typ_100u",
+   "deck": "tb4_ss_125C_wcs_typ_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_wcs_typ_10u",
+   "deck": "tb4_ss_125C_wcs_typ_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_wcs_bcs_100u",
+   "deck": "tb4_ss_125C_wcs_bcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_wcs_bcs_10u",
+   "deck": "tb4_ss_125C_wcs_bcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_wcs_wcs_100u",
+   "deck": "tb4_ss_125C_wcs_wcs_100u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb4_ss_125C_wcs_wcs_10u",
+   "deck": "tb4_ss_125C_wcs_wcs_10u.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  }
+ ],
+ "options": {
+  "max_workers": 16
+ }
+}

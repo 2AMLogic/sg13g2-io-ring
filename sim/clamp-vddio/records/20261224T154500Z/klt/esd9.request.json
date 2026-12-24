@@ -1,0 +1,35 @@
+{
+ "backend": "batch",
+ "models": {
+  "pdk": "ihp-sg13g2"
+ },
+ "decks": [
+  {
+   "id": "esd9_tt_25C_typ",
+   "deck": "esd9_tt_25C_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "esd9_tt_25C_bcs",
+   "deck": "esd9_tt_25C_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "esd9_tt_25C_wcs",
+   "deck": "esd9_tt_25C_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 60
+  }
+ ],
+ "options": {
+  "max_workers": 16
+ }
+}
