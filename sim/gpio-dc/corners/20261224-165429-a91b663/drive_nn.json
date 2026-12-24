@@ -1,0 +1,340 @@
+{
+ "netlist": "drive_nn.spice",
+ "engine": "ngspice",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "process": [
+   {
+    "name": "tt",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "ff",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_ff"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_ff"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "ss",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_ss"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_ss"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "fs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_fs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_fs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "sf",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   }
+  ],
+  "supply_v": {
+   "vvdd": [
+    1.2
+   ],
+   "vvddio": [
+    3.3
+   ]
+  },
+  "temperature_c": [
+   -40.0,
+   25.0,
+   125.0
+  ]
+ },
+ "measurements": [
+  {
+   "name": "vol_w",
+   "expr": "vol_w.pad",
+   "unit": "V",
+   "limits": {
+    "max": 0.4
+   }
+  },
+  {
+   "name": "vol_s",
+   "expr": "vol_s.pad",
+   "unit": "V",
+   "limits": {
+    "max": 0.4
+   }
+  },
+  {
+   "name": "voh_w",
+   "expr": "voh_w.pad",
+   "unit": "V",
+   "limits": {
+    "min": {
+     "frac_of": "vvddio",
+     "fraction": 0.8
+    }
+   }
+  },
+  {
+   "name": "voh_s",
+   "expr": "voh_s.pad",
+   "unit": "V",
+   "limits": {
+    "min": {
+     "frac_of": "vvddio",
+     "fraction": 0.8
+    }
+   }
+  },
+  {
+   "name": "i_eff_w",
+   "expr": "vol_w.pad/abs(vol_w.ipad)",
+   "unit": "ohm"
+  },
+  {
+   "name": "i_eff_s",
+   "expr": "vol_s.pad/abs(vol_s.ipad)",
+   "unit": "ohm"
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103_nqs.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/r3_cmc.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/mosvar.osdi"
+   }
+  ],
+  "stage_model_inputs": true,
+  "timeout_s": 300
+ },
+ "analysis_steps": [
+  {
+   "name": "vol_w",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VDOUT": 0.0,
+    "VOE": 1.2,
+    "VDRV": 0.0,
+    "ILOAD": -0.004
+   },
+   "measurements": [
+    {
+     "name": "pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "ipad",
+     "expr": "-@vsense[i]",
+     "unit": "A"
+    },
+    {
+     "name": "ivddio",
+     "expr": "-@vvddio[i]",
+     "unit": "A"
+    }
+   ]
+  },
+  {
+   "name": "vol_s",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VDOUT": 0.0,
+    "VOE": 1.2,
+    "VDRV": 1.2,
+    "ILOAD": -0.008
+   },
+   "measurements": [
+    {
+     "name": "pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "ipad",
+     "expr": "-@vsense[i]",
+     "unit": "A"
+    },
+    {
+     "name": "ivddio",
+     "expr": "-@vvddio[i]",
+     "unit": "A"
+    }
+   ]
+  },
+  {
+   "name": "voh_w",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VDOUT": 1.2,
+    "VOE": 1.2,
+    "VDRV": 0.0,
+    "ILOAD": 0.004
+   },
+   "measurements": [
+    {
+     "name": "pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "ipad",
+     "expr": "-@vsense[i]",
+     "unit": "A"
+    },
+    {
+     "name": "ivddio",
+     "expr": "-@vvddio[i]",
+     "unit": "A"
+    }
+   ]
+  },
+  {
+   "name": "voh_s",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VDOUT": 1.2,
+    "VOE": 1.2,
+    "VDRV": 1.2,
+    "ILOAD": 0.008
+   },
+   "measurements": [
+    {
+     "name": "pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "ipad",
+     "expr": "-@vsense[i]",
+     "unit": "A"
+    },
+    {
+     "name": "ivddio",
+     "expr": "-@vvddio[i]",
+     "unit": "A"
+    }
+   ]
+  }
+ ]
+}

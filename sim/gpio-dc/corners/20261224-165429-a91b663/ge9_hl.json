@@ -1,0 +1,429 @@
+{
+ "netlist": "ge9_hl.spice",
+ "engine": "ngspice",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "process": [
+   {
+    "name": "tt",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "ff",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_ff"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_ff"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "ss",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_ss"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_ss"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "fs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_fs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_fs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "sf",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   }
+  ],
+  "supply_v": {
+   "vvdd": [
+    1.08
+   ],
+   "vvddio": [
+    3.63
+   ],
+   "vup": [
+    1.08
+   ],
+   "vrx": [
+    1.08
+   ],
+   "vupio": [
+    3.63
+   ],
+   "vrxio": [
+    3.63
+   ]
+  },
+  "temperature_c": [
+   -40.0,
+   25.0,
+   125.0
+  ]
+ },
+ "measurements": [
+  {
+   "name": "in_hi",
+   "unit": "V",
+   "spice": ".meas tran in_hi FIND v(in) AT=1.5e-06"
+  },
+  {
+   "name": "out_hi",
+   "unit": "V",
+   "spice": ".meas tran out_hi FIND v(out) AT=1.5e-06"
+  },
+  {
+   "name": "out_lo",
+   "unit": "V",
+   "spice": ".meas tran out_lo FIND v(out) AT=4e-06"
+  },
+  {
+   "name": "din_lo",
+   "unit": "V",
+   "spice": ".meas tran din_lo FIND v(din) AT=4e-06"
+  },
+  {
+   "name": "din_hi",
+   "unit": "V",
+   "spice": ".meas tran din_hi FIND v(din) AT=1.5e-06"
+  },
+  {
+   "name": "iup_vddio_hi",
+   "unit": "A",
+   "spice": ".meas tran iup_vddio_hi AVG i(vupio) from=1.4e-06 to=1.5e-06"
+  },
+  {
+   "name": "iup_vddio_lo",
+   "unit": "A",
+   "spice": ".meas tran iup_vddio_lo AVG i(vupio) from=3.9e-06 to=4e-06"
+  },
+  {
+   "name": "iup_vdd_hi",
+   "unit": "A",
+   "spice": ".meas tran iup_vdd_hi AVG i(vup) from=1.4e-06 to=1.5e-06"
+  },
+  {
+   "name": "iup_vdd_lo",
+   "unit": "A",
+   "spice": ".meas tran iup_vdd_lo AVG i(vup) from=3.9e-06 to=4e-06"
+  },
+  {
+   "name": "irx_vddio_hi",
+   "unit": "A",
+   "spice": ".meas tran irx_vddio_hi AVG i(vrxio) from=1.4e-06 to=1.5e-06"
+  },
+  {
+   "name": "irx_vddio_lo",
+   "unit": "A",
+   "spice": ".meas tran irx_vddio_lo AVG i(vrxio) from=3.9e-06 to=4e-06"
+  },
+  {
+   "name": "irx_vdd_hi",
+   "unit": "A",
+   "spice": ".meas tran irx_vdd_hi AVG i(vrx) from=1.4e-06 to=1.5e-06"
+  },
+  {
+   "name": "irx_vdd_lo",
+   "unit": "A",
+   "spice": ".meas tran irx_vdd_lo AVG i(vrx) from=3.9e-06 to=4e-06"
+  },
+  {
+   "name": "n_xup_la_hi",
+   "unit": "V",
+   "spice": ".meas tran n_xup_la_hi FIND v(xup.la) AT=1.5e-06"
+  },
+  {
+   "name": "n_xup_lb_hi",
+   "unit": "V",
+   "spice": ".meas tran n_xup_lb_hi FIND v(xup.lb) AT=1.5e-06"
+  },
+  {
+   "name": "n_xup_nli_hi",
+   "unit": "V",
+   "spice": ".meas tran n_xup_nli_hi FIND v(xup.nli) AT=1.5e-06"
+  },
+  {
+   "name": "n_xrx_rxh_hi",
+   "unit": "V",
+   "spice": ".meas tran n_xrx_rxh_hi FIND v(xrx.rxh) AT=1.5e-06"
+  },
+  {
+   "name": "n_xrx_rxi_hi",
+   "unit": "V",
+   "spice": ".meas tran n_xrx_rxi_hi FIND v(xrx.rxi) AT=1.5e-06"
+  },
+  {
+   "name": "n_xrx_xds_nxl_hi",
+   "unit": "V",
+   "spice": ".meas tran n_xrx_xds_nxl_hi FIND v(xrx.xds.nxl) AT=1.5e-06"
+  },
+  {
+   "name": "n_xrx_xhy_n1_hi",
+   "unit": "V",
+   "spice": ".meas tran n_xrx_xhy_n1_hi FIND v(xrx.xhy.n1) AT=1.5e-06"
+  },
+  {
+   "name": "n_xup_la_lo",
+   "unit": "V",
+   "spice": ".meas tran n_xup_la_lo FIND v(xup.la) AT=4e-06"
+  },
+  {
+   "name": "n_xup_lb_lo",
+   "unit": "V",
+   "spice": ".meas tran n_xup_lb_lo FIND v(xup.lb) AT=4e-06"
+  },
+  {
+   "name": "n_xup_nli_lo",
+   "unit": "V",
+   "spice": ".meas tran n_xup_nli_lo FIND v(xup.nli) AT=4e-06"
+  },
+  {
+   "name": "n_xrx_rxh_lo",
+   "unit": "V",
+   "spice": ".meas tran n_xrx_rxh_lo FIND v(xrx.rxh) AT=4e-06"
+  },
+  {
+   "name": "n_xrx_rxi_lo",
+   "unit": "V",
+   "spice": ".meas tran n_xrx_rxi_lo FIND v(xrx.rxi) AT=4e-06"
+  },
+  {
+   "name": "n_xrx_xds_nxl_lo",
+   "unit": "V",
+   "spice": ".meas tran n_xrx_xds_nxl_lo FIND v(xrx.xds.nxl) AT=4e-06"
+  },
+  {
+   "name": "n_xrx_xhy_n1_lo",
+   "unit": "V",
+   "spice": ".meas tran n_xrx_xhy_n1_lo FIND v(xrx.xhy.n1) AT=4e-06"
+  },
+  {
+   "name": "up_out_lo",
+   "unit": "V",
+   "limits": {
+    "max": {
+     "frac_of": "vvddio",
+     "fraction": 0.1
+    }
+   },
+   "spice": ".meas tran up_out_lo PARAM='abs(out_lo)'"
+  },
+  {
+   "name": "up_out_hi",
+   "unit": "V",
+   "limits": {
+    "min": {
+     "frac_of": "vvddio",
+     "fraction": 0.9
+    }
+   },
+   "spice": ".meas tran up_out_hi PARAM='out_hi'"
+  },
+  {
+   "name": "up_i_vddio_lo",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   },
+   "spice": ".meas tran up_i_vddio_lo PARAM='abs(iup_vddio_lo)'"
+  },
+  {
+   "name": "up_i_vddio_hi",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   },
+   "spice": ".meas tran up_i_vddio_hi PARAM='abs(iup_vddio_hi)'"
+  },
+  {
+   "name": "up_i_vdd_lo",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   },
+   "spice": ".meas tran up_i_vdd_lo PARAM='abs(iup_vdd_lo)'"
+  },
+  {
+   "name": "up_i_vdd_hi",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   },
+   "spice": ".meas tran up_i_vdd_hi PARAM='abs(iup_vdd_hi)'"
+  },
+  {
+   "name": "rx_out_lo",
+   "unit": "V",
+   "limits": {
+    "max": {
+     "frac_of": "vvdd",
+     "fraction": 0.1
+    }
+   },
+   "spice": ".meas tran rx_out_lo PARAM='abs(din_lo)'"
+  },
+  {
+   "name": "rx_out_hi",
+   "unit": "V",
+   "limits": {
+    "min": {
+     "frac_of": "vvdd",
+     "fraction": 0.9
+    }
+   },
+   "spice": ".meas tran rx_out_hi PARAM='din_hi'"
+  },
+  {
+   "name": "rx_i_vddio_lo",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   },
+   "spice": ".meas tran rx_i_vddio_lo PARAM='abs(irx_vddio_lo)'"
+  },
+  {
+   "name": "rx_i_vddio_hi",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   },
+   "spice": ".meas tran rx_i_vddio_hi PARAM='abs(irx_vddio_hi)'"
+  },
+  {
+   "name": "rx_i_vdd_lo",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   },
+   "spice": ".meas tran rx_i_vdd_lo PARAM='abs(irx_vdd_lo)'"
+  },
+  {
+   "name": "rx_i_vdd_hi",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   },
+   "spice": ".meas tran rx_i_vdd_hi PARAM='abs(irx_vdd_hi)'"
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103_nqs.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/r3_cmc.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/mosvar.osdi"
+   }
+  ],
+  "stage_model_inputs": true,
+  "timeout_s": 300
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "2n 4.5u 0 10n"
+ }
+}
