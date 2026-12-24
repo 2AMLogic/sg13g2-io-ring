@@ -100,8 +100,10 @@ WITNESS_NAMES = [f"w_{n}" for n in WITNESSES]
 
 _MEAS_RE = re.compile(
     r"^\s*m_(\w+)\s*=\s*([-+]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)(?:\s+at=\s*\S+|\s+from=\s*\S+\s+to=\s*\S+)?\s*$", re.M)
+#: a line of either engine stream that means the unit produced no complete result
 _ERROR_RE = re.compile(
-    r"^\s*(?:Error|ERROR|Fatal|fatal error|doAnalyses:|.*: no such command available|.*timestep too small)", re.M)
+    r"^\s*(?:Error\b|ERROR|Fatal|fatal error|doAnalyses:|.*simulation\(s\) aborted|.*: no such command available"
+    r"|.*is not available or has zero length|.*\bfailed!)", re.M)
 
 
 # ----------------------------------------------------------------- decks
@@ -116,6 +118,26 @@ def model_lines(process: str, resistor: str, mismatch: bool) -> list[str]:
             f'.lib "{lib("res")}" res_{resistor}{mm}',
             f'.lib "{lib("cap")}" cap_typ',
             f'.lib "{MODELS}/cornerDIO.lib" dio_tt']
+
+
+def latch_nodeset(pd_high: bool) -> list[str]:
+    """`.nodeset` on the latch nodes of every up-shifter of the cell, to the state
+    its static input dictates (OE and DOUT low: the four driver shifters hold
+    `la` low; the pull-down shifter follows PD).
+
+    An operating-point solve of a cross-coupled latch has a second, unstable
+    equilibrium at which both driver gates conduct. Without the hint, 5 of the
+    first 14,400 pull draws converged to it and read a pull resistance of a few
+    ohms (a driver slice on, 0.77 A at midrail). The hint selects the stable
+    state a powered cell is in; it changes no other draw's value."""
+    states = []
+    subckts = g.parse_netlist(g.DESIGN.read_text(encoding="utf-8"))
+    for tokens in subckts["io_gpio"].lines:
+        if tokens[-1].lower() == "io_gpio_upshift":
+            name, source = tokens[0].lower(), tokens[1].lower()
+            high = source == "pullen" and pd_high
+            states += [(f"xdut.{name}.la", high), (f"xdut.{name}.lb", not high)]
+    return [".nodeset " + " ".join(f"v({node})={'VDDIO' if high else '0'}" for node, high in states)]
 
 
 def witness_lines() -> list[str]:
@@ -159,6 +181,7 @@ def deck(group: str, corner: str, resistor: str, mismatch: bool, seed: int) -> s
         f"VVDD vdd 0 {vdd:g}", "VVSS vss 0 0", f"VVDDIO vddio 0 {vddio:g}", "VVSSIO vssio 0 0",
         "VDOUT dout vss 0", "VOE oe vss 0", "VDRV drv vss 0", "VPD pd vss 0",
         "XDUT pad din dout oe pd drv vdd vss vddio vssio io_gpio",
+        *([] if group == "ge34" else [line.replace("VDDIO", f"{vddio:g}") for line in latch_nodeset(group == "ge7")]),
         *witness_lines(),
     ]
     seed_lines = [f"setseed {seed}", "reset", "set num_threads=1", "set numdgt=10"]
@@ -176,16 +199,19 @@ def deck(group: str, corner: str, resistor: str, mismatch: bool, seed: int) -> s
         lines.append("* VPAD forces the pad relative to VSSIO and carries the cell's pad current.")
         lines.append("VPAD pad vssio 0")
         if group == "ge6":
+            # Each value is printed where it is made: the next solve replaces the
+            # plot the earlier vectors lived in.
             names = ["leak0", "leakm", "leakh"]
-            block = seed_lines + ["op", "let m_leak0 = abs(i(vpad))",
-                                  f"alter vpad = {vddio / 2:g}", "op", "let m_leakm = abs(i(vpad))",
-                                  f"alter vpad = {vddio:g}", "op", "let m_leakh = abs(i(vpad))"]
+            block = seed_lines + ["op", "let m_leak0 = abs(i(vpad))", "print m_leak0",
+                                  f"alter vpad = {vddio / 2:g}", "op", "let m_leakm = abs(i(vpad))", "print m_leakm",
+                                  f"alter vpad = {vddio:g}", "op", "let m_leakh = abs(i(vpad))", "print m_leakh"]
         else:
             names = ["rpull", "pull_i", "pull_v"]
             block = seed_lines + [f"alter vpd = {vdd:g}", f"alter vpad = {vddio / 2:g}", "op",
                                   "let m_pull_v = v(pad)", "let m_pull_i = abs(i(vpad))",
                                   "let m_rpull = v(pad)/abs(i(vpad))"]
-    block += [f"print m_{n}" for n in names]
+    if group != "ge6":                      # the leakage values are printed where they are made
+        block += [f"print m_{n}" for n in names]
     block += seed_lines + ["op", *witness_lets(), *[f"print m_{n}" for n in WITNESS_NAMES]]
     lines += [".control", *(f"pre_osdi '{p}'" for p in OSDI), *block, ".endc", ".end", ""]
     return "\n".join(lines)
@@ -313,22 +339,36 @@ def digest(values: list[float]) -> dict | None:
 
 
 def environment(reports: list[dict]) -> dict:
-    seen, env = set(), {"engine_version": None, "klt_version": None, "max_workers": None, "jobs": [], "worker_pdk": None}
+    """What the run identifies itself by: engine, klt, and one block per fleet job
+    (a split request reports its jobs under ``remote.shards[]``, a single job
+    directly under ``remote``)."""
+    env = {"engine_version": None, "klt_version": None, "max_workers": None,
+           "jobs": [], "worker_pdk": None}
+    seen = set()
     for report in reports:
         e = report.get("environment", {})
         for key in ("engine_version", "klt_version", "max_workers"):
             if e.get(key) is not None:
                 env[key] = e[key]
         remote = e.get("remote") or {}
-        for block in (remote.get("fleet") or remote.get("shards") or [remote]):
-            job = block.get("job_id")
-            if job and job not in seen:
-                seen.add(job)
-                env["jobs"].append({"job_id": job, "instance_type": block.get("instance_type"),
-                                    "state": block.get("state")})
-            worker = block.get("worker_environment") or {}
-            if worker.get("pdk") is not None:
-                env["worker_pdk"] = worker["pdk"]
+        shards = remote.get("shards") or remote.get("fleet") or []
+        if shards:
+            blocks = [(b.get("job_id"), b.get("remote") or b, b.get("worker_pdk"),
+                       b.get("pdk_stamp_comparison"), b.get("capacity_wait")) for b in shards]
+        else:
+            blocks = [(remote.get("job_id"), remote, (remote.get("worker_environment") or {}).get("pdk"),
+                       remote.get("pdk_stamp_comparison"), None)]
+        for job_id, inner, pdk, stamp, wait in blocks:
+            if job_id and job_id not in seen:
+                seen.add(job_id)
+                env["jobs"].append({"job_id": job_id, "state": inner.get("state"),
+                                    "instance_type": inner.get("instance_type"),
+                                    "elapsed_s": inner.get("elapsed_seconds"),
+                                    "runner_klt_version": inner.get("runner_klt_version"),
+                                    "pdk_stamp": (stamp or {}).get("status"),
+                                    "capacity_wait": wait})
+            if pdk is not None and env["worker_pdk"] is None:
+                env["worker_pdk"] = pdk
     return env
 
 
@@ -347,10 +387,14 @@ def collect(gen_dir: Path, pairs: list[tuple[Path, Path]]) -> dict:
                 continue
             info = meta[uid]
             group, kind = info["group"], info["kind"]
-            stdout = outdir / uid / "stdout.bin"
-            text = stdout.read_text(errors="replace") if stdout.exists() else ""
-            m = parse_measurements(text)
-            errors = [e.strip() for e in _ERROR_RE.findall(text)][:4]
+            text, errors = "", []
+            for stream in ("stdout.bin", "stderr.bin"):
+                path = outdir / uid / stream
+                if not path.exists():
+                    continue
+                body = path.read_text(errors="replace")
+                text += body
+                errors += [f"{stream[:-4]}: {e.strip()}" for e in _ERROR_RE.findall(body)][:4]
             missing = sorted(name for name in measurements_of(group) if name not in m)
             entry = {"id": uid, "group": group, "kind": kind, "point": info["point"],
                      "status": unit.get("status"), "exit_code": unit.get("exit_code"),
@@ -393,7 +437,7 @@ def monte_carlo(results: list[dict]) -> dict:
                 "not_run": [{"seed": r["point"]["seed"], "status": r["status"], "diagnostics": r["diagnostics"],
                              "missing": r["missing"], "errors": r["simulator_errors"]}
                             for r in draws if not r["ran"]][:20],
-                "n_not_run": sum(1 for r in draws if not r["ran"]),
+                "n_aborted": sum(1 for r in draws if not r["ran"]),
                 "n_failing": sum(1 for r in draws if r["ran"] and not r["pass"]),
                 "replay": [], "plain": [],
             }
@@ -415,16 +459,19 @@ def monte_carlo(results: list[dict]) -> dict:
             replays_ok = len(block["replay"]) == len(REPLAY_DRAWS) and all(x["identical"] for x in block["replay"])
             sel = [by_seed.get(SEED_BASE + i) for i in REPLAY_DRAWS]
             selected_distinct = (all(s is not None and s["ran"] for s in sel)
-                                 and all(sel[0]["measurements"][f"w_{w}"] != sel[1]["measurements"][f"w_{w}"]
+                                 and all(sel[0]["measurements"][w] != sel[1]["measurements"][w]
                                          for w in WITNESS_NAMES))
             block["control"] = {"plain_invariant": invariant, "plain_n_ran": len(plain_ok),
                                 "witness_vary": vary, "all_witnesses_vary": all(vary.values()),
                                 "replays_identical": replays_ok, "selected_seeds_distinct": selected_distinct}
             c = block["control"]
             c["pass"] = invariant and c["all_witnesses_vary"] and replays_ok and selected_distinct
+            # MC.6: one failing draw fails the point, and a draw that did not converge fails.
+            block["n_missing"] = N_DRAWS - block["n_back"]
             block["pass"] = (block["n_pass"] == N_DRAWS and block["seeds_unique"] and c["pass"])
             block["verdict"] = ("pass" if block["pass"] else
-                                "FAIL" if block["n_failing"] else "not run" if block["n_back"] == 0 else "INCOMPLETE")
+                                "FAIL" if block["n_failing"] or block["n_aborted"] else
+                                "not run" if block["n_back"] == 0 else "INCOMPLETE")
             out[key] = block
     return out
 
@@ -463,7 +510,11 @@ def record_text(record_dir: Path, results: dict, mc: dict, prov: dict, commands:
                            "MC.1-MC.7, NC.5) on rows GE.3, GE.4, GE.6 and GE.7",
                            prov) + [
         "", f"**Claim**: {claim(mc)}", "",
-        f"**Completeness**: {completeness(results, mc)}", ""]
+        f"**Completeness**: {completeness(results, mc)}", "",
+        "**Operating-point decks** (`ge6`, `ge7`) carry a `.nodeset` on the latch nodes of the five "
+        "up-shifters, to the state their static inputs dictate: without it a draw can converge to a latch's "
+        "unstable equilibrium, where a driver gate conducts (5 of the first 14,400 pull draws read 2.4 Ω). "
+        "The first pull and leakage grids were taken without it and are superseded by this record.", ""]
     out = head + ["", "## Plan and method", "",
                   f"- Seed base `{SEED_BASE}` (seed = base + draw, {N_DRAWS} draws per point and resistor corner, MC.4-MC.5); "
                   f"replay and plain control at draws {', '.join(str(i) for i in REPLAY_DRAWS)}.",
@@ -476,7 +527,19 @@ def record_text(record_dir: Path, results: dict, mc: dict, prov: dict, commands:
                   "(PMOS VSD = VSG = 3.30 V); LV NMOS and LV PMOS (`XLV_N`, `XLV_P` of the down-shifter) at 1.20 V; "
                   "`rppd` (`XRPD` of the pull-down) with 1.0 V across it.",
                   "", "## Commands", "", "```", *commands, "```", ""]
-    out += ["", *g.environment_lines(prov, "batch (`klt sim` deck lists)")[1:], ""]
+    out += ["", *g.environment_lines(prov, "batch (`klt sim` deck lists)")[1:]]
+    jobs = prov.get("jobs") or []
+    if jobs:
+        waits = [(j["capacity_wait"] or {}) for j in jobs]
+        waited = [w.get("waited_s") or 0.0 for w in waits]
+        out += [f"- Fleet jobs: {len(jobs)}, each on `{jobs[0]['instance_type']}` (runner klt "
+                f"`{jobs[0]['runner_klt_version']}`, pool of `{prov.get('max_workers')}` workers, PDK stamp "
+                f"{', '.join(sorted({str(j['pdk_stamp']) for j in jobs}))}); states "
+                f"{', '.join(sorted({str(j['state']) for j in jobs}))}. Capacity waits: "
+                f"{sum(1 for w in waits if (w.get('attempts') or 0) > 0)} job(s) re-launched, "
+                f"longest wait {max(waited):.0f} s of the 600 s asked. Job ids: "
+                + ", ".join(f"`{j['job_id']}`" for j in jobs) + "."]
+    out += [""]
     out += ["", "## Digests", ""]
     for group, title in (("ge34", "GE.3 and GE.4: receiver ramp (TB.6)"), ("ge6", "GE.6: tri-state leakage (TB.5)"),
                          ("ge7", "GE.7: pull resistance (TB.5)")):
@@ -565,8 +628,9 @@ def completeness(results: list[dict], mc: dict) -> str:
     planned = sum(len(v) for v in GROUPS.values()) * N_DRAWS
     back = sum(1 for r in results if r["kind"] == "mm")
     failing = sum(b["n_failing"] for b in mc.values())
-    return (f"{back} of {planned} mismatch draws came back; {failing} draw(s) over a limit; "
-            f"{sum(b['n_not_run'] for b in mc.values())} came back without a complete result.")
+    aborted = sum(b["n_aborted"] for b in mc.values())
+    return (f"{back} of {planned} mismatch draws came back; {failing} over a limit; "
+            f"{aborted} came back without a complete result; {planned - back} not run.")
 
 
 def findings(mc: dict) -> list[str]:
@@ -581,11 +645,13 @@ def findings(mc: dict) -> list[str]:
             out.append(f"- **Recorded as a failure of the {check.split(' ')[0]} per-draw limit** at {where}: "
                        f"`{check}` measured {f['value']:.6g} against the limit {f['limit']:.6g} "
                        f"(seed {f['seed']}); {b['n_failing']} of {b['n_back']} draws fail the point.")
-        if b["n_not_run"]:
+        if b["n_aborted"]:
             first = b["not_run"][0]
-            out.append(f"- {b['n_not_run']} draw(s) at {where} did not produce a result (status `{first['status']}`, "
-                       f"diagnostics {first['diagnostics'] or 'none'}, errors {first['errors'][:1] or 'none'}): "
-                       "a draw that does not converge fails (MC.6).")
+            out.append(f"- **Recorded as a failure under MC.6 (a draw that does not converge fails)** at {where}: "
+                       f"{b['n_aborted']} of {b['n_back']} draws came back without a complete result "
+                       f"(klt status `{first['status']}`; first error: {first['errors'][:1] or first['missing']}).")
+        if b["n_missing"]:
+            out.append(f"- {b['n_missing']} draw(s) at {where} never came back from the fleet: not run.")
         c = b["control"]
         if not c["pass"]:
             out.append(f"- NC.5 is invalid at {where}: replays identical {c['replays_identical']}, plain control invariant "
@@ -678,8 +744,17 @@ def _provenance(env: dict, manifest: dict) -> dict:
             "commit": manifest.get("git_head", "unknown")[:7],
             "klt": env.get("klt_version") or g.tool_output(["klt", "--version"]) or "not recorded",
             "engine": env.get("engine_version") or "not recorded",
-            "pdk": env.get("worker_pdk") or "not recorded",
+            "pdk": _pdk_summary(env.get("worker_pdk")), "jobs": env.get("jobs") or [],
             "pin": pin, "osdi": ", ".join(Path(p).name for p in PDK_JSON["osdi"])}
+
+
+def _pdk_summary(pdk: dict | None) -> dict | str:
+    """The worker's PDK as the header prints it: variant, installed release and stamp."""
+    if not pdk:
+        return "not recorded"
+    install = pdk.get("install") or {}
+    return {"variant": pdk.get("variant"), "release": install.get("version"), "stamp": pdk.get("stamp_text"),
+            "root": pdk.get("root")}
 
 
 if __name__ == "__main__":

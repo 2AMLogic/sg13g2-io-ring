@@ -82,8 +82,8 @@ EOF
     n="$(units_per_job "$g")"
     if [ "$n" != "0" ]; then args+=(--max-units-per-job "$n"); fi
     echo "klt sim <gen>/$g.request.json --backend batch ${args[*]} --format json  # attach $(date -u +%FT%TZ)" >> "$RECORD/commands.txt"
-    klt sim "$GEN/$g.request.json" --backend batch "${args[@]}" --format json > "$RECORD/klt/$g.attach.txt" 2>&1 || true
-    tail -3 "$RECORD/klt/$g.attach.txt"
+    klt sim "$GEN/$g.request.json" --backend batch "${args[@]}" --format json > "$OUT/$g.attach.txt" 2>&1 || true
+    tail -3 "$OUT/$g.attach.txt" | sed 's/^klt sim .*--attach/<klt sim ... --attach/' > "$RECORD/klt/$g.attach.tail"
     ;;
   collect)
     pairs=()
