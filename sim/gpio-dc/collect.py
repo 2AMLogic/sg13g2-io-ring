@@ -41,16 +41,19 @@ def base_name(name: str) -> str:
     return name
 
 
-def point_name(report_name: str, corner: dict) -> str:
+def point_name(report_name: str, corner: dict) -> str | None:
     """PVT.6 name of one corner of one request; a `force_*` corner carries its
-    resistor corner as the suffix `_typ`, `_bcs` or `_wcs`."""
+    resistor corner as the suffix `_typ`, `_bcs` or `_wcs`. None when the
+    corner's rails are not one of the coded supply pairs."""
     if report_name.startswith("force_"):
         process, _, resistor = corner["process"].partition("_")
         code = report_name.split("_", 1)[1]
         return g.corner_name(process, corner["temperature_c"], code) + (f"_{resistor}" if resistor else "")
     supply = corner["supply_v"]
-    code = next(c for c, v in g.SUPPLIES.items()
-                if (abs(v[0] - supply["vvdd"]) < 1e-9 and abs(v[1] - supply["vvddio"]) < 1e-9))
+    code = next((c for c, v in g.SUPPLIES.items()
+                if (abs(v[0] - supply["vvdd"]) < 1e-9 and abs(v[1] - supply["vvddio"]) < 1e-9)), None)
+    if code is None:
+        return None
     return g.corner_name(corner["process"], corner["temperature_c"], code)
 
 
@@ -128,7 +131,7 @@ def stress_table(stress):
         ok = gates <= gmax and (dmax is None or s["vds"][0] <= dmax)
         verdict = "FAIL" if not ok else "incomplete" if s["unread"] else "pass"
         rows.append([f"`{inst}`", model, f"{s['vgs'][0]:.4f}", f"{s['vgd'][0]:.4f}", f"{s['vds'][0]:.4f}",
-                     f"{gmax:g} ({'ESD.6' if hv else 'ESD.8'})" + (f", {dmax:g} (ESD.7)" if dmax else ""),
+                     f"{gmax:g} ({'ESD.6' if hv else 'ESD.8'})" + (f", {dmax:g} (ESD.7)" if dmax else ", no VDS limit"),
                      f"{gmax - gates:+.4f} V gate" + (f", {dmax - s['vds'][0]:+.4f} V drain" if dmax else ""),
                      gate_at, verdict])
     return rows
@@ -177,6 +180,14 @@ def claim(groups):
     return "; ".join(f"{k}: {', '.join(v)}" for k, v in buckets.items() if v) + "."
 
 
+def need_points(row_, count, expected):
+    """A row passes only on its whole matrix: a pass over fewer points (a
+    measurement missing from a corner that ran) becomes "incomplete"."""
+    if row_[5] == "pass" and count < expected:
+        row_[5] = "incomplete"
+    return row_
+
+
 def expected_points(request):
     corners = request["corners"]
     return (len(corners["process"]) * len(corners["temperature_c"])
@@ -216,21 +227,35 @@ def main() -> int:
             if request.is_file() and ran < expected_points(json.loads(request.read_text(encoding="utf-8"))):
                 short.append(name)
 
+    unrecognised = []
+
     def points(prefix):
-        return [Point(point_name(n, c), c)
-                for n, r in reports.items() if n.startswith(prefix)
-                for c in r.get("corners", [])]
+        out = []
+        for n, r in reports.items():
+            if not n.startswith(prefix):
+                continue
+            for c in r.get("corners", []):
+                name = point_name(n, c)
+                if name is None:
+                    unrecognised.append(f"`{n}` {json.dumps(c.get('supply_v'), sort_keys=True)}")
+                else:
+                    out.append(Point(name, c))
+        return out
 
     drive, force, ge9 = points("drive"), points("force_"), points("ge9_")
     ctl4 = points("ctl4_")
     nc4 = points("nc4_")
 
     # ---- per-row tables -----------------------------------------------------------------
+    paired = len(g.PROCESS) * len(g.TEMPERATURES_C) * len(g.PAIRED)    # GE.1, GE.2
+    resistors = 3                                                      # typ, bcs, wcs
     vol = [[f"VOL at {mA} mA ({setting})", *row("", drive, k, "max", g.VOL_MAX_V)[1:]]
            for mA, setting, k in ((4, "weak", "vol_w"), (8, "strong", "vol_s"))]
     for r, k in zip(vol, ("vol_w", "vol_s")):
         r[1:] = row("", drive, k, "max", g.VOL_MAX_V)[1:]
-        r.append(f"{len([p for p in drive if g.finite(p.get(k))])} points")
+        count = len([p for p in drive if g.finite(p.get(k))])
+        r.append(f"{count} points")
+        need_points(r, count, paired)
     voh = []
     for mA, setting, k in ((4, "weak", "voh_w"), (8, "strong", "voh_s")):
         rows = [(p, p.get(k) / p.corner["supply_v"]["vvddio"]) for p in drive if g.finite(p.get(k))]
@@ -239,6 +264,7 @@ def main() -> int:
             voh.append([f"VOH at -{mA} mA ({setting})", f"{p.get(k):.4g} V = {frac:.4f} VDDIO",
                         f">= {g.VOH_MIN_FRAC} VDDIO", f"{frac - g.VOH_MIN_FRAC:+.4f} VDDIO", f"`{p.name}`",
                         "pass" if frac >= g.VOH_MIN_FRAC else "FAIL", f"{len(rows)} points"])
+            need_points(voh[-1], len(rows), paired)
         else:
             voh.append([f"VOH at -{mA} mA ({setting})", "—", f">= {g.VOH_MIN_FRAC} VDDIO", "—", "—", "not run", "0 points"])
     leak = []
@@ -249,6 +275,7 @@ def main() -> int:
             p, v = max(rows, key=lambda r: r[1])
             leak.append([f"tri-state leakage, pad at 0, VDDIO/2, VDDIO ({cname})", f"{v:.4g} A", f"<= {limit:.4g} A",
                          f"{limit - v:.4g} A", f"`{p.name}`", "pass" if v <= limit else "FAIL", f"{len(rows)} points"])
+            need_points(leak[-1], len(rows), resistors)
         else:
             leak.append([f"tri-state leakage ({cname})", "—", f"<= {limit:.4g} A", "—", "—", "not run", "0 points"])
     pull_label = "pull-down resistance (kΩ)"
@@ -259,10 +286,11 @@ def main() -> int:
                 f"{min(lo.get('rpull') - g.RPULL_MIN_OHM, g.RPULL_MAX_OHM - hi.get('rpull')) / 1e3:+.4g}",
                 f"`{lo.name}` .. `{hi.name}`", "pass" if g.RPULL_MIN_OHM <= lo.get("rpull") and hi.get("rpull") <= g.RPULL_MAX_OHM else "FAIL",
                 f"{len(pull_rows)} points"]
+        need_points(pull, len(pull_rows), paired * resistors)
     else:
         pull = [pull_label, "—", f"{g.RPULL_MIN_OHM / 1e3:g} .. {g.RPULL_MAX_OHM / 1e3:g}", "—", "—", "not run", "0 points"]
 
-    def ge9_table(pts, label):
+    def ge9_table(pts, label, expected):
         out = []
         for path, out_key, rail, dut in (("output path (up-shifter)", "out", "vvddio", "iup"),
                                           ("input path (receiver)", "din", "vvdd", "irx")):
@@ -288,11 +316,12 @@ def main() -> int:
                         f"low <= {g.GE9_LOW_FRAC}, high >= {g.GE9_HIGH_FRAC} Vdest, |I| <= {g.GE9_CURRENT_A:g} A",
                         f"low {g.GE9_LOW_FRAC - max(r[1] for r in rows):+.4f}, high {min(r[2] for r in rows) - g.GE9_HIGH_FRAC:+.4f} Vdest, |I| {g.GE9_CURRENT_A - worst_i[3]:+.4g} A",
                         "all points" if ok else "see results.tsv", "pass" if ok else "FAIL", f"{len(rows)} points"])
+            need_points(out[-1], len(rows), expected)
         return out
 
-    ge9_rows = ge9_table(ge9, "GE.9, 75 points")
-    ctl_rows = ge9_table(ctl4, "GE.9 at `sf_m40C_hl`, healthy")
-    fault_rows = ge9_table(nc4, "GE.9 at `sf_m40C_hl`, NC.4 fault")
+    ge9_rows = ge9_table(ge9, "GE.9, 75 points", len(g.PROCESS) * len(g.TEMPERATURES_C) * len(g.SUPPLIES))
+    ctl_rows = ge9_table(ctl4, "GE.9 at `sf_m40C_hl`, healthy", 1)
+    fault_rows = ge9_table(nc4, "GE.9 at `sf_m40C_hl`, NC.4 fault", 1)
 
     def passed(rows):
         return bool(rows) and all(r[5] == "pass" for r in rows)
@@ -403,6 +432,8 @@ def main() -> int:
         md.append(f"- Ignored, run against a different design netlist: {', '.join(f'`{m}`' for m in stale)}.")
     if short:
         md.append(f"- Fewer points ran than requested: {', '.join(f'`{m}`' for m in short)}.")
+    if unrecognised:
+        md.append(f"- Not graded, rails are not a coded supply pair: {'; '.join(unrecognised)}.")
     if not incomplete:
         md.append("- Every request has a complete report.")
     if args.probes:

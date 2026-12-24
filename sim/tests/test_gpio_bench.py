@@ -213,7 +213,7 @@ class Collector(unittest.TestCase):
         text = self.collect_record()
         row = next(line for line in text.splitlines() if "VDDIO (tt_25C_nn)" in line)
         self.assertIn("2e-09 A", row)
-        self.assertIn("| pass |", row)
+        self.assertIn("| incomplete | 1 points |", row)     # one of the three resistor corners
         self.assertIn("**Status**: INCOMPLETE", text)
         self.assertNotIn("Recorded as a failure", text)
 
@@ -221,12 +221,23 @@ class Collector(unittest.TestCase):
         pulled = {"status": "pass", "process": "tt_typ", "temperature_c": 25.0,
                   "supply_v": {"vvdd": 1.08, "vvddio": 2.97},
                   "measurements": [{"name": "rpull", "value": 35e3}]}
-        for extra, verdict in ((None, "not run"), ({"force_ll": pulled}, "pass")):
+        for extra, verdict in ((None, "not run"), ({"force_ll": pulled}, "incomplete")):
             rows = self.collect_record(extra).split("## Rows", 1)[1].split("**NC.4 verdict**", 1)[0]
             lines = [line for line in rows.splitlines() if line.startswith("| ")]
             self.assertEqual({len(line.strip("|").split(" | ")) for line in lines}, {7})
             ge7 = next(line for line in lines if line.startswith("| pull-down resistance"))
             self.assertEqual(ge7.strip("| ").split(" | ")[5], verdict)
+
+    def test_a_pass_needs_the_whole_matrix(self):
+        self.assertEqual(collect.need_points(["r", "", "", "", "", "pass"], 2, 3)[5], "incomplete")
+        self.assertEqual(collect.need_points(["r", "", "", "", "", "pass"], 3, 3)[5], "pass")
+        self.assertEqual(collect.need_points(["r", "", "", "", "", "FAIL"], 2, 3)[5], "FAIL")
+
+    def test_an_uncoded_supply_pair_is_reported_not_raised(self):
+        odd = {"status": "pass", "process": "tt_typ", "temperature_c": 25.0,
+               "supply_v": {"vvdd": 1.0, "vvddio": 3.0}, "measurements": []}
+        self.assertIn("Not graded, rails are not a coded supply pair: `drive_nn`",
+                      self.collect_record({"drive_nn": odd}))
 
     def test_record_is_written_without_klt_or_git(self):
         import os
