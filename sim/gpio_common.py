@@ -17,17 +17,21 @@ record names the same pin facts as a harness record.
 
 from __future__ import annotations
 
+import datetime as dt
 import gzip
 import hashlib
 import json
 import math
 import re
+import subprocess
 from pathlib import Path
 
 SIM_DIR = Path(__file__).resolve().parent
 REPO = SIM_DIR.parent
 DESIGN = REPO / "design" / "io_gpio.spice"
 SPEC = REPO / "spec" / "io-ring.md"
+#: the `io_gpio` pins, in the order every bench connects the cell.
+GPIO_PINS = ["pad", "din", "dout", "oe", "pd", "drv", "vdd", "vss", "vddio", "vssio"]
 
 # --- PVT (spec/io-ring.md PVT.1-PVT.3, PVT.6) -------------------------------------------
 PROCESS = ("tt", "ff", "ss", "fs", "sf")
@@ -322,3 +326,258 @@ def table(header: list[str], rows: list[list]) -> str:
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     lines += ["| " + " | ".join(str(c) for c in row) + " |" for row in rows]
     return "\n".join(lines)
+
+
+# --- Grading, shared by the benches --------------------------------------------------------
+RAN = ("pass", "fail")   # a point whose own klt limit failed still ran
+
+
+class Point:
+    """One PVT.6 point of one request: its corner record and its measurements."""
+
+    def __init__(self, name, corner):
+        self.name = name
+        self.corner = corner
+        self.status = corner.get("status")
+        self.v = {}
+        for m in corner.get("measurements", []):
+            self.v[m["name"]] = m.get("value")
+        self.crossings = {m["name"]: m.get("crossings") for m in corner.get("measurements", [])
+                          if m.get("crossings") is not None}
+
+    def get(self, key):
+        return self.v.get(key)
+
+
+def worst(points, key, mode):
+    """The binding point of `key`: the largest (mode 'max') or smallest value."""
+    rows = [(p, p.get(key)) for p in points if finite(p.get(key))]
+    if not rows:
+        return None, None
+    p, v = (max if mode == "max" else min)(rows, key=lambda r: r[1])
+    return p, v
+
+
+def margin(mode, value, limit):
+    return limit - value if mode == "max" else value - limit
+
+
+def row(label, points, key, mode, limit, unit="V", scale=1.0, fmt="{:.4g}"):
+    p, v = worst(points, key, mode)
+    if v is None:
+        return [label, "—", fmt.format(limit * scale) if limit is not None else "—", "—", "—", "not run"]
+    m = margin(mode, v, limit)
+    return [label, fmt.format(v * scale), fmt.format(limit * scale), fmt.format(m * scale),
+            f"`{p.name}`", "pass" if m >= 0 else "FAIL"]
+
+
+def record_status(verdicts, missing):
+    """The record's Status, from every graded verdict."""
+    if "FAIL" in verdicts:
+        return "FAIL"
+    if missing or not verdicts or any(v != "pass" for v in verdicts):
+        return "INCOMPLETE"
+    return "pass"
+
+
+def claim(groups):
+    """The Claim line, generated from the verdicts. `groups` is [(label, verdicts)]."""
+    buckets = {"met at every point graded": [], "FAILED": [], "not established (no or partial data)": []}
+    for label, verdicts in groups:
+        key = {"pass": "met at every point graded", "FAIL": "FAILED",
+               "INCOMPLETE": "not established (no or partial data)"}[record_status(verdicts, [])]
+        buckets[key].append(label)
+    return "; ".join(f"{k}: {', '.join(v)}" for k, v in buckets.items() if v) + "."
+
+
+def need_points(row_, count, expected):
+    """A row passes only on its whole matrix: a pass over fewer points (a
+    measurement missing from a corner that ran) becomes "incomplete"."""
+    if row_[5] == "pass" and count < expected:
+        row_[5] = "incomplete"
+    return row_
+
+
+def expected_points(request):
+    corners = request["corners"]
+    return (len(corners["process"]) * len(corners["temperature_c"])
+            * len(next(iter(corners["supply_v"].values()))))
+
+
+def not_launched(klt_out):
+    """Requests the set report says were submitted but never launched."""
+    path = Path(klt_out) / "set-report.json"
+    try:
+        requests = json.loads(path.read_text(encoding="utf-8")).get("requests", [])
+    except (OSError, ValueError):
+        return []
+    return [Path(r["request"]).stem for r in requests
+            if (r.get("error") or {}).get("code") == "not_launched"]
+
+
+def report_path(klt_out, name: str) -> Path | None:
+    """Where a request's report is, the gzip form first; None when there is none."""
+    for candidate in (Path(klt_out) / name / "report.json.gz", Path(klt_out) / name / "report.json"):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def stale_design(report: dict) -> bool:
+    """True unless the report's `netlist_closure` carries the sha256 of this
+    `design/io_gpio.spice`: a report that ran another netlist, or whose closure
+    does not name the design at all, cannot vouch for the netlist it ran."""
+    closure = report.get("environment", {}).get("netlist_closure") or []
+    return not any(e.get("sha256") == design_sha256() for e in closure)
+
+
+def load_reports(klt_out, names: list[str]) -> tuple[dict[str, dict], list[str], list[str]]:
+    """(reports by request name, requests with no report, requests that did not
+    run this design netlist)."""
+    reports, missing, stale = {}, [], []
+    for name in names:
+        path = report_path(klt_out, name)
+        report = load_report(path) if path else None
+        if report is None:
+            missing.append(name)
+        elif stale_design(report):
+            stale.append(name)
+        else:
+            reports[name] = report
+    return reports, missing, stale
+
+
+def pvt_name(corner: dict) -> str | None:
+    """PVT.6 name of a corner whose rails are one of the coded supply pairs
+    (`vvdd`, `vvddio`); None otherwise."""
+    supply = corner.get("supply_v") or {}
+    code = next((c for c, v in SUPPLIES.items()
+                 if abs(v[0] - supply.get("vvdd", 0)) < 1e-9 and abs(v[1] - supply.get("vvddio", 0)) < 1e-9), None)
+    if code is None:
+        return None
+    return corner_name(corner["process"], corner["temperature_c"], code)
+
+
+# --- Device stress (ESD.6, ESD.7, ESD.8) ----------------------------------------------------
+#: the differentials of a MOS device that the ESD rows bound.
+DIFFERENTIALS = (("vgs", "g", "s"), ("vgd", "g", "d"), ("vds", "d", "s"))
+
+
+def mos_devices() -> list[dict]:
+    """The `sg13_` MOS devices of one `io_gpio` instance connected as the benches
+    connect it, each with its four terminal nodes."""
+    return [d for d in design_devices(GPIO_PINS) if d["model"].startswith("sg13_")]
+
+
+def limits_of(model: str) -> tuple[float, float | None]:
+    """(gate bound, drain bound) of a MOS model: ESD.6 and ESD.7 for `sg13_hv`,
+    ESD.8 and none for `sg13_lv`."""
+    if model.startswith("sg13_hv"):
+        return HV_GATE_MAX_V, HV_DRAIN_MAX_V
+    return LV_GATE_MAX_V, None
+
+
+def stress_table(stress):
+    """One row per device; the verdict is the last cell. `stress` maps
+    (model, instance) to {differential: (value, where), "read": n, "unread": n}."""
+    rows = []
+    for (model, inst), s in sorted(stress.items(), key=lambda kv: kv[0][1]):
+        if not s["read"]:
+            rows.append([f"`{inst}`", model, "—", "—", "—", "—", "—", "—", "not run"])
+            continue
+        gmax, dmax = limits_of(model)
+        gates, gate_at = max(s["vgs"], s["vgd"], key=lambda r: r[0])
+        ok = gates <= gmax and (dmax is None or s["vds"][0] <= dmax)
+        verdict = "FAIL" if not ok else "incomplete" if s["unread"] else "pass"
+        rows.append([f"`{inst}`", model, f"{s['vgs'][0]:.4f}", f"{s['vgd'][0]:.4f}", f"{s['vds'][0]:.4f}",
+                     f"{gmax:g} ({'ESD.6' if model.startswith('sg13_hv') else 'ESD.8'})"
+                     + (f", {dmax:g} (ESD.7)" if dmax else ", no VDS limit"),
+                     f"{gmax - gates:+.4f} V gate" + (f", {dmax - s['vds'][0]:+.4f} V drain" if dmax else ""),
+                     gate_at, verdict])
+    return rows
+
+
+def stress_findings(stress):
+    """Prose for each ESD row that a measured value exceeds; nothing otherwise."""
+    checks = (("ESD.6", "sg13_hv", ("vgs", "vgd"), HV_GATE_MAX_V, "gate differential"),
+              ("ESD.7", "sg13_hv", ("vds",), HV_DRAIN_MAX_V, "drain-source voltage"),
+              ("ESD.8", "sg13_lv", ("vgs", "vgd"), LV_GATE_MAX_V, "gate differential"))
+    out = []
+    for row_id, family, keys, limit, what in checks:
+        over = [(s[k][0], inst, s[k][1]) for (model, inst), s in stress.items()
+                if model.startswith(family) and s["read"] for k in keys if s[k][0] > limit]
+        if not over:
+            continue
+        value, inst, where = max(over)
+        text = (f"**Recorded as a failure of {row_id}**: {len({i for _, i, _ in over})} device(s) exceed the proposed "
+                f"{limit:.2f} V {what}; the largest is {value:.4f} V (margin {limit - value:+.4f} V) on `{inst}` at `{where}`.")
+        if row_id == "ESD.6":
+            text += (" Proposed correction for #17 (a spec change by decision record; analysis in `design/README.md`): "
+                     "ratify the steady-state gate bound of the pad-facing and output-gate devices as VDDIO at the SUP.2 "
+                     "high rail, or reduce that rail.")
+        else:
+            text += " Proposed correction: change the topology or sizing of the devices listed FAIL above."
+        out.append(text)
+    return out
+
+
+STRESS_HEADER = ["Device", "Model", "max \\|VGS\\| (V)", "max \\|VGD\\| (V)", "max \\|VDS\\| (V)",
+                 "Limit (V)", "Margin", "Where", "Verdict"]
+STRESS_SEPARATOR = ["---"] * len(STRESS_HEADER)
+
+
+# --- Record header --------------------------------------------------------------------------
+def tool_output(cmd: list, cwd=None) -> str | None:
+    """Stripped stdout of a provenance probe; None if the tool is absent or fails."""
+    try:
+        out = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    except OSError:
+        return None
+    return out.stdout.strip() if out.returncode == 0 else None
+
+
+def json_dumps(obj) -> str:
+    return json.dumps(obj, sort_keys=True) if obj else "not recorded"
+
+
+def provenance(reports: dict[str, dict]) -> dict:
+    """What every record names: the spec revision, the repo commit, klt, the
+    engine, the PDK and the pin, read from the first report when there is one."""
+    env = next(iter(reports.values())).get("environment", {}) if reports else {}
+    prov = next(iter(reports.values())).get("provenance", {}) if reports else {}
+    pdk = prov.get("pdk") or env.get("pdk") or {}
+    try:
+        pin = json.loads((SIM_DIR / "toolchain.json").read_text(encoding="utf-8"))["pdk_version"]
+    except (OSError, ValueError, KeyError):
+        pin = "not recorded"
+    return {
+        "spec_rev": tool_output(["git", "log", "-1", "--format=%h", "--", "spec/io-ring.md"], cwd=REPO) or "unknown",
+        "commit": tool_output(["git", "rev-parse", "--short", "HEAD"], cwd=REPO) or "unknown",
+        "klt": tool_output(["klt", "--version"]) or "not recorded",
+        "engine": env.get("engine_version") or prov.get("engine_version") or "not recorded",
+        "pdk": pdk,
+        "klt_version": (prov.get("klt_version") or "not recorded"),
+        "pin": pin,
+        "osdi": ", ".join(Path(p).name for p in model_libs()["osdi"]),
+    }
+
+
+def header_lines(record_id: str, status: str, experiment: str, prov: dict) -> list[str]:
+    """The first lines of a record, the same in every GPIO bench."""
+    started = dt.datetime.strptime(record_id[:15], "%Y%m%d-%H%M%S").replace(tzinfo=dt.timezone.utc)
+    return [f"# {record_id}", "",
+            f"**Status**: {status} (exploratory: limits are proposed)", f"**Experiment**: {experiment}",
+            f"**Started (UTC)**: {started.isoformat()}",
+            f"**Spec revision**: `spec/io-ring.md` at `{prov['spec_rev']}` (limits proposed; DR-0001 partial "
+            f"ratification for stimuli and methods)",
+            f"**Design netlist**: `design/io_gpio.spice` sha256 `{design_sha256()}`",
+            f"**Repo commit**: `{prov['commit']}`; klt `{prov['klt']}`; engine `{prov['engine']}`; "
+            f"PDK `{json_dumps(prov['pdk'])}`", ""]
+
+
+def environment_lines(prov: dict, backend: str) -> list[str]:
+    return ["", "## Environment", "",
+            f"- klt: `{prov['klt']}`; backend: {backend}",
+            f"- ngspice: `{prov['engine']}`; PDK: `{json_dumps(prov['pdk'])}`",
+            f"- pin: `sim/pdk.json` release `{prov['pin']}`; OSDI files `{prov['osdi']}`",
+            f"- repo commit `{prov['commit']}`; design sha256 `{design_sha256()}`"]

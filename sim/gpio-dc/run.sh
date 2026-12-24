@@ -10,6 +10,8 @@
 # fleet refuses the launch the run fails, keeps the transcript and writes the record
 # with those rows "not run"; there is no local fallback. The two single-point
 # requests (`ctl4_hl`, `nc4_hl`) are one corner each and run locally.
+# Reports are kept gzip-compressed (a 45-corner report is several MB of JSON);
+# collect.py reads either form.
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SIM="$(dirname "$HERE")"
@@ -31,8 +33,9 @@ fi
 for n in ctl4_hl nc4_hl; do
   mkdir -p "$OUT/klt/$n"
   klt sim "$OUT/$n.json" --backend local -o "$OUT/klt/$n/art" --format json \
-    --report-out "$OUT/klt/$n/report.json" > "$OUT/klt/$n/stdout" 2> "$OUT/klt/$n/stderr" || true
+    --report-out "$OUT/klt/$n/report.json.gz" > "$OUT/klt/$n/stdout" 2> "$OUT/klt/$n/stderr" || true
 done
+for r in "$OUT"/klt/*/report.json; do [ -f "$r" ] && gzip -f "$r"; done
 python3 "$HERE/collect.py" "$OUT" "$OUT/klt" "$@" > /dev/null || { echo "gpio-dc: collect failed" >&2; exit 1; }
 echo "record: $HERE/records/$ID.md"
 [ "$SETRC" -eq 0 ] || exit 1

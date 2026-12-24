@@ -198,6 +198,11 @@ UP_PINS = ["in", "out", "vup", "vss", "vupio", "vssio"]
 RX_PINS = ["pad", "din", "vrx", "vss", "vrxio", "vssio"]
 #: sense source (and supply_v key) of each shifter's own core and I/O rail.
 SENSE_CORE, SENSE_IO = ("vup", "vrx"), ("vupio", "vrxio")
+#: GE.9 shift-bench timing. Each input edge (rise and fall) is `GE9_EDGE_S`
+#: wide, the input rises from 0, falls at `GE9_FALL_AT`, and each state is read
+#: `GE9_READ_S` after the edge that produced it has ended (GE.9: 1 us after
+#: each transition).
+GE9_EDGE_S, GE9_FALL_AT, GE9_READ_S = 0.5e-6, 3.0e-6, 1e-6
 
 
 def shift(code, fault, include, probe):
@@ -212,13 +217,16 @@ def shift(code, fault, include, probe):
     title = (f"TB.5 gpio_dc {name}: GE.9 level shifters alone, logic level and supply current "
              f"1 us after each input transition; VDD {vdd} V, VDDIO {vddio} V"
              + ("; NC.4 fault: output shifter pull-down width divided by 4" if fault else ""))
-    t_rise, t_read_hi, t_fall, t_read_lo = 0.5e-6, 1.5e-6, 3.0e-6, 4.0e-6
+    t_edge = GE9_EDGE_S
+    t_read_hi = t_edge + GE9_READ_S            # the input has finished rising at t_edge
+    t_fall = GE9_FALL_AT                       # the input starts falling here ...
+    t_read_lo = t_fall + t_edge + GE9_READ_S   # ... and is read once it has finished
     body = head(title, include) + "\n".join(rails(vdd, vddio) + [
         "VUP vup vss %g" % vdd, "VUPIO vupio vssio %g" % vddio,
         "VRX vrx vss %g" % vdd, "VRXIO vrxio vssio %g" % vddio,
-        "* input: ground -> source rail -> ground; read 1 us after each edge",
-        "VIN in vss PWL(0 0 %g %g %g %g %g 0 10u 0)" % (t_rise, vdd, t_fall, vdd, t_fall),
-        "VPAD pad vssio PWL(0 0 %g %g %g %g %g 0 10u 0)" % (t_rise, vddio, t_fall, vddio, t_fall),
+        "* input: ground -> source rail -> ground, each edge 0.5 us; read 1 us after each edge",
+        "VIN in vss PWL(0 0 %g %g %g %g %g 0 10u 0)" % (t_edge, vdd, t_fall, vdd, t_fall + t_edge),
+        "VPAD pad vssio PWL(0 0 %g %g %g %g %g 0 10u 0)" % (t_edge, vddio, t_fall, vddio, t_fall + t_edge),
         "* output path: the shifter with its normal gate load, the pull-up gate of one driver",
         "* slice (the larger of the two gates a shifter drives). The slice is on VDDIO, its",
         "* NMOS off and its drains open, so there is no external DC load.",
@@ -276,7 +284,7 @@ def shift(code, fault, include, probe):
         corners = {"process": corners["process"][:1], "temperature_c": [25.0],
                    "supply_v": {k: v[:1] for k, v in corners["supply_v"].items()}}
     return g.request(f"{name}.spice", corners, meas + top,
-                     analysis={"kind": "tran", "args": "2n 4.5u 0 10n"}), body
+                     analysis={"kind": "tran", "args": "2n 5u 0 10n"}), body
 
 
 REQUESTS = {f"drive_{c}": (drive, c) for c in g.PAIRED}

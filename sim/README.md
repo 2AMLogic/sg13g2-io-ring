@@ -12,8 +12,11 @@ deleting one.
 | [`toolchain.json`](toolchain.json) | The toolchain pin: the PDK release string, an ngspice floor and a Python floor. Checked by `harness/toolchain.py`. |
 | [`pdk-smoke/`](pdk-smoke/) | The model-loading smoke test and its record ([README](pdk-smoke/README.md)). |
 | [`clamp-vddio/`](clamp-vddio/) | The `io_clamp_vddio` benches: TB.1, TB.3, TB.4, ESD.9, its mismatch Monte Carlo and the NC.2, NC.3 and NC.5 controls, run as `klt sim` deck lists on the batch fleet, with their records ([README](clamp-vddio/README.md)). |
+| [`gpio_common.py`](gpio_common.py) | What the GPIO benches share: the PVT axes, the proposed limits of `spec/io-ring.md` named by row, the netlist flattening, the grading helpers and the record header. |
+| [`gpio-dc/`](gpio-dc/) | TB.5 `gpio_dc` as `klt sim` requests: GE.1, GE.2, GE.6, GE.7, GE.9 and NC.4, with per-device DC stress; its append-only records ([README](gpio-dc/README.md)). |
+| [`gpio-tran/`](gpio-tran/) | TB.6 `gpio_tran`: GE.3, GE.4 over the 45 corners and GE.5 at its two points with the switching extrema; its records ([README](gpio-tran/README.md)). |
 | [`harness/`](harness/) | PDK resolution, deck composition, the toolchain preflight and evidence records ([README](harness/README.md)). |
-| [`tests/`](tests/) | Hermetic tests of the harness, of `pdk-smoke`'s check and of the `clamp-vddio` decks, checks and Monte Carlo control. They need no PDK and no ngspice; CI runs them. |
+| [`tests/`](tests/) | Hermetic tests of the harness, of `pdk-smoke`'s check, of the `clamp-vddio` decks, checks and Monte Carlo control, and of the two GPIO benches. They need no PDK and no ngspice; CI runs them. |
 
 ## What is pinned
 

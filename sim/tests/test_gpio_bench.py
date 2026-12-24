@@ -127,6 +127,29 @@ def force_point(name, nodes, status="pass"):
                                 "measurements": [{"name": k, "value": v} for k, v in values.items()]})
 
 
+def spice_number(text: str) -> float:
+    """A SPICE number such as `10u`, `5e-07` or `1.2`, in SI units."""
+    import re
+    whole, suffix = re.fullmatch(r"([0-9.]+(?:e[-+]?[0-9]+)?)([a-z]?)", text.lower()).groups()
+    return float(whole) * {"": 1, "k": 1e3, "m": 1e-3, "u": 1e-6, "n": 1e-9, "p": 1e-12}[suffix]
+
+
+def pwl_points(source_line: str) -> list[tuple[float, float]]:
+    """(time, value) pairs of a `PWL(...)` source line, in seconds."""
+    import re
+    values = [spice_number(v) for v in re.search(r"PWL\((.*)\)", source_line).group(1).split()]
+    return list(zip(values[::2], values[1::2]))
+
+
+def gzip_compress(data: str) -> bytes:
+    import gzip
+    import io
+    buf = io.BytesIO()
+    with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz:
+        gz.write(data.encode("utf-8"))
+    return buf.getvalue()
+
+
 class Stress(unittest.TestCase):
     def setUp(self):
         self.subckts = g.parse_netlist(g.DESIGN.read_text(encoding="utf-8"))
@@ -174,21 +197,25 @@ class Stress(unittest.TestCase):
 class Collector(unittest.TestCase):
     """The whole collector on a synthetic force report."""
 
-    def collect_record(self, extra_reports=None) -> str:
+    def collect_record(self, extra_reports=None, closure=True) -> str:
         import json
         import tempfile
         from unittest import mock
         corner = {"status": "pass", "process": "tt_typ", "temperature_c": 25.0,
                   "supply_v": {"vvdd": 1.2, "vvddio": 3.3},
                   "measurements": [{"name": f"{s}.ipad", "value": 2e-9} for s in ("leak0", "leakm", "leakh")]}
+        environment = {"netlist_closure": [{"path": "design/io_gpio.spice", "scope": "repo",
+                                            "sha256": g.design_sha256()}]} if closure else {}
         with tempfile.TemporaryDirectory() as tmp:
             sim = Path(tmp)
             record = sim / "corners" / "20260101-000000-abc"
             (record / "klt" / "force_nn").mkdir(parents=True)
-            (record / "klt" / "force_nn" / "report.json").write_text(json.dumps({"corners": [corner]}))
+            (record / "klt" / "force_nn" / "report.json.gz").write_bytes(gzip_compress(json.dumps(
+                {"corners": [corner], "environment": environment})))
             for name, extra in (extra_reports or {}).items():
                 (record / "klt" / name).mkdir()
-                (record / "klt" / name / "report.json").write_text(json.dumps({"corners": [extra]}))
+                (record / "klt" / name / "report.json").write_text(json.dumps(
+                    {"corners": [extra], "environment": environment}))
             (sim / "toolchain.json").write_text('{"pdk_version": "0.3.0"}')
             libs = g.model_libs()
             with mock.patch.object(g, "SIM_DIR", sim), mock.patch.object(g, "model_libs", lambda: libs), \
@@ -266,6 +293,33 @@ class Collector(unittest.TestCase):
         self.assertIn("**Repo commit**: `unknown`; klt `not recorded`", text)
         self.assertIn("**Spec revision**: `spec/io-ring.md` at `unknown`", text)
 
+    def test_the_gzipped_report_is_read_and_the_closure_binds_the_design(self):
+        text = self.collect_record()
+        self.assertIn("2e-09 A", text)
+        self.assertNotIn("Ignored, run against", text)
+
+    def test_a_report_that_does_not_name_the_design_is_not_read(self):
+        text = self.collect_record(closure=False)
+        self.assertIn("Ignored, run against a different design netlist or without naming it in the "
+                      "report's closure: `force_nn`.", text)
+        self.assertIn("**Status**: INCOMPLETE", text)
+        self.assertNotIn("2e-09 A", text)
+
+    def test_report_path_prefers_the_gzip_form(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertIsNone(collect.report_path(root, "drive_nn"))
+            (root / "drive_nn").mkdir()
+            (root / "drive_nn" / "report.json").write_text("{}")
+            (root / "drive_nn" / "report.json.gz").write_bytes(gzip_compress("{}"))
+            self.assertEqual(collect.report_path(root, "drive_nn").name, "report.json.gz")
+            self.assertTrue(collect.stale_design({"environment": {"netlist_closure": []}}))
+            self.assertTrue(collect.stale_design({"environment": {"netlist_closure": [
+                {"path": "design/io_gpio.spice", "scope": "repo", "sha256": "0" * 64}]}}))
+            self.assertFalse(collect.stale_design({"environment": {"netlist_closure": [
+                {"path": None, "scope": "external", "sha256": g.design_sha256()}]}}))
+
 
 class Requests(unittest.TestCase):
     def test_every_request_is_written_with_its_body(self):
@@ -313,6 +367,29 @@ class Requests(unittest.TestCase):
 
     def test_nc4_divides_the_pull_down_by_four(self):
         self.assertEqual(float(gen.NC4_PULLDOWN_W.rstrip("u")) * 4, 10.0)
+
+    def test_ge9_inputs_have_finite_edges_and_are_read_a_microsecond_after_each(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            gen.PROBE = (None, False)
+            gen.build(Path(tmp), ["ge9_nn"])
+            req = json.loads((Path(tmp) / "ge9_nn.json").read_text())
+            lines = (Path(tmp) / "ge9_nn.spice").read_text().splitlines()
+        reads = {m["name"]: spice_number(m["spice"].split("AT=")[1].split()[0])
+                 for m in req["measurements"] if " AT=" in m["spice"]}
+        for source, state in (("VIN", "out"), ("VPAD", "din")):
+            points = pwl_points(next(l for l in lines if l.startswith(source)))
+            times = [t for t, _ in points]
+            self.assertEqual(times, sorted(set(times)), msg=f"{source} has a zero-width edge")
+            high, low = points[1][1], 0.0
+            rise_end = next(t for t, v in points if v == high)
+            fall_at = max(t for t, v in points if v == high)
+            fall_end = next(t for t, v in points if t > fall_at and v == low)
+            self.assertGreaterEqual(reads[f"{state}_hi"] - rise_end, gen.GE9_READ_S)
+            self.assertGreaterEqual(reads[f"{state}_lo"] - fall_end, gen.GE9_READ_S)
+        stop = spice_number(req["analysis"]["args"].split()[1])
+        self.assertGreater(stop, max(reads.values()))
 
 
 if __name__ == "__main__":

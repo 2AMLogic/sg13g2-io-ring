@@ -1,0 +1,2490 @@
+{
+ "netlist": "force_nn.spice",
+ "engine": "ngspice",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "process": [
+   {
+    "name": "tt_typ",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "ff_typ",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_ff"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_ff"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "ss_typ",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_ss"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_ss"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "fs_typ",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_fs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_fs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "sf_typ",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "tt_bcs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_bcs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "ff_bcs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_ff"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_ff"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_bcs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "ss_bcs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_ss"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_ss"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_bcs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "fs_bcs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_fs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_fs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_bcs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "sf_bcs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_bcs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "tt_wcs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_wcs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "ff_wcs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_ff"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_ff"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_wcs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "ss_wcs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_ss"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_ss"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_wcs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "fs_wcs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_fs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_fs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_wcs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "sf_wcs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_wcs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   }
+  ],
+  "supply_v": {
+   "vvdd": [
+    1.2
+   ],
+   "vvddio": [
+    3.3
+   ]
+  },
+  "temperature_c": [
+   -40.0,
+   25.0,
+   125.0
+  ]
+ },
+ "measurements": [
+  {
+   "name": "rpull",
+   "expr": "pull.pad/abs(pull.ipad)",
+   "unit": "ohm",
+   "limits": {
+    "min": 20000.0,
+    "max": 60000.0
+   }
+  },
+  {
+   "name": "din_lo",
+   "expr": "leak0.din",
+   "unit": "V",
+   "limits": {
+    "max": {
+     "frac_of": "vvdd",
+     "fraction": 0.1
+    }
+   }
+  },
+  {
+   "name": "din_hi",
+   "expr": "leakh.din",
+   "unit": "V",
+   "limits": {
+    "min": {
+     "frac_of": "vvdd",
+     "fraction": 0.9
+    }
+   }
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103_nqs.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/r3_cmc.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/mosvar.osdi"
+   }
+  ],
+  "stage_model_inputs": true,
+  "timeout_s": 300
+ },
+ "analysis_steps": [
+  {
+   "name": "leak0",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VDOUT": 0,
+    "VOE": 0,
+    "VDRV": 0,
+    "VPD": 0,
+    "VPAD": 0
+   },
+   "measurements": [
+    {
+     "name": "n_din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "n_dout",
+     "expr": "v(dout)",
+     "unit": "V"
+    },
+    {
+     "name": "n_drv",
+     "expr": "v(drv)",
+     "unit": "V"
+    },
+    {
+     "name": "n_oe",
+     "expr": "v(oe)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pd",
+     "expr": "v(pd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vdd",
+     "expr": "v(vdd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vddio",
+     "expr": "v(vddio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vss",
+     "expr": "v(vss)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vssio",
+     "expr": "v(vssio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_enb",
+     "expr": "v(xdut.enb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_nen",
+     "expr": "v(xdut.nen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_a",
+     "expr": "v(xdut.ngate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_b",
+     "expr": "v(xdut.ngate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_a",
+     "expr": "v(xdut.ngatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_b",
+     "expr": "v(xdut.ngatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_npd",
+     "expr": "v(xdut.npd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_a",
+     "expr": "v(xdut.pgate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_b",
+     "expr": "v(xdut.pgate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_a",
+     "expr": "v(xdut.pgatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_b",
+     "expr": "v(xdut.pgatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pull_h",
+     "expr": "v(xdut.pull_h)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pullen",
+     "expr": "v(xdut.pullen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_a_na",
+     "expr": "v(xdut.xnand_a.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_na",
+     "expr": "v(xdut.xnand_b.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_nb",
+     "expr": "v(xdut.xnand_b.nb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnenb_na",
+     "expr": "v(xdut.xnenb.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_a_nq",
+     "expr": "v(xdut.xnor_a.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_b_nq",
+     "expr": "v(xdut.xnor_b.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpd_pdn",
+     "expr": "v(xdut.xpd.pdn)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpull_nq",
+     "expr": "v(xdut.xpull.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxh",
+     "expr": "v(xdut.xrx.rxh)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxi",
+     "expr": "v(xdut.xrx.rxi)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xds_nxl",
+     "expr": "v(xdut.xrx.xds.nxl)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xhy_n1",
+     "expr": "v(xdut.xrx.xhy.n1)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_la",
+     "expr": "v(xdut.xs_na.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_lb",
+     "expr": "v(xdut.xs_na.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_nli",
+     "expr": "v(xdut.xs_na.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_la",
+     "expr": "v(xdut.xs_nb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_lb",
+     "expr": "v(xdut.xs_nb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_nli",
+     "expr": "v(xdut.xs_nb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_la",
+     "expr": "v(xdut.xs_pa.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_lb",
+     "expr": "v(xdut.xs_pa.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_nli",
+     "expr": "v(xdut.xs_pa.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_la",
+     "expr": "v(xdut.xs_pb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_lb",
+     "expr": "v(xdut.xs_pb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_nli",
+     "expr": "v(xdut.xs_pb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_la",
+     "expr": "v(xdut.xs_pl.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_lb",
+     "expr": "v(xdut.xs_pl.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_nli",
+     "expr": "v(xdut.xs_pl.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "ipad",
+     "expr": "@vpad[i]",
+     "unit": "A"
+    },
+    {
+     "name": "din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "ivdd",
+     "expr": "-@vvdd[i]",
+     "unit": "A"
+    },
+    {
+     "name": "ivddio",
+     "expr": "-@vvddio[i]",
+     "unit": "A"
+    }
+   ]
+  },
+  {
+   "name": "leakm",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VDOUT": 0,
+    "VOE": 0,
+    "VDRV": 0,
+    "VPD": 0,
+    "VPAD": 1.65
+   },
+   "measurements": [
+    {
+     "name": "n_din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "n_dout",
+     "expr": "v(dout)",
+     "unit": "V"
+    },
+    {
+     "name": "n_drv",
+     "expr": "v(drv)",
+     "unit": "V"
+    },
+    {
+     "name": "n_oe",
+     "expr": "v(oe)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pd",
+     "expr": "v(pd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vdd",
+     "expr": "v(vdd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vddio",
+     "expr": "v(vddio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vss",
+     "expr": "v(vss)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vssio",
+     "expr": "v(vssio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_enb",
+     "expr": "v(xdut.enb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_nen",
+     "expr": "v(xdut.nen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_a",
+     "expr": "v(xdut.ngate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_b",
+     "expr": "v(xdut.ngate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_a",
+     "expr": "v(xdut.ngatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_b",
+     "expr": "v(xdut.ngatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_npd",
+     "expr": "v(xdut.npd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_a",
+     "expr": "v(xdut.pgate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_b",
+     "expr": "v(xdut.pgate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_a",
+     "expr": "v(xdut.pgatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_b",
+     "expr": "v(xdut.pgatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pull_h",
+     "expr": "v(xdut.pull_h)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pullen",
+     "expr": "v(xdut.pullen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_a_na",
+     "expr": "v(xdut.xnand_a.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_na",
+     "expr": "v(xdut.xnand_b.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_nb",
+     "expr": "v(xdut.xnand_b.nb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnenb_na",
+     "expr": "v(xdut.xnenb.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_a_nq",
+     "expr": "v(xdut.xnor_a.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_b_nq",
+     "expr": "v(xdut.xnor_b.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpd_pdn",
+     "expr": "v(xdut.xpd.pdn)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpull_nq",
+     "expr": "v(xdut.xpull.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxh",
+     "expr": "v(xdut.xrx.rxh)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxi",
+     "expr": "v(xdut.xrx.rxi)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xds_nxl",
+     "expr": "v(xdut.xrx.xds.nxl)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xhy_n1",
+     "expr": "v(xdut.xrx.xhy.n1)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_la",
+     "expr": "v(xdut.xs_na.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_lb",
+     "expr": "v(xdut.xs_na.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_nli",
+     "expr": "v(xdut.xs_na.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_la",
+     "expr": "v(xdut.xs_nb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_lb",
+     "expr": "v(xdut.xs_nb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_nli",
+     "expr": "v(xdut.xs_nb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_la",
+     "expr": "v(xdut.xs_pa.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_lb",
+     "expr": "v(xdut.xs_pa.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_nli",
+     "expr": "v(xdut.xs_pa.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_la",
+     "expr": "v(xdut.xs_pb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_lb",
+     "expr": "v(xdut.xs_pb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_nli",
+     "expr": "v(xdut.xs_pb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_la",
+     "expr": "v(xdut.xs_pl.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_lb",
+     "expr": "v(xdut.xs_pl.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_nli",
+     "expr": "v(xdut.xs_pl.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "ipad",
+     "expr": "@vpad[i]",
+     "unit": "A"
+    },
+    {
+     "name": "din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "ivdd",
+     "expr": "-@vvdd[i]",
+     "unit": "A"
+    },
+    {
+     "name": "ivddio",
+     "expr": "-@vvddio[i]",
+     "unit": "A"
+    }
+   ]
+  },
+  {
+   "name": "leakh",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VDOUT": 0,
+    "VOE": 0,
+    "VDRV": 0,
+    "VPD": 0,
+    "VPAD": 3.3
+   },
+   "measurements": [
+    {
+     "name": "n_din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "n_dout",
+     "expr": "v(dout)",
+     "unit": "V"
+    },
+    {
+     "name": "n_drv",
+     "expr": "v(drv)",
+     "unit": "V"
+    },
+    {
+     "name": "n_oe",
+     "expr": "v(oe)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pd",
+     "expr": "v(pd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vdd",
+     "expr": "v(vdd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vddio",
+     "expr": "v(vddio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vss",
+     "expr": "v(vss)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vssio",
+     "expr": "v(vssio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_enb",
+     "expr": "v(xdut.enb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_nen",
+     "expr": "v(xdut.nen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_a",
+     "expr": "v(xdut.ngate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_b",
+     "expr": "v(xdut.ngate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_a",
+     "expr": "v(xdut.ngatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_b",
+     "expr": "v(xdut.ngatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_npd",
+     "expr": "v(xdut.npd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_a",
+     "expr": "v(xdut.pgate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_b",
+     "expr": "v(xdut.pgate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_a",
+     "expr": "v(xdut.pgatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_b",
+     "expr": "v(xdut.pgatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pull_h",
+     "expr": "v(xdut.pull_h)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pullen",
+     "expr": "v(xdut.pullen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_a_na",
+     "expr": "v(xdut.xnand_a.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_na",
+     "expr": "v(xdut.xnand_b.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_nb",
+     "expr": "v(xdut.xnand_b.nb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnenb_na",
+     "expr": "v(xdut.xnenb.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_a_nq",
+     "expr": "v(xdut.xnor_a.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_b_nq",
+     "expr": "v(xdut.xnor_b.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpd_pdn",
+     "expr": "v(xdut.xpd.pdn)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpull_nq",
+     "expr": "v(xdut.xpull.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxh",
+     "expr": "v(xdut.xrx.rxh)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxi",
+     "expr": "v(xdut.xrx.rxi)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xds_nxl",
+     "expr": "v(xdut.xrx.xds.nxl)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xhy_n1",
+     "expr": "v(xdut.xrx.xhy.n1)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_la",
+     "expr": "v(xdut.xs_na.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_lb",
+     "expr": "v(xdut.xs_na.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_nli",
+     "expr": "v(xdut.xs_na.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_la",
+     "expr": "v(xdut.xs_nb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_lb",
+     "expr": "v(xdut.xs_nb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_nli",
+     "expr": "v(xdut.xs_nb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_la",
+     "expr": "v(xdut.xs_pa.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_lb",
+     "expr": "v(xdut.xs_pa.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_nli",
+     "expr": "v(xdut.xs_pa.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_la",
+     "expr": "v(xdut.xs_pb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_lb",
+     "expr": "v(xdut.xs_pb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_nli",
+     "expr": "v(xdut.xs_pb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_la",
+     "expr": "v(xdut.xs_pl.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_lb",
+     "expr": "v(xdut.xs_pl.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_nli",
+     "expr": "v(xdut.xs_pl.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "ipad",
+     "expr": "@vpad[i]",
+     "unit": "A"
+    },
+    {
+     "name": "din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "ivdd",
+     "expr": "-@vvdd[i]",
+     "unit": "A"
+    },
+    {
+     "name": "ivddio",
+     "expr": "-@vvddio[i]",
+     "unit": "A"
+    }
+   ]
+  },
+  {
+   "name": "pull",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VDOUT": 0,
+    "VOE": 0,
+    "VDRV": 0,
+    "VPD": 1.2,
+    "VPAD": 1.65
+   },
+   "measurements": [
+    {
+     "name": "n_din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "n_dout",
+     "expr": "v(dout)",
+     "unit": "V"
+    },
+    {
+     "name": "n_drv",
+     "expr": "v(drv)",
+     "unit": "V"
+    },
+    {
+     "name": "n_oe",
+     "expr": "v(oe)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pd",
+     "expr": "v(pd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vdd",
+     "expr": "v(vdd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vddio",
+     "expr": "v(vddio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vss",
+     "expr": "v(vss)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vssio",
+     "expr": "v(vssio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_enb",
+     "expr": "v(xdut.enb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_nen",
+     "expr": "v(xdut.nen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_a",
+     "expr": "v(xdut.ngate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_b",
+     "expr": "v(xdut.ngate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_a",
+     "expr": "v(xdut.ngatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_b",
+     "expr": "v(xdut.ngatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_npd",
+     "expr": "v(xdut.npd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_a",
+     "expr": "v(xdut.pgate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_b",
+     "expr": "v(xdut.pgate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_a",
+     "expr": "v(xdut.pgatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_b",
+     "expr": "v(xdut.pgatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pull_h",
+     "expr": "v(xdut.pull_h)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pullen",
+     "expr": "v(xdut.pullen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_a_na",
+     "expr": "v(xdut.xnand_a.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_na",
+     "expr": "v(xdut.xnand_b.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_nb",
+     "expr": "v(xdut.xnand_b.nb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnenb_na",
+     "expr": "v(xdut.xnenb.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_a_nq",
+     "expr": "v(xdut.xnor_a.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_b_nq",
+     "expr": "v(xdut.xnor_b.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpd_pdn",
+     "expr": "v(xdut.xpd.pdn)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpull_nq",
+     "expr": "v(xdut.xpull.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxh",
+     "expr": "v(xdut.xrx.rxh)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxi",
+     "expr": "v(xdut.xrx.rxi)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xds_nxl",
+     "expr": "v(xdut.xrx.xds.nxl)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xhy_n1",
+     "expr": "v(xdut.xrx.xhy.n1)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_la",
+     "expr": "v(xdut.xs_na.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_lb",
+     "expr": "v(xdut.xs_na.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_nli",
+     "expr": "v(xdut.xs_na.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_la",
+     "expr": "v(xdut.xs_nb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_lb",
+     "expr": "v(xdut.xs_nb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_nli",
+     "expr": "v(xdut.xs_nb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_la",
+     "expr": "v(xdut.xs_pa.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_lb",
+     "expr": "v(xdut.xs_pa.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_nli",
+     "expr": "v(xdut.xs_pa.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_la",
+     "expr": "v(xdut.xs_pb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_lb",
+     "expr": "v(xdut.xs_pb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_nli",
+     "expr": "v(xdut.xs_pb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_la",
+     "expr": "v(xdut.xs_pl.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_lb",
+     "expr": "v(xdut.xs_pl.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_nli",
+     "expr": "v(xdut.xs_pl.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "ipad",
+     "expr": "@vpad[i]",
+     "unit": "A"
+    },
+    {
+     "name": "din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "ivdd",
+     "expr": "-@vvdd[i]",
+     "unit": "A"
+    },
+    {
+     "name": "ivddio",
+     "expr": "-@vvddio[i]",
+     "unit": "A"
+    }
+   ]
+  },
+  {
+   "name": "standby",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VDOUT": 1.2,
+    "VOE": 0,
+    "VDRV": 1.2,
+    "VPD": 0,
+    "VPAD": 3.3
+   },
+   "measurements": [
+    {
+     "name": "n_din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "n_dout",
+     "expr": "v(dout)",
+     "unit": "V"
+    },
+    {
+     "name": "n_drv",
+     "expr": "v(drv)",
+     "unit": "V"
+    },
+    {
+     "name": "n_oe",
+     "expr": "v(oe)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pd",
+     "expr": "v(pd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vdd",
+     "expr": "v(vdd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vddio",
+     "expr": "v(vddio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vss",
+     "expr": "v(vss)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vssio",
+     "expr": "v(vssio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_enb",
+     "expr": "v(xdut.enb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_nen",
+     "expr": "v(xdut.nen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_a",
+     "expr": "v(xdut.ngate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_b",
+     "expr": "v(xdut.ngate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_a",
+     "expr": "v(xdut.ngatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_b",
+     "expr": "v(xdut.ngatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_npd",
+     "expr": "v(xdut.npd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_a",
+     "expr": "v(xdut.pgate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_b",
+     "expr": "v(xdut.pgate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_a",
+     "expr": "v(xdut.pgatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_b",
+     "expr": "v(xdut.pgatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pull_h",
+     "expr": "v(xdut.pull_h)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pullen",
+     "expr": "v(xdut.pullen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_a_na",
+     "expr": "v(xdut.xnand_a.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_na",
+     "expr": "v(xdut.xnand_b.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_nb",
+     "expr": "v(xdut.xnand_b.nb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnenb_na",
+     "expr": "v(xdut.xnenb.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_a_nq",
+     "expr": "v(xdut.xnor_a.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_b_nq",
+     "expr": "v(xdut.xnor_b.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpd_pdn",
+     "expr": "v(xdut.xpd.pdn)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpull_nq",
+     "expr": "v(xdut.xpull.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxh",
+     "expr": "v(xdut.xrx.rxh)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxi",
+     "expr": "v(xdut.xrx.rxi)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xds_nxl",
+     "expr": "v(xdut.xrx.xds.nxl)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xhy_n1",
+     "expr": "v(xdut.xrx.xhy.n1)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_la",
+     "expr": "v(xdut.xs_na.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_lb",
+     "expr": "v(xdut.xs_na.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_nli",
+     "expr": "v(xdut.xs_na.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_la",
+     "expr": "v(xdut.xs_nb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_lb",
+     "expr": "v(xdut.xs_nb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_nli",
+     "expr": "v(xdut.xs_nb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_la",
+     "expr": "v(xdut.xs_pa.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_lb",
+     "expr": "v(xdut.xs_pa.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_nli",
+     "expr": "v(xdut.xs_pa.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_la",
+     "expr": "v(xdut.xs_pb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_lb",
+     "expr": "v(xdut.xs_pb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_nli",
+     "expr": "v(xdut.xs_pb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_la",
+     "expr": "v(xdut.xs_pl.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_lb",
+     "expr": "v(xdut.xs_pl.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_nli",
+     "expr": "v(xdut.xs_pl.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "ipad",
+     "expr": "@vpad[i]",
+     "unit": "A"
+    },
+    {
+     "name": "din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "ivdd",
+     "expr": "-@vvdd[i]",
+     "unit": "A"
+    },
+    {
+     "name": "ivddio",
+     "expr": "-@vvddio[i]",
+     "unit": "A"
+    }
+   ]
+  },
+  {
+   "name": "drive_hi",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VDOUT": 1.2,
+    "VOE": 1.2,
+    "VDRV": 1.2,
+    "VPD": 0,
+    "VPAD": 3.3
+   },
+   "measurements": [
+    {
+     "name": "n_din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "n_dout",
+     "expr": "v(dout)",
+     "unit": "V"
+    },
+    {
+     "name": "n_drv",
+     "expr": "v(drv)",
+     "unit": "V"
+    },
+    {
+     "name": "n_oe",
+     "expr": "v(oe)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pd",
+     "expr": "v(pd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vdd",
+     "expr": "v(vdd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vddio",
+     "expr": "v(vddio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vss",
+     "expr": "v(vss)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vssio",
+     "expr": "v(vssio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_enb",
+     "expr": "v(xdut.enb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_nen",
+     "expr": "v(xdut.nen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_a",
+     "expr": "v(xdut.ngate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_b",
+     "expr": "v(xdut.ngate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_a",
+     "expr": "v(xdut.ngatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_b",
+     "expr": "v(xdut.ngatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_npd",
+     "expr": "v(xdut.npd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_a",
+     "expr": "v(xdut.pgate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_b",
+     "expr": "v(xdut.pgate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_a",
+     "expr": "v(xdut.pgatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_b",
+     "expr": "v(xdut.pgatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pull_h",
+     "expr": "v(xdut.pull_h)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pullen",
+     "expr": "v(xdut.pullen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_a_na",
+     "expr": "v(xdut.xnand_a.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_na",
+     "expr": "v(xdut.xnand_b.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_nb",
+     "expr": "v(xdut.xnand_b.nb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnenb_na",
+     "expr": "v(xdut.xnenb.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_a_nq",
+     "expr": "v(xdut.xnor_a.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_b_nq",
+     "expr": "v(xdut.xnor_b.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpd_pdn",
+     "expr": "v(xdut.xpd.pdn)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpull_nq",
+     "expr": "v(xdut.xpull.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxh",
+     "expr": "v(xdut.xrx.rxh)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxi",
+     "expr": "v(xdut.xrx.rxi)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xds_nxl",
+     "expr": "v(xdut.xrx.xds.nxl)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xhy_n1",
+     "expr": "v(xdut.xrx.xhy.n1)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_la",
+     "expr": "v(xdut.xs_na.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_lb",
+     "expr": "v(xdut.xs_na.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_nli",
+     "expr": "v(xdut.xs_na.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_la",
+     "expr": "v(xdut.xs_nb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_lb",
+     "expr": "v(xdut.xs_nb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_nli",
+     "expr": "v(xdut.xs_nb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_la",
+     "expr": "v(xdut.xs_pa.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_lb",
+     "expr": "v(xdut.xs_pa.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_nli",
+     "expr": "v(xdut.xs_pa.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_la",
+     "expr": "v(xdut.xs_pb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_lb",
+     "expr": "v(xdut.xs_pb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_nli",
+     "expr": "v(xdut.xs_pb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_la",
+     "expr": "v(xdut.xs_pl.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_lb",
+     "expr": "v(xdut.xs_pl.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_nli",
+     "expr": "v(xdut.xs_pl.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "ipad",
+     "expr": "@vpad[i]",
+     "unit": "A"
+    },
+    {
+     "name": "din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "ivdd",
+     "expr": "-@vvdd[i]",
+     "unit": "A"
+    },
+    {
+     "name": "ivddio",
+     "expr": "-@vvddio[i]",
+     "unit": "A"
+    }
+   ]
+  },
+  {
+   "name": "drive_lo",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VDOUT": 0,
+    "VOE": 1.2,
+    "VDRV": 1.2,
+    "VPD": 0,
+    "VPAD": 0
+   },
+   "measurements": [
+    {
+     "name": "n_din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "n_dout",
+     "expr": "v(dout)",
+     "unit": "V"
+    },
+    {
+     "name": "n_drv",
+     "expr": "v(drv)",
+     "unit": "V"
+    },
+    {
+     "name": "n_oe",
+     "expr": "v(oe)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "n_pd",
+     "expr": "v(pd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vdd",
+     "expr": "v(vdd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vddio",
+     "expr": "v(vddio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vss",
+     "expr": "v(vss)",
+     "unit": "V"
+    },
+    {
+     "name": "n_vssio",
+     "expr": "v(vssio)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_enb",
+     "expr": "v(xdut.enb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_nen",
+     "expr": "v(xdut.nen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_a",
+     "expr": "v(xdut.ngate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngate_b",
+     "expr": "v(xdut.ngate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_a",
+     "expr": "v(xdut.ngatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_ngatelong_b",
+     "expr": "v(xdut.ngatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_npd",
+     "expr": "v(xdut.npd)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_a",
+     "expr": "v(xdut.pgate_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgate_b",
+     "expr": "v(xdut.pgate_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_a",
+     "expr": "v(xdut.pgatelong_a)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pgatelong_b",
+     "expr": "v(xdut.pgatelong_b)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pull_h",
+     "expr": "v(xdut.pull_h)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_pullen",
+     "expr": "v(xdut.pullen)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_a_na",
+     "expr": "v(xdut.xnand_a.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_na",
+     "expr": "v(xdut.xnand_b.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnand_b_nb",
+     "expr": "v(xdut.xnand_b.nb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnenb_na",
+     "expr": "v(xdut.xnenb.na)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_a_nq",
+     "expr": "v(xdut.xnor_a.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xnor_b_nq",
+     "expr": "v(xdut.xnor_b.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpd_pdn",
+     "expr": "v(xdut.xpd.pdn)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xpull_nq",
+     "expr": "v(xdut.xpull.nq)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxh",
+     "expr": "v(xdut.xrx.rxh)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_rxi",
+     "expr": "v(xdut.xrx.rxi)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xds_nxl",
+     "expr": "v(xdut.xrx.xds.nxl)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xrx_xhy_n1",
+     "expr": "v(xdut.xrx.xhy.n1)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_la",
+     "expr": "v(xdut.xs_na.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_lb",
+     "expr": "v(xdut.xs_na.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_na_nli",
+     "expr": "v(xdut.xs_na.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_la",
+     "expr": "v(xdut.xs_nb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_lb",
+     "expr": "v(xdut.xs_nb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_nb_nli",
+     "expr": "v(xdut.xs_nb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_la",
+     "expr": "v(xdut.xs_pa.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_lb",
+     "expr": "v(xdut.xs_pa.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pa_nli",
+     "expr": "v(xdut.xs_pa.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_la",
+     "expr": "v(xdut.xs_pb.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_lb",
+     "expr": "v(xdut.xs_pb.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pb_nli",
+     "expr": "v(xdut.xs_pb.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_la",
+     "expr": "v(xdut.xs_pl.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_lb",
+     "expr": "v(xdut.xs_pl.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xdut_xs_pl_nli",
+     "expr": "v(xdut.xs_pl.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "pad",
+     "expr": "v(pad)",
+     "unit": "V"
+    },
+    {
+     "name": "ipad",
+     "expr": "@vpad[i]",
+     "unit": "A"
+    },
+    {
+     "name": "din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "ivdd",
+     "expr": "-@vvdd[i]",
+     "unit": "A"
+    },
+    {
+     "name": "ivddio",
+     "expr": "-@vvddio[i]",
+     "unit": "A"
+    }
+   ]
+  }
+ ]
+}
