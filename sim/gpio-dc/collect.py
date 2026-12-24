@@ -197,7 +197,7 @@ def main() -> int:
     ap.add_argument("--supersedes", help="id of the record this one supersedes")
     ap.add_argument("--reason", help="why it is superseded")
     args = ap.parse_args()
-    record_dir, klt_out = Path(args.record_dir), Path(args.klt_outdir)
+    record_dir, klt_out = Path(args.record_dir).resolve(), Path(args.klt_outdir)
     record_id = record_dir.name
 
     reports, missing, stale, short = {}, [], [], []
