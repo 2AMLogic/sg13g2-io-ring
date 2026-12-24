@@ -217,6 +217,17 @@ class Collector(unittest.TestCase):
         self.assertIn("**Status**: INCOMPLETE", text)
         self.assertNotIn("Recorded as a failure", text)
 
+    def test_every_row_table_line_fills_the_header_columns(self):
+        pulled = {"status": "pass", "process": "tt_typ", "temperature_c": 25.0,
+                  "supply_v": {"vvdd": 1.08, "vvddio": 2.97},
+                  "measurements": [{"name": "rpull", "value": 35e3}]}
+        for extra, verdict in ((None, "not run"), ({"force_ll": pulled}, "pass")):
+            rows = self.collect_record(extra).split("## Rows", 1)[1].split("**NC.4 verdict**", 1)[0]
+            lines = [line for line in rows.splitlines() if line.startswith("| ")]
+            self.assertEqual({len(line.strip("|").split(" | ")) for line in lines}, {7})
+            ge7 = next(line for line in lines if line.startswith("| pull-down resistance"))
+            self.assertEqual(ge7.strip("| ").split(" | ")[5], verdict)
+
     def test_record_is_written_without_klt_or_git(self):
         import os
         import tempfile
@@ -257,6 +268,19 @@ class Requests(unittest.TestCase):
         self.assertEqual(inst["XLOAD"][4:6], ["vddio", "vssio"])
         up, rx = set(inst["XUP"][3:6:2]), set(inst["XRX"][3:6:2])
         self.assertEqual((up, rx), ({"vup", "vupio"}, {"vrx", "vrxio"}))
+
+    def test_drive_core_inputs_follow_the_corner_vdd(self):
+        points = 0
+        for code in g.PAIRED:
+            req, _ = gen.drive(code, "x", False)
+            corners = req["corners"]
+            points += collect.expected_points(req)
+            for step in req["analysis_steps"]:
+                for vdd in corners["supply_v"]["vvdd"]:
+                    for source in ("VDOUT", "VOE", "VDRV"):
+                        self.assertIn(step["alter"][source], (0, vdd), msg=f"{code} {step['name']} {source}")
+                self.assertEqual(step["alter"]["VOE"], g.SUPPLIES[code][0])
+        self.assertEqual(points, 45)
 
     def test_nc4_divides_the_pull_down_by_four(self):
         self.assertEqual(float(gen.NC4_PULLDOWN_W.rstrip("u")) * 4, 10.0)

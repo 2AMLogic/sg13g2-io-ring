@@ -248,18 +248,19 @@ def main() -> int:
         if rows:
             p, v = max(rows, key=lambda r: r[1])
             leak.append([f"tri-state leakage, pad at 0, VDDIO/2, VDDIO ({cname})", f"{v:.4g} A", f"<= {limit:.4g} A",
-                         f"{limit - v:.4g} A", f"`{p.name}`", "pass" if v <= limit else "FAIL"])
+                         f"{limit - v:.4g} A", f"`{p.name}`", "pass" if v <= limit else "FAIL", f"{len(rows)} points"])
         else:
-            leak.append([f"tri-state leakage ({cname})", "—", f"<= {limit:.4g} A", "—", "—", "not run"])
+            leak.append([f"tri-state leakage ({cname})", "—", f"<= {limit:.4g} A", "—", "—", "not run", "0 points"])
+    pull_label = "pull-down resistance (kΩ)"
     pull_rows = [p for p in force if g.finite(p.get("rpull"))]
     if pull_rows:
         lo, hi = min(pull_rows, key=lambda p: p.get("rpull")), max(pull_rows, key=lambda p: p.get("rpull"))
-        pull = [f"{lo.get('rpull') / 1e3:.4g} .. {hi.get('rpull') / 1e3:.4g}", f"{g.RPULL_MIN_OHM / 1e3:g} .. {g.RPULL_MAX_OHM / 1e3:g}",
+        pull = [pull_label, f"{lo.get('rpull') / 1e3:.4g} .. {hi.get('rpull') / 1e3:.4g}", f"{g.RPULL_MIN_OHM / 1e3:g} .. {g.RPULL_MAX_OHM / 1e3:g}",
                 f"{min(lo.get('rpull') - g.RPULL_MIN_OHM, g.RPULL_MAX_OHM - hi.get('rpull')) / 1e3:+.4g}",
                 f"`{lo.name}` .. `{hi.name}`", "pass" if g.RPULL_MIN_OHM <= lo.get("rpull") and hi.get("rpull") <= g.RPULL_MAX_OHM else "FAIL",
                 f"{len(pull_rows)} points"]
     else:
-        pull = ["—", f"{g.RPULL_MIN_OHM / 1e3:g} .. {g.RPULL_MAX_OHM / 1e3:g}", "—", "—", "not run", "0 points"]
+        pull = [pull_label, "—", f"{g.RPULL_MIN_OHM / 1e3:g} .. {g.RPULL_MAX_OHM / 1e3:g}", "—", "—", "not run", "0 points"]
 
     def ge9_table(pts, label):
         out = []
@@ -359,7 +360,7 @@ def main() -> int:
     if ctl_rows and any(r[5] == "FAIL" for r in ctl_rows):
         nc4_status = "FAIL"
     groups = [("GE.1", [r[5] for r in vol]), ("GE.2", [r[5] for r in voh]), ("GE.6", [r[5] for r in leak]),
-              ("GE.7", [pull[4]]), ("GE.9 (75 points)", [r[5] for r in ge9_rows]), ("NC.4 control", [nc4_status])]
+              ("GE.7", [pull[5]]), ("GE.9 (75 points)", [r[5] for r in ge9_rows]), ("NC.4 control", [nc4_status])]
     for row_id, family, keys in (("ESD.6", "sg13_hv", None), ("ESD.8", "sg13_lv", None)):
         groups.append((f"{row_id}{' / ESD.7' if family == 'sg13_hv' else ''}",
                        [r[-1] for r in stress_rows if r[1].startswith(family)]))

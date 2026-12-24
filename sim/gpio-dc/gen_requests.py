@@ -8,7 +8,8 @@ Each request is a circuit body (`<name>.spice`) plus its request JSON. A
 follow the corner's rails (a pad bias of VDDIO / 2, a core input high of VDD)
 is written as a literal and the supply code is split over requests:
 
-  drive        GE.1 and GE.2: the pad loaded by a current source, 45 paired points.
+  drive_<code> GE.1 and GE.2: the pad loaded by a current source, 15 points per paired
+               code (45 over the three).
   force_<code> GE.6 (three pad biases), GE.7 (pull-down at VDDIO / 2), the receiver
                levels, the standby point and every node potential, at the five
                processes x three resistor corners x three temperatures of one
@@ -111,9 +112,11 @@ LOADS = (("vol_w", 0, 0, -g.IOL_A[0]), ("vol_s", 0, 1, -g.IOL_A[1]),
          ("voh_w", 1, 0, g.IOL_A[0]), ("voh_s", 1, 1, g.IOL_A[1]))
 
 
-def drive(include, probe):
-    title = "TB.5 gpio_dc drive: GE.1 VOL and GE.2 VOH at 4 mA and 8 mA"
-    body = head(title, include) + "\n".join(rails(1.2, 3.3) + [
+def drive(code, include, probe):
+    vdd, vddio = g.SUPPLIES[code]
+    title = (f"TB.5 gpio_dc drive_{code}: GE.1 VOL and GE.2 VOH at 4 mA and 8 mA; "
+             f"VDD {vdd} V, VDDIO {vddio} V")
+    body = head(title, include) + "\n".join(rails(vdd, vddio) + [
         "VDOUT dout vss 0", "VOE oe vss 0", "VDRV drv vss 0", "VPD pd vss 0",
         "* ILOAD forces the load current into the pad through VSENSE; the pad voltage is free.",
         "VSENSE pad nload 0", "ILOAD nload vssio 0",
@@ -121,7 +124,7 @@ def drive(include, probe):
     meas = [{"name": "pad", "expr": "v(pad)", "unit": "V"},
             {"name": "ipad", "expr": "-@vsense[i]", "unit": "A"},
             {"name": "ivddio", "expr": "-@vvddio[i]", "unit": "A"}]
-    steps = [op_step(name, {"VDOUT": 1.2 * dout, "VOE": 1.2, "VDRV": 1.2 * drv, "ILOAD": i}, meas)
+    steps = [op_step(name, {"VDOUT": vdd * dout, "VOE": vdd, "VDRV": vdd * drv, "ILOAD": i}, meas)
              for name, dout, drv, i in LOADS]
     top = [{"name": "vol_w", "expr": "vol_w.pad", "unit": "V", "limits": {"max": g.VOL_MAX_V}},
            {"name": "vol_s", "expr": "vol_s.pad", "unit": "V", "limits": {"max": g.VOL_MAX_V}},
@@ -131,11 +134,11 @@ def drive(include, probe):
             "limits": {"min": {"frac_of": "vvddio", "fraction": g.VOH_MIN_FRAC}}},
            {"name": "i_eff_w", "expr": "vol_w.pad/abs(vol_w.ipad)", "unit": "ohm"},
            {"name": "i_eff_s", "expr": "vol_s.pad/abs(vol_s.ipad)", "unit": "ohm"}]
-    corners = crossed(g.process_axis(), g.PAIRED)
+    corners = crossed(g.process_axis(), [code])
     if probe:
         corners = {"process": corners["process"][:1], "temperature_c": [25.0],
-                   "supply_v": {k: v[1:2] for k, v in corners["supply_v"].items()}}
-    return g.request("drive.spice", corners, top, analysis_steps=steps), body
+                   "supply_v": {k: v[:1] for k, v in corners["supply_v"].items()}}
+    return g.request(f"drive_{code}.spice", corners, top, analysis_steps=steps), body
 
 
 # ---------------------------------------------------------------------------------------
@@ -276,7 +279,7 @@ def shift(code, fault, include, probe):
                      analysis={"kind": "tran", "args": "2n 4.5u 0 10n"}), body
 
 
-REQUESTS = {"drive": (drive,)}
+REQUESTS = {f"drive_{c}": (drive, c) for c in g.PAIRED}
 REQUESTS.update({f"force_{c}": (force, c) for c in g.PAIRED})
 REQUESTS.update({f"ge9_{c}": (shift, c, False) for c in CODES})
 REQUESTS.update({f"ctl4_{c}": (shift, c, None) for c in ("hl",)})

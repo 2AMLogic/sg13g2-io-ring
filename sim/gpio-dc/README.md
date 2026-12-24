@@ -14,7 +14,7 @@ the OSDI list and the release pin still come from [`../pdk.json`](../pdk.json) a
 
 | Request | Rows | Points |
 |---|---|---|
-| `drive` | GE.1 `VOL` and GE.2 `VOH` at 4 mA and 8 mA; the pad is loaded by a current source | 45 paired |
+| `drive_ll`, `drive_nn`, `drive_hh` | GE.1 `VOL` and GE.2 `VOH` at 4 mA and 8 mA; the pad is loaded by a current source | 15 each, 45 paired |
 | `force_ll`, `force_nn`, `force_hh` | GE.6 at three pad biases, GE.7 at `VDDIO` / 2, receiver levels, standby and both drive states; every node of the cell is read in each of the seven operating points, which is how the collector reports each device's `VGS`, `VGD` and `VDS` against ESD.6–ESD.8 | 45 each: five processes × three resistor corners × three temperatures |
 | `ge9_ll`, `ge9_nn`, `ge9_hh`, `ge9_hl`, `ge9_lh` | GE.9 on the two shifters alone, one transient driving each input ground → rail → ground, read 1 µs after each edge; each shifter has its own supply sense sources, and the up-shifter drives one driver-slice pull-up gate | 15 each, 75 in all |
 | `ctl4_hl`, `nc4_hl` | NC.4 at `sf_m40C_hl`: the healthy point and the same point with the output shifter's pull-down width divided by 4 | one each, run locally |
@@ -54,5 +54,10 @@ and the device stress rows are all "not run". What the record holds:
   `VDDIO`; `force_nn`: tri-state pad current at or below 1 nA at all three
   biases, pull resistance 35.5 kΩ; `ge9_nn`: both shifters at the rails with nA
   supply currents). They are not graded as a row result.
+
+That record predates two bench corrections and keeps its own requests: its GE.7
+table row has no label cell, so those cells sit one column left, and its single
+`drive` request held the core inputs at 1.2 V for every supply code (no
+multi-corner `drive` run exists).
 
 Not in this bench: TB.6 (GE.3, GE.4, GE.5), the mismatch Monte Carlo and TB.2.
