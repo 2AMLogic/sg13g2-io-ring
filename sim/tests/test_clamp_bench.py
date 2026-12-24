@@ -9,6 +9,7 @@ import contextlib
 import io
 import json
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -488,7 +489,36 @@ class TestRecordCompleteness(unittest.TestCase):
         self.assertNotIn(self.COMPLETE, text)
         self.assertRegex(text, r"\| NC\.5 \|.*INVALID")
         self.assertIn("no result (0 of 3 replays)", text)
+        self.assertIn(f"no result (0 of {cb.N_DRAWS} draws)", text)
+        self.assertNotIn("replay is bit-identical", text)
         self.assertNotRegex(text, r"\| res_typ \|.*\| met \|")
+
+
+class TestCommittedRecord(unittest.TestCase):
+    """A committed ``record.md`` is what the writer renders from its own ``results.json``.
+
+    Records are append-only. If the writer changes after a record has merged,
+    remove that record from ``PINNED`` instead of rewriting it.
+    """
+
+    PINNED = ("20261224T154500Z",)
+
+    def test_record_md_is_reproducible(self):
+        for name in self.PINNED:
+            with self.subTest(record=name), tempfile.TemporaryDirectory() as tmp:
+                source = Path(cb.__file__).resolve().parent / "records" / name
+                copy = Path(tmp) / name
+                shutil.copytree(source, copy, ignore=shutil.ignore_patterns("record.md", "traces", "decks"))
+                with contextlib.redirect_stdout(io.StringIO()):
+                    clamp_record.write_record(copy)
+                self.assertEqual((copy / "record.md").read_text(), (source / "record.md").read_text())
+
+    def test_results_point_at_the_manifest_beside_them(self):
+        for name in self.PINNED:
+            with self.subTest(record=name):
+                record = Path(cb.__file__).resolve().parent / "records" / name
+                held = json.loads((record / "results.json").read_text())["manifest"]
+                self.assertEqual(held, cb.manifest_header(record / "manifest.json"))
 
 
 if __name__ == "__main__":

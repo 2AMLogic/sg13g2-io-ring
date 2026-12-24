@@ -87,7 +87,8 @@ Records are in `records/<id>/`, append-only.
   the model limitations of section 6.1, and the tool findings.
 - **`results.json`**: every unit's point, status, measurements, per-check
   outcome, and the harness extractor values computed from its returned
-  trace; the Monte Carlo digests.
+  trace; the Monte Carlo digests; the manifest's header fields and sha256
+  (the per-deck list stays in `manifest.json` only).
 - **`klt/`**: the requests as submitted and the `klt sim` envelopes.
 - **`decks/`** and **`traces/`**: one deck per kind, and its returned trace
   (the solver's steps resampled at 1 ns, 2 ns or 50 ns).

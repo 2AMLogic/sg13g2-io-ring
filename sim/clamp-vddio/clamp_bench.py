@@ -446,6 +446,14 @@ def generate(outdir: Path, only: set[str] | None = None) -> dict:
     return manifest
 
 
+def manifest_header(path: Path) -> dict:
+    """What ``results.json`` keeps of the manifest: every field but the per-deck list, and its digest."""
+    manifest = json.loads(path.read_text())
+    header = {k: v for k, v in manifest.items() if k != "groups"}
+    header["manifest_sha256"] = sha256_file(path)
+    return header
+
+
 # ----------------------------------------------------------------- evaluate
 
 def parse_measurements(text: str) -> dict[str, float]:
@@ -794,7 +802,7 @@ def main(argv: list[str]) -> int:
             pairs.append((Path(outdir), Path(report)))
         collected = collect(gen_dir, pairs)
         mc = monte_carlo(collected["results"])
-        payload = {"manifest": json.loads((gen_dir / "manifest.json").read_text()),
+        payload = {"manifest": manifest_header(gen_dir / "manifest.json"),
                    "environment": collected["environment"],
                    "results": collected["results"], "monte_carlo": mc}
         record_dir.mkdir(parents=True, exist_ok=True)

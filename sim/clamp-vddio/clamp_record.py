@@ -88,7 +88,7 @@ def check_table(results: list[dict], kinds: tuple[str, ...]) -> tuple[list[str],
         rows.append(dict(name=name, rule=rule, **w))
         unit = "C" if "path charge" in name else ("A" if "current" in name or "leakage" in name else "V")
         cell = lambda v: str(v).replace("|", "\\|")  # noqa: E731
-        lines.append(f"| {cell(name)} | {eng(w['limit'], unit)} | {eng(w['value'], unit)} | `{w['at']}` | "
+        lines.append(f"| {cell(name)} | {'>=' if rule == 'min' else '<='} {eng(w['limit'], unit)} | {eng(w['value'], unit)} | `{w['at']}` | "
                      f"{w['n_pass']} / {w['n']} | {', '.join('`' + f + '`' for f in w['failing'][:6])}"
                      f"{' ...' if len(w['failing']) > 6 else ''} |")
     return lines, rows
@@ -276,6 +276,8 @@ def write_record(record_dir: Path) -> None:
                 d = b["standby_current_a"]
                 text = "n/a" if not d else f"{eng(d['mean'], 'A')} / {eng(d['sigma'], 'A')} / {eng(d['max'], 'A')}"
                 varying = bool(b["witness"]) and all(v and v["min"] != v["max"] for v in b["witness"].values())
+                if not b["witness"] or not any(b["witness"].values()):
+                    varying = "no result (0 draws)"
                 w(f"| res_{res} | {tag} | {b['n_ok']} | {b['n_pass']} | {text} | {varying} | "
                   f"{replay_cell(b['replay'])} |")
         w("")
@@ -283,8 +285,12 @@ def write_record(record_dir: Path) -> None:
         w("|---|---|---|---|---|")
         for res, block in mc.items():
             c = block["control"]
-            w(f"| res_{res} | {c['plain_all_seeds_identical']} | {c['mm_all_witnesses_vary']} | "
-              f"{c['replays_identical']} | {'met' if block['pass'] else 'NOT met'} |")
+            planned_draws = block["mm"]["n_planned"]
+            invariant = (c["plain_all_seeds_identical"] if c["plain_n_ok"] == planned_draws
+                         else f"no result ({c['plain_n_ok']} of {planned_draws} draws)")
+            varies = c["mm_all_witnesses_vary"] if block["mm"]["n_ok"] else "no result (0 draws)"
+            w(f"| res_{res} | {invariant} | {varies} | {replay_cell(block['mm']['replay'])} | "
+              f"{'met' if block['pass'] else 'NOT met'} |")
         w("")
         w("Witness digests (mean / sigma / min / max over the draws that met the limit):")
         w("")
@@ -472,11 +478,18 @@ def write_record(record_dir: Path) -> None:
     w("")
     w("## Tool and harness findings")
     w("")
+    # Replay and control outcomes are claimed only from this record's own units.
+    replayed = bool(mc) and all(b["control"][k] for b in mc.values()
+                                for k in ("replays_identical", "plain_replays_identical",
+                                          "plain_all_seeds_identical"))
+    seeding = ("In this record every planned replay is bit-identical and the plain controls do not move."
+               if replayed else
+               "This record does not show that for the full plan: see the Monte Carlo section for the "
+               "replays and plain controls it holds.")
     w("- **Seeding (MC.5).** On ngspice-47 a `setseed` in `.spiceinit`, an `.options seed=` card and a "
       "control-block `setseed` without a re-parse all leave the instance-parameter `agauss` draws of "
       "the `_mismatch` sections unseeded (three runs of one seed gave three values). `setseed <seed>` "
-      "followed by `reset` pins them: the replays are bit-identical and the plain controls do not "
-      "move. `setseed` followed by `source` of the deck, the wording of MC.5, cannot load the PDK "
+      f"followed by `reset` is the committed procedure. {seeding} `setseed` followed by `source` of the deck, the wording of MC.5, cannot load the PDK "
       "libraries on this build: a deck sourced from a control block resolves models before the "
       "subcircuit bodies that define them.")
     w("- **Voltage-source currents.** `save all` keeps node voltages only; a deck that reads "
@@ -489,7 +502,8 @@ def write_record(record_dir: Path) -> None:
     w("")
     w("## Raw evidence")
     w("")
-    w("- `manifest.json`: the DUT and spec digests, git head, seed base and every deck's sha256.")
+    w("- `manifest.json`: the DUT and spec digests, git head, seed base and every deck's sha256. "
+      "`results.json` holds its sha256 and header fields, not a second copy.")
     w("- `results.json`: every unit's point, status, measurements, per-check outcomes and the "
       "harness extractor values from its returned trace; the Monte Carlo digests.")
     w("- `klt/<group>.report.json.gz`: the `klt sim` envelopes (unit status, deck digests, worker "
