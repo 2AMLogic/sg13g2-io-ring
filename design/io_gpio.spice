@@ -150,7 +150,7 @@ XDPU pad vddio dpantenna l=7u w=10u
 XDPL vssio pad dantenna l=7u w=10u
 * Receiver with its series resistor and secondary diode pair.
 XRX pad din vdd vss vddio vssio io_gpio_receiver
-* Core logic. Slice A drives when OE is high: the pull-down gate is low only for
+* Core logic. Slice A drives when OE is high: the pull-down gate is high only for
 * DOUT low (NOR with the inverted OE), the pull-up gate low only for DOUT high
 * (NAND with OE). Slice B needs DRV as well. With OE low both gates are off.
 XNEN oe nen vdd vss io_gpio_inv

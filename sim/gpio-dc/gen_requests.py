@@ -191,37 +191,40 @@ def force(code, include, probe):
 # ---------------------------------------------------------------------------------------
 # ge9_<code> and nc4_hl: the level shifters alone
 # ---------------------------------------------------------------------------------------
-UP_PINS = ["in", "out", "vls", "vss", "vlsio", "vssio"]
-RX_PINS = ["pad", "din", "vls", "vss", "vlsio", "vssio"]
+UP_PINS = ["in", "out", "vup", "vss", "vupio", "vssio"]
+RX_PINS = ["pad", "din", "vrx", "vss", "vrxio", "vssio"]
+#: sense source (and supply_v key) of each shifter's own core and I/O rail.
+SENSE_CORE, SENSE_IO = ("vup", "vrx"), ("vupio", "vrxio")
 
 
 def shift(code, fault, include, probe):
     """The `ge9_<code>` and `ctl4_hl` / `nc4_hl` requests: GE.9 on the two level
     shifters alone. One transient drives the input from ground to its source rail
     and back (the shifter input `in`, the receiver `pad`); each quantity is read
-    1 us after an edge, per the GE.9 measurement. The shifters sit on their own
-    sense rails VLS / VLSIO, so each current read is that shifter's own supply
-    current. `ctl4_hl` is the healthy twin of the NC.4 fault at the same point."""
+    1 us after an edge, per the GE.9 measurement. Each shifter has its own sense
+    sources (VUP / VUPIO, VRX / VRXIO), so each current read is that shifter's
+    own supply current; the gate load sits on the unsensed VDDIO rail. `ctl4_hl` is the healthy twin of the NC.4 fault at the same point."""
     vdd, vddio = g.SUPPLIES[code]
-    name = f"nc4_{code}" if fault else (f"ctl4_{code}" if code in g.CROSS and fault is None else f"ge9_{code}")
     name = {False: f"ge9_{code}", None: f"ctl4_{code}", True: f"nc4_{code}"}[fault]
     title = (f"TB.5 gpio_dc {name}: GE.9 level shifters alone, logic level and supply current "
              f"1 us after each input transition; VDD {vdd} V, VDDIO {vddio} V"
              + ("; NC.4 fault: output shifter pull-down width divided by 4" if fault else ""))
     t_rise, t_read_hi, t_fall, t_read_lo = 0.5e-6, 1.5e-6, 3.0e-6, 4.0e-6
     body = head(title, include) + "\n".join(rails(vdd, vddio) + [
-        "VLS vls vss %g" % vdd, "VLSIO vlsio vssio %g" % vddio,
+        "VUP vup vss %g" % vdd, "VUPIO vupio vssio %g" % vddio,
+        "VRX vrx vss %g" % vdd, "VRXIO vrxio vssio %g" % vddio,
         "* input: ground -> source rail -> ground; read 1 us after each edge",
         "VIN in vss PWL(0 0 %g %g %g %g %g 0 10u 0)" % (t_rise, vdd, t_fall, vdd, t_fall),
         "VPAD pad vssio PWL(0 0 %g %g %g %g %g 0 10u 0)" % (t_rise, vddio, t_fall, vddio, t_fall),
-        "* output path: the shifter with its normal gate load, one driver slice; the slice",
-        "* drains are open, so there is no external DC load.",
-        "XUP in out vls vss vlsio vssio io_gpio_upshift" + (f" wpd={NC4_PULLDOWN_W}" if fault else ""),
-        "XLOAD padl out out vls vssio io_gpio_driver_slice",
+        "* output path: the shifter with its normal gate load, the pull-up gate of one driver",
+        "* slice (the larger of the two gates a shifter drives). The slice is on VDDIO, its",
+        "* NMOS off and its drains open, so there is no external DC load.",
+        "XUP in out vup vss vupio vssio io_gpio_upshift" + (f" wpd={NC4_PULLDOWN_W}" if fault else ""),
+        "XLOAD padl vssio out vddio vssio io_gpio_driver_slice",
         "* input path: the receiver from PAD to DIN, no external load on DIN.",
-        "XRX pad din vls vss vlsio vssio io_gpio_receiver", ""])
-    nodes = (block_nodes("io_gpio_upshift", "XUP", UP_PINS, ["in", "out", "vls", "vss", "vlsio", "vssio"])
-             + block_nodes("io_gpio_receiver", "XRX", RX_PINS, ["pad", "din", "vls", "vss", "vlsio", "vssio"]))
+        "XRX pad din vrx vss vrxio vssio io_gpio_receiver", ""])
+    nodes = (block_nodes("io_gpio_upshift", "XUP", UP_PINS, ["in", "out", "vup", "vss", "vupio", "vssio"])
+             + block_nodes("io_gpio_receiver", "XRX", RX_PINS, ["pad", "din", "vrx", "vss", "vrxio", "vssio"]))
     hi, lo = f"AT={t_read_hi:g}", f"AT={t_read_lo:g}"
     w_hi, w_lo = f"from={t_read_hi - 100e-9:g} to={t_read_hi:g}", f"from={t_read_lo - 100e-9:g} to={t_read_lo:g}"
 
@@ -233,8 +236,10 @@ def shift(code, fault, include, probe):
 
     meas = ([find("in_hi", "v(in)", hi), find("out_hi", "v(out)", hi), find("out_lo", "v(out)", lo),
              find("din_lo", "v(din)", lo), find("din_hi", "v(din)", hi)]
-            + [avg("i_vddio_hi", "i(vlsio)", w_hi), avg("i_vddio_lo", "i(vlsio)", w_lo),
-               avg("i_vdd_hi", "i(vls)", w_hi), avg("i_vdd_lo", "i(vls)", w_lo)]
+            + [avg(f"{dut}_{rail}_{state}", f"i({source})", win)
+               for dut, core, io in zip(("iup", "irx"), SENSE_CORE, SENSE_IO)
+               for rail, source in (("vddio", io), ("vdd", core))
+               for state, win in (("hi", w_hi), ("lo", w_lo))]
             + [find(node_name(n) + "_hi", f"v({n})", hi) for n in nodes]
             + [find(node_name(n) + "_lo", f"v({n})", lo) for n in nodes])
     lv, hv, lim = g.GE9_LOW_FRAC, g.GE9_HIGH_FRAC, {"max": g.GE9_CURRENT_A}
@@ -244,24 +249,24 @@ def shift(code, fault, include, probe):
                 "spice": f".meas tran {nm} PARAM='{expr}'"}
 
     top = [
-        graded("up_out_lo", "abs(out_lo)", {"max": {"frac_of": "vlsio", "fraction": lv}}),
-        graded("up_out_hi", "out_hi", {"min": {"frac_of": "vlsio", "fraction": hv}}),
-        graded("up_i_vddio_lo", "abs(i_vddio_lo)", lim, "A"),
-        graded("up_i_vddio_hi", "abs(i_vddio_hi)", lim, "A"),
-        graded("up_i_vdd_lo", "abs(i_vdd_lo)", lim, "A"),
-        graded("up_i_vdd_hi", "abs(i_vdd_hi)", lim, "A"),
-        graded("rx_out_lo", "abs(din_lo)", {"max": {"frac_of": "vls", "fraction": lv}}),
-        graded("rx_out_hi", "din_hi", {"min": {"frac_of": "vls", "fraction": hv}}),
-        graded("rx_i_vddio_lo", "abs(i_vddio_lo)", lim, "A"),
-        graded("rx_i_vddio_hi", "abs(i_vddio_hi)", lim, "A"),
-        graded("rx_i_vdd_lo", "abs(i_vdd_lo)", lim, "A"),
-        graded("rx_i_vdd_hi", "abs(i_vdd_hi)", lim, "A"),
+        graded("up_out_lo", "abs(out_lo)", {"max": {"frac_of": "vvddio", "fraction": lv}}),
+        graded("up_out_hi", "out_hi", {"min": {"frac_of": "vvddio", "fraction": hv}}),
+        graded("up_i_vddio_lo", "abs(iup_vddio_lo)", lim, "A"),
+        graded("up_i_vddio_hi", "abs(iup_vddio_hi)", lim, "A"),
+        graded("up_i_vdd_lo", "abs(iup_vdd_lo)", lim, "A"),
+        graded("up_i_vdd_hi", "abs(iup_vdd_hi)", lim, "A"),
+        graded("rx_out_lo", "abs(din_lo)", {"max": {"frac_of": "vvdd", "fraction": lv}}),
+        graded("rx_out_hi", "din_hi", {"min": {"frac_of": "vvdd", "fraction": hv}}),
+        graded("rx_i_vddio_lo", "abs(irx_vddio_lo)", lim, "A"),
+        graded("rx_i_vddio_hi", "abs(irx_vddio_hi)", lim, "A"),
+        graded("rx_i_vdd_lo", "abs(irx_vdd_lo)", lim, "A"),
+        graded("rx_i_vdd_hi", "abs(irx_vdd_hi)", lim, "A"),
     ]
-    extra = {"vls": [vdd], "vlsio": [vddio]}
+    extra = {**{k: [vdd] for k in SENSE_CORE}, **{k: [vddio] for k in SENSE_IO}}
     if fault is None or fault:
         corners = {"process": [p for p in g.process_axis() if p["name"] == "sf"],
                    "temperature_c": [-40.0],
-                   "supply_v": {"vvdd": [vdd], "vvddio": [vddio], "vls": [vdd], "vlsio": [vddio]}}
+                   "supply_v": {"vvdd": [vdd], "vvddio": [vddio], **extra}}
     else:
         corners = crossed(g.process_axis(), [code], extra)
     if probe:

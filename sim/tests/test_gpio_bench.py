@@ -69,17 +69,18 @@ class Devices(unittest.TestCase):
                 self.assertEqual(b, "vdd")
 
     def test_hv_devices_use_the_spec_lengths(self):
-        text = g.DESIGN.read_text(encoding="utf-8")
-        subckts = g.parse_netlist(text)
-        for sub in subckts.values():
-            for tokens in sub.lines:
-                if tokens[0][0].lower() != "x" or tokens[-1].lower() not in ("sg13_hv_nmos", "sg13_hv_pmos"):
-                    continue
-                model = tokens[-1].lower()
-                length = next(a.split("=", 1)[1] for a in tokens if a.lower().startswith("l=") or a.lower().startswith("lh") or a.lower().startswith("lo"))
-                length = next(a.split("=", 1)[1] for a in tokens if "=" in a and a.split("=", 1)[0].lower() in ("l", "lns", "lhn", "lons", "lsw", "lp", "lhp", "lop", "lpf"))
-                floor = 0.6 if model == "sg13_hv_nmos" else 0.5
-                self.assertGreaterEqual(float(length.rstrip("u")), floor, msg=f"{sub.name} {tokens[1]}")
+        hv = [d for d in self.dev if d["model"].startswith("sg13_hv")]
+        self.assertGreater(len(hv), 40)
+        for d in hv:
+            floor = 0.6 if d["model"] == "sg13_hv_nmos" else 0.5
+            self.assertGreaterEqual(float(d["params"]["l"].rstrip("u")), floor, msg=d["instance"])
+
+    def test_parameters_resolve_through_defaults_and_overrides(self):
+        subckts = g.parse_netlist("\n".join([
+            ".subckt leaf d g s b l=0.6u", "XM d g s b sg13_hv_nmos w=1u l={l}", ".ends",
+            ".subckt top d g s b ls=0.3u", "XA d g s b leaf", "XB d g s b leaf l={ls}", ".ends"]))
+        got = {d["instance"]: d["params"]["l"] for d in g.devices(subckts, "top", "X", ["d", "g", "s", "b"])}
+        self.assertEqual(got, {"x.xa.xm": "0.6u", "x.xb.xm": "0.3u"})
 
     def test_diode_polarity(self):
         by = {d["instance"]: d for d in self.dev}
@@ -96,7 +97,7 @@ class Devices(unittest.TestCase):
 
 class Grading(unittest.TestCase):
     def corner(self, name, values, status="pass"):
-        supply = {"vls": 1.08, "vlsio": 3.63, "vvdd": 1.08, "vvddio": 3.63}
+        supply = {"vvdd": 1.08, "vvddio": 3.63}
         return collect.Point(name, {"status": status, "supply_v": supply, "process": "sf",
                                     "temperature_c": -40.0,
                                     "measurements": [{"name": k, "value": v} for k, v in values.items()]})
@@ -212,13 +213,10 @@ class Collector(unittest.TestCase):
 
 
 class Requests(unittest.TestCase):
-    def test_every_request_has_a_single_unit_twin_for_a_probe(self):
+    def test_every_request_is_written_with_its_body(self):
         import json
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            for name in sorted(gen.REQUESTS):
-                out = Path(tmp) / name
-                gen.build(out, [name]) if False else None
             gen.PROBE = (None, False)
             gen.build(Path(tmp), sorted(gen.REQUESTS))
             for name in sorted(gen.REQUESTS):
@@ -233,6 +231,17 @@ class Requests(unittest.TestCase):
                     self.assertEqual(len(corners["process"]), 1)
                     self.assertEqual(corners["temperature_c"], [-40.0])
                 self.assertIn("stage_model_inputs", req["options"])
+
+    def test_ge9_load_is_on_vddio_and_each_shifter_has_its_own_sense(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            gen.PROBE = (None, False)
+            gen.build(Path(tmp), ["ge9_nn"])
+            lines = [l.split() for l in (Path(tmp) / "ge9_nn.spice").read_text().splitlines()]
+        inst = {t[0]: t for t in lines if t and t[0].startswith("X")}
+        self.assertEqual(inst["XLOAD"][4:6], ["vddio", "vssio"])
+        up, rx = set(inst["XUP"][3:6:2]), set(inst["XRX"][3:6:2])
+        self.assertEqual((up, rx), ({"vup", "vupio"}, {"vrx", "vrxio"}))
 
     def test_nc4_divides_the_pull_down_by_four(self):
         self.assertEqual(float(gen.NC4_PULLDOWN_W.rstrip("u")) * 4, 10.0)

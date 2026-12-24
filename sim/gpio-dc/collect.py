@@ -87,6 +87,7 @@ def row(label, points, key, mode, limit, unit="V", scale=1.0, fmt="{:.4g}"):
             f"`{p.name}`", "pass" if m >= 0 else "FAIL"]
 
 
+GE9_CURRENTS = ("vddio_lo", "vddio_hi", "vdd_lo", "vdd_hi")
 RAN = ("pass", "fail")   # a point whose own klt limit failed still ran
 
 
@@ -262,13 +263,14 @@ def main() -> int:
 
     def ge9_table(pts, label):
         out = []
-        for path, out_key, rail in (("output path (up-shifter)", "out", "vlsio"), ("input path (receiver)", "din", "vls")):
+        for path, out_key, rail, dut in (("output path (up-shifter)", "out", "vvddio", "iup"),
+                                          ("input path (receiver)", "din", "vvdd", "irx")):
             lo_key, hi_key = (f"{out_key}_lo", f"{out_key}_hi")
             rows = []
             for p in pts:
                 if not g.finite(p.get(lo_key)) or not g.finite(p.get(hi_key)):
                     continue
-                currents = [p.get(k) for k in ("i_vddio_lo", "i_vddio_hi", "i_vdd_lo", "i_vdd_hi")]
+                currents = [p.get(f"{dut}_{k}") for k in GE9_CURRENTS]
                 if not all(g.finite(i) for i in currents):
                     continue
                 rail_v = p.corner["supply_v"][rail]
@@ -299,7 +301,7 @@ def main() -> int:
         nc4_verdict = "not run"
     elif healthy_ok and not fault_ok:
         nc4_verdict = ("pass: the healthy run meets GE.9 at `sf_m40C_hl` and the fault fails "
-                       + "; ".join(r[0] for r in fault_rows if r[6] != "pass"))
+                       + "; ".join(r[0] for r in fault_rows if r[5] != "pass"))
     elif healthy_ok and fault_ok:
         nc4_verdict = ("VOID: the healthy run meets GE.9, but the seeded fault (pull-down width / 4) "
                        "also meets it. The fault escapes this sizing, so the healthy evidence at this "
@@ -330,10 +332,10 @@ def main() -> int:
     for s in ("leak0", "leakm", "leakh"):
         emit("force", force, {f"{s}.ipad": ("max", lambda p: g.LEAK_LIMITS.get(base_name(p.name), float("nan")))})
     emit("force", force, {"rpull": ("min", g.RPULL_MIN_OHM)})
-    emit("ge9", ge9 + ctl4 + nc4, {k: ("max", g.GE9_CURRENT_A) for k in
-                                   ("i_vddio_lo", "i_vddio_hi", "i_vdd_lo", "i_vdd_hi")})
+    emit("ge9", ge9 + ctl4 + nc4, {f"{dut}_{k}": ("max", g.GE9_CURRENT_A)
+                                    for dut in ("iup", "irx") for k in GE9_CURRENTS})
     for p in ge9 + ctl4 + nc4:
-        for k, rail in (("out_lo", "vlsio"), ("out_hi", "vlsio"), ("din_lo", "vls"), ("din_hi", "vls")):
+        for k, rail in (("out_lo", "vvddio"), ("out_hi", "vvddio"), ("din_lo", "vvdd"), ("din_hi", "vvdd")):
             if not g.finite(p.get(k)):
                 continue
             tsv.append("\t".join(["ge9", p.name, p.status or "error", k + "_frac", repr(p.get(k) / p.corner["supply_v"][rail]),

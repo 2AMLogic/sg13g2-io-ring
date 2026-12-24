@@ -197,9 +197,10 @@ PINS = {"sg13_lv_nmos": ("d", "g", "s", "b"), "sg13_lv_pmos": ("d", "g", "s", "b
 
 
 class Subckt:
-    def __init__(self, name: str, ports: list[str]):
+    def __init__(self, name: str, ports: list[str], defaults: dict[str, str] | None = None):
         self.name = name
         self.ports = ports
+        self.defaults = defaults or {}
         self.lines: list[list[str]] = []
 
 
@@ -213,13 +214,25 @@ def parse_netlist(text: str) -> dict[str, Subckt]:
             tokens = line.split()
             name = tokens[1].lower()
             ports = [t.lower() for t in tokens[2:] if "=" not in t]
-            current = Subckt(name, ports)
+            current = Subckt(name, ports, defaults=_assignments(tokens[2:]))
             subckts[name] = current
         elif low.startswith(".ends"):
             current = None
         elif current is not None and not low.startswith("."):
             current.lines.append(line.split())
     return subckts
+
+
+def _assignments(tokens) -> dict[str, str]:
+    return {k.lower(): v for k, v in (t.split("=", 1) for t in tokens if "=" in t)}
+
+
+def _resolve_param(value: str, env: dict[str, str]) -> str:
+    """A literal, or the `{name}` reference to a parameter of the enclosing scope.
+    Expressions are not evaluated."""
+    if value.startswith("{") and value.endswith("}"):
+        return env[value[1:-1].lower()]
+    return value
 
 
 def _resolve_node(node: str, scope: dict[str, str], path: str) -> str:
@@ -233,7 +246,7 @@ def devices(subckts: dict[str, Subckt], top: str, instance: str, connections: li
     its devices. Yields dicts with the lower-case hierarchical ``instance`` name
     ngspice expands to, the PDK ``model``, ``params`` and terminal ``nodes`` keyed
     by the PDK pin names in ``PINS``."""
-    def walk(sub: str, path: str, scope: dict[str, str]):
+    def walk(sub: str, path: str, scope: dict[str, str], env: dict[str, str]):
         for tokens in subckts[sub].lines:
             kind, name = tokens[0][0].lower(), tokens[0].lower()   # ngspice keeps the type letter
             args = tokens[1:]
@@ -242,7 +255,7 @@ def devices(subckts: dict[str, Subckt], top: str, instance: str, connections: li
                 continue
             model = plain[-1]
             ports = plain[:-1]
-            params = {k.lower(): v for k, v in (a.split("=", 1) for a in tokens if "=" in a)}
+            params = {k: _resolve_param(v, env) for k, v in _assignments(args).items()}
             if model in _PDK_SUBCKTS:
                 yield {"instance": f"{path}{name}", "model": model, "params": params,
                        "nodes": {pin: _resolve_node(n, scope, path)
@@ -250,10 +263,11 @@ def devices(subckts: dict[str, Subckt], top: str, instance: str, connections: li
             else:
                 child_scope = {p: _resolve_node(n, scope, path)
                                for p, n in zip(subckts[model].ports, ports)}
-                yield from walk(model, f"{path}{name}.", child_scope)
+                yield from walk(model, f"{path}{name}.", child_scope,
+                                {**subckts[model].defaults, **params})
 
     scope = {p: n.lower() for p, n in zip(subckts[top].ports, connections)}
-    yield from walk(top, f"{instance.lower()}.", scope)
+    yield from walk(top, f"{instance.lower()}.", scope, subckts[top].defaults)
 
 
 def design_devices(connections: list[str], instance: str = "XDUT") -> list[dict]:
