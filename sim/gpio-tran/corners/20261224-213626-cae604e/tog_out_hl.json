@@ -1,0 +1,2080 @@
+{
+ "netlist": "tog_out_hl.spice",
+ "engine": "ngspice",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "process": [
+   {
+    "name": "sf",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   }
+  ],
+  "supply_v": {
+   "vvdd": [
+    1.08
+   ],
+   "vvddio": [
+    3.63
+   ]
+  },
+  "temperature_c": [
+   -40.0
+  ]
+ },
+ "measurements": [
+  {
+   "name": "s_rise",
+   "crossings": {
+    "signal": "v(dout)",
+    "level": {
+     "frac_of": "vvdd",
+     "fraction": 0.5
+    },
+    "edge": "rise",
+    "from": "4e-07",
+    "to": "2.02e-06",
+    "max": 324
+   }
+  },
+  {
+   "name": "s_fall",
+   "crossings": {
+    "signal": "v(dout)",
+    "level": {
+     "frac_of": "vvdd",
+     "fraction": 0.5
+    },
+    "edge": "fall",
+    "from": "4e-07",
+    "to": "2.02e-06",
+    "max": 324
+   }
+  },
+  {
+   "name": "d_up",
+   "crossings": {
+    "signal": "v(pad)",
+    "level": {
+     "frac_of": "vvddio",
+     "fraction": 0.9
+    },
+    "edge": "rise",
+    "from": "4e-07",
+    "to": "2.02e-06",
+    "max": 324
+   }
+  },
+  {
+   "name": "d_dn",
+   "crossings": {
+    "signal": "v(pad)",
+    "level": {
+     "frac_of": "vvddio",
+     "fraction": 0.1
+    },
+    "edge": "fall",
+    "from": "4e-07",
+    "to": "2.02e-06",
+    "max": 324
+   }
+  },
+  {
+   "name": "d_mid_rise",
+   "crossings": {
+    "signal": "v(pad)",
+    "level": {
+     "frac_of": "vvddio",
+     "fraction": 0.5
+    },
+    "edge": "rise",
+    "from": "4e-07",
+    "to": "2.02e-06",
+    "max": 324
+   }
+  },
+  {
+   "name": "d_mid_fall",
+   "crossings": {
+    "signal": "v(pad)",
+    "level": {
+     "frac_of": "vvddio",
+     "fraction": 0.5
+    },
+    "edge": "fall",
+    "from": "4e-07",
+    "to": "2.02e-06",
+    "max": 324
+   }
+  },
+  {
+   "name": "dest_max",
+   "unit": "V",
+   "expr": "vecmax(v(pad))"
+  },
+  {
+   "name": "dest_min",
+   "unit": "V",
+   "expr": "vecmin(v(pad))"
+  },
+  {
+   "name": "vgs_xdut_xrx_xhy_xi1_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxi) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xrx_xhy_xi1_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxi) - v(xdut.xrx.xhy.n1)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xrx_xhy_xi1_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xhy.n1) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xrx_xhy_xi1_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxi) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xrx_xhy_xi1_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxi) - v(xdut.xrx.xhy.n1)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xrx_xhy_xi1_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xhy.n1) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xrx_xhy_xi2_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xhy.n1) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xrx_xhy_xi2_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xhy.n1) - v(xdut.xrx.rxh)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xrx_xhy_xi2_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxh) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xrx_xhy_xi2_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xhy.n1) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xrx_xhy_xi2_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xhy.n1) - v(xdut.xrx.rxh)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xrx_xhy_xi2_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxh) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xrx_xhy_xf_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxh) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xrx_xhy_xf_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxh) - v(xdut.xrx.xhy.n1)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xrx_xhy_xf_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xhy.n1) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xrx_xhy_xf_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxh) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xrx_xhy_xf_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxh) - v(xdut.xrx.xhy.n1)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xrx_xhy_xf_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xhy.n1) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xrx_xds_xd_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxh) - v(vss)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xrx_xds_xd_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxh) - v(xdut.xrx.xds.nxl)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xrx_xds_xd_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xds.nxl) - v(vss)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xrx_xds_xd_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxh) - v(vdd)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xrx_xds_xd_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.rxh) - v(xdut.xrx.xds.nxl)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xrx_xds_xd_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xds.nxl) - v(vdd)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xrx_xds_xlv_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xds.nxl) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xrx_xds_xlv_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xds.nxl) - v(din)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xrx_xds_xlv_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(din) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xrx_xds_xlv_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xds.nxl) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xrx_xds_xlv_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xrx.xds.nxl) - v(din)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xrx_xds_xlv_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(din) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xnen_xn",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnen_xn",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(xdut.nen)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnen_xn",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.nen) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xnen_xp",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnen_xp",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(xdut.nen)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnen_xp",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.nen) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xnor_a_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnor_a_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(xdut.ngatelong_a)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnor_a_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_a) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xnor_a_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.nen) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnor_a_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.nen) - v(xdut.ngatelong_a)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnor_a_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_a) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xnor_a_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(xdut.xnor_a.nq)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnor_a_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(xdut.ngatelong_a)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnor_a_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_a) - v(xdut.xnor_a.nq)))"
+  },
+  {
+   "name": "vgs_xdut_xnor_a_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.nen) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnor_a_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.nen) - v(xdut.xnor_a.nq)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnor_a_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xnor_a.nq) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xnand_a_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(xdut.xnand_a.na)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnand_a_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(xdut.pgatelong_a)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnand_a_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_a) - v(xdut.xnand_a.na)))"
+  },
+  {
+   "name": "vgs_xdut_xnand_a_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnand_a_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(xdut.xnand_a.na)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnand_a_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xnand_a.na) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xnand_a_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnand_a_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(xdut.pgatelong_a)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnand_a_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_a) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xnand_a_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnand_a_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(xdut.pgatelong_a)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnand_a_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_a) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xnenb_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(xdut.xnenb.na)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnenb_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(xdut.enb)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnenb_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.enb) - v(xdut.xnenb.na)))"
+  },
+  {
+   "name": "vgs_xdut_xnenb_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(drv) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnenb_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(drv) - v(xdut.xnenb.na)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnenb_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xnenb.na) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xnenb_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnenb_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(xdut.enb)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnenb_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.enb) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xnenb_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(drv) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnenb_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(drv) - v(xdut.enb)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnenb_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.enb) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xnor_b_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnor_b_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(xdut.ngatelong_b)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnor_b_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_b) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xnor_b_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.enb) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnor_b_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.enb) - v(xdut.ngatelong_b)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnor_b_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_b) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xnor_b_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(xdut.xnor_b.nq)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnor_b_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(xdut.ngatelong_b)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnor_b_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_b) - v(xdut.xnor_b.nq)))"
+  },
+  {
+   "name": "vgs_xdut_xnor_b_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.enb) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnor_b_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.enb) - v(xdut.xnor_b.nq)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnor_b_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xnor_b.nq) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xnand_b_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(xdut.xnand_b.na)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnand_b_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(xdut.pgatelong_b)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnand_b_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_b) - v(xdut.xnand_b.na)))"
+  },
+  {
+   "name": "vgs_xdut_xnand_b_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(xdut.xnand_b.nb)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnand_b_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(xdut.xnand_b.na)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnand_b_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xnand_b.na) - v(xdut.xnand_b.nb)))"
+  },
+  {
+   "name": "vgs_xdut_xnand_b_xn2",
+   "unit": "V",
+   "expr": "vecmax(abs(v(drv) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnand_b_xn2",
+   "unit": "V",
+   "expr": "vecmax(abs(v(drv) - v(xdut.xnand_b.nb)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnand_b_xn2",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xnand_b.nb) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xnand_b_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnand_b_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(dout) - v(xdut.pgatelong_b)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnand_b_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_b) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xnand_b_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnand_b_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(xdut.pgatelong_b)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnand_b_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_b) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xnand_b_xp2",
+   "unit": "V",
+   "expr": "vecmax(abs(v(drv) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnand_b_xp2",
+   "unit": "V",
+   "expr": "vecmax(abs(v(drv) - v(xdut.pgatelong_b)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnand_b_xp2",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_b) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xnpd_xn",
+   "unit": "V",
+   "expr": "vecmax(abs(v(pd) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnpd_xn",
+   "unit": "V",
+   "expr": "vecmax(abs(v(pd) - v(xdut.npd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnpd_xn",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.npd) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xnpd_xp",
+   "unit": "V",
+   "expr": "vecmax(abs(v(pd) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xnpd_xp",
+   "unit": "V",
+   "expr": "vecmax(abs(v(pd) - v(xdut.npd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xnpd_xp",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.npd) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xpull_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.npd) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xpull_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.npd) - v(xdut.pullen)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xpull_xn0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pullen) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xpull_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xpull_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(xdut.pullen)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xpull_xn1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pullen) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xpull_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.npd) - v(xdut.xpull.nq)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xpull_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.npd) - v(xdut.pullen)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xpull_xp0",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pullen) - v(xdut.xpull.nq)))"
+  },
+  {
+   "name": "vgs_xdut_xpull_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xpull_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(oe) - v(xdut.xpull.nq)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xpull_xp1",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xpull.nq) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xs_na_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_a) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_na_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_a) - v(xdut.xs_na.nli)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xs_na_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.nli) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xs_na_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_a) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_na_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_a) - v(xdut.xs_na.nli)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xs_na_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.nli) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xs_na_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.nli) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_na_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.nli) - v(xdut.xs_na.la)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_na_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.la) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_na_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_a) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_na_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_a) - v(xdut.xs_na.lb)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_na_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.lb) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_na_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.la) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_na_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.la) - v(xdut.xs_na.lb)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_na_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.lb) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_na_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.lb) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_na_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.lb) - v(xdut.xs_na.la)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_na_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.la) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_na_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.lb) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_na_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.lb) - v(xdut.ngate_a)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_na_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngate_a) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_na_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.lb) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_na_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_na.lb) - v(xdut.ngate_a)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_na_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngate_a) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pa_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_a) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pa_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_a) - v(xdut.xs_pa.nli)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pa_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.nli) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xs_pa_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_a) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pa_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_a) - v(xdut.xs_pa.nli)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pa_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.nli) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xs_pa_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.nli) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pa_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.nli) - v(xdut.xs_pa.la)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pa_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.la) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pa_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_a) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pa_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_a) - v(xdut.xs_pa.lb)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pa_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.lb) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pa_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.la) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pa_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.la) - v(xdut.xs_pa.lb)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pa_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.lb) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pa_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.lb) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pa_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.lb) - v(xdut.xs_pa.la)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pa_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.la) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pa_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.lb) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pa_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.lb) - v(xdut.pgate_a)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pa_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgate_a) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pa_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.lb) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pa_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pa.lb) - v(xdut.pgate_a)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pa_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgate_a) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_nb_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_b) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_nb_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_b) - v(xdut.xs_nb.nli)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xs_nb_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.nli) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xs_nb_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_b) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_nb_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_b) - v(xdut.xs_nb.nli)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xs_nb_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.nli) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xs_nb_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.nli) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_nb_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.nli) - v(xdut.xs_nb.la)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_nb_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.la) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_nb_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_b) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_nb_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngatelong_b) - v(xdut.xs_nb.lb)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_nb_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.lb) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_nb_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.la) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_nb_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.la) - v(xdut.xs_nb.lb)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_nb_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.lb) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_nb_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.lb) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_nb_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.lb) - v(xdut.xs_nb.la)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_nb_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.la) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_nb_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.lb) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_nb_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.lb) - v(xdut.ngate_b)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_nb_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngate_b) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_nb_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.lb) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_nb_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_nb.lb) - v(xdut.ngate_b)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_nb_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngate_b) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pb_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_b) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pb_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_b) - v(xdut.xs_pb.nli)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pb_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.nli) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xs_pb_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_b) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pb_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_b) - v(xdut.xs_pb.nli)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pb_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.nli) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xs_pb_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.nli) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pb_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.nli) - v(xdut.xs_pb.la)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pb_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.la) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pb_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_b) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pb_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgatelong_b) - v(xdut.xs_pb.lb)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pb_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.lb) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pb_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.la) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pb_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.la) - v(xdut.xs_pb.lb)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pb_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.lb) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pb_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.lb) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pb_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.lb) - v(xdut.xs_pb.la)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pb_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.la) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pb_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.lb) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pb_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.lb) - v(xdut.pgate_b)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pb_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgate_b) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pb_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.lb) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pb_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pb.lb) - v(xdut.pgate_b)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pb_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgate_b) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pl_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pullen) - v(vss)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pl_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pullen) - v(xdut.xs_pl.nli)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pl_xmin_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.nli) - v(vss)))"
+  },
+  {
+   "name": "vgs_xdut_xs_pl_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pullen) - v(vdd)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pl_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pullen) - v(xdut.xs_pl.nli)))",
+   "limits": {
+    "max": 1.65
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pl_xmin_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.nli) - v(vdd)))"
+  },
+  {
+   "name": "vgs_xdut_xs_pl_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.nli) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pl_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.nli) - v(xdut.xs_pl.la)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pl_xmpd_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.la) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pl_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pullen) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pl_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pullen) - v(xdut.xs_pl.lb)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pl_xmpd_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.lb) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pl_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.la) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pl_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.la) - v(xdut.xs_pl.lb)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pl_xmpl_a",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.lb) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pl_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.lb) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pl_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.lb) - v(xdut.xs_pl.la)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pl_xmpl_b",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.la) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pl_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.lb) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pl_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.lb) - v(xdut.pull_h)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pl_xmo_n",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pull_h) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xs_pl_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.lb) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xs_pl_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xs_pl.lb) - v(xdut.pull_h)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xs_pl_xmo_p",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pull_h) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xsla_xmn_pad",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngate_a) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xsla_xmn_pad",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngate_a) - v(pad)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xsla_xmn_pad",
+   "unit": "V",
+   "expr": "vecmax(abs(v(pad) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xsla_xmp_pad",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgate_a) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xsla_xmp_pad",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgate_a) - v(pad)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xsla_xmp_pad",
+   "unit": "V",
+   "expr": "vecmax(abs(v(pad) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xslb_xmn_pad",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngate_b) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xslb_xmn_pad",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.ngate_b) - v(pad)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xslb_xmn_pad",
+   "unit": "V",
+   "expr": "vecmax(abs(v(pad) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xslb_xmp_pad",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgate_b) - v(vddio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xslb_xmp_pad",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pgate_b) - v(pad)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xslb_xmp_pad",
+   "unit": "V",
+   "expr": "vecmax(abs(v(pad) - v(vddio)))",
+   "limits": {
+    "max": 5.3
+   }
+  },
+  {
+   "name": "vgs_xdut_xpd_xmnpd",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pull_h) - v(vssio)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vgd_xdut_xpd_xmnpd",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.pull_h) - v(xdut.xpd.pdn)))",
+   "limits": {
+    "max": 3.3
+   }
+  },
+  {
+   "name": "vds_xdut_xpd_xmnpd",
+   "unit": "V",
+   "expr": "vecmax(abs(v(xdut.xpd.pdn) - v(vssio)))",
+   "limits": {
+    "max": 5.3
+   }
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103_nqs.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/r3_cmc.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/mosvar.osdi"
+   }
+  ],
+  "stage_model_inputs": true,
+  "timeout_s": 300.0
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "50p 2.04e-06 0 50p"
+ }
+}

@@ -106,23 +106,32 @@ The models are reverse-bias models with no corner and no statistics (§6.1).
 ### Measured (exploratory; `sim/gpio-dc` and `sim/gpio-tran`)
 
 Limits are the proposed values. Records are append-only under `sim/`; the two cited here are
-[`sim/gpio-dc/records/20261224-181034-3e936aa`](../sim/gpio-dc/records/20261224-181034-3e936aa.md)
+[`sim/gpio-dc/records/20261224-213625-cae604e`](../sim/gpio-dc/records/20261224-213625-cae604e.md)
 (TB.5, the whole grid) and
-[`sim/gpio-tran/records/20261224-182621-a09b59e`](../sim/gpio-tran/records/20261224-182621-a09b59e.md)
-(TB.6).
+[`sim/gpio-tran/records/20261224-213626-cae604e`](../sim/gpio-tran/records/20261224-213626-cae604e.md)
+(TB.6), both on the netlist above. They supersede `3e936aa` and `a09b59e`, taken on the first
+sizing.
 
 | Row | Result | Worst point |
 |---|---|---|
 | GE.1 `VOL` at 4 and 8 mA | 0.123 V against 0.4 V, all 45 corners | `ss_125C_ll` |
 | GE.2 `VOH` at −4 and −8 mA | 0.894 `VDDIO` against 0.8, all 45 corners | `ss_125C_ll` |
-| GE.3 `VIH` / `VIL` | 1.897 V against 2.0 V; 1.051 V against 0.8 V, all 45 corners | `sf_125C_hh`, `fs_m40C_ll` |
-| GE.4 hysteresis | 337 mV against 200 mV, all 45 corners | `ff_125C_ll` |
-| GE.5 output path, 50 MHz into 20 pF | **fails at `ss_125C_ll`**: `PAD` does not move. Passes at `sf_m40C_hl` with 0.73 ns to spare (slowest crossing 9.27 ns of the 10 ns half-cycle) | see "Open items" |
-| GE.5 input path | passes at `sf_m40C_hl` (slowest crossing 1.05 ns). **Not measured at `ss_125C_ll`**: ngspice did not finish that run in 1800 s, twice, nor a 60 ns cut of the same deck in 900 s, on a loaded host; the same deck runs in 38 s at `sf_m40C_hl` | `ss_125C_ll` |
+| GE.3 `VIH` / `VIL` | 1.897 V against 2.0 V; 1.051 V against 0.8 V, 44 of 45 corners: `sf_m40C_hh` aborted (see "Open items") | `sf_125C_hh`, `fs_m40C_ll` |
+| GE.4 hysteresis | 337 mV against 200 mV, the same 44 corners | `ff_125C_ll` |
+| GE.5 output path, 50 MHz into 20 pF | passes at `sf_m40C_hl` with 5.34 ns to spare (slowest crossing 4.66 ns of the 10 ns half-cycle; 0.73 ns on the first sizing). **Not run at `ss_125C_ll`**: the deck stalls the solver there (see "Open items") | `ss_125C_ll` |
+| GE.5 input path | passes at `sf_m40C_hl` (slowest crossing 1.05 ns). Not run at `ss_125C_ll`, same stall | `ss_125C_ll` |
 | GE.6 tri-state leakage | 0.93 nA against 100 nA at `tt_25C_nn`; 25 nA against 1 µA at `ff_125C_hh` | |
 | GE.7 pull resistance | 31.6 to 40.1 kΩ against 20 to 60 kΩ, at `res_typ`, `res_bcs` and `res_wcs` | |
 | GE.9 shifter logic and current | both paths at the rails, supply currents below 22 nA against 1 mA, all 75 points | |
+| NC.4 at `sf_m40C_hl` | **the control bites**: the healthy shifter meets GE.9; with the pull-down width / 4 the output stays at 0 Vdest for a high input and the shifter draws 114 µA, so the fault fails GE.9 | |
 | ESD.6, ESD.7, ESD.8 | see the next section | |
+
+In the exploratory deck that clears the 125 °C stall (the `dantenna` models' transit time at
+1 ps instead of the PDK's 700 ns; [`sim/gpio-tran/repro`](../sim/gpio-tran/repro/README.md)),
+both GE.5 paths cross every half-cycle of the 80 checked periods at `ss_125C_ll`: `PAD` 90 %
+5.27 ns after each `DOUT` rise and 10 % 3.71 ns after each fall (4.73 ns to spare), `DIN` 90 %
+0.58 ns and 10 % 1.28 ns after the `PAD` edges (8.72 ns to spare). That is a model alteration
+and not a record; it says the sizing meets the row, not that the row is met.
 
 ### Output bias and device stress (ESD.6–ESD.8)
 
@@ -149,7 +158,7 @@ device below it unless its middle node is clamped below 3.30 V. Proposed correct
 change by decision record, DR-0001 disposition 1 and open question 1): ratify the ESD.6 steady-state
 gate bound of the pad-facing and output-gate devices as `VDDIO` at the SUP.2 high rail, which is the
 3.6 V the PDK's own I/O library is characterised at, or reduce the SUP.2 high rail. The per-device extrema over the seven operating points of every corner are in the TB.5 record:
-40 HV devices fail at the `hh` corners, every one of them by exactly the 3.63 V rail.
+43 HV devices fail at the `hh` corners, every one of them by exactly the 3.63 V rail.
 
 `sg13_lv` gates stay within `VDD` (1.65 V ceiling, ESD.8). HV drains stay within `VDDIO`, below the 5.3 V
 of ESD.7. The ESD pulse (TB.2, with the clamp from #8) is not measured yet.
@@ -157,39 +166,32 @@ of ESD.7. The ESD pulse (TB.2, with the clamp from #8) is not measured yet.
 **Switching extrema (TB.6).** In the 50 MHz toggle the nodes do not stay inside the rails. At
 `sf_m40C_hl` the up-shifter's latch nodes overshoot: when a latch flips, the node that is falling
 drags the other one below ground through the latch PMOS's gate-drain capacitance, so the largest
-gate differential on `XMPL_A` of every up-shifter is 4.09 V (`|VGS|`), 0.46 V above the rail and
-0.79 V above ESD.6, and `|VGD|` on `XMPL_B` reaches 3.96 V. The receiver's HV gates reach 3.66 V.
-The `sg13_lv` gates of the down-shifter reach 1.61 V against the 1.65 V of ESD.8 at that point
-(`nxl` overshoots when `rxh` switches), a margin of 40 mV; they pass. The ESD pulse (TB.2, with the
-clamp from #8) is not measured yet.
+gate differential on `XMPL_A` of every up-shifter is 4.11 V (`|VGS|`, `XS_PA`; 4.10 V on the
+others), 0.48 V above the rail and 0.81 V above ESD.6, and `|VGD|` on `XMPL_B` reaches 3.90 V.
+The receiver's HV gates reach 3.69 V. The `sg13_lv` gates of the down-shifter reach 1.61 V against
+the 1.65 V of ESD.8 at that point (`nxl` overshoots when `rxh` switches), a margin of 40 mV; on
+the two runs that completed they pass, and because the two 125 °C runs did not run, ESD.8
+(switching) is graded over two of the four toggle runs and stays "incomplete". The ESD pulse
+(TB.2, with the clamp from #8) is not measured yet.
 
 ### Open items
 
 - `io_gpio_upshift` has no defined state with `VDD` down and `VDDIO` up: both HV pull-downs are off and
   the latch holds an arbitrary value, so both driver gates can be asserted. ESD.6 includes the whole
   power ramp; the sequencing behaviour is neither designed for nor simulated.
-- NC.4 as specified is void for this sizing: the fault (pull-down width / 4) still meets GE.9 at `sf_m40C_hl`.
-  Either the shifter is re-sized to a smaller margin or the fault factor is changed by decision record.
-- **GE.5 fails on the output path at `ss_125C_ll`, and the cause is the latch pull-up, not the
-  pull-down.** The 10 µm pull-down flips its latch node within 0.6 ns of the `DOUT` edge at
-  `ss_25C_ll`, but the cross-coupled `XMPL` pair (0.42 / 3.0 µm, W/L 0.14) then charges the other
-  latch node at about 0.15 V/ns: 8.2 ns after the edge it has reached 1.0 V and never reaches the
-  output inverter's trip point before `DOUT` falls again, so the driver gates stay off and `PAD`
-  does not move. At `sf_m40C_hl` the fast PMOS and the 3.63 V rail make the same flip in time, with
-  0.73 ns to spare. Scaling the latch's width alone does not fix it (its own gate area grows with
-  it): in single-corner probes at `ss_25C_ll` with the pull-down at 40 µm and the latch at
-  1.68 / 3.0 µm or 3.36 / 3.0 µm, `PAD` still reached 90 % more than 10 ns after the edge. Shortening
-  the latch channel does: with the pull-down at 40 µm and the latch at 0.7 / 1.0 µm or 1.4 / 1.0 µm,
-  `PAD` reached 90 % 7.7 ns and 6.3 ns after the edge; with the pull-down at 20 µm and the latch at
-  0.7 / 1.0 µm, 6.6 ns. These are probes of a modified copy of the netlist at 25 °C, not a record.
-  Proposed correction for the next increment: re-size the up-shifter that way, then re-run TB.5 and
-  TB.6 in full. A stronger latch is also what NC.4 needs to bite: today the /4 fault still flips the
-  latch, so the control is void, and it should be re-judged on the re-sized shifter before any
-  fault-factor change is proposed to #17.
-- **The GE.5 input path does not simulate at `ss_125C_ll` in this deck.** The same request
-  completes in 38 s at `sf_m40C_hl`, but at `ss_125C_ll` (slow devices, 125 °C, `VDDIO` 2.97 V)
-  ngspice did not finish 2.04 µs in 1800 s, twice, nor the first 60 ns in 900 s: the solver's
-  step collapses there, so it is the deck or the corner, not the run length. The receiver does
-  switch at that corner on the slow ramp (GE.3 and GE.4 are measured at `ss_125C_ll`), so the
-  fast `PAD` edge into the receiver is the likely trigger. Not yet diagnosed; the row stays
-  "not run" at that point until it is.
+- NC.4 bites on this sizing: the healthy shifter meets GE.9 at `sf_m40C_hl` and the /4 fault fails
+  it (record `cae604e`). The fault factor is left as specified; no change is proposed to #17.
+- **GE.5 at `ss_125C_ll` cannot be recorded with the pinned models in ngspice-47.** From 120 °C
+  up the deck stalls the solver on the receiver-gate node's secondary `dantenna`, on both toggle
+  paths and at every process probed; the stall is in the diode model's transit-time, series-
+  resistance and breakdown terms together, and no solver option moves it. The reproducer, the
+  variants that name those parameters and the exploratory run that clears them are in
+  [`sim/gpio-tran/repro`](../sim/gpio-tran/repro/README.md). Proposed correction for #17: a
+  simulation-model decision record that pins a simulator whose diode model does not stall, or
+  sets the `dantenna` transit time to the `dpantenna` value for the TB.6 decks. Until then the
+  row stays "not run" at its corner.
+- **The receiver ramp aborts at `sf_m40C_hh`** (`timestep too small` at 0.25 ms, the switching
+  point, on node `xdut.xrx.xhy.n1`), so GE.3 and GE.4 are graded over 44 of 45 corners in record
+  `cae604e`. The receiver did not change and the same point ran in the superseded record
+  `a09b59e`; the abort is a numerical event of the hysteretic stage's regenerative switching at
+  that corner and is not diagnosed.

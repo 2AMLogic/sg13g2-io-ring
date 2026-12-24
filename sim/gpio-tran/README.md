@@ -43,6 +43,37 @@ never a pass.
 `options.timeout_s`, 1800 s unless set). A run that is known not to finish
 needs only long enough to show it; the record names the value it used.
 
+**The latest record, [`20261224-213626-cae604e`](records/20261224-213626-cae604e.md),
+is on the re-sized up-shifter** (`design/io_gpio.spice` sha256 `3b448836…`). It
+supersedes [`20261224-182621-a09b59e`](records/20261224-182621-a09b59e.md), the
+first TB.6 run, taken on the first sizing. Its verdicts:
+
+- GE.3 and GE.4 pass at the 44 corners that ran: `VIH` 1.897 V, `VIL` 1.051 V,
+  hysteresis 337 mV, the same values as before (the receiver did not change).
+  `sf_m40C_hh` aborted with `timestep too small` at 0.25 ms, the switching
+  point, so both rows are "incomplete" at 44 of 45 points. That point ran in
+  the superseded record; the abort is not diagnosed.
+- **GE.5 passes at `sf_m40C_hl` on both paths**: the output path's slowest
+  crossing is 4.66 ns of the 10 ns half-cycle (9.27 ns on the first sizing),
+  5.34 ns to spare; the input path's is 1.05 ns.
+- **GE.5 at `ss_125C_ll` is "not run" on both paths**: each run was stopped at
+  300 s by the stall below.
+- ESD.8 (switching) is graded over the two `sf_m40C_hl` runs and passes there
+  with 40 mV; over four runs it is "incomplete". ESD.6 and ESD.7 fail on the
+  same rail-to-rail gates as before; the latch overshoot is 4.11 V (`XMPL_A` of
+  `XS_PA`).
+
+The fleet refused the first launch of the three ramp requests
+(`not_launched` within the capacity wait); the bundle keeps that transcript as
+`klt/set-report.first-attempt-refused.json`, the three were re-submitted on
+their own (`klt/set-report.json`), and the record was collected again. No
+request ran on the launching host beyond the four single-point toggles.
+
+The collector no longer grades a point whose transient aborted on the
+expression values it left behind: in the first collection of this record the
+aborted `sf_m40C_hh` point read as a measured failure of the `DIN` high level,
+taken from the waveform before the abort.
+
 ## The 125 °C stall
 
 The two toggle runs at `ss_125C_ll` do not finish in ngspice-47 with the

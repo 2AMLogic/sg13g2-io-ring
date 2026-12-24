@@ -1,0 +1,222 @@
+{
+ "netlist": "ramp_hh.spice",
+ "engine": "ngspice",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "process": [
+   {
+    "name": "tt",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "ff",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_ff"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_ff"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "ss",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_ss"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_ss"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "fs",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_fs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_fs"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "sf",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_sf"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   }
+  ],
+  "supply_v": {
+   "vvdd": [
+    1.32
+   ],
+   "vvddio": [
+    3.63
+   ]
+  },
+  "temperature_c": [
+   -40.0,
+   25.0,
+   125.0
+  ]
+ },
+ "measurements": [
+  {
+   "name": "vih",
+   "unit": "V",
+   "limits": {
+    "max": 2.0
+   },
+   "on_unreached": "null",
+   "spice": ".meas tran vih FIND v(pad) WHEN v(din)=0.66 RISE=1"
+  },
+  {
+   "name": "vil",
+   "unit": "V",
+   "limits": {
+    "min": 0.8
+   },
+   "on_unreached": "null",
+   "spice": ".meas tran vil FIND v(pad) WHEN v(din)=0.66 FALL=1"
+  },
+  {
+   "name": "hyst",
+   "unit": "V",
+   "limits": {
+    "min": 0.2
+   },
+   "spice": ".meas tran hyst PARAM='vih - vil'"
+  },
+  {
+   "name": "din_max",
+   "unit": "V",
+   "limits": {
+    "min": {
+     "frac_of": "vvdd",
+     "fraction": 0.9
+    }
+   },
+   "expr": "vecmax(v(din))"
+  },
+  {
+   "name": "din_min",
+   "unit": "V",
+   "limits": {
+    "max": {
+     "frac_of": "vvdd",
+     "fraction": 0.1
+    }
+   },
+   "expr": "vecmin(v(din))"
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103_nqs.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/r3_cmc.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/mosvar.osdi"
+   }
+  ],
+  "stage_model_inputs": true,
+  "timeout_s": 120
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "1u 1.05m 0 1u"
+ }
+}

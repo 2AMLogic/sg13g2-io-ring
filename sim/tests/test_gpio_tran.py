@@ -184,6 +184,17 @@ class FractionRow(unittest.TestCase):
         self.assertEqual(forward, collect.frac_row("DIN", points[::-1], "din", mode, fraction))
         return forward[1], forward[4], forward[5]
 
+    def test_an_aborted_point_is_not_graded_on_its_partial_waveform(self):
+        """A corner whose transient aborted leaves expression values from before the
+        abort; they are not a reading of the whole run."""
+        aborted = g.Point("cut", {"status": "error", "supply_v": {"vvdd": 1.32},
+                                  "measurements": [{"name": "din", "value": 0.0}]})
+        good = self.point("good", 1.08, 1.08)
+        row = collect.frac_row("DIN", [aborted, good], "din", "min", 0.9)
+        self.assertEqual((row[1], row[4], row[5]), ("1.08 V", "`good`", "pass"))
+        only = collect.frac_row("DIN", [aborted], "din", "min", 0.9)
+        self.assertEqual(only[5], "not run")
+
     def test_one_violating_corner_fails_a_max_row(self):
         self.assertEqual(self.row("max", 0.1, ("bad", 1.08, 0.5), ("good", 1.32, -0.001)),
                          ("0.5 V", "`bad`", "FAIL"))

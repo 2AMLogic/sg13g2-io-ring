@@ -132,9 +132,11 @@ def frac_row(label, points, key, mode, fraction, rail="vvdd") -> list:
     """A row graded against `fraction` of each corner's own `rail` voltage.
 
     The limit moves with the rail, so the binding point is the one with the
-    smallest margin to its own limit: the row passes only if every point does."""
+    smallest margin to its own limit: the row passes only if every point does.
+    A point whose run aborted is not graded: an expression evaluated on the
+    partial waveform before an abort says nothing about the whole run."""
     rows = [(g.margin(mode, p.get(key), fraction * p.corner["supply_v"][rail]), p)
-            for p in points if g.finite(p.get(key))]
+            for p in points if p.status in g.RAN and g.finite(p.get(key))]
     limit = f"{'>=' if mode == 'min' else '<='} {fraction:g} {rail.upper()}"
     if not rows:
         return [label, "—", limit, "—", "—", "not run"]
@@ -181,7 +183,7 @@ def main() -> int:
     din_max = frac_row("DIN high with PAD at VDDIO, at the corner with the least margin", ramp, "din_max", "min", g.GE9_HIGH_FRAC)
     din_min = frac_row("DIN low with PAD at 0, at the corner with the least margin", ramp, "din_min", "max", g.GE9_LOW_FRAC)
     for r, key in ((vih, "vih"), (vil, "vil"), (hyst, "hyst"), (din_max, "din_max"), (din_min, "din_min")):
-        count = len([p for p in ramp if g.finite(p.get(key))])
+        count = len([p for p in ramp if p.status in g.RAN and g.finite(p.get(key))])
         r.append(f"{count} points")
         g.need_points(r, count, paired)
     # A corner that ran but whose DIN never crossed 50 % of VDD (the receiver did
