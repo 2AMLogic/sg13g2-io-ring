@@ -5,6 +5,8 @@ fed synthetic measurement dictionaries, the Monte Carlo control is fed
 synthetic per-draw results, and a trace is a synthetic ``wrdata`` file.
 """
 
+import contextlib
+import io
 import json
 import re
 import sys
@@ -17,6 +19,7 @@ sys.path.insert(0, str(SIM))
 sys.path.insert(0, str(SIM / "clamp-vddio"))
 
 import clamp_bench as cb  # noqa: E402
+import clamp_record  # noqa: E402
 
 
 def synthetic(kind, **overrides):
@@ -320,6 +323,15 @@ class TestMonteCarloControl(unittest.TestCase):
         self.assertEqual(blocks["typ"]["mm"]["n_pass"], cb.N_DRAWS)
         self.assertTrue(blocks["typ"]["control"]["plain_all_seeds_identical"])
 
+    def test_absent_replays_or_plain_draws_do_not_pass(self):
+        full = monte_carlo_results()
+        for drop in ("mcr_mm", "mcr_plain"):
+            blocks = cb.monte_carlo([r for r in full if r["kind"] != drop])
+            self.assertFalse(blocks["typ"]["pass"], drop)
+        first = next(r for r in full if r["kind"] == "mc_plain")
+        blocks = cb.monte_carlo([r for r in full if r is not first])
+        self.assertFalse(blocks[first["point"]["res"]]["pass"])
+
     def test_a_replay_that_differs_invalidates(self):
         def mutate(results):
             next(r for r in results if r["kind"] == "mcr_mm" and r["point"]["res"] == "typ")["measurements"]["w_ndrv_a"] *= 1.01
@@ -397,6 +409,86 @@ class TestGenerate(unittest.TestCase):
             for deck in request["decks"]:
                 self.assertEqual(cb.sha256_text((out / deck["deck"]).read_text()),
                                  next(u["deck_sha256"] for u in manifest["groups"]["esd9"] if u["id"] == deck["id"]))
+
+
+CONTROL_KINDS = ("nc3", "nc2", "nc2open", "nc2_unpowered", "tb3_nocff", "tb1long")
+
+
+def full_results():
+    """A passing result for every unit plan() emits."""
+    by_kind, results = {}, []
+    mc = monte_carlo_results()
+    mc_by_key = {(r["kind"], r["point"]["res"], r["point"]["seed"]): r for r in mc}
+    for units in cb.plan().values():
+        for unit in units:
+            if unit.kind.startswith("mc"):
+                entry = dict(mc_by_key[unit.kind, unit.point["res"], unit.point["seed"]])
+            else:
+                if unit.kind not in by_kind:
+                    by_kind[unit.kind] = cb.evaluate(unit.kind, synthetic(unit.kind))
+                entry = dict(by_kind[unit.kind])
+                entry["pass"] = all(c["pass"] for c in entry["checks"])
+            entry.update(id=unit.id, kind=unit.kind, point=unit.point, status="pass",
+                         missing=[], simulator_errors=[])
+            results.append(entry)
+    return results
+
+
+class TestRecordCompleteness(unittest.TestCase):
+    COMPLETE = "every planned point, trace and control came back"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.results = full_results()
+
+    def render(self, results):
+        payload = {"manifest": {"spec_sha256": "s", "git_head": "h", "dut_sha256": "d",
+                                "seed_base": cb.SEED_BASE, "n_draws": cb.N_DRAWS},
+                   "environment": {}, "results": results, "monte_carlo": cb.monte_carlo(results)}
+        with tempfile.TemporaryDirectory() as tmp:
+            record = Path(tmp)
+            (record / "results.json").write_text(json.dumps(payload))
+            with contextlib.redirect_stdout(io.StringIO()):
+                clamp_record.write_record(record)
+            return (record / "record.md").read_text()
+
+    def test_a_full_set_is_complete(self):
+        text = self.render(self.results)
+        self.assertIn(self.COMPLETE, text)
+        self.assertNotIn("INVALID", text)
+
+    def test_absent_controls_are_incomplete_and_have_rows(self):
+        kept = [r for r in self.results if r["kind"] not in CONTROL_KINDS]
+        text = self.render(kept)
+        self.assertNotIn(self.COMPLETE, text)
+        self.assertIn("INCOMPLETE", text)
+        for units in cb.plan().values():
+            for unit in units:
+                if unit.kind in ("nc3", "nc2", "nc2open", "nc2_unpowered"):
+                    self.assertRegex(text, rf"`{unit.id}` .*no result \| - \| INVALID")
+
+    def test_one_absent_unit_of_any_kind_is_incomplete(self):
+        for kind in sorted({r["kind"] for r in self.results}):
+            with self.subTest(kind=kind):
+                drop = next(r["id"] for r in self.results if r["kind"] == kind)
+                text = self.render([r for r in self.results if r["id"] != drop])
+                self.assertNotIn(self.COMPLETE, text)
+
+    def test_a_control_without_its_check_is_incomplete_and_invalid(self):
+        results = [dict(r) for r in self.results]
+        control = next(r for r in results if r["kind"] == "nc3")
+        del control["checks"], control["values"]
+        control.update(missing=["vrail_max"], **{"pass": False})
+        text = self.render(results)
+        self.assertNotIn(self.COMPLETE, text)
+        self.assertRegex(text, rf"`{control['id']}` .*no result \| - \| INVALID")
+
+    def test_absent_monte_carlo_plain_control_and_replays_are_not_claimed(self):
+        text = self.render([r for r in self.results if r["kind"] not in ("mc_plain", "mcr_plain", "mcr_mm")])
+        self.assertNotIn(self.COMPLETE, text)
+        self.assertRegex(text, r"\| NC\.5 \|.*INVALID")
+        self.assertIn("no result (0 of 3 replays)", text)
+        self.assertNotRegex(text, r"\| res_typ \|.*\| met \|")
 
 
 if __name__ == "__main__":

@@ -722,7 +722,7 @@ def monte_carlo(results: list[dict]) -> dict:
         mm, plain = block["mm"], block["plain"]
         plain_ok = [r for r in results if r["kind"] == "mc_plain" and r["point"]["res"] == res and r["pass"]]
         plain_first = plain_ok[0]["measurements"] if plain_ok else {}
-        invariant = bool(plain_ok) and all(r["measurements"] == plain_first for r in plain_ok)
+        invariant = len(plain_ok) == N_DRAWS and all(r["measurements"] == plain_first for r in plain_ok)
         distinct = {name: bool(mm["witness"][name]) and mm["witness"][name]["min"] != mm["witness"][name]["max"]
                     for name in WITNESSES}
         block["control"] = {
@@ -730,8 +730,10 @@ def monte_carlo(results: list[dict]) -> dict:
             "plain_n_ok": len(plain_ok),
             "mm_witness_distinct": distinct,
             "mm_all_witnesses_vary": all(distinct.values()) and len(distinct) == 4,
-            "replays_identical": all(r["identical"] for r in mm["replay"]),
-            "plain_replays_identical": all(r["identical"] for r in plain["replay"]),
+            "replays_identical": (len(mm["replay"]) == len(REPLAY_DRAWS)
+                                  and all(r["identical"] for r in mm["replay"])),
+            "plain_replays_identical": (len(plain["replay"]) == len(REPLAY_DRAWS)
+                                        and all(r["identical"] for r in plain["replay"])),
         }
         ctrl = block["control"]
         ctrl["pass"] = (ctrl["plain_all_seeds_identical"] and ctrl["mm_all_witnesses_vary"]

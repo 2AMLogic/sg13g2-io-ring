@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections import Counter
 from pathlib import Path
 
 HIGH_RAIL_V = 3.63
@@ -64,6 +65,14 @@ def worst(results: list[dict], name: str, rule: str):
             "n_pass": len(rows) - len(failing), "n": len(rows), "failing": failing}
 
 
+def replay_cell(replays: list[dict]) -> str:
+    """Whether the planned replays matched; missing replays are not a match."""
+    planned = len(__import__("clamp_bench").REPLAY_DRAWS)
+    if len(replays) != planned:
+        return f"no result ({len(replays)} of {planned} replays)"
+    return str(all(r["identical"] for r in replays))
+
+
 def check_table(results: list[dict], kinds: tuple[str, ...]) -> tuple[list[str], list[dict]]:
     kinds_results = [r for r in results if r["kind"] in kinds]
     names = []
@@ -107,15 +116,17 @@ def write_record(record_dir: Path) -> None:
     healthy = {name: group_summary(results, (name,)) for name in ("tb1", "tb3", "tb4", "esd9")}
     stretch = group_summary(results, ("tb4_stretch",))
     mc_pass = all(block["pass"] for block in mc.values()) if mc else False
-    planned = {}
-    for units in __import__("clamp_bench").plan().values():
-        for unit in units:
-            planned[unit.kind] = planned.get(unit.kind, 0) + 1
+    # The completeness gate covers every unit plan() emits, controls and
+    # variants included: an absent one must never read as a clean one.
+    units = [u for group in __import__("clamp_bench").plan().values() for u in group]
+    planned = Counter(u.kind for u in units)
+    by_id = {r["id"]: r for r in results}
+    received = Counter(r["kind"] for r in results)
+    absent = [u.id for u in units if u.id not in by_id]
+    unusable = group_summary(results, tuple(planned))["incomplete"]
     mc_units = [r for r in results if r["kind"].startswith("mc")]
-    complete = (all(not s["incomplete"] and s["n"] == planned.get(k, 0) for k, s in healthy.items())
-                and not stretch["incomplete"] and stretch["n"] == planned.get("tb4_stretch", 0)
-                and len(mc_units) == sum(n for k, n in planned.items() if k.startswith("mc") or k.startswith("mcr"))
-                and bool(mc))
+    complete = (not absent and not unusable and bool(mc)
+                and Counter(r["id"] for r in results) == Counter(u.id for u in units))
     limited = {"tb1": [r for r in results if r["kind"] == "tb1" and not r["pass"]],
                "tb3": [r for r in results if r["kind"] == "tb3" and not r["pass"]],
                "tb4": [r for r in results if r["kind"] == "tb4" and not r["pass"]]}
@@ -137,13 +148,15 @@ def write_record(record_dir: Path) -> None:
           f"of its bench passes; a unit over a proposed limit is listed below with its value and a "
           f"proposed correction.")
     else:
-        missing = {k: v["incomplete"] for k, v in healthy.items() if v["incomplete"]}
-        short = {k: f"{v['n']} of {planned.get(k, 0)}" for k, v in healthy.items()}
-        w(f"**Completeness**: INCOMPLETE. Planned healthy units received: {json.dumps(short)}, "
-          f"stretch {stretch['n']} of {planned.get('tb4_stretch', 0)}, Monte Carlo {len(mc_units)} of "
-          f"{sum(n for k, n in planned.items() if k.startswith('mc'))}. Units that did not come back or "
-          f"lack a measurement or a trace: {json.dumps(missing)}. Per the issue, a missing point, trace "
-          f"or control fails the milestone; the tables below hold what was measured.")
+        short = {k: f"{received[k]} of {n}" for k, n in planned.items() if not k.startswith("mc")}
+        n_mc = sum(n for k, n in planned.items() if k.startswith("mc"))
+        shown = ", ".join(f"`{u}`" for u in unusable[:12]) or "none"
+        if len(unusable) > 12:
+            shown += f" and {len(unusable) - 12} more"
+        w(f"**Completeness**: INCOMPLETE. Units received by kind: {json.dumps(short)}, Monte Carlo "
+          f"{len(mc_units)} of {n_mc}. {len(absent)} planned unit(s) did not come back. Units that came "
+          f"back without a passing status, a measurement or a trace: {shown}. Per the issue, a missing "
+          f"point, trace or control fails the milestone; the tables below hold what was measured.")
     w("")
     if env.get("jobs"):
         w("**Evidence class**: the batch fleet ran every unit of this record (job ids under Identification).")
@@ -264,7 +277,7 @@ def write_record(record_dir: Path) -> None:
                 text = "n/a" if not d else f"{eng(d['mean'], 'A')} / {eng(d['sigma'], 'A')} / {eng(d['max'], 'A')}"
                 varying = bool(b["witness"]) and all(v and v["min"] != v["max"] for v in b["witness"].values())
                 w(f"| res_{res} | {tag} | {b['n_ok']} | {b['n_pass']} | {text} | {varying} | "
-                  f"{all(r['identical'] for r in b['replay'])} |")
+                  f"{replay_cell(b['replay'])} |")
         w("")
         w("| corner | NC.5 plain, every seed identical | mm witnesses all vary | replays identical | point |")
         w("|---|---|---|---|---|")
@@ -313,9 +326,15 @@ def write_record(record_dir: Path) -> None:
     }
     healthy_check = "recovery leakage, largest |supply current| 5-6 us"
     cell = lambda v: str(v).replace("|", "\\|")  # noqa: E731
-    for r in results:
-        kind = r["kind"]
-        if kind in designated:
+    faults = {k: v[0] for k, v in designated.items()}
+    faults["nc2_unpowered"] = "timer resistor x 100, unpowered, to 10 us (information)"
+    for unit in units:
+        kind = unit.kind
+        r = by_id.get(unit.id)
+        if kind in faults and r is None:
+            name = designated[kind][1] if kind in designated else "none: the gate at 6 us"
+            w(f"| {kind} `{unit.id}` | {faults[kind]} | {cell(name)} | no result | - | INVALID |")
+        elif kind in designated:
             fault, name, pair_name = designated[kind]
             named = next((c for c in r.get("checks", []) if c["check"] == name), None)
             pair = next((h for h in results if h["kind"] == ("tb1" if kind == "nc3" else "tb3")
@@ -331,6 +350,8 @@ def write_record(record_dir: Path) -> None:
                 healthy = (f"{eng(paired['value'], unit)}, "
                            f"{'met' if pair['pass'] else 'met, but the healthy run is over another proposed limit'}")
             outcome = "fault detected" if not named["pass"] else "fault NOT detected"
+            if paired is None:
+                outcome += " (no healthy pair result, so it is not accepted as evidence)"
             if pair is not None and not pair["pass"]:
                 outcome += " (the healthy pair is over another proposed limit, so it is not accepted as evidence)"
             w(f"| {kind} `{r['id']}` | {fault} | {cell(name)} | {eng(named['value'], unit)} against "
@@ -338,12 +359,16 @@ def write_record(record_dir: Path) -> None:
         elif kind == "nc2_unpowered":
             v = r.get("values", {})
             h = next((x for x in results if x["kind"] == "tb1long"), None)
-            hv = h["values"] if h and "values" in h else {}
-            w(f"| {kind} `{r['id']}` | timer resistor x 100, unpowered, to 10 us (information) | none: "
-              f"the gate at 6 us | {eng(v.get('gate_at_6us_v'), 'V')} | "
-              f"{eng(hv.get('gate_at_6us_v'), 'V')} in the healthy run | the timer does not set the hold time |")
-        elif kind == "tb1long":
-            continue
+            gate = v.get("gate_at_6us_v")
+            healthy_gate = (h or {}).get("values", {}).get("gate_at_6us_v")
+            outcome = ("INVALID" if gate is None or healthy_gate is None
+                       else "the timer does not set the hold time")
+            w(f"| {kind} `{r['id']}` | {faults[kind]} | none: the gate at 6 us | {eng(gate, 'V')} | "
+              f"{eng(healthy_gate, 'V')} in the healthy run | {outcome} |")
+    nc5_absent = [u.id for u in units if u.kind in ("mc_plain", "mcr_plain") and u.id not in by_id]
+    if nc5_absent:
+        w(f"| NC.5 | mismatch sections replaced by plain | every seed identical | no result for "
+          f"{len(nc5_absent)} planned unit(s) | - | INVALID |")
     w("")
     w("## Measured failures against proposed limits, and proposed corrections")
     w("")
@@ -408,22 +433,24 @@ def write_record(record_dir: Path) -> None:
           f"current is {eng(max(rec) if rec else float('nan'), 'A')} in every faulted run, against "
           f"{eng(max(healthy_rec) if healthy_rec else float('nan'), 'A')} in the healthy pairs. On a "
           f"powered rail the clamp releases when the rail returns to its standby voltage, whatever the "
-          f"timer: the driver's NMOS gate is the timer node, which sits at that voltage. In the unpowered "
-          f"fixture the rail's own charge is gone within 0.2 us of the pulse, so no timer value holds the "
-          f"clamp on there either (tb1long_nc2: gate "
-          f"{eng(value_of(results, 'tb1long_nc2_tt_25C_typ_typ', 'gate_at_6us_v') or 0, 'V')} at 6 us, "
-          f"healthy {eng(value_of(results, 'tb1long_tt_25C_typ_typ', 'gate_at_6us_v') or 0, 'V')}). "
-          f"Proposed correction: seed the hold-on as a release failure, not a timer failure. With the "
-          f"driver pulldown open (nc2open) the 5-6 us current is "
-          f"{eng(value_of(results, 'nc2open_tt_25C_typ_typ', 'recovery_leakage_a') or 0, 'A')}: the "
-          f"clamp stays on and the check fails as the control intends.")
+          f"timer: the driver's NMOS gate is the timer node, which sits at that voltage. "
+          f"Proposed correction: seed the hold-on as a release failure, not a timer failure.")
+        gate = value_of(results, "tb1long_nc2_tt_25C_typ_typ", "gate_at_6us_v")
+        healthy_gate = value_of(results, "tb1long_tt_25C_typ_typ", "gate_at_6us_v")
+        if gate is not None and healthy_gate is not None:
+            w(f"  In the unpowered fixture the rail's own charge is gone within 0.2 us of the pulse, so no "
+              f"timer value holds the clamp on there either (tb1long_nc2: gate {eng(gate, 'V')} at 6 us, "
+              f"healthy {eng(healthy_gate, 'V')}).")
+        opened = value_of(results, "nc2open_tt_25C_typ_typ", "recovery_leakage_a")
+        if opened is not None:
+            w(f"  With the driver pulldown open (nc2open) the 5-6 us current is {eng(opened, 'A')}.")
         w("")
     nocff = [(r, value_of(results, r["id"].replace("tb3_nocff_", "tb3_", 1), "rail_peak_v"))
              for r in results if r["kind"] == "tb3_nocff" and "values" in r]
-    if nocff:
+    if nocff and any(h is not None for _, h in nocff):
         w(f"- **Feed-forward capacitor (a builder addition to ESD.2)**: with it reduced to a nominal "
           f"24 fF the TB.3 rail peaks at {eng(max(r['values']['rail_peak_v'] for r, _ in nocff), 'V')} "
-          f"(worst of 9), against {eng(max(h for _, h in nocff if h is not None), 'V')} with the 5.1 pF "
+          f"(worst of {len(nocff)}), against {eng(max(h for _, h in nocff if h is not None), 'V')} with the 5.1 pF "
           f"capacitor of the cell. ESD.2 names a resistor, a capacitor and an inverter; the record puts "
           f"the second capacitor to #17 to ratify or reject.")
         w("")
