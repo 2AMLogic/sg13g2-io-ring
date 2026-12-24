@@ -106,6 +106,7 @@ N_DRAWS = 1200
 REPLAY_DRAWS = (7, 603, 1199)
 
 DEVICES = ("clamp", "pdrv", "ndrv")
+WITNESSES = ("w_ndrv", "w_clamp", "w_pdrv", "w_rppd")
 DIFFERENTIALS = {
     # (gate, source) / (gate, drain) / (drain, source) node voltages of each
     # sg13_hv instance, from the pin order d g s b of the PDK wrapper.
@@ -125,7 +126,7 @@ SAVED = [f"{CHANNEL}[ids]", f"{CHANNEL}[idedge]",
 TRACE_VECTORS = ["vrail", "v(xdut.gcl)", "v(xdut.ntri)", "ids"]
 
 _MEAS_RE = re.compile(
-    r"^\s*m_(\w+)\s*=\s*([-+]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)(?:\s+at=\s*\S+)?\s*$", re.M)
+    r"^\s*m_(\w+)\s*=\s*([-+]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)(?:\s+at=\s*\S+|\s+from=\s*\S+\s+to=\s*\S+)?\s*$", re.M)
 _ERROR_RE = re.compile(
     r"^\s*(?:Error|ERROR|Fatal|fatal error|doAnalyses:|.*: no such command available)", re.M)
 
@@ -457,9 +458,15 @@ def peak(m: dict[str, float], stem: str) -> float:
     return max(abs(m[f"{stem}_max"]), abs(m[f"{stem}_min"]))
 
 
+#: Relative tolerance of every check: the round-off of a ten-digit value
+#: beside its limit (3 uV at 3.30 V, 0.1 pA at 100 nA). Not a margin.
+TOLERANCE = 1e-6
+
+
 def check(name: str, value: float, limit: float, rule: str = "max") -> dict:
+    tol = TOLERANCE * abs(limit)
     return {"check": name, "value": value, "limit": limit, "rule": rule,
-            "pass": (value >= limit) if rule == "min" else (value <= limit)}
+            "pass": (value >= limit - tol) if rule == "min" else (value <= limit + tol)}
 
 
 def terminal_checks(m: dict[str, float], windows: dict[str, float]) -> list[dict]:
@@ -678,8 +685,11 @@ def read_trace(path: Path) -> tuple[list[float], list[list[float]]]:
     return [r[0] for r in rows], [[r[c] for r in rows] for c in range(1, len(rows[0]), 2)]
 
 
-def digest(values: list[float]) -> dict:
+def digest(values: list[float]) -> dict | None:
+    """N, mean, sample sigma, minimum and maximum; ``None`` for no values."""
     n = len(values)
+    if n == 0:
+        return None
     mean = math.fsum(values) / n
     var = math.fsum((v - mean) ** 2 for v in values) / (n - 1) if n > 1 else 0.0
     return {"n": n, "mean": mean, "sigma": math.sqrt(var), "min": min(values), "max": max(values)}
@@ -701,7 +711,7 @@ def monte_carlo(results: list[dict]) -> dict:
                 "seeds_unique": len(by_seed) == len(draws),
                 "standby_current_a": digest(current) if current else None,
                 "witness": {name: digest([r["values"][f"{name}_a"] for r in ok])
-                            for name in ("w_ndrv", "w_clamp", "w_pdrv", "w_rppd")},
+                            for name in WITNESSES},
                 "replay": [],
             }
             for rep in replays:
@@ -714,8 +724,8 @@ def monte_carlo(results: list[dict]) -> dict:
         plain_ok = [r for r in results if r["kind"] == "mc_plain" and r["point"]["res"] == res and r["pass"]]
         plain_first = plain_ok[0]["measurements"] if plain_ok else {}
         invariant = bool(plain_ok) and all(r["measurements"] == plain_first for r in plain_ok)
-        distinct = {name: (mm["witness"][name]["min"] != mm["witness"][name]["max"]) if mm["witness"][name] else False
-                    for name in mm["witness"]}
+        distinct = {name: bool(mm["witness"][name]) and mm["witness"][name]["min"] != mm["witness"][name]["max"]
+                    for name in WITNESSES}
         block["control"] = {
             "plain_all_seeds_identical": invariant,
             "plain_n_ok": len(plain_ok),

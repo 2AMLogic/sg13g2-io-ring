@@ -56,7 +56,7 @@ def eng(value: float, unit: str = "") -> str:
         mantissa = value / (10 ** exponent)
         prefix = {24: "Y", 21: "Z", 18: "E", 15: "P", 12: "T", 9: "G", 6: "M", 3: "k", 0: "",
                   -3: "m", -6: "u", -9: "n", -12: "p", -15: "f", -18: "a"}.get(exponent, f"e{exponent}")
-        text = f"{mantissa:.4g} {prefix}".rstrip()
+        text = f"{mantissa:.4g} {prefix}" if prefix else f"{mantissa:.4g} "
     return text + unit
 
 
@@ -97,7 +97,8 @@ def check_table(results: list[dict], kinds: tuple[str, ...]) -> tuple[list[str],
         unit = "A" if ("current" in name or "charge" in name or "leakage" in name) else ("C" if "charge" in name else "V")
         if "charge" in name:
             unit = "C"
-        lines.append(f"| {name} | {eng(w['limit'], unit)} | {eng(w['value'], unit)} | `{w['at']}` | "
+        cell = lambda v: str(v).replace("|", "\\|")  # noqa: E731
+        lines.append(f"| {cell(name)} | {eng(w['limit'], unit)} | {eng(w['value'], unit)} | `{w['at']}` | "
                      f"{w['n_pass']} / {w['n']} | {', '.join('`' + f + '`' for f in w['failing'][:6])}"
                      f"{' ...' if len(w['failing']) > 6 else ''} |")
     return lines, rows
@@ -125,7 +126,15 @@ def write_record(record_dir: Path) -> None:
     healthy = {name: group_summary(results, (name,)) for name in ("tb1", "tb3", "tb4", "esd9")}
     stretch = group_summary(results, ("tb4_stretch",))
     mc_pass = all(block["pass"] for block in mc.values()) if mc else False
-    complete = all(not s["incomplete"] for s in healthy.values()) and not stretch["incomplete"]
+    planned = {}
+    for units in __import__("clamp_bench").plan().values():
+        for unit in units:
+            planned[unit.kind] = planned.get(unit.kind, 0) + 1
+    mc_units = [r for r in results if r["kind"].startswith("mc")]
+    complete = (all(not s["incomplete"] and s["n"] == planned.get(k, 0) for k, s in healthy.items())
+                and not stretch["incomplete"] and stretch["n"] == planned.get("tb4_stretch", 0)
+                and len(mc_units) == sum(n for k, n in planned.items() if k.startswith("mc") or k.startswith("mcr"))
+                and bool(mc))
     limited = {"tb1": [r for r in results if r["kind"] == "tb1" and not r["pass"]],
                "tb3": [r for r in results if r["kind"] == "tb3" and not r["pass"]],
                "tb4": [r for r in results if r["kind"] == "tb4" and not r["pass"]]}
@@ -148,9 +157,12 @@ def write_record(record_dir: Path) -> None:
           f"proposed correction.")
     else:
         missing = {k: v["incomplete"] for k, v in healthy.items() if v["incomplete"]}
-        w(f"**Completeness**: INCOMPLETE. Units that did not come back or lack a measurement or a "
-          f"trace: {json.dumps(missing)}. Per the issue, a missing point, trace or control fails the "
-          f"milestone; the tables below hold what was measured.")
+        short = {k: f"{v['n']} of {planned.get(k, 0)}" for k, v in healthy.items()}
+        w(f"**Completeness**: INCOMPLETE. Planned healthy units received: {json.dumps(short)}, "
+          f"stretch {stretch['n']} of {planned.get('tb4_stretch', 0)}, Monte Carlo {len(mc_units)} of "
+          f"{sum(n for k, n in planned.items() if k.startswith('mc'))}. Units that did not come back or "
+          f"lack a measurement or a trace: {json.dumps(missing)}. Per the issue, a missing point, trace "
+          f"or control fails the milestone; the tables below hold what was measured.")
     w("")
     w("| Bench | Units | Every check met | Over a proposed limit |")
     w("|---|---|---|---|")
@@ -173,18 +185,18 @@ def write_record(record_dir: Path) -> None:
       f"controls proposed).")
     w(f"- **DUT netlist**: `design/io_clamp_vddio.spice` sha256 `{manifest['dut_sha256']}`; every "
       f"deck's sha256 is in `manifest.json`, and one deck per kind is under `decks/`.")
-    w(f"- **Simulator**: ngspice {env.get('engine_version')} on the batch fleet (worker engine, "
-      f"`num_threads=1`), run through `klt sim` {env.get('klt_version')} deck-list requests; the "
-      f"worker's pool was {env.get('max_workers')} units wide.")
+    w(f"- **Simulator**: ngspice {env.get('engine_version')} with `num_threads=1`, run through `klt sim` "
+      f"{env.get('klt_version')} deck-list requests; the worker pool was {env.get('max_workers')} unit(s) "
+      f"wide.")
     pin = json.loads((Path(__file__).resolve().parents[1] / "pdk.json").read_text())
     w(f"- **PDK**: IHP-Open-PDK release 0.3.0 (commit 5cccb161f7492697cfa52eb14dc03beb00bdca9e, "
       f"`sim/pdk.json`), variant `{pin['default_variant']}`, model files "
-      f"{', '.join(Path(v).name for v in pin['model_libs'].values())}; the worker observed "
-      f"`ihp-sg13g2`; the worker observed {json.dumps(env.get('worker_pdk'))} "
-      f"(stamp comparison {json.dumps(env.get('pdk_stamp_comparison'))}).")
+      f"{', '.join(Path(v).name for v in pin['model_libs'].values())}. The fleet worker "
+      f"observed {json.dumps(env.get('worker_pdk'))} (stamp comparison "
+      f"{json.dumps(env.get('pdk_stamp_comparison'))}).")
     w("- **OSDI**: `psp103.osdi`, `psp103_nqs.osdi`, `r3_cmc.osdi`, `mosvar.osdi` of the pinned "
       "release, loaded by `pre_osdi` in every deck (the four files of the PDK's own `.spiceinit`).")
-    w(f"- **Fleet jobs**: {json.dumps(env.get('jobs'))}")
+    w(f"- **Fleet jobs**: {json.dumps(env.get('jobs')) or 'none in this record (local single-unit runs)'}")
     w(f"- **Seed base**: {manifest['seed_base']} (seed = SEED_BASE + draw index, MC.5); "
       f"{manifest['n_draws']} draws per resistor corner.")
     w("")
@@ -243,7 +255,7 @@ def write_record(record_dir: Path) -> None:
                 b = block[tag]
                 d = b["standby_current_a"]
                 text = "n/a" if not d else f"{eng(d['mean'], 'A')} / {eng(d['sigma'], 'A')} / {eng(d['max'], 'A')}"
-                varying = all(v["min"] != v["max"] for v in b["witness"].values()) if b["witness"] else False
+                varying = bool(b["witness"]) and all(v and v["min"] != v["max"] for v in b["witness"].values())
                 w(f"| res_{res} | {tag} | {b['n_ok']} | {b['n_pass']} | {text} | {varying} | "
                   f"{all(r['identical'] for r in b['replay'])} |")
         w("")
