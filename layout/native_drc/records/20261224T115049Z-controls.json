@@ -1,0 +1,1010 @@
+{
+  "schema": "sg13g2-io-ring/native-drc-record/1",
+  "kind": "controls",
+  "generated_by": "layout/run_native_drc.py",
+  "generated_utc": "20261224T115521Z",
+  "toolchain": {
+    "klt": {
+      "version": "0.10.8.dev243+g14ac9485f78e",
+      "git_commit": "14ac9485f78e7515be806b39154ee676270d2691",
+      "klayout_version_expected": "0.30.14"
+    },
+    "klayout": {
+      "version": "0.30.12",
+      "binary_sha256": "1e67b171e2582f584cff1e719244bc14a9f24dda04d3228cab1a1c0af4005395"
+    },
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "release": "0.3.0",
+      "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+      "release_marker": ".fetched-version = 0.3.0",
+      "files_verified": 44,
+      "install_store_sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863"
+    },
+    "curated_deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208",
+      "enforced_rule_count": 68,
+      "unmodeled_rule_count": 230
+    }
+  },
+  "status": "pass",
+  "controls": [
+    {
+      "name": "latchup_tie_missing",
+      "family": "LU",
+      "rule": "LU.a",
+      "deck": "maximal",
+      "planted_fault": "p+ diffusion inside an NWell with no n+ tie anywhere in the well: every point of it is more than 20 um from an nSD-NWell tie (LU.a). The twin adds the tie: n+ diffusion in the well with a contact on it under metal.",
+      "fault": {
+        "sha256": "6443434fa5e23be760982fc1902f0a0751952b5268e86acac8947ad499d88399",
+        "target_status": "violations",
+        "target_count": 1,
+        "file": "latchup_tie_missing-fault.gds",
+        "top": null,
+        "status": "violations",
+        "decks": {
+          "main": {
+            "file": "libs.tech/klayout/tech/drc/ihp-sg13g2.drc",
+            "content_hash": "sha256:0620b737538af7c86dfb7c6ca0ba3a38f8410b0d51412978ca977ea3df3fb693",
+            "tree_content_hash": "sha256:3715ff58fe756495cc81d793d61becd12b7e061415d49a3bdeacef987ae3fc41",
+            "switches": {
+              "tables": "main",
+              "threads": "2",
+              "run_mode": "deep",
+              "precheck_drc": "false",
+              "no_feol": "false",
+              "no_beol": "false",
+              "no_offgrid": "false",
+              "no_angle": "false",
+              "no_forbidden": "false",
+              "no_pin": "false",
+              "no_recommended": "false"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 590,
+            "deck_log_sha256": "sha256:a9dbd103e6bc1f4995aafb3da11dad5bd719cfbc2589c44ab8db0274df9e7532"
+          },
+          "maximal": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/sg13g2_maximal.drc",
+            "content_hash": "sha256:9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep",
+              "latchUpRules": "true",
+              "fillerRules": "true",
+              "no_recommended": "false"
+            },
+            "status": "violations",
+            "exit_code": 3,
+            "violation_count": 1,
+            "rule_counts": {
+              "LU.a": 1
+            },
+            "declared_category_count": 272,
+            "deck_log_sha256": "sha256:941b986798f1858c1929ef33d8c7a2f7e957f31eb248c05f1900067b628cb856"
+          },
+          "antenna": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/antenna.drc",
+            "content_hash": "sha256:95f158afbdcfe1537488964d0545b7450a0c0d28a627cfb57f76e4628e7671f0",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 31,
+            "deck_log_sha256": "sha256:3ce999f66341029a6164af6e8c74089a22845026f2e29c1cfacde2de317d5663"
+          },
+          "density": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/density.drc",
+            "content_hash": "sha256:ef143b293fbbb1722f590d59cd3d942fec5bde6ae216e8a8224d46b87010f8dd",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "precheck_drc": "false",
+              "density_sanity": "false"
+            },
+            "status": "violations",
+            "exit_code": 3,
+            "violation_count": 9,
+            "rule_counts": {
+              "AFil.g": 1,
+              "GFil.g": 1,
+              "M1.j": 1,
+              "M2.j": 1,
+              "M3.j": 1,
+              "M4.j": 1,
+              "M5.j": 1,
+              "TM1.c": 1,
+              "TM2.c": 1
+            },
+            "declared_category_count": 16,
+            "deck_log_sha256": "sha256:f135ebb1e89ebcac680e73af98dcf27c8b05405004d2f84c57e4386ce6a5a62e"
+          }
+        },
+        "findings": {
+          "AFil.g": 1,
+          "GFil.g": 1,
+          "LU.a": 1,
+          "M1.j": 1,
+          "M2.j": 1,
+          "M3.j": 1,
+          "M4.j": 1,
+          "M5.j": 1,
+          "TM1.c": 1,
+          "TM2.c": 1
+        },
+        "table": {
+          "clean": 224,
+          "violations": {
+            "AFil.g": 1,
+            "GFil.g": 1,
+            "LU.a": 1,
+            "TM1.c": 1,
+            "TM2.c": 1
+          },
+          "not_checked": [
+            "Seal.l"
+          ]
+        }
+      },
+      "clean": {
+        "sha256": "fe5ebc75a58c34c3fe56651dacd85802c26dae768ed61ca28a08888cd8606e48",
+        "target_status": "clean",
+        "target_count": 0,
+        "file": "latchup_tie_missing-clean.gds",
+        "top": null,
+        "status": "violations",
+        "decks": {
+          "main": {
+            "file": "libs.tech/klayout/tech/drc/ihp-sg13g2.drc",
+            "content_hash": "sha256:0620b737538af7c86dfb7c6ca0ba3a38f8410b0d51412978ca977ea3df3fb693",
+            "tree_content_hash": "sha256:3715ff58fe756495cc81d793d61becd12b7e061415d49a3bdeacef987ae3fc41",
+            "switches": {
+              "tables": "main",
+              "threads": "2",
+              "run_mode": "deep",
+              "precheck_drc": "false",
+              "no_feol": "false",
+              "no_beol": "false",
+              "no_offgrid": "false",
+              "no_angle": "false",
+              "no_forbidden": "false",
+              "no_pin": "false",
+              "no_recommended": "false"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 590,
+            "deck_log_sha256": "sha256:67bbadae4cd9d560cac79ed87ac39c68a29c7f70accc185fe72f426485355b15"
+          },
+          "maximal": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/sg13g2_maximal.drc",
+            "content_hash": "sha256:9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep",
+              "latchUpRules": "true",
+              "fillerRules": "true",
+              "no_recommended": "false"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 272,
+            "deck_log_sha256": "sha256:2a204a13c69c921ba02cca92c422a82dc4e9db0ac075d495bac89c4194eb44de"
+          },
+          "antenna": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/antenna.drc",
+            "content_hash": "sha256:95f158afbdcfe1537488964d0545b7450a0c0d28a627cfb57f76e4628e7671f0",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 31,
+            "deck_log_sha256": "sha256:2c1033390f019b920d6d86828b72f2a8c5b5818eae7b54e01f6d4f139fe823fa"
+          },
+          "density": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/density.drc",
+            "content_hash": "sha256:ef143b293fbbb1722f590d59cd3d942fec5bde6ae216e8a8224d46b87010f8dd",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "precheck_drc": "false",
+              "density_sanity": "false"
+            },
+            "status": "violations",
+            "exit_code": 3,
+            "violation_count": 9,
+            "rule_counts": {
+              "AFil.g": 1,
+              "GFil.g": 1,
+              "M1.j": 1,
+              "M2.j": 1,
+              "M3.j": 1,
+              "M4.j": 1,
+              "M5.j": 1,
+              "TM1.c": 1,
+              "TM2.c": 1
+            },
+            "declared_category_count": 16,
+            "deck_log_sha256": "sha256:fe70f04d9c3796d1fc8ffba815b45f7889fcee78f1b1a9597e6356ede25f826b"
+          }
+        },
+        "findings": {
+          "AFil.g": 1,
+          "GFil.g": 1,
+          "M1.j": 1,
+          "M2.j": 1,
+          "M3.j": 1,
+          "M4.j": 1,
+          "M5.j": 1,
+          "TM1.c": 1,
+          "TM2.c": 1
+        },
+        "table": {
+          "clean": 225,
+          "violations": {
+            "AFil.g": 1,
+            "GFil.g": 1,
+            "TM1.c": 1,
+            "TM2.c": 1
+          },
+          "not_checked": [
+            "Seal.l"
+          ]
+        }
+      },
+      "verdict": "pass"
+    },
+    {
+      "name": "pad_opening_too_wide",
+      "family": "Pad",
+      "rule": "Pad.a1",
+      "deck": "maximal",
+      "planted_fault": "a 160 um x 160 um passivation (pad) opening, wider in both directions than the 150 um maximum (Pad.a1). The twin is 80 um x 80 um.",
+      "fault": {
+        "sha256": "e04855616fd9e462bc15326498584a7792fbe8cba283dfe364c008c227553e03",
+        "target_status": "violations",
+        "target_count": 1,
+        "file": "pad_opening_too_wide-fault.gds",
+        "top": null,
+        "status": "violations",
+        "decks": {
+          "main": {
+            "file": "libs.tech/klayout/tech/drc/ihp-sg13g2.drc",
+            "content_hash": "sha256:0620b737538af7c86dfb7c6ca0ba3a38f8410b0d51412978ca977ea3df3fb693",
+            "tree_content_hash": "sha256:3715ff58fe756495cc81d793d61becd12b7e061415d49a3bdeacef987ae3fc41",
+            "switches": {
+              "tables": "main",
+              "threads": "2",
+              "run_mode": "deep",
+              "precheck_drc": "false",
+              "no_feol": "false",
+              "no_beol": "false",
+              "no_offgrid": "false",
+              "no_angle": "false",
+              "no_forbidden": "false",
+              "no_pin": "false",
+              "no_recommended": "false"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 590,
+            "deck_log_sha256": "sha256:0aebc79b7981e7f85e9bca2d6701d76f8237dc4e4343565c244f36071960d9ae"
+          },
+          "maximal": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/sg13g2_maximal.drc",
+            "content_hash": "sha256:9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep",
+              "latchUpRules": "true",
+              "fillerRules": "true",
+              "no_recommended": "false"
+            },
+            "status": "violations",
+            "exit_code": 3,
+            "violation_count": 1,
+            "rule_counts": {
+              "Pad.a1": 1
+            },
+            "declared_category_count": 272,
+            "deck_log_sha256": "sha256:d9062e671dba23b1798616403ef7e68ad42f6bd2d579515373a6806a16e65541"
+          },
+          "antenna": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/antenna.drc",
+            "content_hash": "sha256:95f158afbdcfe1537488964d0545b7450a0c0d28a627cfb57f76e4628e7671f0",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 31,
+            "deck_log_sha256": "sha256:446556d896f140bded78db5cc6775c88257c4833f12edbafed7fc28299adb82d"
+          },
+          "density": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/density.drc",
+            "content_hash": "sha256:ef143b293fbbb1722f590d59cd3d942fec5bde6ae216e8a8224d46b87010f8dd",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "precheck_drc": "false",
+              "density_sanity": "false"
+            },
+            "status": "violations",
+            "exit_code": 3,
+            "violation_count": 9,
+            "rule_counts": {
+              "AFil.g": 1,
+              "GFil.g": 1,
+              "M1.j": 1,
+              "M2.j": 1,
+              "M3.j": 1,
+              "M4.j": 1,
+              "M5.j": 1,
+              "TM1.c": 1,
+              "TM2.c": 1
+            },
+            "declared_category_count": 16,
+            "deck_log_sha256": "sha256:2780cfec56a1d3db554c5448c7ac323adc99c864287134299ec9a972481e6898"
+          }
+        },
+        "findings": {
+          "AFil.g": 1,
+          "GFil.g": 1,
+          "M1.j": 1,
+          "M2.j": 1,
+          "M3.j": 1,
+          "M4.j": 1,
+          "M5.j": 1,
+          "Pad.a1": 1,
+          "TM1.c": 1,
+          "TM2.c": 1
+        },
+        "table": {
+          "clean": 224,
+          "violations": {
+            "AFil.g": 1,
+            "GFil.g": 1,
+            "Pad.a1": 1,
+            "TM1.c": 1,
+            "TM2.c": 1
+          },
+          "not_checked": [
+            "Seal.l"
+          ]
+        }
+      },
+      "clean": {
+        "sha256": "8775c17962b50271cd884e6d0923a694d61781e63b64b6cc0e35980fd165ed55",
+        "target_status": "clean",
+        "target_count": 0,
+        "file": "pad_opening_too_wide-clean.gds",
+        "top": null,
+        "status": "violations",
+        "decks": {
+          "main": {
+            "file": "libs.tech/klayout/tech/drc/ihp-sg13g2.drc",
+            "content_hash": "sha256:0620b737538af7c86dfb7c6ca0ba3a38f8410b0d51412978ca977ea3df3fb693",
+            "tree_content_hash": "sha256:3715ff58fe756495cc81d793d61becd12b7e061415d49a3bdeacef987ae3fc41",
+            "switches": {
+              "tables": "main",
+              "threads": "2",
+              "run_mode": "deep",
+              "precheck_drc": "false",
+              "no_feol": "false",
+              "no_beol": "false",
+              "no_offgrid": "false",
+              "no_angle": "false",
+              "no_forbidden": "false",
+              "no_pin": "false",
+              "no_recommended": "false"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 590,
+            "deck_log_sha256": "sha256:9a76e1ae28f7e3f9bc945d8ef89e89e3aea6ee5798a6e4de4302bf3b643ba386"
+          },
+          "maximal": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/sg13g2_maximal.drc",
+            "content_hash": "sha256:9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep",
+              "latchUpRules": "true",
+              "fillerRules": "true",
+              "no_recommended": "false"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 272,
+            "deck_log_sha256": "sha256:921577b806140b7ebc94a69a8e87d8b8edb9715a1a876a14700cee3430a85eb4"
+          },
+          "antenna": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/antenna.drc",
+            "content_hash": "sha256:95f158afbdcfe1537488964d0545b7450a0c0d28a627cfb57f76e4628e7671f0",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 31,
+            "deck_log_sha256": "sha256:28e6c5632e002788561d24e95061da79c9e623ccab1c8467151fc93623ecfe17"
+          },
+          "density": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/density.drc",
+            "content_hash": "sha256:ef143b293fbbb1722f590d59cd3d942fec5bde6ae216e8a8224d46b87010f8dd",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "precheck_drc": "false",
+              "density_sanity": "false"
+            },
+            "status": "violations",
+            "exit_code": 3,
+            "violation_count": 9,
+            "rule_counts": {
+              "AFil.g": 1,
+              "GFil.g": 1,
+              "M1.j": 1,
+              "M2.j": 1,
+              "M3.j": 1,
+              "M4.j": 1,
+              "M5.j": 1,
+              "TM1.c": 1,
+              "TM2.c": 1
+            },
+            "declared_category_count": 16,
+            "deck_log_sha256": "sha256:a123433664b0266f4653c17a01932369f459c36ec7f882cf74697647d5196224"
+          }
+        },
+        "findings": {
+          "AFil.g": 1,
+          "GFil.g": 1,
+          "M1.j": 1,
+          "M2.j": 1,
+          "M3.j": 1,
+          "M4.j": 1,
+          "M5.j": 1,
+          "TM1.c": 1,
+          "TM2.c": 1
+        },
+        "table": {
+          "clean": 225,
+          "violations": {
+            "AFil.g": 1,
+            "GFil.g": 1,
+            "TM1.c": 1,
+            "TM2.c": 1
+          },
+          "not_checked": [
+            "Seal.l"
+          ]
+        }
+      },
+      "verdict": "pass"
+    },
+    {
+      "name": "metal1_slit_too_narrow",
+      "family": "Slt",
+      "rule": "Slt.a.M1",
+      "deck": "maximal",
+      "planted_fault": "a 1 um wide Metal1 slit, narrower than the 2.8 um minimum (Slt.a.M1). The twin is 3 um wide.",
+      "fault": {
+        "sha256": "2deb032a9f9a70c5bac75a2c70b2199bfdd13d48107e1b7bdebe5572ac913927",
+        "target_status": "violations",
+        "target_count": 1,
+        "file": "metal1_slit_too_narrow-fault.gds",
+        "top": null,
+        "status": "violations",
+        "decks": {
+          "main": {
+            "file": "libs.tech/klayout/tech/drc/ihp-sg13g2.drc",
+            "content_hash": "sha256:0620b737538af7c86dfb7c6ca0ba3a38f8410b0d51412978ca977ea3df3fb693",
+            "tree_content_hash": "sha256:3715ff58fe756495cc81d793d61becd12b7e061415d49a3bdeacef987ae3fc41",
+            "switches": {
+              "tables": "main",
+              "threads": "2",
+              "run_mode": "deep",
+              "precheck_drc": "false",
+              "no_feol": "false",
+              "no_beol": "false",
+              "no_offgrid": "false",
+              "no_angle": "false",
+              "no_forbidden": "false",
+              "no_pin": "false",
+              "no_recommended": "false"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 590,
+            "deck_log_sha256": "sha256:c0caea6d5dc1ce05f88b3c85f28eeb72ceb4ef62220719a0dea85c550ee4e147"
+          },
+          "maximal": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/sg13g2_maximal.drc",
+            "content_hash": "sha256:9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep",
+              "latchUpRules": "true",
+              "fillerRules": "true",
+              "no_recommended": "false"
+            },
+            "status": "violations",
+            "exit_code": 3,
+            "violation_count": 1,
+            "rule_counts": {
+              "Slt.a.M1": 1
+            },
+            "declared_category_count": 272,
+            "deck_log_sha256": "sha256:cad41b4ac180f6773ad03670e81e0f91f175d81b26fb7957a3da1a5a4de99079"
+          },
+          "antenna": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/antenna.drc",
+            "content_hash": "sha256:95f158afbdcfe1537488964d0545b7450a0c0d28a627cfb57f76e4628e7671f0",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 31,
+            "deck_log_sha256": "sha256:b0e21140f3e0b64143e62dde3ab29e3f5ef394f72b1af795c20e0f499fcdb55b"
+          },
+          "density": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/density.drc",
+            "content_hash": "sha256:ef143b293fbbb1722f590d59cd3d942fec5bde6ae216e8a8224d46b87010f8dd",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "precheck_drc": "false",
+              "density_sanity": "false"
+            },
+            "status": "violations",
+            "exit_code": 3,
+            "violation_count": 9,
+            "rule_counts": {
+              "AFil.g": 1,
+              "GFil.g": 1,
+              "M1.j": 1,
+              "M2.j": 1,
+              "M3.j": 1,
+              "M4.j": 1,
+              "M5.j": 1,
+              "TM1.c": 1,
+              "TM2.c": 1
+            },
+            "declared_category_count": 16,
+            "deck_log_sha256": "sha256:8f949d629eacdc2f5e481b824e3c1536dd8bae2fbcdfe4b1c6bae5c777c86a9a"
+          }
+        },
+        "findings": {
+          "AFil.g": 1,
+          "GFil.g": 1,
+          "M1.j": 1,
+          "M2.j": 1,
+          "M3.j": 1,
+          "M4.j": 1,
+          "M5.j": 1,
+          "Slt.a.M1": 1,
+          "TM1.c": 1,
+          "TM2.c": 1
+        },
+        "table": {
+          "clean": 224,
+          "violations": {
+            "AFil.g": 1,
+            "GFil.g": 1,
+            "Slt.a.M1": 1,
+            "TM1.c": 1,
+            "TM2.c": 1
+          },
+          "not_checked": [
+            "Seal.l"
+          ]
+        }
+      },
+      "clean": {
+        "sha256": "73262ee10a661c583abc3cdab0485bebc912623c8542ff8e2968b067432c2fe8",
+        "target_status": "clean",
+        "target_count": 0,
+        "file": "metal1_slit_too_narrow-clean.gds",
+        "top": null,
+        "status": "violations",
+        "decks": {
+          "main": {
+            "file": "libs.tech/klayout/tech/drc/ihp-sg13g2.drc",
+            "content_hash": "sha256:0620b737538af7c86dfb7c6ca0ba3a38f8410b0d51412978ca977ea3df3fb693",
+            "tree_content_hash": "sha256:3715ff58fe756495cc81d793d61becd12b7e061415d49a3bdeacef987ae3fc41",
+            "switches": {
+              "tables": "main",
+              "threads": "2",
+              "run_mode": "deep",
+              "precheck_drc": "false",
+              "no_feol": "false",
+              "no_beol": "false",
+              "no_offgrid": "false",
+              "no_angle": "false",
+              "no_forbidden": "false",
+              "no_pin": "false",
+              "no_recommended": "false"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 590,
+            "deck_log_sha256": "sha256:6bac29f7ffeeca24e08ba40ab99df938dead3f0ba371031494835a2b3037c586"
+          },
+          "maximal": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/sg13g2_maximal.drc",
+            "content_hash": "sha256:9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep",
+              "latchUpRules": "true",
+              "fillerRules": "true",
+              "no_recommended": "false"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 272,
+            "deck_log_sha256": "sha256:a539126c57f6018b8785601dfbf745f1e6b52c41dda22b395c5733b3e3db650a"
+          },
+          "antenna": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/antenna.drc",
+            "content_hash": "sha256:95f158afbdcfe1537488964d0545b7450a0c0d28a627cfb57f76e4628e7671f0",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 31,
+            "deck_log_sha256": "sha256:ce5bd2f903533205d7a9f0c52367112f847abe6742ce6363301c5851bd8cee2c"
+          },
+          "density": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/density.drc",
+            "content_hash": "sha256:ef143b293fbbb1722f590d59cd3d942fec5bde6ae216e8a8224d46b87010f8dd",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "precheck_drc": "false",
+              "density_sanity": "false"
+            },
+            "status": "violations",
+            "exit_code": 3,
+            "violation_count": 9,
+            "rule_counts": {
+              "AFil.g": 1,
+              "GFil.g": 1,
+              "M1.j": 1,
+              "M2.j": 1,
+              "M3.j": 1,
+              "M4.j": 1,
+              "M5.j": 1,
+              "TM1.c": 1,
+              "TM2.c": 1
+            },
+            "declared_category_count": 16,
+            "deck_log_sha256": "sha256:e4234d81c137a94c0775de12c9f3f55679f58887cee1c9602160c16fc856e796"
+          }
+        },
+        "findings": {
+          "AFil.g": 1,
+          "GFil.g": 1,
+          "M1.j": 1,
+          "M2.j": 1,
+          "M3.j": 1,
+          "M4.j": 1,
+          "M5.j": 1,
+          "TM1.c": 1,
+          "TM2.c": 1
+        },
+        "table": {
+          "clean": 225,
+          "violations": {
+            "AFil.g": 1,
+            "GFil.g": 1,
+            "TM1.c": 1,
+            "TM2.c": 1
+          },
+          "not_checked": [
+            "Seal.l"
+          ]
+        }
+      },
+      "verdict": "pass"
+    },
+    {
+      "name": "passivation_too_narrow",
+      "family": "Pas",
+      "rule": "Pas.a",
+      "deck": "main",
+      "planted_fault": "a 1 um wide passivation shape, narrower than the 2.1 um minimum width (Pas.a). The twin is 3 um wide.",
+      "fault": {
+        "sha256": "627cb81159390cc14be54438bdc430d8afddb11ab6971f98867ca70ddc1a932d",
+        "target_status": "violations",
+        "target_count": 1,
+        "file": "passivation_too_narrow-fault.gds",
+        "top": null,
+        "status": "violations",
+        "decks": {
+          "main": {
+            "file": "libs.tech/klayout/tech/drc/ihp-sg13g2.drc",
+            "content_hash": "sha256:0620b737538af7c86dfb7c6ca0ba3a38f8410b0d51412978ca977ea3df3fb693",
+            "tree_content_hash": "sha256:3715ff58fe756495cc81d793d61becd12b7e061415d49a3bdeacef987ae3fc41",
+            "switches": {
+              "tables": "main",
+              "threads": "2",
+              "run_mode": "deep",
+              "precheck_drc": "false",
+              "no_feol": "false",
+              "no_beol": "false",
+              "no_offgrid": "false",
+              "no_angle": "false",
+              "no_forbidden": "false",
+              "no_pin": "false",
+              "no_recommended": "false"
+            },
+            "status": "violations",
+            "exit_code": 3,
+            "violation_count": 1,
+            "rule_counts": {
+              "Pas.a": 1
+            },
+            "declared_category_count": 590,
+            "deck_log_sha256": "sha256:aa2b93f66a45639db85c29578e7115945c1838a4264c546482da81f3ef7d0a0e"
+          },
+          "maximal": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/sg13g2_maximal.drc",
+            "content_hash": "sha256:9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep",
+              "latchUpRules": "true",
+              "fillerRules": "true",
+              "no_recommended": "false"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 272,
+            "deck_log_sha256": "sha256:cb2b9bf36e236613f6b26fca5edc7cbfc98d4f736afd1238eced4a31ff392440"
+          },
+          "antenna": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/antenna.drc",
+            "content_hash": "sha256:95f158afbdcfe1537488964d0545b7450a0c0d28a627cfb57f76e4628e7671f0",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 31,
+            "deck_log_sha256": "sha256:3d59f5a90775b5eea1b00e4a851fff27c31fe5f256b164d5876f4b0ef8b4b3ab"
+          },
+          "density": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/density.drc",
+            "content_hash": "sha256:ef143b293fbbb1722f590d59cd3d942fec5bde6ae216e8a8224d46b87010f8dd",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "precheck_drc": "false",
+              "density_sanity": "false"
+            },
+            "status": "violations",
+            "exit_code": 3,
+            "violation_count": 9,
+            "rule_counts": {
+              "AFil.g": 1,
+              "GFil.g": 1,
+              "M1.j": 1,
+              "M2.j": 1,
+              "M3.j": 1,
+              "M4.j": 1,
+              "M5.j": 1,
+              "TM1.c": 1,
+              "TM2.c": 1
+            },
+            "declared_category_count": 16,
+            "deck_log_sha256": "sha256:160472f8f2eedddf3a4959fda37661122a4ab2a820a8e3859850b2833a7f6d56"
+          }
+        },
+        "findings": {
+          "AFil.g": 1,
+          "GFil.g": 1,
+          "M1.j": 1,
+          "M2.j": 1,
+          "M3.j": 1,
+          "M4.j": 1,
+          "M5.j": 1,
+          "Pas.a": 1,
+          "TM1.c": 1,
+          "TM2.c": 1
+        },
+        "table": {
+          "clean": 224,
+          "violations": {
+            "AFil.g": 1,
+            "GFil.g": 1,
+            "Pas.a": 1,
+            "TM1.c": 1,
+            "TM2.c": 1
+          },
+          "not_checked": [
+            "Seal.l"
+          ]
+        }
+      },
+      "clean": {
+        "sha256": "737a678bf996d17253c93fe0346447aaabe8574c207f4228f12d83580c9440b8",
+        "target_status": "clean",
+        "target_count": 0,
+        "file": "passivation_too_narrow-clean.gds",
+        "top": null,
+        "status": "violations",
+        "decks": {
+          "main": {
+            "file": "libs.tech/klayout/tech/drc/ihp-sg13g2.drc",
+            "content_hash": "sha256:0620b737538af7c86dfb7c6ca0ba3a38f8410b0d51412978ca977ea3df3fb693",
+            "tree_content_hash": "sha256:3715ff58fe756495cc81d793d61becd12b7e061415d49a3bdeacef987ae3fc41",
+            "switches": {
+              "tables": "main",
+              "threads": "2",
+              "run_mode": "deep",
+              "precheck_drc": "false",
+              "no_feol": "false",
+              "no_beol": "false",
+              "no_offgrid": "false",
+              "no_angle": "false",
+              "no_forbidden": "false",
+              "no_pin": "false",
+              "no_recommended": "false"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 590,
+            "deck_log_sha256": "sha256:0d39f94de239093d44a6419de1d4ab5b9706b067a469b011f47f5b58fcd62a63"
+          },
+          "maximal": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/sg13g2_maximal.drc",
+            "content_hash": "sha256:9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep",
+              "latchUpRules": "true",
+              "fillerRules": "true",
+              "no_recommended": "false"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 272,
+            "deck_log_sha256": "sha256:f2f703edf0929cdfc93680dc9028e1c98797a7c6bb1702aa3e64bd8f958a4354"
+          },
+          "antenna": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/antenna.drc",
+            "content_hash": "sha256:95f158afbdcfe1537488964d0545b7450a0c0d28a627cfb57f76e4628e7671f0",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "run_mode": "deep"
+            },
+            "status": "coverage_unknown",
+            "exit_code": 4,
+            "violation_count": 0,
+            "rule_counts": {},
+            "declared_category_count": 31,
+            "deck_log_sha256": "sha256:4ae99bcd098d7fcfbb0faa96eeaed1ae06e84c1fd2972d8384c4cb990054a2c2"
+          },
+          "density": {
+            "file": "libs.tech/klayout/tech/drc/rule_decks/density.drc",
+            "content_hash": "sha256:ef143b293fbbb1722f590d59cd3d942fec5bde6ae216e8a8224d46b87010f8dd",
+            "tree_content_hash": null,
+            "switches": {
+              "threads": "2",
+              "precheck_drc": "false",
+              "density_sanity": "false"
+            },
+            "status": "violations",
+            "exit_code": 3,
+            "violation_count": 9,
+            "rule_counts": {
+              "AFil.g": 1,
+              "GFil.g": 1,
+              "M1.j": 1,
+              "M2.j": 1,
+              "M3.j": 1,
+              "M4.j": 1,
+              "M5.j": 1,
+              "TM1.c": 1,
+              "TM2.c": 1
+            },
+            "declared_category_count": 16,
+            "deck_log_sha256": "sha256:58de8bebc3db0a232cfebbb114a254688baf3f4390d6a3f6233ad3405a8a25df"
+          }
+        },
+        "findings": {
+          "AFil.g": 1,
+          "GFil.g": 1,
+          "M1.j": 1,
+          "M2.j": 1,
+          "M3.j": 1,
+          "M4.j": 1,
+          "M5.j": 1,
+          "TM1.c": 1,
+          "TM2.c": 1
+        },
+        "table": {
+          "clean": 225,
+          "violations": {
+            "AFil.g": 1,
+            "GFil.g": 1,
+            "TM1.c": 1,
+            "TM2.c": 1
+          },
+          "not_checked": [
+            "Seal.l"
+          ]
+        }
+      },
+      "verdict": "pass"
+    }
+  ]
+}

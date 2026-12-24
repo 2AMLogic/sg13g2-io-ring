@@ -1,0 +1,97 @@
+{
+ "_comment": [
+  "Negative controls for the native DRC flow: small layouts with one planted",
+  "fault each, and their twins without it. `layout/run_native_drc.py controls`",
+  "writes each layout with `klt draw` (the stream is a deterministic function of",
+  "this description and the pinned klt), runs every pinned deck on both, and",
+  "records the sha256 of each stream. A control passes when the fault is flagged",
+  "for `rule` and the twin is not.",
+  "",
+  "  family  one of LU, Pad, Slt, Pas: the four rule families the controls must",
+  "          cover between them (SIGN.3 names LU and Pad, SIGN.1 names metal",
+  "          slits and passivation).",
+  "  rule    the rule the fault must fire, as the deck spells its category.",
+  "  fault   `klt draw` params: the layout with the fault.",
+  "  clean   the same layout with the fault removed; nothing else differs.",
+  "",
+  "The other findings on these layouts (chip-level density minima, mostly) are",
+  "the PDK's own verdict on that geometry and are recorded as they came out; a",
+  "control is judged on its target rule only.",
+  "",
+  "(issue #31, 2026-12-24.)"
+ ],
+ "schema": "sg13g2-io-ring/native-drc-controls/1",
+ "controls": [
+  {
+   "name": "latchup_tie_missing",
+   "family": "LU",
+   "rule": "LU.a",
+   "planted_fault": "p+ diffusion inside an NWell with no n+ tie anywhere in the well: every point of it is more than 20 um from an nSD-NWell tie (LU.a). The twin adds the tie: n+ diffusion in the well with a contact on it under metal.",
+   "fault": {
+    "shapes": [
+     {"layer": [31, 0], "rect_um": [0, 0, 60, 20]},
+     {"layer": [14, 0], "rect_um": [14.8, 4.8, 25.2, 15.2]},
+     {"layer": [1, 0], "rect_um": [15, 5, 25, 15]}
+    ]
+   },
+   "clean": {
+    "shapes": [
+     {"layer": [31, 0], "rect_um": [0, 0, 60, 20]},
+     {"layer": [14, 0], "rect_um": [14.8, 4.8, 25.2, 15.2]},
+     {"layer": [1, 0], "rect_um": [15, 5, 25, 15]},
+     {"layer": [1, 0], "rect_um": [30, 5, 40, 15]},
+     {"layer": [6, 0], "rect_um": [34.92, 9.92, 35.08, 10.08]},
+     {"layer": [8, 0], "rect_um": [29.5, 4.5, 40.5, 15.5]}
+    ]
+   }
+  },
+  {
+   "name": "pad_opening_too_wide",
+   "family": "Pad",
+   "rule": "Pad.a1",
+   "planted_fault": "a 160 um x 160 um passivation (pad) opening, wider in both directions than the 150 um maximum (Pad.a1). The twin is 80 um x 80 um.",
+   "fault": {
+    "shapes": [
+     {"layer": [9, 0], "rect_um": [0, 0, 160, 160]}
+    ]
+   },
+   "clean": {
+    "shapes": [
+     {"layer": [9, 0], "rect_um": [0, 0, 80, 80]}
+    ]
+   }
+  },
+  {
+   "name": "metal1_slit_too_narrow",
+   "family": "Slt",
+   "rule": "Slt.a.M1",
+   "planted_fault": "a 1 um wide Metal1 slit, narrower than the 2.8 um minimum (Slt.a.M1). The twin is 3 um wide.",
+   "fault": {
+    "shapes": [
+     {"layer": [8, 24], "rect_um": [0, 0, 1, 10]}
+    ]
+   },
+   "clean": {
+    "shapes": [
+     {"layer": [8, 24], "rect_um": [0, 0, 3, 10]}
+    ]
+   }
+  },
+  {
+   "name": "passivation_too_narrow",
+   "family": "Pas",
+   "rule": "Pas.a",
+   "planted_fault": "a 1 um wide passivation shape, narrower than the 2.1 um minimum width (Pas.a). The twin is 3 um wide.",
+   "fault": {
+    "shapes": [
+     {"layer": [9, 0], "rect_um": [0, 0, 1, 10]}
+    ]
+   },
+   "clean": {
+    "shapes": [
+     {"layer": [9, 0], "rect_um": [0, 0, 3, 10]}
+    ]
+   }
+  }
+ ]
+}

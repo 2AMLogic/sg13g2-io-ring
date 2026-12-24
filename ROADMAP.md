@@ -119,21 +119,28 @@ The specification defines this work; no issue tracks it yet.
   klayout-tools#9998 closed on 2026-12-20 when klayout-tools#10003 merged.
   That change discloses the rule families SIGN.1 names (`Passiv`, seal ring,
   metal slits, antenna, `ThickGateOxide`, HV gate length, densities) in the
-  deck's not-checked list. It adds no check. The pin in
-  [`layout/toolchain.json`](layout/toolchain.json) is still `c3e630d2`, which
-  predates it: at the pin, `klt deck info` reports 68 rules enforced and 46
-  not enforced, and names none of those families, so a `clean` report says
-  nothing about them. Two things remain, and no issue tracks either yet:
-  - **The written checks of SIGN.3.** The 46 not-enforced rules (the five
-    `LU.*` and nine `Pad.*` rules the row names, and the 32 via and metal
-    rules listed with them) are checked by a written procedure and recorded
-    with the deck hash. A cell is not signed off while any of them is
+  deck's not-checked list. It adds no check. As of 2026-12-24 the pin in
+  [`layout/toolchain.json`](layout/toolchain.json) is `14ac9485`, past that
+  merge (#31): `klt deck info` reports 68 rules enforced and 230 not
+  enforced, and names every one of those families, so a `clean` report now
+  says which rules it says nothing about. The 230 are checked by machine:
+  [`layout/run_native_drc.py`](layout/run_native_drc.py) runs the PDK's own
+  four decks on a layout and reports each rule clean, violations or not
+  checked; its table maps every rule to the deck and switch that hold it, and
+  its negative controls flag one latch-up, one pad, one metal-slit and one
+  passivation rule each on a planted fault
+  ([`layout/README.md`](layout/README.md)). The runner has run on nothing but
+  those controls. What remains, and no issue tracks it yet:
+  - **A cell to run it on.** No cell layout exists. When one does, the
+    runner's `not checked` list is what SIGN.3 still owes: a rule the decks
+    open only on geometry the cell does not draw (`Seal.l` without a seal
+    ring), and the global density minima, which are chip-level rules and fire
+    on any cell-sized layout. A cell is not signed off while any of them is
     unchecked.
-  - **The "not checked" list of SIGN.1.** Every DRC record reports those
-    families "not checked", never "clean". At the pin this repository
-    writes that list itself. After a pin bump past the upstream merge,
-    recorded as a new paragraph in `layout/toolchain.json`, the deck lists
-    them. They stay unchecked either way.
+  - **The spec rows.** SIGN.1 and SIGN.3 and the `[KLT]` source still
+    describe the previous pin's 46-rule list and a written procedure. Moving
+    them to the runner's record is a change to specification rows: it takes a
+    decision record and the ratification procedure under Now.
 
 ## Not planned
 

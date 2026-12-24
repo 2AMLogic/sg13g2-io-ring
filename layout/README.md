@@ -2,32 +2,35 @@
 
 Physical verification (DRC/LVS) and its tooling. Where the artifacts land is
 decided by the flow this repo adopts. What is fixed today is the toolchain
-pin, the one check that enforces it, and the template every later runner
-calls.
+pin, the one check that enforces it, the template every later runner calls,
+and the runner for the PDK's own DRC decks.
 
 | File | What it is |
 |---|---|
 | [`toolchain.json`](toolchain.json) | The klt pin: an install URL at an exact commit, the commands this repo relies on, and an append-only history of how the pin was verified. |
 | [`toolchain_pin.py`](toolchain_pin.py) | The one shared check that klt lists every pinned command. Every script here that runs klt goes through it, and CI runs it. |
 | [`check_mini_ring.py`](check_mini_ring.py) | Template: rail continuity for one cell or for the 4-corner abutted mini-ring, through `klt drc` and `klt lvs` on deck `sg13g2`. |
-| [`tests/`](tests/) | Hermetic tests for the three files above. They need no klt, no PDK and no layout. |
+| [`run_native_drc.py`](run_native_drc.py) | The PDK's own DRC decks, run on a layout, reporting each of the 230 rules the curated deck does not model as clean, violations or not checked. |
+| [`native_drc/`](native_drc/) | What that runner is pinned to and what it recorded: the PDK, KLayout and deck pin, the rule table, the deck listing, the negative controls and their records. |
+| [`tests/`](tests/) | Hermetic tests for everything above. They need no klt, no KLayout, no PDK and no layout. |
 
 ## The pin is a capability list
 
 `klt --version` reports klayout-tools' own static version, which can lag
 behind what commands an install actually has. So the pin that matters is
 `klt_required_commands`: the `klt` commands this repo's layout work invokes.
-It currently lists `drc` and `lvs`, because those are the two the template
-runs. A command that is pinned is a command that is enforced -- nothing under
-`layout/` runs klt before `toolchain_pin.py` has looked each pinned name up
-in the subcommand list of `klt --help`.
+It currently lists `drc`, `lvs`, `deck`, `version` and `draw`: the first two
+are the template's, the rest are the native-deck runner's. A command that is
+pinned is a command that is enforced -- nothing under `layout/` runs klt
+before `toolchain_pin.py` has looked each pinned name up in the subcommand
+list of `klt --help`.
 
 The `_comment` array in `toolchain.json` is the pin's history and is
 **append-only**. Record a new pin, or a re-verification, as a new paragraph
 there, naming the issue and what was observed; never edit or delete an
 earlier paragraph. A correction gets its own paragraph. The latest paragraph
-records the verification of 2026-12-19 (klt `c3e630d2`, issue #6): the
-install URL is unchanged, `drc` and `lvs` are both in its command list, and
+records the pin bump of 2026-12-24 (klt `14ac9485`, issue #31): why the pin
+moved from `c3e630d2`, which commands were added, and that
 `klayout_package_min` still matches klayout-tools' own `klayout>=0.30` floor.
 
 ## Checking the pin
@@ -96,7 +99,7 @@ a single cell, `ring` for the assembly.
 - `--layout` -- a GDSII or OASIS stream.
 - `--netlist` -- the reference side of LVS: a schematic-equivalent SPICE
   netlist of the same design, in the plain-element form `klt lvs` reads by
-  default. klt's contract (klt `c3e630d2`) refuses a simulation-form
+  default. klt's contract (klt `14ac9485`) refuses a simulation-form
   netlist there, with exit 1; how the reference is produced from the xschem
   schematic is part of the later cell design work.
 - `--top` -- the cell name in the layout and the subcircuit name in the
@@ -134,7 +137,7 @@ ring: PASS (/path/MINI_RING.gds vs /path/MINI_RING.spice)
 
 The verdict is read from each report's `status`, never from the exit code
 alone. klt's exit codes are an additive contract that carries only the
-signal verdict (as of klt `c3e630d2`):
+signal verdict (as of klt `14ac9485`):
 
 | klt exit | `klt drc` | `klt lvs` |
 |---|---|---|
@@ -199,6 +202,183 @@ python3 layout/check_mini_ring.py ring \
 Until the cells exist this only shows the intended shape; the two files are
 not there.
 
+## Native DRC: the PDK's own decks
+
+klt's curated deck `sg13g2` enforces 68 rules. At the pin it also lists the
+230 it does not model: the latch-up (`LU.*`), pad (`Pad.*`), passivation
+(`Pas.*`), seal-ring (`Seal.*`), metal-slit (`Slt.*`), antenna (`Ant.*`) and
+density rules SIGN.1 and SIGN.3 in `spec/io-ring.md` sign a cell off on. A
+`clean` from `check_mini_ring.py` says nothing about them. IHP ships KLayout
+decks for them, and `run_native_drc.py` runs those decks and reports each of
+the 230 rules on a layout as one of:
+
+- **clean** -- a deck opened the rule's category on this layout and found
+  nothing; or, for a rule the deck opens only when it fires, the deck's own
+  log shows the rule executed and found nothing;
+- **violations** -- a deck found something, with the count;
+- **not checked** -- anything else. No run deck checked the rule here: the
+  deck that holds it did not open it on this layout (it reads a geometry the
+  layout does not draw), or no deck holds it.
+
+A layout is `clean` only when every one of the 230 is clean. `not checked` is
+never promoted to `clean`, and a finding anywhere, in or out of the table,
+makes the layout `violations`.
+
+| File under `native_drc/` | What it is |
+|---|---|
+| [`pin.json`](native_drc/pin.json) | The PDK (release, commit, and the sha256 of the 44 files the decks read), the exact KLayout application version, the four deck files with their `-rd` globals, and the named switch groups. Append-only history in `_comment`. |
+| [`rule_table.json`](native_drc/rule_table.json) | The table: one row per unmodelled rule with its spec row (SIGN.3 or SIGN.1), the deck that holds it, the switch that enables it, and what proves a pass. |
+| [`deck_listing.json`](native_drc/deck_listing.json) | What the pinned build declares: `klt deck info` for the curated deck, and each native deck's rule categories on an empty layout. The runner refuses to run if the live decks declare anything else. |
+| [`controls.json`](native_drc/controls.json) | The negative controls: four small layouts with one planted fault each, and their twins without it. |
+| [`records/`](native_drc/records/) | What the controls run recorded. Append-only evidence. |
+
+### Running it
+
+```
+python3 layout/run_native_drc.py check --layout CELL.gds [--top T] [-o RECORD.json]
+python3 layout/run_native_drc.py controls
+python3 layout/run_native_drc.py listing
+```
+
+All three take `--klt`, `--pdk-dir` and `--klayout-binary`; `<klt_install>`
+below is the `klt_install` entry of `toolchain.json`.
+
+- `--klt` -- the command that runs klt, default `klt`. Without the pinned
+  build on `PATH`, pass it: `--klt "uvx --from <klt_install> klt"`.
+- `--pdk-dir` -- the PDK variant directory `ihp-sg13g2`. Default: the
+  `SG13G2_PDK_PATH` directory, else `$PDK_ROOT/$PDK` (`PDK` defaults to
+  `ihp-sg13g2`), the same conventions `sim/` uses.
+- `--klayout-binary` -- the standalone KLayout application. Default:
+  `$KLT_KLAYOUT_BINARY`, else `klayout` on `PATH`.
+
+`check` runs every pinned deck on one layout and prints, per deck, klt's own
+status and finding count, then the table's verdicts and one line per rule
+that is not clean. `controls` runs the negative controls and writes a record
+pair (`.json` and `.md`) under `native_drc/records/`, or where `-o` says.
+`listing` re-derives `deck_listing.json` from the live decks; run it after a
+pin change, then review the table against it.
+
+Exit status: 0 every table rule clean (for `controls`: every control passed),
+1 the run failed closed or a control failed, 2 usage error, 3 violations,
+4 some table rule not checked.
+
+On a shared host the preflight takes about a minute (it runs each deck once
+against an empty layout) and each deck about ten seconds on a tiny layout.
+
+### What it proves before it runs anything
+
+The runner fails closed, with exit 1 and no verdict, unless every one of
+these holds:
+
+1. **klt.** The shared capability check passes, and `klt version` reports
+   the commit `toolchain.json` pins.
+2. **KLayout.** The standalone application prints exactly the version
+   `native_drc/pin.json` pins, `0.30.12`. Another version, older or newer, is
+   refused: a deck's markers are a function of the engine build, not only of
+   the deck and the input. The pip `klayout` module is a different install
+   and does not count.
+3. **The PDK.** The variant directory (or its parent) records the pinned
+   release in `.fetched-version`, when it records one, and all 44 files hash
+   to the pinned values: the four entry decks, the 38 rule files the main deck
+   splices in, and the two JSON files the rule values come from. A missing
+   file, a different hash, or an extra `.drc` under the DRC directory refuses
+   the run. This is what `--expect-deck-hash` cannot do: that flag pins the
+   entry script, and the latch-up rules live in an included file.
+4. **The listing.** `klt deck info` lists exactly the 230 unmodelled rules in
+   `deck_listing.json`, and each deck, under the pinned globals, declares
+   exactly the rule categories recorded there.
+
+Each deck run is then held to its own report: klt's exit status, the deck's
+content hash, the input's hash, the KLayout version and the klt commit must
+all be the pinned ones, the report must be a completed run with no tolerated
+deck error, and the deck log must be kept. The record names all of it
+(SIGN.4): the GDS hash, the native deck hash and the hash of the deck's
+include tree, the deck switches, the KLayout version and binary hash, the klt
+commit, and the PDK release and commit.
+
+### The four decks
+
+| Deck | Holds, of the 230 | Run with |
+|---|---|---|
+| `ihp-sg13g2.drc` (main) | 47 (FEOL, BEOL and seal-ring rules, `Pas.*` among them), plus `Seal.l`, which it opens only on a layout that draws a seal ring | every table on, `precheck_drc=false`, recommended rules on |
+| `rule_decks/sg13g2_maximal.drc` | 135: the `LU.*` and `Pad.*` rules SIGN.3 names, `Slt.*`, `TGO.*`, via and metal endcaps | `latchUpRules=true`, `fillerRules=true`, recommended rules on |
+| `rule_decks/antenna.drc` | 31: every `Ant.*` rule | no switch |
+| `rule_decks/density.drc` | 7 `Slt.i_*` rules, and 9 density rules it opens only when they fire | `precheck_drc=false` |
+
+The globals mirror what the PDK's own `run_drc.py` passes by default, with
+threads capped at 2. The antenna deck is run although `run_drc.py` leaves it
+off by default: SIGN.1 names antenna as a family to check or report.
+
+`--pdk ihp-sg13g2` on its own resolves the main deck only, which is why the
+runner names each file with `--deck-file`: the main deck's pad table holds
+`Pad.m`, `Pad.fR` and `Pad.i`, not the `Pad.*` rules of SIGN.3.
+
+### How a pass is proved
+
+KLayout opens a report category the moment a rule calls `output`, whether or
+not the layer holds shapes, so a category the deck opened on the layout with
+no finding is proof the rule ran. That is the `declared` proof, and 220 rows
+of the table carry it. Two groups need more:
+
+- **`log`** (9 density rows: `AFil.g` to `AFil.g3`, `GFil.g`, `TM1.c`,
+  `TM1.d`, `TM2.c`, `TM2.d`). The density deck opens these only when they
+  fire, so a zero-finding report cannot tell "checked, nothing found" from
+  "never ran". The deck prints `Executing rule <id>` before each one, and the
+  runner reads that line from the kept deck log. The deck bytes are pinned,
+  so the line is part of the pin.
+- **`geometry`** (`Seal.l`). The main deck opens it only when the layout
+  draws `EdgeSeal.boundary` (39/4). A cell without a seal ring reports it
+  `not checked`, which is the truth: the rule was not run on that cell.
+
+The global density minima are chip-level rules and fire on any small layout:
+every control fixture below is flagged `AFil.g`, `GFil.g`, `TM1.c` and
+`TM2.c` for having too little Activ, GatPoly and TopMetal1 or 2. A cell is
+not a chip; what a cell-level signoff does with them is a later decision.
+
+### Obtaining the pinned PDK and KLayout
+
+The pin is IHP-Open-PDK release v0.3.0, commit
+`5cccb161f7492697cfa52eb14dc03beb00bdca9e`, the commit `sim/pdk.json` names.
+A sparse checkout of it takes a few seconds:
+
+```
+git clone --filter=blob:none --sparse https://github.com/IHP-GmbH/IHP-Open-PDK.git
+cd IHP-Open-PDK
+git sparse-checkout set ihp-sg13g2/libs.tech/klayout
+git checkout 5cccb161f7492697cfa52eb14dc03beb00bdca9e
+```
+
+Then `--pdk-dir /path/to/IHP-Open-PDK/ihp-sg13g2`. A checkout records no
+release marker; the runner accepts it because every file hashes to the pin.
+An install by volare or ciel of the same release works the same way (the
+committed record was taken on one) and also records its release. Any tree
+that differs is refused by name of the file, whatever its version string.
+
+KLayout 0.30.12 is the standalone application, not the pip module: for
+example the Ubuntu package `klayout` (`0.30.12-1`), whose binary (sha256
+`1e67b171e258…`, recorded in the committed record) produced it. klt does not
+fetch it. The klt pin was tested
+by its authors against KLayout 0.30.14 and prints a warning on every run
+under 0.30.12; the verdict is unaffected, and `provenance.klayout_version`
+is asserted, so the warning is expected and recorded, not silenced.
+
+### Negative controls
+
+`controls` writes each fixture of `controls.json` with `klt draw` (a
+deterministic function of the description and the pinned klt, so a stream's
+sha256 can be regenerated), runs every deck on the fault and on its twin, and
+passes a control only when the fault is `violations` for the target rule and
+the twin is `clean` for it. The latest record,
+[`records/20261224T115049Z-controls.md`](native_drc/records/20261224T115049Z-controls.md),
+passes all four: `LU.a` (a p+ diffusion in an NWell with no n+ tie), `Pad.a1`
+(a 160 µm pad opening), `Slt.a.M1` (a 1 µm Metal1 slit) and `Pas.a` (a 1 µm
+passivation shape). Each fault is flagged once; each twin has zero findings
+for the rule and is proved `clean`, not merely unflagged.
+
+Nothing here has run on a cell: no cell layout exists. When one does,
+`check --layout CELL.gds` is the command, and its `not checked` list is what
+SIGN.3 still owes.
+
 ## Tests
 
 From the repository root:
@@ -214,6 +394,17 @@ python3 -m unittest discover -s layout/tests
   request, and every failure path, against a fake klt script that records
   its invocations and replays canned reports. One test runs the whole
   command line end to end, pin check included.
+- `test_run_native_drc.py` -- the native-deck runner against a fake klt, a
+  fake KLayout binary and a throwaway PDK: what it refuses before any deck
+  runs, when a deck run fails closed, how each rule status is read, and the
+  controls' verdicts.
+- `test_native_drc_data.py` -- the committed table, listing, pin and controls
+  as data: every unmodelled rule is in the table exactly once, each row's deck
+  declares its rule, the listing was taken on the pinned build, and the
+  controls cover the four families.
+- `test_native_drc_record.py` -- the committed controls records: complete,
+  partitioning the table on every layout, and the latest one passing every
+  control on the pinned tools.
 - `test_reuse_check.py` -- the hygiene check below, over throwaway trees and
   over this repository.
 
@@ -256,3 +447,10 @@ request, merge-queue trial merge and push to `main`:
 Each is its own step, so any failure fails the workflow. The tests need
 neither a PDK nor a klt installation; only the last step fetches klt, into a
 throwaway `uvx` environment.
+
+The native decks themselves are not run in CI: the workflow installs neither
+a PDK nor a standalone KLayout. What CI holds instead is the data they
+produced: a pin bump that does not re-derive `deck_listing.json` fails
+`test_native_drc_data.py`, a table that loses or repeats a rule fails it too,
+and a latest controls record that is not `pass` on the pinned tools fails
+`test_native_drc_record.py`.
