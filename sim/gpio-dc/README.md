@@ -32,8 +32,17 @@ worst measured value, the proposed limit, the margin and the binding corner. A
 missed limit is a failure with a proposed correction; a point that did not run
 is "not run", never a pass.
 
+**The latest record,
+[`20261224-165429-a91b663`](records/20261224-165429-a91b663.md), is INCOMPLETE
+and holds no measurement.** The batch fleet accepted all 11 multi-corner jobs
+and launched none within the 600 s wait (`not_launched`, transcript in its
+bundle; the jobs were then cancelled), and neither local single point completed
+on the loaded host. It supersedes
+[`20261224-163423-b54b000`](records/20261224-163423-b54b000.md) as the bench
+setup only: the measurements described next are still the only ones.
+
 **Record [`20261224-163423-b54b000`](records/20261224-163423-b54b000.md) is
-INCOMPLETE.** It supersedes
+also INCOMPLETE.** It supersedes
 [`20261224-155737-21844e4`](records/20261224-155737-21844e4.md), whose GE.9
 fixture tied the load slice's I/O supply to the core rail and read one pair of
 supply currents for both shifters. That record in turn superseded
