@@ -360,8 +360,11 @@ class Point:
 
 
 def worst(points, key, mode):
-    """The binding point of `key`: the largest (mode 'max') or smallest value."""
-    rows = [(p, p.get(key)) for p in points if finite(p.get(key))]
+    """The binding point of `key`: the largest (mode 'max') or smallest value.
+
+    Only a point that ran can bind: what an aborted run left behind was read
+    from a partial waveform."""
+    rows = [(p, p.get(key)) for p in points if p.status in RAN and finite(p.get(key))]
     if not rows:
         return None, None
     p, v = (max if mode == "max" else min)(rows, key=lambda r: r[1])

@@ -59,8 +59,6 @@ ramp	fs_125C_hh	pass	vil	1.39263	0.8	0.59263
 ramp	fs_125C_hh	pass	hyst	0.377209	0.2	0.177209
 ramp	fs_125C_hh	pass	din_max	1.320009	1.1880000000000002	0.13200899999999982
 ramp	fs_125C_hh	pass	din_min	-3.6061e-05	0.132	0.132036061
-ramp	sf_m40C_hh	error	din_max	9.782156e-09	1.1880000000000002	-1.1879999902178442
-ramp	sf_m40C_hh	error	din_min	9.778137e-09	0.132	0.131999990221863
 ramp	sf_25C_hh	pass	vih	1.8497	2.0	0.1503000000000001
 ramp	sf_25C_hh	pass	vil	1.46657	0.8	0.6665699999999999
 ramp	sf_25C_hh	pass	hyst	0.383136	0.2	0.18313599999999997
@@ -436,7 +434,6 @@ tog_in_hl	sf_m40C_hl	fail	vds_xdut_xslb_xmp_pad	3.63	5.3	1.67
 tog_in_hl	sf_m40C_hl	fail	vgs_xdut_xpd_xmnpd	0.0003992763	3.3	3.2996007237
 tog_in_hl	sf_m40C_hl	fail	vgd_xdut_xpd_xmnpd	3.63	3.3	-0.33000000000000007
 tog_in_hl	sf_m40C_hl	fail	vds_xdut_xpd_xmnpd	3.63	5.3	1.67
-tog	ss_125C_ll	error	missed_half_cycles	0	0	
 tog	sf_m40C_hl	fail	missed_half_cycles	0	0	
 tog	sf_m40C_hl	fail	slack_min_s	5.344497673605202e-09		
 tog_out_hl	sf_m40C_hl	fail	vgs_xdut_xrx_xhy_xi1_n	3.652195	3.3	-0.35219500000000004
@@ -652,4 +649,3 @@ tog_out_hl	sf_m40C_hl	fail	vds_xdut_xslb_xmp_pad	3.648185	5.3	1.651815
 tog_out_hl	sf_m40C_hl	fail	vgs_xdut_xpd_xmnpd	0.001018726	3.3	3.298981274
 tog_out_hl	sf_m40C_hl	fail	vgd_xdut_xpd_xmnpd	3.643608	3.3	-0.34360800000000014
 tog_out_hl	sf_m40C_hl	fail	vds_xdut_xpd_xmnpd	3.643612	5.3	1.6563879999999997
-tog	ss_125C_ll	error	missed_half_cycles	0	0	

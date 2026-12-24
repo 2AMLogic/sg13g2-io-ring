@@ -225,6 +225,8 @@ def main() -> int:
     tsv = ["request\tpoint\tstatus\tmeasurement\tvalue\tlimit\tmargin"]
     def emit(req, pts, keys_limits):
         for p in pts:
+            if p.status not in g.RAN:      # nothing from an aborted run is a graded value
+                continue
             for key, (mode, limit) in keys_limits.items():
                 v = p.get(key)
                 if v is None:
@@ -238,7 +240,8 @@ def main() -> int:
                         "din_min": ("max", lambda p: g.GE9_LOW_FRAC * p.corner["supply_v"]["vvdd"])})
     for name, p in toggles.items():
         r = ge5s[name]
-        tsv.append("\t".join(["tog", p.name, p.status or "error", "missed_half_cycles", repr(len(r.get("missed", []))), "0", ""]))
+        if r["verdict"] != "not run":
+            tsv.append("\t".join(["tog", p.name, p.status, "missed_half_cycles", repr(len(r["missed"])), "0", ""]))
         if r.get("slack_min") is not None:
             tsv.append("\t".join(["tog", p.name, p.status or "error", "slack_min_s", repr(r["slack_min"]), "", ""]))
         emit(name, [p], {stem: ("max", lim) for stem, lim in stress_limits().items()})

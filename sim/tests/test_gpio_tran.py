@@ -195,6 +195,15 @@ class FractionRow(unittest.TestCase):
         only = collect.frac_row("DIN", [aborted], "din", "min", 0.9)
         self.assertEqual(only[5], "not run")
 
+    def test_an_aborted_point_cannot_bind_a_crossing_row(self):
+        """The receiver thresholds go through the row shared by both benches; a
+        crossing read before an abort must not become the binding corner."""
+        aborted = g.Point("cut", {"status": "error", "measurements": [{"name": "vil", "value": 0.01}]})
+        good = g.Point("good", {"status": "pass", "measurements": [{"name": "vil", "value": 1.0}]})
+        row = g.row("VIL", [aborted, good], "vil", "min", 0.8)
+        self.assertEqual((row[1], row[4], row[5]), ("1", "`good`", "pass"))
+        self.assertEqual(g.row("VIL", [aborted], "vil", "min", 0.8)[5], "not run")
+
     def test_one_violating_corner_fails_a_max_row(self):
         self.assertEqual(self.row("max", 0.1, ("bad", 1.08, 0.5), ("good", 1.32, -0.001)),
                          ("0.5 V", "`bad`", "FAIL"))

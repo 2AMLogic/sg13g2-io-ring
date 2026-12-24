@@ -52,11 +52,16 @@ which was taken on the first sizing. Its verdicts:
   (pull-down width / 4) fails it: the output stays at 0 Vdest for a high input
   and the shifter draws 114 µA. The control is no longer void.
 
-The fleet refused the first launch of four requests (`drive_hh`, `ge9_ll`,
-`ge9_nn`, `ge9_hl`: `not_launched` within the capacity wait); the bundle keeps
-that transcript as `klt/set-report.first-attempt.json` and the four were
-re-submitted on their own (`klt/set-report.json`), after which the record was
-collected again. No request ran on the launching host.
+The first fleet submission reports five requests as `not_launched`, and its
+transcript is kept as `klt/set-report.first-attempt.json`. Four of them
+(`drive_hh`, `drive_nn`, `ge9_hl`, `ge9_ll`) were accepted as jobs that had not
+launched within the capacity wait; `ge9_nn` was never submitted, because the
+set stopped submitting while an abandoned job was still pending. `drive_hh`,
+`ge9_ll`, `ge9_nn` and `ge9_hl` were re-submitted on their own
+(`klt/set-report.json`). `drive_nn` was not: its graded report is that of its
+first-attempt job, `klt-sim-7c0141ad172f`, which launched late and completed
+(`klt/drive_nn/batch-receipt.json`). The record was then collected again. No
+grid ran on the launching host.
 
 The superseded chain is kept as written: `20261224-181034-3e936aa` (the first
 sizing, NC.4 void),
