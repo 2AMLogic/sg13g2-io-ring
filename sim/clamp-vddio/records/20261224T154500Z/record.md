@@ -6,7 +6,7 @@
 
 **Evidence class**: LOCAL SINGLE-UNIT DEBUG PROBES. No fleet job is part of this record: every unit below is one `klt sim --backend local` run of one deck kind on the dispatch host (ngspice-47, IHP-Open-PDK 0.3.0). They exercise the decks and the record path and show the design's order of magnitude; they are not a grid and not evidence for #17.
 
-**Fleet submits** (`klt sim --backend batch --submit-only --wait-for-capacity`): tb1: no submit log; tb3: 2 submit attempt(s), 9 capacity refusals, not admitted; tb4: no submit log; esd9: no submit log; mc: no submit log. The refusal is `batch_no_capacity`: launch reservations in flight exceeded the fleet's shared vCPU budget (`BATCH_MAX_VCPU=224`) for the whole run window. The full logs are `klt/<group>.submit.txt`.
+**Fleet submits** (`klt sim --backend batch --submit-only --wait-for-capacity`): tb1: no submit log; tb3: 3 submit attempt(s), 17 capacity refusals, not admitted; tb4: no submit log; esd9: no submit log; mc: no submit log. The refusal is `batch_no_capacity`: launch reservations in flight exceeded the fleet's shared vCPU budget (`BATCH_MAX_VCPU=224`) for the whole run window. The full logs are `klt/<group>.submit.txt`.
 
 | Bench | Units | Every check met | Over a proposed limit |
 |---|---|---|---|
