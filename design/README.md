@@ -2,7 +2,7 @@
 
 `io_gpio.spice` is the transistor-level netlist of `io_gpio` ([`spec/io-ring.md`](../spec/io-ring.md) §1, §3).
 It is a schematic netlist for ngspice with the SG13G2 models; there is no layout and no schematic capture yet.
-Simulation evidence is under [`sim/`](../sim/README.md); the first bench is [`sim/gpio-dc`](../sim/gpio-dc/README.md).
+Simulation evidence is under [`sim/`](../sim/README.md): the DC bench is [`sim/gpio-dc`](../sim/gpio-dc/README.md) and the transient bench [`sim/gpio-tran`](../sim/gpio-tran/README.md).
 
 ## Pins
 
@@ -37,15 +37,26 @@ Diode polarity: `dpantenna` has its anode (PSD) on the pad-facing node and its c
 `VDDIO`; `dantenna` has its anode (substrate) on `VSSIO` and its cathode on the pad-facing node.
 The models are reverse-bias models with no corner and no statistics (§6.1).
 
-## Measured at one point (`tt_25C_nn`, `sim/gpio-dc` bring-up probes)
+## Measured (exploratory; `sim/gpio-dc` and `sim/gpio-tran`)
 
-`VOL` 0.075 V at 4 mA and 8 mA; `VOH` 3.111 V (0.943 `VDDIO`) at −4 mA and −8 mA; tri-state pad
-current at or below 1 nA with the pad at 0, 1.65 V and 3.3 V; pull resistance 35.5 kΩ; both shifters at
-the rails with supply currents below 5 nA. At `sf_m40C_hl` (NC.4 record, not a bring-up probe) the healthy shifters meet GE.9 and the NC.4
-fault (pull-down width / 4) also meets it. The 45-corner and 75-point
-records are not run yet ([`sim/gpio-dc`](../sim/gpio-dc/README.md)).
+Limits are the proposed values. Records are append-only under `sim/`; the two cited here are
+[`sim/gpio-dc/records/20261224-181034-3e936aa`](../sim/gpio-dc/records/20261224-181034-3e936aa.md)
+(TB.5, the whole grid) and
+[`sim/gpio-tran/records/20261224-182621-a09b59e`](../sim/gpio-tran/records/20261224-182621-a09b59e.md)
+(TB.6).
 
-Receiver thresholds (GE.3, GE.4) have no committed evidence yet; they are TB.6.
+| Row | Result | Worst point |
+|---|---|---|
+| GE.1 `VOL` at 4 and 8 mA | 0.123 V against 0.4 V, all 45 corners | `ss_125C_ll` |
+| GE.2 `VOH` at −4 and −8 mA | 0.894 `VDDIO` against 0.8, all 45 corners | `ss_125C_ll` |
+| GE.3 `VIH` / `VIL` | 1.897 V against 2.0 V; 1.051 V against 0.8 V, all 45 corners | `sf_125C_hh`, `fs_m40C_ll` |
+| GE.4 hysteresis | 337 mV against 200 mV, all 45 corners | `ff_125C_ll` |
+| GE.5 output path, 50 MHz into 20 pF | **fails at `ss_125C_ll`**: `PAD` does not move. Passes at `sf_m40C_hl` with 0.73 ns to spare (slowest crossing 9.27 ns of the 10 ns half-cycle) | see "Open items" |
+| GE.5 input path | passes at `sf_m40C_hl` (slowest crossing 1.05 ns) | `ss_125C_ll`: see the record |
+| GE.6 tri-state leakage | 0.93 nA against 100 nA at `tt_25C_nn`; 25 nA against 1 µA at `ff_125C_hh` | |
+| GE.7 pull resistance | 31.6 to 40.1 kΩ against 20 to 60 kΩ, at `res_typ`, `res_bcs` and `res_wcs` | |
+| GE.9 shifter logic and current | both paths at the rails, supply currents below 22 nA against 1 mA, all 75 points | |
+| ESD.6, ESD.7, ESD.8 | see the next section | |
 
 ## Output bias and device stress (ESD.6–ESD.8)
 
@@ -71,12 +82,20 @@ gate 0.33 V above ground when off would add leakage against GE.6, a series eleme
 device below it unless its middle node is clamped below 3.30 V. Proposed correction for #17 (a spec
 change by decision record, DR-0001 disposition 1 and open question 1): ratify the ESD.6 steady-state
 gate bound of the pad-facing and output-gate devices as `VDDIO` at the SUP.2 high rail, which is the
-3.6 V the PDK's own I/O library is characterised at, or reduce the SUP.2 high rail. The per-device
-extrema over the seven operating points of every corner are produced by `sim/gpio-dc/collect.py` once
-the `force_*` requests have run.
+3.6 V the PDK's own I/O library is characterised at, or reduce the SUP.2 high rail. The per-device extrema over the seven operating points of every corner are in the TB.5 record:
+40 HV devices fail at the `hh` corners, every one of them by exactly the 3.63 V rail.
 
 `sg13_lv` gates stay within `VDD` (1.65 V ceiling, ESD.8). HV drains stay within `VDDIO`, below the 5.3 V
-of ESD.7. Switching extrema (TB.6) and the ESD pulse (TB.2, with the clamp from #8) are not measured yet.
+of ESD.7. The ESD pulse (TB.2, with the clamp from #8) is not measured yet.
+
+**Switching extrema (TB.6).** In the 50 MHz toggle the nodes do not stay inside the rails. At
+`sf_m40C_hl` the up-shifter's latch nodes overshoot: when a latch flips, the node that is falling
+drags the other one below ground through the latch PMOS's gate-drain capacitance, so the largest
+gate differential on `XMPL_A` of every up-shifter is 4.09 V (`|VGS|`), 0.46 V above the rail and
+0.79 V above ESD.6, and `|VGD|` on `XMPL_B` reaches 3.96 V. The receiver's HV gates reach 3.66 V.
+The `sg13_lv` gates of the down-shifter reach 1.61 V against the 1.65 V of ESD.8 at that point
+(`nxl` overshoots when `rxh` switches), a margin of 40 mV; they pass. The ESD pulse (TB.2, with the
+clamp from #8) is not measured yet.
 
 ## Open items
 
@@ -85,4 +104,19 @@ of ESD.7. Switching extrema (TB.6) and the ESD pulse (TB.2, with the clamp from 
   power ramp; the sequencing behaviour is neither designed for nor simulated.
 - NC.4 as specified is void for this sizing: the fault (pull-down width / 4) still meets GE.9 at `sf_m40C_hl`.
   Either the shifter is re-sized to a smaller margin or the fault factor is changed by decision record.
-- Switching (GE.5) has not been simulated; the 10 µm pull-down at a 1.08 V gate drive may bound it.
+- **GE.5 fails on the output path at `ss_125C_ll`, and the cause is the latch pull-up, not the
+  pull-down.** The 10 µm pull-down flips its latch node within 0.6 ns of the `DOUT` edge at
+  `ss_25C_ll`, but the cross-coupled `XMPL` pair (0.42 / 3.0 µm, W/L 0.14) then charges the other
+  latch node at about 0.15 V/ns: 8.2 ns after the edge it has reached 1.0 V and never reaches the
+  output inverter's trip point before `DOUT` falls again, so the driver gates stay off and `PAD`
+  does not move. At `sf_m40C_hl` the fast PMOS and the 3.63 V rail make the same flip in time, with
+  0.73 ns to spare. Scaling the latch's width alone does not fix it (its own gate area grows with
+  it): in single-corner probes at `ss_25C_ll` with the pull-down at 40 µm and the latch at
+  1.68 / 3.0 µm or 3.36 / 3.0 µm, `PAD` still reached 90 % more than 10 ns after the edge. Shortening
+  the latch channel does: with the pull-down at 40 µm and the latch at 0.7 / 1.0 µm or 1.4 / 1.0 µm,
+  `PAD` reached 90 % 7.7 ns and 6.3 ns after the edge; with the pull-down at 20 µm and the latch at
+  0.7 / 1.0 µm, 6.6 ns. These are probes of a modified copy of the netlist at 25 °C, not a record.
+  Proposed correction for the next increment: re-size the up-shifter that way, then re-run TB.5 and
+  TB.6 in full. A stronger latch is also what NC.4 needs to bite: today the /4 fault still flips the
+  latch, so the control is void, and it should be re-judged on the re-sized shifter before any
+  fault-factor change is proposed to #17.

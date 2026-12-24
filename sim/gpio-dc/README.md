@@ -27,42 +27,35 @@ single-point requests are the only ones that run on the launching host.
 ## Records
 
 `records/<id>.md` is append-only; its bundle is `corners/<id>/` (requests,
-circuit bodies, `klt/<name>/report.json`, `results.tsv`). Every row gives the
+circuit bodies, `klt/<name>/report.json.gz`, `results.tsv`). Every row gives the
 worst measured value, the proposed limit, the margin and the binding corner. A
 missed limit is a failure with a proposed correction; a point that did not run
 is "not run", never a pass.
 
-**The latest record,
-[`20261224-165429-a91b663`](records/20261224-165429-a91b663.md), is INCOMPLETE
-and holds no measurement.** The batch fleet accepted all 11 multi-corner jobs
-and launched none within the 600 s wait (`not_launched`, transcript in its
-bundle; the jobs were then cancelled), and neither local single point completed
-on the loaded host. It supersedes
-[`20261224-163423-b54b000`](records/20261224-163423-b54b000.md) as the bench
-setup only: the measurements described next are still the only ones.
+**The latest record, [`20261224-181034-3e936aa`](records/20261224-181034-3e936aa.md),
+is the first complete run of the grid** (all 11 fleet requests launched, both
+local points ran). It supersedes [`20261224-165429-a91b663`](records/20261224-165429-a91b663.md),
+which holds no measurement: the fleet launched none of its jobs. Its verdicts:
 
-**Record [`20261224-163423-b54b000`](records/20261224-163423-b54b000.md) is
-also INCOMPLETE.** It supersedes
-[`20261224-155737-21844e4`](records/20261224-155737-21844e4.md), whose GE.9
-fixture tied the load slice's I/O supply to the core rail and read one pair of
-supply currents for both shifters. That record in turn superseded
-[`20261224-171500-6715710`](records/20261224-171500-6715710.md), whose collector
-did not grade most devices or GE.6 and whose probes ran an earlier netlist; that
-record is kept as written. Its id sorts later than its successor's because the
-stamp in it (`171500`) does not match its own start time (15:40:07 UTC). No multi-corner request has a report: the batch fleet
-refused the launch for the earlier record (`batch_no_capacity`), and the grid is
-not run on the launching host. So GE.1, GE.2, GE.6, GE.7, the 75-point GE.9 sweep
-and the device stress rows are all "not run". What the record holds:
+- GE.1, GE.2, GE.6, GE.7 and GE.9 at its 75 points pass at every point. The
+  binding values: `VOL` 0.123 V at `ss_125C_ll` (4 mA and 8 mA), `VOH` 0.894
+  `VDDIO`, tri-state leakage 0.93 nA at `tt_25C_nn` and 25 nA at `ff_125C_hh`,
+  pull resistance 31.6 to 40.1 kΩ over the three resistor corners, and shifter
+  supply currents below 22 nA at every point.
+- **ESD.6 fails** on every rail-to-rail HV gate at the `hh` corner (3.63 V
+  against 3.30 V, margin −0.33 V), as the bias analysis in `design/README.md`
+  predicted. Recorded as a failure with its proposed correction for #17; the
+  record's Status is FAIL for that reason.
+- **NC.4 is void for this sizing**: at `sf_m40C_hl` the healthy shifter meets
+  GE.9 and so does the fault (pull-down width / 4). The healthy evidence at
+  that point is not accepted under §8.1.
 
-- the NC.4 pair at `sf_m40C_hl`, run locally. The healthy shifters meet GE.9 and
-  so does the seeded fault (pull-down width / 4), so **the control is void for
-  this sizing** and, under §8.1, the healthy evidence at that point is not
-  accepted.
-- `probes/`: single-corner bring-up runs at `tt_25C_nn` against the netlist the
-  record pins (`drive`: `VOL` 0.075 V at 4 mA and 8 mA, `VOH` 3.111 V = 0.943
-  `VDDIO`; `force_nn`: tri-state pad current at or below 1 nA at all three
-  biases, pull resistance 35.5 kΩ; `ge9_nn`: both shifters at the rails with nA
-  supply currents). They are not graded as a row result.
+The superseded chain is kept as written: `20261224-165429-a91b663` (no
+measurement), [`20261224-163423-b54b000`](records/20261224-163423-b54b000.md)
+(the NC.4 pair and the bring-up probes of the same netlist),
+[`20261224-155737-21844e4`](records/20261224-155737-21844e4.md) and
+[`20261224-171500-6715710`](records/20261224-171500-6715710.md), each with the
+bench defect its successor names.
 
 That record predates two bench corrections and keeps its own requests: its GE.7
 table row has no label cell, so those cells sit one column left, and its single
