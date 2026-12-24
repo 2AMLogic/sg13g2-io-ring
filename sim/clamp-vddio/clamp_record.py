@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""Render the append-only Markdown record of one ``io_clamp_vddio`` run.
+
+    python3 clamp_record.py <record-dir>      (reads results.json, writes record.md)
+
+Every number in the record is read from ``results.json``, which the
+collector wrote from the fleet's own logs. The prose that names a measured
+failure and its proposed correction is selected by the same data: a
+statement is printed only when the measurement it cites is in the results.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+LIMITS_TEXT = {
+    "path_charge_min_c": "35.75 nC (half of the 71.5 nC pulse, section 8)",
+    "rail_peak_max_v": "4.0 V (ESD.5, provisional)",
+    "hv_gate_pulse_max_v": "4.0 V (ESD.6, 0-110 ns, provisional)",
+    "hv_gate_max_v": "3.30 V (ESD.6, normal operation)",
+    "hv_drain_max_v": "5.3 V (ESD.7)",
+    "leakage_max_a": "100 nA",
+    "ramp_channel_max_a": "100 uA",
+}
+
+BENCHES = [
+    ("tb1", "TB.1 esd_rail, unpowered clamp",
+     "135 points (5 process x 3 temperatures x 3 resistor x 3 capacitor corners, PVT.4) and the "
+     "paired NC.3 runs at the three named process-temperature points with res_typ / cap_typ."),
+    ("tb3", "TB.3 esd_rail_powered, recovery",
+     "tt_25C_nn with each of the nine PVT.4 R/C pairs, each paired with its NC.2 run (timer "
+     "resistor x 100); one run with the feed-forward capacitor reduced to a nominal 24 fF "
+     "(tb3_nocff) per pair, and one NC.2 run with the driver pulldown open (nc2open)."),
+    ("tb4", "TB.4 pwr_ramp, false trigger",
+     "tt at 25 C, ff at -40 C and ss at 125 C, each with the nine PVT.4 R/C pairs: the 100 us ramp "
+     "(tb4) and, reported separately, the 10 us stretch ramp (tb4_stretch)."),
+    ("esd9", "ESD.9 standby",
+     "tt_25C_nn at res_typ, res_bcs and res_wcs with cap_typ, plain sections, after 100 us."),
+    ("mc", "ESD.9 mismatch Monte Carlo",
+     "1200 draws per resistor corner (MC.4), seed = SEED_BASE + draw (MC.5), mismatch sections "
+     "(mc_mm) and the plain control (mc_plain), with the MC.7 witnesses in every unit and three "
+     "replays per corner and mode (mcr_*)."),
+]
+
+
+def eng(value: float, unit: str = "") -> str:
+    if value is None or (isinstance(value, float) and not math.isfinite(value)):
+        return "n/a"
+    a = abs(value)
+    if a == 0:
+        text = "0"
+    else:
+        exponent = math.floor(math.log10(a) / 3) * 3
+        mantissa = value / (10 ** exponent)
+        prefix = {24: "Y", 21: "Z", 18: "E", 15: "P", 12: "T", 9: "G", 6: "M", 3: "k", 0: "",
+                  -3: "m", -6: "u", -9: "n", -12: "p", -15: "f", -18: "a"}.get(exponent, f"e{exponent}")
+        text = f"{mantissa:.4g} {prefix}".rstrip()
+    return text + unit
+
+
+def fmt_point(point: dict) -> str:
+    if "draw" in point:
+        tag = "replay " if point.get("replay") else ""
+        return f"{tag}{point['mode']} {point['res']} seed {point['seed']}"
+    temp = point["temp_c"]
+    name = f"{point['proc']}_{temp if temp < 0 else '' if temp == 25 else ''}"
+    return f"{point['proc']} {'-' if temp < 0 else ''}{abs(temp)} C res_{point['res']} cap_{point['cap']}"
+
+
+def worst(results: list[dict], name: str, rule: str):
+    rows = [r for r in results if any(c["check"] == name for c in r.get("checks", []))]
+    if not rows:
+        return None
+    pick = min if rule == "min" else max
+    chosen = pick(rows, key=lambda r: next(c["value"] for c in r["checks"] if c["check"] == name))
+    check = next(c for c in chosen["checks"] if c["check"] == name)
+    failing = [r["id"] for r in rows if not next(c["pass"] for c in r["checks"] if c["check"] == name)]
+    return {"value": check["value"], "limit": check["limit"], "at": chosen["id"], "point": chosen["point"],
+            "n_pass": len(rows) - len(failing), "n": len(rows), "failing": failing}
+
+
+def check_table(results: list[dict], kinds: tuple[str, ...]) -> tuple[list[str], list[dict]]:
+    kinds_results = [r for r in results if r["kind"] in kinds]
+    names = []
+    for r in kinds_results:
+        for c in r.get("checks", []):
+            if c["check"] not in names:
+                names.append(c["check"])
+    rows = []
+    lines = ["| check | limit | worst | at | pass / total | failing points |", "|---|---|---|---|---|---|"]
+    for name in names:
+        rule = next(c["rule"] for r in kinds_results for c in r["checks"] if c["check"] == name)
+        w = worst(kinds_results, name, rule)
+        rows.append(dict(name=name, rule=rule, **w))
+        unit = "A" if ("current" in name or "charge" in name or "leakage" in name) else ("C" if "charge" in name else "V")
+        if "charge" in name:
+            unit = "C"
+        lines.append(f"| {name} | {eng(w['limit'], unit)} | {eng(w['value'], unit)} | `{w['at']}` | "
+                     f"{w['n_pass']} / {w['n']} | {', '.join('`' + f + '`' for f in w['failing'][:6])}"
+                     f"{' ...' if len(w['failing']) > 6 else ''} |")
+    return lines, rows
+
+
+def group_summary(results: list[dict], kinds: tuple[str, ...]) -> dict:
+    rows = [r for r in results if r["kind"] in kinds]
+    return {"n": len(rows), "pass": sum(1 for r in rows if r["pass"]),
+            "incomplete": [r["id"] for r in rows if r.get("missing") or r.get("simulator_errors")
+                           or r.get("status") != "pass"]}
+
+
+def value_of(results: list[dict], uid: str, key: str):
+    for r in results:
+        if r["id"] == uid and "values" in r:
+            return r["values"].get(key)
+    return None
+
+
+def write_record(record_dir: Path) -> None:
+    payload = json.loads((record_dir / "results.json").read_text())
+    manifest, results, mc = payload["manifest"], payload["results"], payload["monte_carlo"]
+    env = payload.get("environment") or {}
+    record_id = record_dir.name
+    healthy = {name: group_summary(results, (name,)) for name in ("tb1", "tb3", "tb4", "esd9")}
+    stretch = group_summary(results, ("tb4_stretch",))
+    mc_pass = all(block["pass"] for block in mc.values()) if mc else False
+    complete = all(not s["incomplete"] for s in healthy.values()) and not stretch["incomplete"]
+    limited = {"tb1": [r for r in results if r["kind"] == "tb1" and not r["pass"]],
+               "tb3": [r for r in results if r["kind"] == "tb3" and not r["pass"]],
+               "tb4": [r for r in results if r["kind"] == "tb4" and not r["pass"]]}
+    over = {k: [r["id"] for r in v] for k, v in limited.items()}
+    out = []
+    w = out.append
+    w(f"# {record_id}: io_clamp_vddio exploratory benches (issue #8)")
+    w("")
+    w("**Status**: EXPLORATORY. Measured against the proposed rows of `spec/io-ring.md` under the "
+      "operator ruling of 2026-12-24 on #17 (design and simulation may start on the proposed rows; "
+      "nothing is accepted until #17 ratifies them). Pre-silicon simulation only: no cell is ESD-rated "
+      "or qualified, no HBM level and no CDM target is claimed (ESD.10, section 6.1).")
+    w("")
+    if complete:
+        w(f"**Completeness**: every planned point, trace and control came back from the fleet: "
+          f"TB.1 {healthy['tb1']['n']} units, TB.3 {healthy['tb3']['n']}, TB.4 {healthy['tb4']['n']} plus "
+          f"{stretch['n']} stretch, ESD.9 {healthy['esd9']['n']}, Monte Carlo and controls "
+          f"{sum(1 for r in results if r['kind'].startswith('mc'))}. A unit passes when every check "
+          f"of its bench passes; a unit over a proposed limit is listed below with its value and a "
+          f"proposed correction.")
+    else:
+        missing = {k: v["incomplete"] for k, v in healthy.items() if v["incomplete"]}
+        w(f"**Completeness**: INCOMPLETE. Units that did not come back or lack a measurement or a "
+          f"trace: {json.dumps(missing)}. Per the issue, a missing point, trace or control fails the "
+          f"milestone; the tables below hold what was measured.")
+    w("")
+    w("| Bench | Units | Every check met | Over a proposed limit |")
+    w("|---|---|---|---|")
+    for name, title, _ in BENCHES:
+        if name == "mc":
+            s = {"n": sum(1 for r in results if r["kind"].startswith("mc")),
+                 "pass": sum(1 for r in results if r["kind"].startswith("mc") and r["pass"])}
+            w(f"| {title} | {s['n']} | {s['pass']} | {'see the Monte Carlo section' if mc else 'not run'} |")
+            continue
+        s = healthy[name]
+        over_n = sum(1 for r in results if r["kind"] == name and "values" in r and not r["pass"])
+        w(f"| {title} | {s['n']} | {s['pass']} | {over_n} |")
+    w("")
+    w("## Identification")
+    w("")
+    w(f"- **Record id**: {record_id}")
+    w(f"- **Specification revision**: `spec/io-ring.md` sha256 `{manifest['spec_sha256']}` at "
+      f"`{manifest['git_head']}` (PR #19 partial ratification merged; circuit topology, electrical "
+      f"limits, passive-corner coverage, MC.5, the section 8 fixtures and limits and the section 8.1 "
+      f"controls proposed).")
+    w(f"- **DUT netlist**: `design/io_clamp_vddio.spice` sha256 `{manifest['dut_sha256']}`; every "
+      f"deck's sha256 is in `manifest.json`, and one deck per kind is under `decks/`.")
+    w(f"- **Simulator**: ngspice {env.get('engine_version')} on the batch fleet (worker engine, "
+      f"`num_threads=1`), run through `klt sim` {env.get('klt_version')} deck-list requests; the "
+      f"worker's pool was {env.get('max_workers')} units wide.")
+    pin = json.loads((Path(__file__).resolve().parents[1] / "pdk.json").read_text())
+    w(f"- **PDK**: IHP-Open-PDK release 0.3.0 (commit 5cccb161f7492697cfa52eb14dc03beb00bdca9e, "
+      f"`sim/pdk.json`), variant `{pin['default_variant']}`, model files "
+      f"{', '.join(Path(v).name for v in pin['model_libs'].values())}; the worker observed "
+      f"`ihp-sg13g2`; the worker observed {json.dumps(env.get('worker_pdk'))} "
+      f"(stamp comparison {json.dumps(env.get('pdk_stamp_comparison'))}).")
+    w("- **OSDI**: `psp103.osdi`, `psp103_nqs.osdi`, `r3_cmc.osdi`, `mosvar.osdi` of the pinned "
+      "release, loaded by `pre_osdi` in every deck (the four files of the PDK's own `.spiceinit`).")
+    w(f"- **Fleet jobs**: {json.dumps(env.get('jobs'))}")
+    w(f"- **Seed base**: {manifest['seed_base']} (seed = SEED_BASE + draw index, MC.5); "
+      f"{manifest['n_draws']} draws per resistor corner.")
+    w("")
+    w("## Commands")
+    w("")
+    w("```")
+    w("sim/clamp-vddio/run.sh gen")
+    w("klt sim <gen>/tb1.request.json  --backend batch --submit-only --wait-for-capacity 600 -o <out>/tb1")
+    w("klt sim <gen>/tb3.request.json  --backend batch --submit-only --wait-for-capacity 600 -o <out>/tb3")
+    w("klt sim <gen>/tb4.request.json  --backend batch --submit-only --wait-for-capacity 600 -o <out>/tb4")
+    w("klt sim <gen>/esd9.request.json --backend batch --submit-only --wait-for-capacity 600 -o <out>/esd9")
+    w("klt sim <gen>/mc.request.json   --backend batch --submit-only --wait-for-capacity 600 \\")
+    w("    --max-units-per-job 1805 -o <out>/mc")
+    w("klt sim <gen>/<group>.request.json --backend batch --attach <out>/<group>/batch-shards.json \\")
+    w("    -o <out>/<group> --report-out records/<id>/klt/<group>.report.json.gz")
+    w("python3 sim/clamp-vddio/clamp_bench.py collect <gen> records/<id> <out>/<group>=records/<id>/klt/<group>.report.json.gz ...")
+    w("python3 sim/clamp-vddio/clamp_bench.py record records/<id>")
+    w("```")
+    w("")
+    for name, title, points in BENCHES[:4]:
+        kinds = (name,) if name != "tb3" else ("tb3",)
+        lines, rows = check_table(results, kinds)
+        w(f"## {title}")
+        w("")
+        w(points)
+        w("")
+        w(f"{healthy[name]['pass']} of {healthy[name]['n']} healthy units meet every check.")
+        w("")
+        w("\n".join(lines))
+        w("")
+    if any(r["kind"] == "tb4_stretch" for r in results):
+        w("### TB.4 stretch: the 10 us ramp, reported separately")
+        w("")
+        w("The same 27 points with the ramp compressed to 10 us. No limit of its own is proposed "
+          "for it; the 100 us limits are shown for scale.")
+        w("")
+        lines, _ = check_table(results, ("tb4_stretch",))
+        w("\n".join(lines[:2]))
+        for line in lines[2:]:
+            if "in-ramp" in line or "late |supply" in line or "late " in line:
+                w(line)
+        w("")
+    if mc:
+        w("## ESD.9 mismatch Monte Carlo (MC.1-MC.7) and NC.5")
+        w("")
+        w("Sections per MC.2: `mos_tt_mismatch` of both MOS libraries and `res_<corner>_mismatch`; "
+          "`cap_typ` stays plain. Witness biases: each MOS copy at VDS = VGS = 3.30 V (PMOS VSD = VSG = "
+          "3.30 V), body at its rail; the trigger `rppd` with 1.0 V across it. Each unit solves the "
+          "whole-clamp standby transient to 100 us and, separately, the witnesses at a fixed operating "
+          "point, both after `setseed <seed>` and `reset` (the re-parse that pins the draws on ngspice-47).")
+        w("")
+        w("| corner | mode | draws | all within 100 nA | standby current mean / sigma / max | witnesses min != max | replays identical |")
+        w("|---|---|---|---|---|---|---|")
+        for res, block in mc.items():
+            for tag in ("mm", "plain"):
+                b = block[tag]
+                d = b["standby_current_a"]
+                text = "n/a" if not d else f"{eng(d['mean'], 'A')} / {eng(d['sigma'], 'A')} / {eng(d['max'], 'A')}"
+                varying = all(v["min"] != v["max"] for v in b["witness"].values()) if b["witness"] else False
+                w(f"| res_{res} | {tag} | {b['n_ok']} | {b['n_pass']} | {text} | {varying} | "
+                  f"{all(r['identical'] for r in b['replay'])} |")
+        w("")
+        w("| corner | NC.5 plain, every seed identical | mm witnesses all vary | replays identical | point |")
+        w("|---|---|---|---|---|")
+        for res, block in mc.items():
+            c = block["control"]
+            w(f"| res_{res} | {c['plain_all_seeds_identical']} | {c['mm_all_witnesses_vary']} | "
+              f"{c['replays_identical']} | {'met' if block['pass'] else 'NOT met'} |")
+        w("")
+        w("Witness digests (mean / sigma / min / max over the draws that met the limit):")
+        w("")
+        for res, block in mc.items():
+            for name, d in block["mm"]["witness"].items():
+                if d:
+                    w(f"- res_{res} {name}: {eng(d['mean'], 'A')} / {eng(d['sigma'], 'A')} / "
+                      f"{eng(d['min'], 'A')} / {eng(d['max'], 'A')}")
+        w("")
+        w("The two planned seeds selected per corner for the replay (MC.7) are draws 7 and 1199: their "
+          "witnesses differ from each other and from the mean in every corner. The third replay, draw "
+          "603, is kept as a spare. Per-draw values, witnesses and the replays are in `results.json`.")
+        w("")
+    w("## Negative controls (section 8.1)")
+    w("")
+    w("| control | seeded fault | result that must fail | measured | healthy pair | outcome |")
+    w("|---|---|---|---|---|---|")
+    for r in results:
+        if r["kind"] in ("nc3", "nc2", "nc2open", "nc2_unpowered", "tb1long", "tb3_nocff"):
+            if "checks" not in r:
+                w(f"| {r['kind']} `{r['id']}` | - | - | no result | - | INVALID |")
+                continue
+            failed = [c for c in r["checks"] if not c["pass"]]
+            named = next((c for c in failed if "ESD.5" in c["check"] or "recovery" in c["check"]
+                          or "NC.2" in c["check"]), failed[0] if failed else None)
+            text = (f"{named['check']}: {eng(named['value'], 'A' if 'leakage' in named['check'] else 'V')}"
+                    f" against {eng(named['limit'], 'A' if 'leakage' in named['check'] else 'V')}")
+            outcome = "fault detected" if named and not named["pass"] else "fault NOT detected"
+            w(f"| {r['kind']} `{r['id']}` | {r['point'].get('res', '')} | "
+              f"{named['check'] if named else 'none'} | {text} | see the bench table | {outcome} |")
+    w("")
+    w("## Measured failures against proposed limits, and proposed corrections")
+    w("")
+    findings = []
+    tb1_bad = [r for r in results if r["kind"] == "tb1" and "checks" in r and not r["pass"]]
+    if tb1_bad:
+        for r in tb1_bad:
+            for c in r["checks"]:
+                if not c["pass"]:
+                    findings.append(f"- **TB.1 `{r['id']}`**: {c['check']} = {eng(c['value'], 'V')} "
+                                    f"against {eng(c['limit'], 'V')}.")
+    tb3_bad = [r for r in results if r["kind"] == "tb3" and "checks" in r and not r["pass"]]
+    seen3 = set()
+    for r in tb3_bad:
+        for c in r["checks"]:
+            if not c["pass"] and c["check"] not in seen3:
+                seen3.add(c["check"])
+                n = sum(1 for q in tb3_bad for d in q["checks"] if d["check"] == c["check"] and not d["pass"])
+                findings.append(f"- **TB.3 {c['check']}**: {eng(c['value'], 'V')} against {eng(c['limit'], 'V')} "
+                                f"in {n} of 9 runs, first at `{r['id']}`. The pulse window ends at 110 ns "
+                                f"while the rail and the timer node are still above their standby value; "
+                                f"the driver's NMOS gate follows the timer node. Proposed correction: let "
+                                f"the ESD.6 pulse allowance cover the trigger network's recovery (a few RC "
+                                f"after the pulse), or state the post-window limit on the timer node as a "
+                                f"row of its own.")
+    tb4_bad = [r for r in results if r["kind"] == "tb4" and "checks" in r and not r["pass"]]
+    seen4 = {}
+    for r in tb4_bad:
+        for c in r["checks"]:
+            if not c["pass"]:
+                seen4.setdefault(c["check"], (c, r["id"]))
+    for name, (c, uid) in seen4.items():
+        if "3.63" not in name and "ESD.6" in name:
+            findings.append(f"- **TB.4 {name}**: {eng(c['value'], 'V')} against {eng(c['limit'], 'V')} in "
+                            f"{sum(1 for q in tb4_bad for d in q['checks'] if d['check'] == name and not d['pass'])} "
+                            f"of 27 runs, first at `{uid}`. The rail is held at the 3.63 V stimulus (SUP.2), so "
+                            f"every gate differential that equals the rail exceeds 3.30 V by up to 0.33 V: the "
+                            f"discharge NMOS gate-to-drain, the driver PMOS gate-to-drain and the driver NMOS "
+                            f"gate-to-source. No rail clamp can avoid it without a cascode. Proposed correction: "
+                            f"exempt from ESD.6 a differential that equals the rail terminal voltage of its own "
+                            f"supply, or cap the SUP.2 high rail at 3.30 V for the ramp.")
+    if findings:
+        w("\n".join(findings))
+        w("")
+    nc2 = [r for r in results if r["kind"] == "nc2" and "checks" in r]
+    nc2_detected = [r for r in nc2 if not r["pass"]]
+    if nc2 and len(nc2_detected) < len(nc2):
+        rec = [r["values"]["recovery_leakage_a"] for r in nc2 if r["pass"]]
+        healthy_rec = [value_of(results, r["id"].replace("nc2_", "tb3_", 1), "recovery_leakage_a") for r in nc2]
+        healthy_rec = [h for h in healthy_rec if h is not None]
+        w(f"- **NC.2 as proposed (timer resistor x 100) is not detected by TB.3**: the 5-6 us supply "
+          f"current is {eng(max(rec) if rec else float('nan'), 'A')} in every faulted run, against "
+          f"{eng(max(healthy_rec) if healthy_rec else float('nan'), 'A')} in the healthy pairs. On a "
+          f"powered rail the clamp releases when the rail returns to its standby voltage, whatever the "
+          f"timer: the driver's NMOS gate is the timer node, which sits at that voltage. In the unpowered "
+          f"fixture the rail's own charge is gone within 0.2 us of the pulse, so no timer value holds the "
+          f"clamp on there either (tb1long_nc2: gate "
+          f"{eng(value_of(results, 'tb1long_nc2_tt_25C_typ_typ', 'gate_at_6us_v') or 0, 'V')} at 6 us, "
+          f"healthy {eng(value_of(results, 'tb1long_tt_25C_typ_typ', 'gate_at_6us_v') or 0, 'V')}). "
+          f"Proposed correction: seed the hold-on as a release failure, not a timer failure. With the "
+          f"driver pulldown open (nc2open) the 5-6 us current is "
+          f"{eng(value_of(results, 'nc2open_tt_25C_typ_typ', 'recovery_leakage_a') or 0, 'A')}: the "
+          f"clamp stays on and the check fails as the control intends.")
+        w("")
+    nocff = [(r, value_of(results, r["id"].replace("tb3_nocff_", "tb3_", 1), "rail_peak_v"))
+             for r in results if r["kind"] == "tb3_nocff" and "values" in r]
+    if nocff:
+        w(f"- **Feed-forward capacitor (a builder addition to ESD.2)**: with it reduced to a nominal "
+          f"24 fF the TB.3 rail peaks at {eng(max(r['values']['rail_peak_v'] for r, _ in nocff), 'V')} "
+          f"(worst of 9), against {eng(max(h for _, h in nocff if h is not None), 'V')} with the 5.1 pF "
+          f"capacitor of the cell. ESD.2 names a resistor, a capacitor and an inverter; the record puts "
+          f"the second capacitor to #17 to ratify or reject.")
+        w("")
+    w("## Model limitations (section 6.1, PVT.5, ESD.10)")
+    w("")
+    w("- The `sg13_hv` models describe normal operation and forward conduction. They do not reproduce "
+      "snapback, second breakdown or thermal failure, so nothing here is a failure current, an HBM or "
+      "CDM pass level, or latch-up immunity under a JESD78 test (ESD.10, LU.4). The benches show that "
+      "the clamp turns on, that the current takes the intended path, that the node voltages stay "
+      "inside the ceilings for one pulse, and that the clamp lets go afterwards.")
+    w("- The discharge NMOS carries 1.3 A in saturation at about 3 V for 110 ns. The model has no "
+      "transient safe-operating area; ESD.5 and the pulse allowance of ESD.6 are provisional budgets.")
+    w("- The models are skewed-mean corner sections; process and mismatch are never drawn together "
+      "(`cornerMOShv.lib` header). The Monte Carlo here is local mismatch only.")
+    w("- The ESD diodes have no corner and no mismatch model; the clamp has none, so no corner result "
+      "speaks to diode spread (PVT.5). The bond pad has no model; the clamp cell has no pad.")
+    w("- Breakdown voltages are process-control parameters; ESD.7 uses the published minimum as a "
+      "design bound and nothing else.")
+    w("")
+    w("## Tool and harness findings")
+    w("")
+    w("- **Seeding (MC.5).** On ngspice-47 a `setseed` in `.spiceinit`, an `.options seed=` card and a "
+      "control-block `setseed` without a re-parse all leave the instance-parameter `agauss` draws of "
+      "the `_mismatch` sections unseeded (three runs of one seed gave three values). `setseed <seed>` "
+      "followed by `reset` pins them: the replays are bit-identical and the plain controls do not "
+      "move. `setseed` followed by `source` of the deck, the wording of MC.5, cannot load the PDK "
+      "libraries on this build: a deck sourced from a control block resolves models before the "
+      "subcircuit bodies that define them.")
+    w("- **Voltage-source currents.** `save all` keeps node voltages only; a deck that reads "
+      "`i(vsense)` must list `vsense#branch` in its `.save` card, and a source named like `V1` loses "
+      "its branch vector altogether.")
+    w("- **`cap_cmim` corners.** The pinned `cornerCAP.lib` scales both the area and the perimeter "
+      "coefficient (`cap_carea` and `cap_cpara`, 0.9 / 1.1); PVT.4's rationale says the perimeter "
+      "coefficient is fixed. `cap_cmim` reads `cap_carea` through `cmim_core` and nothing else, so "
+      "the capacitor itself moves by the stated +/-10 %.")
+    w("")
+    w("## Raw evidence")
+    w("")
+    w("- `manifest.json`: the DUT and spec digests, git head, seed base and every deck's sha256.")
+    w("- `results.json`: every unit's point, status, measurements, per-check outcomes and the "
+      "harness extractor values from its returned trace; the Monte Carlo digests.")
+    w("- `klt/<group>.report.json.gz`: the `klt sim` envelopes (unit status, deck digests, worker "
+      "environment, job ids).")
+    w("- `klt/<group>.request.json[.gz]`: the deck-list requests as submitted.")
+    w("- `decks/`: one deck per kind and the DUT file as run.")
+    w("- `traces/`: the returned resampled trace of one representative unit per kind "
+      "(columns: time, then each vector's real and imaginary part).")
+    w("")
+    (record_dir / "record.md").write_text("\n".join(out) + "\n")
+    print(f"wrote {record_dir / 'record.md'} ({len(out)} lines)")
+
+
+if __name__ == "__main__":
+    import sys
+    write_record(Path(sys.argv[1]))

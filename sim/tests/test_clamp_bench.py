@@ -1,0 +1,405 @@
+"""Hermetic tests of ``clamp-vddio/clamp_bench.py``: decks, plan, parser, checks.
+
+No PDK, no ngspice and no fleet: decks are inspected as text, evaluators are
+fed synthetic measurement dictionaries, the Monte Carlo control is fed
+synthetic per-draw results, and a trace is a synthetic ``wrdata`` file.
+"""
+
+import json
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SIM = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SIM))
+sys.path.insert(0, str(SIM / "clamp-vddio"))
+
+import clamp_bench as cb  # noqa: E402
+
+
+def synthetic(kind, **overrides):
+    """A measurement dictionary of one kind with every check passing."""
+    m = {name: 0.0 for name in cb.required_measurements(kind)}
+    if kind in cb.KINDS_PULSE:
+        for name in m:
+            if name.endswith("_max"):
+                m[name] = 0.5
+            elif name.endswith("_min"):
+                m[name] = -0.5
+        m.update(qch=71e-9, qpulse=71.5e-9, vrail_max=2.8, vrail_min=0.0, vrail_end=0.05,
+                 gcl_end=0.3, ntri_end=0.1)
+        for device in cb.DEVICES:
+            for q in cb.DIFFERENTIALS[device]:
+                m[f"{device}_{q}_p_max"] = 0.5
+        if kind in ("tb3", "nc2", "tb3_nocff", "nc2open"):
+            m.update(irec=1e-11, irec_last=5e-12, irec_mean=8e-12, isup_1u=-4e-7, isup_2u=-1e-7,
+                     isup_4u=-2e-8)
+        else:
+            m.update(gcl_6u=0.3, ids_6u=4e-8)
+    elif kind in ("tb4", "tb4_stretch"):
+        for name in m:
+            if name.endswith("_min"):
+                m[name] = -3.3
+        m.update({name: 3.3 for name in m if name.endswith("_max")})
+        m.update(iramp=3e-7, iramp_post=4e-11, ileak=2e-10, ileak_last=2e-10, ileak_mean=2e-10,
+                 vrail_end=3.63, ntri_end=3.63)
+        m.update({name: -3.3 for name in m if re.match(r"(clamp_vgd|pdrv_vgd)_[rh]_min", name)})
+    else:
+        for name in m:
+            if name.endswith("_max"):
+                m[name] = 3.3
+            elif name.endswith("_min"):
+                m[name] = -3.3
+        m.update(isup=1.15e-10, isup_90u=1.15e-10, isup_0u=1.15e-10, vgcl=3e-8, vntri=3.3, vrail=3.3,
+                 w_ndrv=2.28e-3, w_clamp=1.84, w_pdrv=7.1e-2, w_rppd=9.9e-6, clamp_vgs=3e-8,
+                 clamp_vgd=-3.3, clamp_vds=3.3, pdrv_vgs=0.0, pdrv_vgd=3.3, pdrv_vds=-3.3,
+                 ndrv_vgs=3.3, ndrv_vgd=3.3, ndrv_vds=3e-8)
+    m.update(overrides)
+    return m
+
+
+def passing_checks(kind):
+    return all(c["pass"] for c in cb.evaluate(kind, synthetic(kind))["checks"])
+
+
+def failing(kind, m):
+    return sorted(c["check"] for c in cb.evaluate(kind, m)["checks"] if not c["pass"])
+
+
+class TestDut(unittest.TestCase):
+    def test_dut_dict_is_the_design_file_sizing(self):
+        text = (SIM.parent / "design" / cb.DUT_FILE).read_text()
+        header = text.splitlines()
+        start = next(i for i, line in enumerate(header) if line.startswith("+ params:"))
+        params = [header[start].split(":", 1)[1]]
+        for line in header[start + 1:]:
+            if not line.startswith("+"):
+                break
+            params.append(line[1:])
+        drawn = dict(pair.split("=") for pair in " ".join(params).split())
+        self.assertEqual({k: drawn[k] for k in cb.DUT}, cb.DUT)
+        self.assertEqual(drawn["open_pulldown"], "0")
+
+    def test_discharge_device_meets_sup4(self):
+        self.assertGreaterEqual(float(cb.DUT["wc"][:-1]), 1000.0)
+        text = (SIM.parent / "design" / cb.DUT_FILE).read_text()
+        self.assertRegex(text, r"XClamp VDDIO GCL VSSIO VSSIO sg13_hv_nmos w=\{wc\} l=0\.6u")
+
+
+class TestPlan(unittest.TestCase):
+    def test_counts(self):
+        groups = cb.plan()
+        self.assertEqual({k: len(v) for k, v in groups.items()},
+                         {"tb1": 140, "tb3": 28, "tb4": 54, "esd9": 3, "mc": 7218})
+        ids = [u.id for units in groups.values() for u in units]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(all(re.fullmatch(r"[A-Za-z0-9_]+", uid) for uid in ids))
+
+    def test_tb1_is_the_full_135_with_named_controls(self):
+        units = cb.plan({"tb1"})["tb1"]
+        points = [u.point for u in units if u.kind == "tb1"]
+        self.assertEqual(len(points), 135)
+        self.assertEqual(len({(p["proc"], p["temp_c"], p["res"], p["cap"]) for p in points}), 135)
+        self.assertEqual({(u.point["proc"], u.point["temp_c"]) for u in units if u.kind == "nc3"},
+                         {("tt", 25), ("ff", -40), ("ss", 125)})
+
+    def test_mc_seeds_are_base_plus_draw(self):
+        units = cb.plan({"mc"})["mc"]
+        for res in cb.RESISTORS:
+            for tag in ("mm", "plain"):
+                seeds = sorted(u.point["seed"] for u in units if u.kind == f"mc_{tag}" and u.point["res"] == res)
+                self.assertEqual(seeds, [cb.SEED_BASE + i for i in range(cb.N_DRAWS)])
+        replays = [u for u in units if u.kind.startswith("mcr_")]
+        self.assertEqual(len(replays), 2 * len(cb.RESISTORS) * len(cb.REPLAY_DRAWS))
+        self.assertTrue(all(u.point["seed"] - cb.SEED_BASE in cb.REPLAY_DRAWS for u in replays))
+
+    def test_only_selects_groups(self):
+        self.assertEqual(list(cb.plan({"esd9"})), ["esd9"])
+
+
+class TestDecks(unittest.TestCase):
+    def setUp(self):
+        self.units = {u.id: u for g in cb.plan().values() for u in g}
+
+    def assert_common(self, deck):
+        for osdi in cb.PDK_JSON["osdi"]:
+            self.assertIn(f"pre_osdi '$PDK_ROOT/{cb.PDK_VARIANT}/{osdi}'", deck)
+        self.assertIn("set num_threads=1", deck)
+        self.assertIn("set numdgt=10", deck)
+        self.assertIn(".include io_clamp_vddio.spice", deck)
+        self.assertNotRegex(deck, r"/home/|/tmp/|/usr/")
+        self.assertTrue(deck.rstrip().endswith(".endc\n.end"))
+        self.assertEqual(deck.count(".control"), 1)
+
+    def test_every_deck_honours_the_convention(self):
+        for unit in self.units.values():
+            self.assert_common(unit.deck)
+
+    def test_tb1_fixture(self):
+        deck = self.units["tb1_ss_125C_wcs_wcs"].deck
+        self.assertIn(".temp 125", deck)
+        self.assertIn("mos_ss", deck)
+        self.assertIn("res_wcs", deck)
+        self.assertIn("cap_wcs", deck)
+        self.assertIn("Iesd VSSIO VDDIO pwl(0 0 10n 1.3 110n 0)", deck)
+        self.assertIn("Vssio VSSIO 0 0", deck)
+        self.assertIn("tran 1n 1u 0 50p", deck)
+        self.assertIn(".save all @n.xdut.xclamp.nsg13_hv_nmos[ids] @n.xdut.xclamp.nsg13_hv_nmos[idedge]",
+                      deck)
+        self.assertIn("let ids = @n.xdut.xclamp.nsg13_hv_nmos[ids] + @n.xdut.xclamp.nsg13_hv_nmos[idedge]",
+                      deck)
+        self.assertIn("meas tran m_qch FIND qch AT=110n", deck)
+        self.assertIn("FROM=0 TO=110n", deck)
+        self.assertIn("FROM=110n TO=1u", deck)
+        self.assertNotIn("Vsense", deck)
+        self.assertNotRegex(deck, r"Vddio|Vrail VDDIO")
+
+    def test_tb3_fixture(self):
+        deck = self.units["tb3_tt_25C_typ_typ"].deck
+        self.assertIn("Vsup VSUP 0 3.3", deck)
+        self.assertIn("Rsup VSUP VSENSE 50", deck)
+        self.assertIn("let isup = i(vsense)", deck)
+        self.assertIn("meas tran m_irec MAX iabs FROM=5u TO=6u", deck)
+        self.assertIn("tran 2n 10u 0 100p", deck)
+
+    def test_tb4_fixture(self):
+        deck = self.units["tb4_ff_m40C_bcs_typ_100u"].deck
+        self.assertIn(".temp -40", deck)
+        self.assertIn("Vrail VDDIO 0 pwl(0 0 100u 3.63 130u 3.63)", deck)
+        self.assertIn("tran 50n 130u 0 1n", deck)
+        self.assertIn("meas tran m_iramp MAX ich FROM=0 TO=100u", deck)
+        self.assertIn("meas tran m_ileak MAX iabs FROM=120u TO=130u", deck)
+        stretch = self.units["tb4_ff_m40C_bcs_typ_10u"].deck
+        self.assertIn("pwl(0 0 10u 3.63 130u 3.63)", stretch)
+
+    def test_controls_are_the_specified_faults(self):
+        self.assertIn("wc=400u", self.units["nc3_ss_125C_typ_typ"].deck)
+        self.assertIn("wc=4000u", self.units["tb1_ss_125C_typ_typ"].deck)
+        self.assertIn("rt_l=4800u", self.units["nc2_tt_25C_typ_typ"].deck)
+        self.assertIn("rt_l=48u", self.units["tb3_tt_25C_typ_typ"].deck)
+        self.assertIn("cff=4u", self.units["tb3_nocff_tt_25C_typ_typ"].deck)
+        self.assertIn("open_pulldown=1", self.units["nc2open_tt_25C_typ_typ"].deck)
+
+    def test_mc_seeding(self):
+        mm = self.units["mc_mm_bcs_s0005"].deck
+        self.assertIn("mos_tt_mismatch", mm)
+        self.assertIn("res_bcs_mismatch", mm)
+        self.assertIn("cap_typ\n", mm)
+        self.assertIn("setseed 20261229\nreset\n", mm)
+        self.assertEqual(mm.count("setseed 20261229"), 2)
+        plain = self.units["mc_plain_bcs_s0005"].deck
+        self.assertNotIn("_mismatch", plain)
+        self.assertIn("setseed 20261229\nreset\n", plain)
+        replay = self.units["mcr_mm_bcs_s0007"].deck
+        self.assertEqual(replay, self.units["mc_mm_bcs_s0007"].deck)
+        self.assertNotEqual(self.units["mcr_plain_bcs_s0007"].deck, replay)
+        self.assertNotEqual(self.units["mc_mm_typ_s0000"].deck, self.units["mc_mm_typ_s0001"].deck)
+
+    def test_witness_biases(self):
+        deck = self.units["esd9_tt_25C_wcs"].deck
+        self.assertIn("Vwnd wnd 0 3.30", deck)
+        self.assertIn("Vwng wng 0 3.30", deck)
+        self.assertIn("XWn wnd wng 0 0 sg13_hv_nmos w=5u l=0.6u ng=1 m=1", deck)
+        self.assertIn("XWp 0 wpg wps wps sg13_hv_pmos w=400u l=0.5u ng=8 m=1", deck)
+        self.assertIn("Vwra wra 0 1.0", deck)
+        self.assertIn("XWr wra 0 0 rppd w=1u l=48u b=7 m=1", deck)
+
+    def test_request_entries(self):
+        unit = self.units["tb1_tt_25C_typ_typ"]
+        request = cb.request_for([unit])
+        self.assertEqual(request["backend"], "batch")
+        self.assertEqual(request["models"], {"pdk": "ihp-sg13g2"})
+        entry = request["decks"][0]
+        self.assertEqual(entry["id"], unit.id)
+        self.assertEqual(entry["inputs"], ["io_clamp_vddio.spice"])
+        self.assertEqual(entry["outputs"], ["out/trace.csv"])
+        self.assertNotIn("outputs", cb.request_for([self.units["mc_mm_typ_s0000"]])["decks"][0])
+
+
+class TestParser(unittest.TestCase):
+    def test_meAS_and_print_lines_last_wins(self):
+        text = ("m_qch                 =  7.14950e-08\n"
+                "m_vrail_max = 2.77716e+00 at= 1.00000e-08\n"
+                "m_isup              =  1.15334e-10\n"
+                "m_isup = 1.1533410000e-10\n"
+                "Reference value :  6.49260e-06 m_not = 1\n")
+        m = cb.parse_measurements(text)
+        self.assertEqual(m, {"qch": 7.1495e-08, "vrail_max": 2.77716, "isup": 1.153341e-10})
+        self.assertEqual(cb._ERROR_RE.findall("x = 1\nError: no such vector q.\n"), ["Error"])
+        self.assertEqual(cb._ERROR_RE.findall("m_q = 1\n"), [])
+
+
+class TestChecks(unittest.TestCase):
+    def test_synthetic_pass_everywhere(self):
+        for kind in ("tb1", "nc3", "tb3", "nc2", "tb3_nocff", "tb2" if False else "tb4", "esd9"):
+            self.assertTrue(passing_checks(kind), kind)
+        self.assertTrue(passing_checks("nc2open"))
+        self.assertTrue(passing_checks("tb4_stretch"))
+
+    def test_tb1_each_fault_fails_its_own_check(self):
+        self.assertEqual(failing("tb1", synthetic("tb1", qch=35e-9)), ["path charge 0-110 ns (discharge NMOS channel)"])
+        self.assertEqual(failing("tb1", synthetic("tb1", vrail_max=4.1)), ["ESD.5 rail peak 0-110 ns"])
+        self.assertEqual(failing("tb1", synthetic("tb1", clamp_vgs_w_max=4.1)), ["ESD.6 clamp |VGS| w"])
+        self.assertEqual(failing("tb1", synthetic("tb1", pdrv_vgd_w_min=-4.1)), ["ESD.6 pdrv |VGD| w"])
+        self.assertEqual(failing("tb1", synthetic("tb1", ndrv_vgs_p_max=3.4)), ["ESD.6 ndrv |VGS| p"])
+        self.assertEqual(failing("tb1", synthetic("tb1", clamp_vds_w_max=5.4)), ["ESD.7 clamp |VDS|"])
+
+    def test_peak_takes_the_larger_magnitude(self):
+        self.assertEqual(cb.peak({"a_max": 1.0, "a_min": -2.5}, "a"), 2.5)
+        self.assertEqual(cb.peak({"a_max": 3.0, "a_min": 0.5}, "a"), 3.0)
+
+    def test_windows_separate_the_pulse_allowance(self):
+        m = synthetic("tb3", ndrv_vgs_p_max=3.31)
+        self.assertEqual(failing("tb3", m), ["ESD.6 ndrv |VGS| p"])
+        self.assertEqual(passing_checks("tb3") if False else
+                         failing("tb3", synthetic("tb3", ndrv_vgs_w_max=3.9)), [])
+
+    def test_tb3_recovery_and_charge(self):
+        self.assertEqual(failing("tb3", synthetic("tb3", irec=2e-7)), ["recovery leakage, largest |supply current| 5-6 us"])
+        self.assertEqual(failing("tb3", synthetic("tb3", qch=30e-9)),
+                         ["path charge 0-110 ns (discharge NMOS channel)"])
+        self.assertEqual(failing("nc3", synthetic("nc3", vrail_max=10.0)), ["NC.3 ESD.5 rail peak 0-110 ns"])
+
+    def test_tb4_each_fault_fails_its_own_check(self):
+        self.assertEqual(failing("tb4", synthetic("tb4", iramp=2e-4)),
+                         ["in-ramp |discharge-channel current| 0-100 us"])
+        self.assertEqual(failing("tb4", synthetic("tb4", ileak=2e-7)),
+                         ["late |supply current| 120-130 us"])
+
+    def test_esd9_at_the_high_rail_names_the_rail_equal_differentials(self):
+        m = synthetic("esd9", clamp_vgd=-3.63, pdrv_vgd=3.63, ndrv_vgs=3.63)
+        self.assertEqual(failing("esd9", m), ["ESD.6 clamp |VGD| standby", "ESD.6 ndrv |VGS| standby",
+                                              "ESD.6 pdrv |VGD| standby"])
+
+    def test_tb4_at_the_high_rail_names_the_rail_equal_differentials(self):
+        m = synthetic("tb4", clamp_vgd_h_min=-3.63, pdrv_vgd_h_max=3.63, ndrv_vgs_h_max=3.63)
+        self.assertEqual(failing("tb4", m), ["ESD.6 clamp |VGD| h", "ESD.6 ndrv |VGS| h",
+                                            "ESD.6 pdrv |VGD| h"])
+
+    def test_required_measurements_cover_the_checks(self):
+        for kind in ("tb1", "nc3", "tb3", "nc2", "tb3_nocff", "tb2" if False else "tb4", "tb4_stretch",
+                     "esd9", "mc_mm", "nc2open", "tb1long", "nc2_unpowered"):
+            m = synthetic(kind)
+            cb.evaluate(kind, m)
+            self.assertTrue(all(name in m for name in cb.required_measurements(kind)))
+
+
+def draw(kind, res, seed, isup=1.15e-10, w=2.28e-3, **rest):
+    values = {"standby_current_a": isup, "w_ndrv_a": w, "w_clamp_a": 1.84 + w * 1e-3,
+              "w_pdrv_a": 7.1e-2 * (1 + 1e-3 * (seed % 7 - 3)), "w_rppd_a": 9.9e-6 * (1 + 1e-4 * (seed % 5 - 2))}
+    values.update(rest)
+    measurements = {name: values[name] for name in ("standby_current_a", "w_ndrv_a", "w_clamp_a",
+                                                       "w_pdrv_a", "w_rppd_a")}
+    return {"id": f"{kind}_{res}_{seed}", "kind": kind, "pass": True, "values": values,
+            "measurements": measurements, "point": {"res": res, "seed": seed}}
+
+
+def monte_carlo_results(mutate=None):
+    results = []
+    for res in cb.RESISTORS:
+        for i in range(cb.N_DRAWS):
+            seed = cb.SEED_BASE + i
+            w = 2.28e-3 * (1 + 1e-3 * ((i * 7919) % 101 - 50))
+            results.append(draw("mc_mm", res, seed, w=w))
+            results.append(draw("mc_plain", res, seed, w_pdrv_a=7.1e-2, w_rppd_a=9.9e-6))
+        for i in cb.REPLAY_DRAWS:
+            seed = cb.SEED_BASE + i
+            results.append(draw("mcr_mm", res, seed, w=2.28e-3 * (1 + 1e-3 * ((i * 7919) % 101 - 50))))
+            results.append(draw("mcr_plain", res, seed, w_pdrv_a=7.1e-2, w_rppd_a=9.9e-6))
+    if mutate:
+        mutate(results)
+    return results
+
+
+class TestMonteCarloControl(unittest.TestCase):
+    def test_valid_campaign_passes(self):
+        blocks = cb.monte_carlo(monte_carlo_results())
+        self.assertEqual(set(blocks), set(cb.RESISTORS))
+        self.assertTrue(all(b["pass"] for b in blocks.values()))
+        self.assertEqual(blocks["typ"]["mm"]["n_pass"], cb.N_DRAWS)
+        self.assertTrue(blocks["typ"]["control"]["plain_all_seeds_identical"])
+
+    def test_a_replay_that_differs_invalidates(self):
+        def mutate(results):
+            next(r for r in results if r["kind"] == "mcr_mm" and r["point"]["res"] == "typ")["measurements"]["w_ndrv_a"] *= 1.01
+        blocks = cb.monte_carlo(monte_carlo_results(mutate))
+        self.assertFalse(blocks["typ"]["pass"])
+        self.assertFalse(blocks["typ"]["control"]["replays_identical"])
+        self.assertTrue(blocks["bcs"]["pass"])
+
+    def test_a_constant_witness_invalidates(self):
+        def mutate(results):
+            for r in results:
+                if r["kind"] == "mc_mm" and r["point"]["res"] == "bcs":
+                    r["measurements"]["w_rppd_a"] = r["values"]["w_rppd_a"] = 9.9e-6
+        blocks = cb.monte_carlo(monte_carlo_results(mutate))
+        self.assertFalse(blocks["bcs"]["control"]["mm_all_witnesses_vary"])
+        self.assertFalse(blocks["bcs"]["pass"])
+
+    def test_a_plain_control_that_moves_invalidates(self):
+        def mutate(results):
+            next(r for r in results if r["kind"] == "mc_plain" and r["point"]["res"] == "wcs")["measurements"]["standby_current_a"] = 2e-10
+        blocks = cb.monte_carlo(monte_carlo_results(mutate))
+        self.assertFalse(blocks["wcs"]["control"]["plain_all_seeds_identical"])
+        self.assertFalse(blocks["wcs"]["pass"])
+
+    def test_one_failing_draw_fails_the_point(self):
+        def mutate(results):
+            r = next(r for r in results if r["kind"] == "mc_mm" and r["point"]["res"] == "typ")
+            r["pass"] = False
+        blocks = cb.monte_carlo(monte_carlo_results(mutate))
+        self.assertEqual(blocks["typ"]["mm"]["n_pass"], cb.N_DRAWS - 1)
+        self.assertFalse(blocks["typ"]["pass"])
+
+
+class TestTrace(unittest.TestCase):
+    def test_read_trace_takes_the_real_columns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trace.csv"
+            path.write_text(" 0.0e+00  1.0e+00  0.0e+00  2.0e+00  0.0e+00 \n"
+                            " 1.0e-09  3.0e+00  1.0e-21  4.0e+00  0.0e+00 \n")
+            times, columns = cb.read_trace(path)
+            self.assertEqual(times, [0.0, 1e-9])
+            self.assertEqual(columns, [[1.0, 3.0], [2.0, 4.0]])
+            path.write_text("")
+            with self.assertRaises(ValueError):
+                cb.read_trace(path)
+
+    def test_cross_check_of_a_triangle_pulse(self):
+        times = [i * 0.25e-9 for i in range(4001)]
+        current = [cb.PULSE.value_at(t) for t in times]
+        rail = [c / 0.5 for c in current]
+        rows = [f" {t:.10e} " + " ".join(f"{v:.10e}  0.0e+00" for v in (r, g, n, c))
+                for t, r, g, n, c in zip(times, rail, rail, [0.0] * len(times), current)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trace.csv"
+            path.write_text("\n".join(rows) + "\n")
+            out = cb.cross_check("tb1", path)
+            self.assertAlmostEqual(out["path_charge_c"] / 71.5e-9, 1.0, places=3)
+            self.assertAlmostEqual(out["rail_peak_v"], 2.6, places=2)
+            self.assertNotIn("recovery_leakage_a", out)
+            with self.assertRaises((ValueError, IndexError)):
+                cb.cross_check("tb3", path)        # a tb1 trace has no supply current column
+
+
+class TestGenerate(unittest.TestCase):
+    def test_gen_writes_requests_and_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            manifest = cb.generate(out, {"esd9"})
+            self.assertEqual(list(manifest["groups"]), ["esd9"])
+            self.assertEqual(len(manifest["groups"]["esd9"]), 3)
+            self.assertTrue((out / "io_clamp_vddio.spice").exists())
+            request = json.loads((out / "esd9.request.json").read_text())
+            self.assertEqual(len(request["decks"]), 3)
+            self.assertEqual(manifest["dut_sha256"], cb.sha256_file(SIM.parent / "design" / cb.DUT_FILE))
+            for deck in request["decks"]:
+                self.assertEqual(cb.sha256_text((out / deck["deck"]).read_text()),
+                                 next(u["deck_sha256"] for u in manifest["groups"]["esd9"] if u["id"] == deck["id"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

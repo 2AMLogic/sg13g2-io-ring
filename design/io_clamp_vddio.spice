@@ -1,0 +1,31 @@
+* io_clamp_vddio: self-triggered RC-triggered rail clamp between VDDIO and VSSIO
+* (spec/io-ring.md ESD.2). Transistor level throughout, sg13_hv devices only.
+* The parameter defaults on the .subckt line are the cell's sizing (issue #8,
+* exploratory). A bench overrides them on its instance line: NC.2 and NC.3
+* change rt_l and wc; open_pulldown=1 removes the driver's NMOS, the hold-on
+* fault the record proposes in place of NC.2. It is 0 in the cell.
+* Sizing notes and the body ties: design/README.md.
+.subckt io_clamp_vddio VDDIO VSSIO VDD VSS
++ params: wc=4000u nfc=80 wdp=400u ndp=8 wdn=5u rt_l=48u rt_b=7 ct=82u cff=58u
++ open_pulldown=0
+*.iopin VDDIO
+*.iopin VSSIO
+*.iopin VDD
+*.iopin VSS
+* Timer (ESD.3): rppd from VDDIO to NTRI, cap_cmim from NTRI to VSSIO.
+* The resistor bulk is the p-substrate, VSSIO. Eight legs of 48 um by 1 um.
+XTimer VDDIO NTRI VSSIO rppd w=1u l={rt_l} b={rt_b} m=1
+XCTimer NTRI VSSIO cap_cmim w={ct} l={ct}
+* Driver inverter, powered from the clamped rail. Both bodies go to their
+* own rail: PMOS to VDDIO (n-well), NMOS to VSSIO (substrate). The PMOS is
+* wide and the NMOS narrow: the powered clamp triggers on a smaller rise.
+.if (open_pulldown != 1)
+XNdrv GCL NTRI VSSIO VSSIO sg13_hv_nmos w={wdn} l=0.6u ng=1 m=1
+.endif
+XPdrv GCL NTRI VDDIO VDDIO sg13_hv_pmos w={wdp} l=0.5u ng={ndp} m=1
+* Feed-forward capacitor across the driver, VDDIO to GCL: it couples the
+* fast edge onto the discharge gate and slows the rail's own rise.
+XCff VDDIO GCL cap_cmim w={cff} l={cff}
+* Discharge device: drain at VDDIO, source and body at VSSIO.
+XClamp VDDIO GCL VSSIO VSSIO sg13_hv_nmos w={wc} l=0.6u ng={nfc} m=1
+.ends io_clamp_vddio
