@@ -6,6 +6,8 @@ Merged pull requests and closed issues.
 
 ### 2026-12-24
 
+- **PR #33**: feat: run the PDK's own DRC decks for the 230 rules the curated deck does not model
+- **Issue #31** (closed): Add a runner for the PDK's own DRC deck so the pad, latch-up and slit rules in SIGN.1 and SIGN.3 are checked by machine
 - **PR #19**: docs: ratify GPIO and rail-clamp simulation stimuli and methods
 
 ### 2026-12-22
