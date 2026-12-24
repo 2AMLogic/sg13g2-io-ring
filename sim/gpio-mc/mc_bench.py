@@ -238,8 +238,17 @@ def plan(only: set[str] | None = None) -> dict[str, list[Unit]]:
     return groups
 
 
+#: The stated whole-job wall bound of one fleet slice (`batch.job_timeout_s`): a
+#: draw takes about 1.5 s (the ramp) or 0.7 s (an operating point) on the fleet
+#: image, so a slice of 1200 or 2400 draws runs in minutes on its 16-worker pool.
+#: It replaces the serial bound (sum of per-deck timeouts), which the fleet's
+#: whole-job ceiling would otherwise refuse.
+JOB_TIMEOUT_S = 2400
+
+
 def request_for(units: list[Unit]) -> dict:
     return {"backend": "batch", "models": {"pdk": PDK_VARIANT},
+            "batch": {"job_timeout_s": JOB_TIMEOUT_S},
             "decks": [u.entry() for u in units], "options": {"max_workers": MAX_WORKERS}}
 
 
