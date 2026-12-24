@@ -11,6 +11,7 @@ __pycache__/
 sim/build/
 # per-invocation harness scratch workspaces (kept for diagnosis, never evidence)
 sim/*/_build/
+sim/*/*/_build/
 sim/*/_selftest/
 # local klt install, created by the setup script
 .venv/

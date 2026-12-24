@@ -39,6 +39,19 @@ is the one `sim/README.md` and `design/README.md` cite. A missed limit is a
 failure with a proposed correction; a run that did not happen is "not run",
 never a pass.
 
+`GPIO_TRAN_TOGGLE_TIMEOUT_S` bounds each local toggle run (the request's
+`options.timeout_s`, 1800 s unless set). A run that is known not to finish
+needs only long enough to show it; the record names the value it used.
+
+## The 125 °C stall
+
+The two toggle runs at `ss_125C_ll` do not finish in ngspice-47 with the
+pinned models: the deck stalls on the receiver-gate node's secondary
+`dantenna` from 120 °C up, on both paths. [`repro/`](repro/README.md) holds
+the diagnosis and the deck that reproduces it in a second, with the model
+parameters whose change clears it. Those runs stay "not run" in every record
+until a simulator or model correction is ratified for #17.
+
 Not in this bench: the mismatch Monte Carlo of §7.1 (GE.3, GE.4, GE.6, GE.7
 with the MC.5 seeds and NC.5 witnesses) and TB.2, which waits on the clamp
 netlist of #8.

@@ -71,8 +71,8 @@ Every subcircuit takes its sizes as parameters, so a bench can seed a fault (NC.
 
 | Subcircuit | Devices | Size | What it does |
 |---|---|---|---|
-| `io_gpio_upshift` | `XMPD_A`, `XMPD_B` `sg13_hv_nmos` | 10 / 0.6 µm | HV pull-downs whose gates are the core input and its inverse (`XMIN_N/P`, LV 1.0 / 1.5 µm, L 0.13 µm): the pull-down gates never leave the core domain |
-| | `XMPL_A`, `XMPL_B` `sg13_hv_pmos` | 0.42 / 3.0 µm | cross-coupled latch; no static current once flipped |
+| `io_gpio_upshift` | `XMPD_A`, `XMPD_B` `sg13_hv_nmos` | 20 / 0.6 µm | HV pull-downs whose gates are the core input and its inverse (`XMIN_N/P`, LV 1.0 / 1.5 µm, L 0.13 µm): the pull-down gates never leave the core domain |
+| | `XMPL_A`, `XMPL_B` `sg13_hv_pmos` | 1.75 / 0.5 µm | cross-coupled latch; no static current once flipped. Its pull-up is the slow edge of the output path, so its W/L sets the GE.5 delay |
 | | `XMO_N/P` `sg13_hv_*` | 10 / 0.6, 13 / 0.5 µm | output inverter, rail to rail in `VDDIO` |
 | `io_gpio_downshift` | `XD_N/P` `sg13_hv_*` | 2.0 / 0.6, 3.0 / 0.5 µm | thick-oxide inverter powered from `VDD`, gates take the full `VDDIO` swing, output is a 1.2 V level; `XLV_N/P` (LV 1.0 / 1.5 µm) restore it |
 | `io_gpio_hyst` | `XI1_N/P`, `XI2_N/P` `sg13_hv_*` | 4.0 / 0.6, 6.6 / 0.5 µm | non-inverting hysteretic buffer: inverter, inverter, and a weak third inverter `XF_N/P` (0.70 / 0.6, 1.15 / 0.5 µm) feeding back into the first node |
@@ -82,6 +82,18 @@ Every subcircuit takes its sizes as parameters, so a bench can seed a fault (NC.
 | `io_gpio_pulldown` | `XRPD` `rppd`, `XMNPD` `sg13_hv_nmos` | 0.5 × 69 µm (about 35 kΩ), 5 / 0.6 µm | resistor from `PAD`, switch to `VSSIO` |
 | `io_gpio_inv`, `_nand2`, `_nand3`, `_nor2` | `sg13_lv_*` | L 0.13 µm, W 1–2 µm | core logic |
 | cell | `XDPU` `dpantenna` PAD → `VDDIO`, `XDPL` `dantenna` `VSSIO` → `PAD` | 7 × 10 µm each | primary ESD stage |
+
+**Up-shifter sizing.** The output inverter hangs off the latch node that a latch PMOS
+pulls up, so the latch's W/L, not the pull-down's, sets how fast a driver gate moves. The
+pull-down must still win against a fully on latch PMOS at `sf_m40C_hl`, where the HV PMOS at
+|VGS| = 3.63 V carries about 11 times the current per W/L of the HV NMOS at `VGS` = 1.08 V
+(single-device probes). The pull-down-to-latch W/L ratio is 9.5 (20 / 0.6 against 1.75 / 0.5).
+In single-corner probes of the shifter alone at `sf_m40C_hl` the flip fails between ratios 4
+and 6: it fails at 4.0 and completes at 6.0, so the healthy ratio has 1.6 to 2.4 times the
+margin, and the NC.4 fault (pull-down width / 4, ratio 2.4) is below it. The same probes flip
+at `sf_125C_hl`, `sf_25C_hl`, `fs_m40C_hl`, `ff_m40C_hl`, `ff_m40C_lh` and `ss_125C_ll`. The
+first sizing (pull-down 10 / 0.6 µm, latch 0.42 / 3.0 µm, ratio 119) left `PAD` frozen at
+`ss_125C_ll` and let the /4 fault flip; both are in the superseded records named below.
 
 Shifter connections (non-inverting): `pgate_a = NAND(DOUT, OE)`, `ngate_a = NOR(DOUT, !OE)`,
 `pgate_b = NAND(DOUT, OE, DRV)`, `ngate_b = NOR(DOUT, !(OE · DRV))`, `pull_h = PD · !OE`. With `OE` low
