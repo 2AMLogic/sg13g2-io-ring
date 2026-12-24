@@ -2,7 +2,7 @@
 
 klt is replaced by a fake: a small script that records every invocation and
 replays a canned JSON report with a canned exit code, shaped like the
-contracts of the pinned build (klt@c3e630d2). So no klt, PDK or layout is
+contracts of the pinned build (klt@14ac9485). So no klt, PDK or layout is
 needed. ``LAYOUT_DIR`` is put on ``sys.path`` because ``layout/`` is a script
 directory, not a package.
 """
@@ -35,6 +35,9 @@ COMMANDS = {
     "                        GDSII/OASIS stream",
     "lvs": "compare an extracted/reference netlist pair and report\n"
     "                        mismatches",
+    "deck": "identify a built-in rule deck, resolve one to its release",
+    "version": "report the running build's identity (release vs post-tag build)",
+    "draw": "write a primitive GDSII/OASIS stream from a JSON shape description",
 }
 
 
@@ -52,7 +55,8 @@ def klt_help(*names):
     return "\n".join(lines) + "\n"
 
 
-KLT_HELP = klt_help("drc", "extract", "lvs")
+#: Every command the committed pin lists, plus `extract`, which it does not.
+KLT_HELP = klt_help("drc", "extract", "lvs", "deck", "version", "draw")
 KLT_HELP_WITHOUT_LVS = klt_help("drc", "extract")
 
 #: Records argv and stdin, then replays the step named by argv[0].

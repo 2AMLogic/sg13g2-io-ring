@@ -23,13 +23,21 @@ sys.path.insert(0, str(LAYOUT_DIR))
 
 import toolchain_pin
 
-SHA = "c3e630d28f19e0f309e8fe6709daf90b8f1cb6c2"
+SHA = "14ac9485f78e7515be806b39154ee676270d2691"
 INSTALL = f"git+https://github.com/2AMLogic/klayout-tools@{SHA}"
 
 #: A subset of the pinned build's command list, in its own (non-sorted) order.
 KLT_COMMANDS = (
     ("layers", ("enumerate layers of a GDSII/OASIS stream",)),
     ("drc", ("run a headless DRC deck against a GDSII/OASIS stream",)),
+    (
+        "deck",
+        (
+            "identify a built-in rule deck, resolve one to its release, report the",
+            "installed build's own deck coverage, list the rule values a deck",
+            "enforces, or diff two deck revisions",
+        ),
+    ),
     (
         "signoff",
         (
@@ -50,6 +58,14 @@ KLT_COMMANDS = (
         ),
     ),
     ("mcp", ("serve the klt verbs to MCP-capable agent frameworks",)),
+    (
+        "draw",
+        ("write a primitive GDSII/OASIS stream from a JSON shape description",),
+    ),
+    (
+        "version",
+        ("report the running build's identity (release vs post-tag build)",),
+    ),
 )
 KLT_NAMES = tuple(name for name, _ in KLT_COMMANDS)
 
