@@ -6,12 +6,12 @@ The generated timestamp dates the snapshot. Run `git log -1 -- WORK_PLAN.md` to 
 
 <!-- Maintained automatically by the Guide triage agent. -->
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-22T14:04:21Z (snapshot; compare against live labels)_
+_Generated: 2026-12-24T10:02:38Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#19**: docs: ratify GPIO and rail-clamp simulation stimuli and methods *(held: champion merge-risk hold)*
+_None._
 
 ## Very Important
 
@@ -25,7 +25,8 @@ _None._
 
 - **#7**: Design and simulate the SG13G2 bidirectional GPIO cell *(held)*
 - **#8**: Design and simulate the SG13G2 RC-triggered VDDIO rail clamp *(held)*
-- **#17**: Ratify the DR-0001 schematic simulation targets
+- **#17**: Ratify the DR-0001 schematic simulation targets *(held)*
+- **#29**: Run PVT grids through `klt sim` and retire the in-repo ngspice runner *(held)*
 
 ## Ready
 
@@ -43,7 +44,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#17**: Ratify the DR-0001 schematic simulation targets
+- **#31**: Add a runner for the PDK's own DRC deck so the pad, latch-up and slit rules in SIGN.1 and SIGN.3 are checked by machine
 
 ## PRs Awaiting Review
 
@@ -55,17 +56,18 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#19**: docs: ratify GPIO and rail-clamp simulation stimuli and methods *(held: champion merge-risk hold)*
+_None._
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
-- **#17**: Ratify the DR-0001 schematic simulation targets *(curated)*
+- **#17**: Ratify the DR-0001 schematic simulation targets *(curated)* *(held)*
+- **#31**: Add a runner for the PDK's own DRC deck so the pad, latch-up and slit rules in SIGN.1 and SIGN.3 are checked by machine *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#25**: Remove the absent-directory skip from the CI simulation test step *(hermit)* *(held)*
+- **#29**: Run PVT grids through `klt sim` and retire the in-repo ngspice runner *(hermit)* *(held)*
 
 ## Epics
 
@@ -75,15 +77,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 3 |
+| Important | 4 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 2 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 1 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 2 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
