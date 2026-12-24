@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 3,
+  "max_in_flight": 3,
+  "submitted": 3,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-tran/corners/20261224-182621-a09b59e/ramp_ll.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-8f4c82240a52",
+      "job_ids": [
+        "klt-sim-8f4c82240a52"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-tran/corners/20261224-182621-a09b59e/klt/ramp_ll/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-8f4c82240a52",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-tran/corners/20261224-182621-a09b59e/ramp_nn.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-366d8cd34096",
+      "job_ids": [
+        "klt-sim-366d8cd34096"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-tran/corners/20261224-182621-a09b59e/klt/ramp_nn/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-366d8cd34096",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-tran/corners/20261224-182621-a09b59e/ramp_hh.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-dbb9b230660d",
+      "job_ids": [
+        "klt-sim-dbb9b230660d"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-tran/corners/20261224-182621-a09b59e/klt/ramp_hh/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-dbb9b230660d",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

@@ -52,7 +52,7 @@ Limits are the proposed values. Records are append-only under `sim/`; the two ci
 | GE.3 `VIH` / `VIL` | 1.897 V against 2.0 V; 1.051 V against 0.8 V, all 45 corners | `sf_125C_hh`, `fs_m40C_ll` |
 | GE.4 hysteresis | 337 mV against 200 mV, all 45 corners | `ff_125C_ll` |
 | GE.5 output path, 50 MHz into 20 pF | **fails at `ss_125C_ll`**: `PAD` does not move. Passes at `sf_m40C_hl` with 0.73 ns to spare (slowest crossing 9.27 ns of the 10 ns half-cycle) | see "Open items" |
-| GE.5 input path | passes at `sf_m40C_hl` (slowest crossing 1.05 ns) | `ss_125C_ll`: see the record |
+| GE.5 input path | passes at `sf_m40C_hl` (slowest crossing 1.05 ns). **Not measured at `ss_125C_ll`**: ngspice did not finish that run in 1800 s, twice, nor a 60 ns cut of the same deck in 900 s, on a loaded host; the same deck runs in 38 s at `sf_m40C_hl` | `ss_125C_ll` |
 | GE.6 tri-state leakage | 0.93 nA against 100 nA at `tt_25C_nn`; 25 nA against 1 µA at `ff_125C_hh` | |
 | GE.7 pull resistance | 31.6 to 40.1 kΩ against 20 to 60 kΩ, at `res_typ`, `res_bcs` and `res_wcs` | |
 | GE.9 shifter logic and current | both paths at the rails, supply currents below 22 nA against 1 mA, all 75 points | |
@@ -120,3 +120,10 @@ clamp from #8) is not measured yet.
   TB.6 in full. A stronger latch is also what NC.4 needs to bite: today the /4 fault still flips the
   latch, so the control is void, and it should be re-judged on the re-sized shifter before any
   fault-factor change is proposed to #17.
+- **The GE.5 input path does not simulate at `ss_125C_ll` in this deck.** The same request
+  completes in 38 s at `sf_m40C_hl`, but at `ss_125C_ll` (slow devices, 125 °C, `VDDIO` 2.97 V)
+  ngspice did not finish 2.04 µs in 1800 s, twice, nor the first 60 ns in 900 s: the solver's
+  step collapses there, so it is the deck or the corner, not the run length. The receiver does
+  switch at that corner on the slow ramp (GE.3 and GE.4 are measured at `ss_125C_ll`), so the
+  fast `PAD` edge into the receiver is the likely trigger. Not yet diagnosed; the row stays
+  "not run" at that point until it is.

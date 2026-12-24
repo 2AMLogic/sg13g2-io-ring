@@ -146,6 +146,7 @@ def main() -> int:
     ap.add_argument("klt_outdir")
     ap.add_argument("--supersedes", help="id of the record this one supersedes")
     ap.add_argument("--reason", help="why it is superseded")
+    ap.add_argument("--note", help="a sentence to record under Not run, for a run that did not finish and why")
     args = ap.parse_args()
     record_dir, klt_out = Path(args.record_dir).resolve(), Path(args.klt_outdir)
     record_id = record_dir.name
@@ -295,6 +296,9 @@ def main() -> int:
         md.append(f"- Fewer points ran than requested: {', '.join(f'`{m}`' for m in short)}.")
     if unrecognised:
         md.append(f"- Not graded, rails are not a coded supply pair: {'; '.join(unrecognised)}.")
+    if short or local_missing:
+        for line in (args.note or "").split(" / "):
+            md.append(f"- {line}")
     if not incomplete:
         md.append("- Every request has a complete report.")
     md += ["", "## Evidence", "",
