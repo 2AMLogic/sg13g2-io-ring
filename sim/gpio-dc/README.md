@@ -16,7 +16,7 @@ the OSDI list and the release pin still come from [`../pdk.json`](../pdk.json) a
 |---|---|---|
 | `drive` | GE.1 `VOL` and GE.2 `VOH` at 4 mA and 8 mA; the pad is loaded by a current source | 45 paired |
 | `force_ll`, `force_nn`, `force_hh` | GE.6 at three pad biases, GE.7 at `VDDIO` / 2, receiver levels, standby and both drive states; every node of the cell is read in each of the seven operating points, which is how the collector reports each device's `VGS`, `VGD` and `VDS` against ESD.6–ESD.8 | 45 each: five processes × three resistor corners × three temperatures |
-| `ge9_ll`, `ge9_nn`, `ge9_hh`, `ge9_hl`, `ge9_lh` | GE.9 on the two shifters alone, one transient driving each input ground → rail → ground, read 1 µs after each edge | 15 each, 75 in all |
+| `ge9_ll`, `ge9_nn`, `ge9_hh`, `ge9_hl`, `ge9_lh` | GE.9 on the two shifters alone, one transient driving each input ground → rail → ground, read 1 µs after each edge; each shifter has its own supply sense sources, and the up-shifter drives one driver-slice pull-up gate | 15 each, 75 in all |
 | `ctl4_hl`, `nc4_hl` | NC.4 at `sf_m40C_hl`: the healthy point and the same point with the output shifter's pull-down width divided by 4 | one each, run locally |
 
 A `corners.supply_v` key takes literal numbers, so every quantity that must
@@ -32,8 +32,11 @@ worst measured value, the proposed limit, the margin and the binding corner. A
 missed limit is a failure with a proposed correction; a point that did not run
 is "not run", never a pass.
 
-**Record [`20261224-155737-21844e4`](records/20261224-155737-21844e4.md) is
+**Record [`20261224-163423-b54b000`](records/20261224-163423-b54b000.md) is
 INCOMPLETE.** It supersedes
+[`20261224-155737-21844e4`](records/20261224-155737-21844e4.md), whose GE.9
+fixture tied the load slice's I/O supply to the core rail and read one pair of
+supply currents for both shifters. That record in turn superseded
 [`20261224-171500-6715710`](records/20261224-171500-6715710.md), whose collector
 did not grade most devices or GE.6 and whose probes ran an earlier netlist; that
 record is kept as written. Its id sorts later than its successor's because the

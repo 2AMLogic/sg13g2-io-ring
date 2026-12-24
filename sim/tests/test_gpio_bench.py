@@ -174,7 +174,7 @@ class Stress(unittest.TestCase):
 class Collector(unittest.TestCase):
     """The whole collector on a synthetic force report."""
 
-    def collect_record(self) -> str:
+    def collect_record(self, extra_reports=None) -> str:
         import json
         import tempfile
         from unittest import mock
@@ -186,6 +186,9 @@ class Collector(unittest.TestCase):
             record = sim / "corners" / "20260101-000000-abc"
             (record / "klt" / "force_nn").mkdir(parents=True)
             (record / "klt" / "force_nn" / "report.json").write_text(json.dumps({"corners": [corner]}))
+            for name, extra in (extra_reports or {}).items():
+                (record / "klt" / name).mkdir()
+                (record / "klt" / name / "report.json").write_text(json.dumps({"corners": [extra]}))
             (sim / "toolchain.json").write_text('{"pdk_version": "0.3.0"}')
             libs = g.model_libs()
             with mock.patch.object(g, "SIM_DIR", sim), mock.patch.object(g, "model_libs", lambda: libs), \
@@ -193,6 +196,18 @@ class Collector(unittest.TestCase):
                     mock.patch("builtins.print"):
                 collect.main()
             return (sim / "gpio-dc" / "records" / f"{record.name}.md").read_text()
+
+    def test_nc4_verdict_names_only_the_paths_the_fault_fails(self):
+        def point(out_lo):
+            values = {"out_lo": out_lo, "out_hi": 3.63, "din_lo": 0.0, "din_hi": 1.08}
+            values.update({f"{d}_{k}": 1e-9 for d in ("iup", "irx") for k in collect.GE9_CURRENTS})
+            return {"status": "pass", "process": "sf", "temperature_c": -40.0,
+                    "supply_v": {"vvdd": 1.08, "vvddio": 3.63},
+                    "measurements": [{"name": k, "value": v} for k, v in values.items()]}
+        text = self.collect_record({"ctl4_hl": point(0.0), "nc4_hl": point(3.0)})
+        verdict = next(line for line in text.splitlines() if line.startswith("**NC.4 verdict**"))
+        self.assertIn("output path (up-shifter)", verdict)
+        self.assertNotIn("input path", verdict)
 
     def test_leakage_is_graded_by_the_base_corner_name(self):
         text = self.collect_record()

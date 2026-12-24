@@ -41,7 +41,7 @@ The models are reverse-bias models with no corner and no statistics (§6.1).
 
 `VOL` 0.075 V at 4 mA and 8 mA; `VOH` 3.111 V (0.943 `VDDIO`) at −4 mA and −8 mA; tri-state pad
 current at or below 1 nA with the pad at 0, 1.65 V and 3.3 V; pull resistance 35.5 kΩ; both shifters at
-the rails with supply currents below 5 nA. At `sf_m40C_hl` the healthy shifters meet GE.9 and the NC.4
+the rails with supply currents below 5 nA. At `sf_m40C_hl` (NC.4 record, not a bring-up probe) the healthy shifters meet GE.9 and the NC.4
 fault (pull-down width / 4) also meets it. The 45-corner and 75-point
 records are not run yet ([`sim/gpio-dc`](../sim/gpio-dc/README.md)).
 
