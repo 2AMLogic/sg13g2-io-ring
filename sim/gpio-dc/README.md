@@ -36,7 +36,8 @@ is "not run", never a pass.
 INCOMPLETE.** It supersedes
 [`20261224-171500-6715710`](records/20261224-171500-6715710.md), whose collector
 did not grade most devices or GE.6 and whose probes ran an earlier netlist; that
-record is kept as written. No multi-corner request has a report: the batch fleet
+record is kept as written. Its id sorts later than its successor's because the
+stamp in it (`171500`) does not match its own start time (15:40:07 UTC). No multi-corner request has a report: the batch fleet
 refused the launch for the earlier record (`batch_no_capacity`), and the grid is
 not run on the launching host. So GE.1, GE.2, GE.6, GE.7, the 75-point GE.9 sweep
 and the device stress rows are all "not run". What the record holds:

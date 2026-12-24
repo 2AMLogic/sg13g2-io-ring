@@ -341,12 +341,11 @@ def main() -> int:
     (record_dir / "results.tsv").write_text("\n".join(tsv) + "\n", encoding="utf-8")
 
     # ---- record -------------------------------------------------------------------------------
-    spec_rev = subprocess.run(["git", "log", "-1", "--format=%h", "--", "spec/io-ring.md"],
-                              cwd=g.REPO, capture_output=True, text=True).stdout.strip() or "unknown"
-    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=g.REPO, capture_output=True, text=True).stdout.strip()
+    spec_rev = tool_output(["git", "log", "-1", "--format=%h", "--", "spec/io-ring.md"], cwd=g.REPO) or "unknown"
+    commit = tool_output(["git", "rev-parse", "--short", "HEAD"], cwd=g.REPO) or "unknown"
     env = next(iter(reports.values())).get("environment", {}) if reports else {}
     prov = next(iter(reports.values())).get("provenance", {}) if reports else {}
-    klt = subprocess.run(["klt", "--version"], capture_output=True, text=True).stdout.strip()
+    klt = tool_output(["klt", "--version"]) or "not recorded"
     engine = env.get("engine_version") or prov.get("engine_version") or "not recorded"
     pdk = (prov.get("pdk") or env.get("pdk") or {})
     refusal = klt_out / "klt-sim.stderr"
@@ -422,6 +421,15 @@ def main() -> int:
     (g.SIM_DIR / "gpio-dc" / "records" / f"{record_id}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
     return 0
+
+
+def tool_output(cmd: list, cwd=None) -> str | None:
+    """Stripped stdout of a provenance probe; None if the tool is absent or fails."""
+    try:
+        out = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    except OSError:
+        return None
+    return out.stdout.strip() if out.returncode == 0 else None
 
 
 def json_dumps(obj) -> str:

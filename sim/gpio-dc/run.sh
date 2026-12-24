@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # TB.5 gpio_dc: GE.1, GE.2, GE.6, GE.7, GE.9 and NC.4 for design/io_gpio.spice.
-#   sim/gpio-dc/run.sh [--local-single-points]
+#   sim/gpio-dc/run.sh
 # Writes sim/gpio-dc/corners/<UTC stamp>-<short sha>/ (requests, reports, results.tsv)
 # and the append-only record sim/gpio-dc/records/<id>.md.
 #

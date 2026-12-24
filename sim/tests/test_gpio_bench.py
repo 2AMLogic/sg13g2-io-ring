@@ -173,7 +173,7 @@ class Stress(unittest.TestCase):
 class Collector(unittest.TestCase):
     """The whole collector on a synthetic force report."""
 
-    def test_leakage_is_graded_by_the_base_corner_name(self):
+    def collect_record(self) -> str:
         import json
         import tempfile
         from unittest import mock
@@ -191,12 +191,24 @@ class Collector(unittest.TestCase):
                     mock.patch.object(sys, "argv", ["collect.py", str(record), str(record / "klt")]), \
                     mock.patch("builtins.print"):
                 collect.main()
-            text = (sim / "gpio-dc" / "records" / f"{record.name}.md").read_text()
+            return (sim / "gpio-dc" / "records" / f"{record.name}.md").read_text()
+
+    def test_leakage_is_graded_by_the_base_corner_name(self):
+        text = self.collect_record()
         row = next(line for line in text.splitlines() if "VDDIO (tt_25C_nn)" in line)
         self.assertIn("2e-09 A", row)
         self.assertIn("| pass |", row)
         self.assertIn("**Status**: INCOMPLETE", text)
         self.assertNotIn("Recorded as a failure", text)
+
+    def test_record_is_written_without_klt_or_git(self):
+        import os
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as empty, mock.patch.dict(os.environ, {"PATH": empty}):
+            text = self.collect_record()
+        self.assertIn("**Repo commit**: `unknown`; klt `not recorded`", text)
+        self.assertIn("**Spec revision**: `spec/io-ring.md` at `unknown`", text)
 
 
 class Requests(unittest.TestCase):
