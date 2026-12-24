@@ -32,28 +32,23 @@ worst measured value, the proposed limit, the margin and the binding corner. A
 missed limit is a failure with a proposed correction; a point that did not run
 is "not run", never a pass.
 
-**Record [`20261224-171500-6715710`](records/20261224-171500-6715710.md) is
-INCOMPLETE.** The batch fleet refused every multi-corner launch
-(`batch_no_capacity`, shared vCPU budget over-reserved, `--wait-for-capacity 600`
-exhausted), so GE.1, GE.2, GE.6, GE.7 and the 75-point GE.9 sweep have no
-report yet. What it holds:
+**Record [`20261224-155737-21844e4`](records/20261224-155737-21844e4.md) is
+INCOMPLETE.** It supersedes
+[`20261224-171500-6715710`](records/20261224-171500-6715710.md), whose collector
+did not grade most devices or GE.6 and whose probes ran an earlier netlist; that
+record is kept as written. No multi-corner request has a report: the batch fleet
+refused the launch for the earlier record (`batch_no_capacity`), and the grid is
+not run on the launching host. So GE.1, GE.2, GE.6, GE.7, the 75-point GE.9 sweep
+and the device stress rows are all "not run". What the record holds:
 
-- the NC.4 pair at `sf_m40C_hl`, run locally. The healthy shifters meet GE.9
-  (output within 1e-4 of the rails, supply currents below 5 nA). The seeded
-  fault also meets it: with the pull-down width divided by 4 the output
-  shifter still flips within 1 µs. **The control is void for this sizing** and,
-  under §8.1, the healthy evidence at that point is not accepted. Single-point
-  probes place the dynamic failure boundary between 0.2 µm (fails) and
-  0.5 µm (passes); the design uses 10 µm.
-- `probes/`: single-corner bring-up runs at `tt_25C_nn` on the launching host
-  (`drive`: `VOL` 0.075 V at 4 mA and 8 mA, `VOH` 3.111 V = 0.943 `VDDIO`;
-  `force_nn`: tri-state pad current at or below 1 nA at all three biases, pull
-  resistance 35.5 kΩ, every node potential read; `ge9_nn`: both shifters at the
-  rails with nA supply currents). They are bring-up evidence for one point and
-  are not graded as a row result.
+- the NC.4 pair at `sf_m40C_hl`, run locally. The healthy shifters meet GE.9 and
+  so does the seeded fault (pull-down width / 4), so **the control is void for
+  this sizing** and, under §8.1, the healthy evidence at that point is not
+  accepted.
+- `probes/`: single-corner bring-up runs at `tt_25C_nn` against the netlist the
+  record pins (`drive`: `VOL` 0.075 V at 4 mA and 8 mA, `VOH` 3.111 V = 0.943
+  `VDDIO`; `force_nn`: tri-state pad current at or below 1 nA at all three
+  biases, pull resistance 35.5 kΩ; `ge9_nn`: both shifters at the rails with nA
+  supply currents). They are not graded as a row result.
 
 Not in this bench: TB.6 (GE.3, GE.4, GE.5), the mismatch Monte Carlo and TB.2.
-Single-point DC sweeps of the receiver at seven corners gave `VIH` between
-1.47 V and 1.84 V, `VIL` between 1.11 V and 1.55 V and 0.345 V to 0.385 V of
-hysteresis ([`../../design/README.md`](../../design/README.md)); those are not
-the TB.6 record.
