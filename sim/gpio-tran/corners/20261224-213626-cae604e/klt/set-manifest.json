@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "ramp_ll.json",
+      "dir": "klt/ramp_ll",
+      "status": "pass",
+      "job_id": "klt-sim-2735c799c4c7",
+      "job_ids": [
+        "klt-sim-2735c799c4c7"
+      ],
+      "attempts": 2
+    },
+    {
+      "index": 1,
+      "request": "ramp_nn.json",
+      "dir": "klt/ramp_nn",
+      "status": "pass",
+      "job_id": "klt-sim-0df7d163fd93",
+      "job_ids": [
+        "klt-sim-0df7d163fd93"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 2,
+      "request": "ramp_hh.json",
+      "dir": "klt/ramp_hh",
+      "status": "error",
+      "job_id": "klt-sim-4a190063847c",
+      "job_ids": [
+        "klt-sim-4a190063847c"
+      ],
+      "attempts": 1
+    }
+  ]
+}

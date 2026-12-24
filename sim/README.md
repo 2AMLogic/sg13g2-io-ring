@@ -15,8 +15,9 @@ deleting one.
 | [`gpio_common.py`](gpio_common.py) | What the GPIO benches share: the PVT axes, the proposed limits of `spec/io-ring.md` named by row, the netlist flattening, the grading helpers and the record header. |
 | [`gpio-dc/`](gpio-dc/) | TB.5 `gpio_dc` as `klt sim` requests: GE.1, GE.2, GE.6, GE.7, GE.9 and NC.4, with per-device DC stress; its append-only records ([README](gpio-dc/README.md)). |
 | [`gpio-tran/`](gpio-tran/) | TB.6 `gpio_tran`: GE.3, GE.4 over the 45 corners and GE.5 at its two points with the switching extrema; its records ([README](gpio-tran/README.md)). |
+| [`gpio-tran/repro/`](gpio-tran/repro/) | The reproducer of the TB.6 stall at 125 °C: the smallest deck that stops ngspice-47 with the pinned models, and the model parameters whose change clears it ([README](gpio-tran/repro/README.md)). |
 | [`harness/`](harness/) | PDK resolution, deck composition, the toolchain preflight and evidence records ([README](harness/README.md)). |
-| [`tests/`](tests/) | Hermetic tests of the harness, of `pdk-smoke`'s check, of the `clamp-vddio` decks, checks and Monte Carlo control, and of the two GPIO benches. They need no PDK and no ngspice; CI runs them. |
+| [`tests/`](tests/) | Hermetic tests of the harness, of `pdk-smoke`'s check, of the `clamp-vddio` decks, checks and Monte Carlo control, of the two GPIO benches and of the TB.6 stall reproducer. They need no PDK and no ngspice; CI runs them. |
 
 ## What is pinned
 

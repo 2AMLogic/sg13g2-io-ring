@@ -125,9 +125,15 @@ def main() -> int:
                     out.append(Point(name, c))
         return out
 
-    drive, force, ge9 = points("drive"), points("force_"), points("ge9_")
-    ctl4 = points("ctl4_")
-    nc4 = points("nc4_")
+    def ran_only(pts):
+        """The points whose values may be graded: not those of an aborted run."""
+        return [p for p in pts if p.status in RAN]
+
+    drive, ge9 = ran_only(points("drive")), ran_only(points("ge9_"))
+    ctl4 = ran_only(points("ctl4_"))
+    nc4 = ran_only(points("nc4_"))
+    force = points("force_")          # all of them: the stress table counts what was not read
+    force_ran = ran_only(force)
 
     # ---- per-row tables -----------------------------------------------------------------
     paired = len(g.PROCESS) * len(g.TEMPERATURES_C) * len(g.PAIRED)    # GE.1, GE.2
@@ -152,7 +158,7 @@ def main() -> int:
             voh.append([f"VOH at -{mA} mA ({setting})", "—", f">= {g.VOH_MIN_FRAC} VDDIO", "—", "—", "not run", "0 points"])
     leak = []
     for cname, limit in g.LEAK_LIMITS.items():
-        rows = [(p, max(abs(p.get(f"{s}.ipad")) for s in ("leak0", "leakm", "leakh"))) for p in force
+        rows = [(p, max(abs(p.get(f"{s}.ipad")) for s in ("leak0", "leakm", "leakh"))) for p in force_ran
                 if base_name(p.name) == cname and all(g.finite(p.get(f"{s}.ipad")) for s in ("leak0", "leakm", "leakh"))]
         if rows:
             p, v = max(rows, key=lambda r: r[1])
@@ -162,7 +168,7 @@ def main() -> int:
         else:
             leak.append([f"tri-state leakage ({cname})", "—", f"<= {limit:.4g} A", "—", "—", "not run", "0 points"])
     pull_label = "pull-down resistance (kΩ)"
-    pull_rows = [p for p in force if g.finite(p.get("rpull"))]
+    pull_rows = [p for p in force_ran if g.finite(p.get("rpull"))]
     if pull_rows:
         lo, hi = min(pull_rows, key=lambda p: p.get("rpull")), max(pull_rows, key=lambda p: p.get("rpull"))
         pull = [pull_label, f"{lo.get('rpull') / 1e3:.4g} .. {hi.get('rpull') / 1e3:.4g}", f"{g.RPULL_MIN_OHM / 1e3:g} .. {g.RPULL_MAX_OHM / 1e3:g}",
@@ -243,8 +249,8 @@ def main() -> int:
                           "voh_w": ("min", lambda p: g.VOH_MIN_FRAC * p.corner["supply_v"]["vvddio"]),
                           "voh_s": ("min", lambda p: g.VOH_MIN_FRAC * p.corner["supply_v"]["vvddio"])})
     for s in ("leak0", "leakm", "leakh"):
-        emit("force", force, {f"{s}.ipad": ("max", lambda p: g.LEAK_LIMITS.get(base_name(p.name), float("nan")))})
-    emit("force", force, {"rpull": ("min", g.RPULL_MIN_OHM)})
+        emit("force", force_ran, {f"{s}.ipad": ("max", lambda p: g.LEAK_LIMITS.get(base_name(p.name), float("nan")))})
+    emit("force", force_ran, {"rpull": ("min", g.RPULL_MIN_OHM)})
     emit("ge9", ge9 + ctl4 + nc4, {f"{dut}_{k}": ("max", g.GE9_CURRENT_A)
                                     for dut in ("iup", "irx") for k in GE9_CURRENTS})
     for p in ge9 + ctl4 + nc4:

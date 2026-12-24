@@ -52,6 +52,11 @@ CHECK_FROM_S = SETTLE_PERIODS * PERIOD_S
 #: destination crossing is seen on the wrong side of its half-cycle, not lost.
 CHECK_TO_S = (SETTLE_PERIODS + CHECK_PERIODS + 1) * PERIOD_S
 T_STOP_S = CHECK_TO_S + PERIOD_S
+#: per-corner timeout of a toggle request (the `options.timeout_s` of the
+#: request). `GPIO_TRAN_TOGGLE_TIMEOUT_S` lowers it on a host that already knows
+#: a point will not finish: the 125 C points stall the solver (repro/README.md),
+#: and waiting the full 1800 s for each of them proves nothing more.
+TOGGLE_TIMEOUT_S = float(os.environ.get("GPIO_TRAN_TOGGLE_TIMEOUT_S", 1800))
 #: stimulus edges: 10 % to 90 % in at most 1 ns (output path) and 2 ns (input
 #: path), written as linear edges of 1.25 times that, and a 50 % duty cycle.
 OUT_EDGE_S, IN_EDGE_S = 0.5e-9, 2.4e-9
@@ -207,7 +212,7 @@ def toggle(path, code, include, probe):
     if probe:
         corners = probing(corners)
     req = g.request(f"{name}.spice", corners, meas, analysis={"kind": "tran", "args": f"50p {T_STOP_S:g} 0 50p"})
-    req["options"]["timeout_s"] = 1800
+    req["options"]["timeout_s"] = TOGGLE_TIMEOUT_S
     return req, body
 
 

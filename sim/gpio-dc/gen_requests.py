@@ -38,7 +38,9 @@ sys.path.insert(0, str(HERE.parent))
 import gpio_common as g  # noqa: E402
 
 CELL_PINS = ["pad", "din", "dout", "oe", "pd", "drv", "vdd", "vss", "vddio", "vssio"]
-NC4_PULLDOWN_W = "2.5u"   # io_gpio_upshift default wpd (10u) divided by 4
+#: io_gpio_upshift's default `wpd` divided by 4, read from the design netlist so
+#: the fault follows the sizing it is meant to weaken.
+NC4_PULLDOWN_W = g.scaled_width(g.subckt_default("io_gpio_upshift", "wpd"), 0.25)
 CODES = g.PAIRED + g.CROSS
 #: measurement name of a node potential, and back again.
 NODE_PREFIX = "n_"

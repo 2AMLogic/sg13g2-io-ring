@@ -32,25 +32,40 @@ worst measured value, the proposed limit, the margin and the binding corner. A
 missed limit is a failure with a proposed correction; a point that did not run
 is "not run", never a pass.
 
-**The latest record, [`20261224-181034-3e936aa`](records/20261224-181034-3e936aa.md),
-is the first complete run of the grid** (all 11 fleet requests launched, both
-local points ran). It supersedes [`20261224-165429-a91b663`](records/20261224-165429-a91b663.md),
-which holds no measurement: the fleet launched none of its jobs. Its verdicts:
+**The latest record, [`20261224-213625-cae604e`](records/20261224-213625-cae604e.md),
+is the whole grid on the re-sized up-shifter** (`design/io_gpio.spice` sha256 `3b448836…`:
+all 11 fleet requests and both local points ran). It supersedes
+[`20261224-181034-3e936aa`](records/20261224-181034-3e936aa.md), the first complete run,
+which was taken on the first sizing. Its verdicts:
 
 - GE.1, GE.2, GE.6, GE.7 and GE.9 at its 75 points pass at every point. The
   binding values: `VOL` 0.123 V at `ss_125C_ll` (4 mA and 8 mA), `VOH` 0.894
   `VDDIO`, tri-state leakage 0.93 nA at `tt_25C_nn` and 25 nA at `ff_125C_hh`,
   pull resistance 31.6 to 40.1 kΩ over the three resistor corners, and shifter
-  supply currents below 22 nA at every point.
+  supply currents below 22 nA at every point. The driver, the receiver and the
+  pull-down did not change, so these are the superseded record's values.
 - **ESD.6 fails** on every rail-to-rail HV gate at the `hh` corner (3.63 V
-  against 3.30 V, margin −0.33 V), as the bias analysis in `design/README.md`
-  predicted. Recorded as a failure with its proposed correction for #17; the
-  record's Status is FAIL for that reason.
-- **NC.4 is void for this sizing**: at `sf_m40C_hl` the healthy shifter meets
-  GE.9 and so does the fault (pull-down width / 4). The healthy evidence at
-  that point is not accepted under §8.1.
+  against 3.30 V, margin −0.33 V; 43 devices), as the bias analysis in
+  `design/README.md` predicted. Recorded as a failure with its proposed
+  correction for #17; the record's Status is FAIL for that reason.
+- **NC.4 bites.** At `sf_m40C_hl` the healthy shifter meets GE.9 and the fault
+  (pull-down width / 4) fails it: the output stays at 0 Vdest for a high input
+  and the shifter draws 114 µA. The control is no longer void.
 
-The superseded chain is kept as written: `20261224-165429-a91b663` (no
+The first fleet submission reports five requests as `not_launched`, and its
+transcript is kept as `klt/set-report.first-attempt.json`. Four of them
+(`drive_hh`, `drive_nn`, `ge9_hl`, `ge9_ll`) were accepted as jobs that had not
+launched within the capacity wait; `ge9_nn` was never submitted, because the
+set stopped submitting while an abandoned job was still pending. `drive_hh`,
+`ge9_ll`, `ge9_nn` and `ge9_hl` were re-submitted on their own
+(`klt/set-report.json`). `drive_nn` was not: its graded report is that of its
+first-attempt job, `klt-sim-7c0141ad172f`, which launched late and completed
+(`klt/drive_nn/batch-receipt.json`). The record was then collected again. No
+grid ran on the launching host.
+
+The superseded chain is kept as written: `20261224-181034-3e936aa` (the first
+sizing, NC.4 void),
+[`20261224-165429-a91b663`](records/20261224-165429-a91b663.md) (no
 measurement), [`20261224-163423-b54b000`](records/20261224-163423-b54b000.md)
 (the NC.4 pair and the bring-up probes of the same netlist),
 [`20261224-155737-21844e4`](records/20261224-155737-21844e4.md) and

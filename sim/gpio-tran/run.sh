@@ -2,6 +2,7 @@
 # TB.6 gpio_tran: GE.3, GE.4 and GE.5 for design/io_gpio.spice.
 #   sim/gpio-tran/run.sh [collect.py options, e.g. --supersedes <id> --reason <why>]
 # GPIO_TRAN_MAX_IN_FLIGHT (default 3) sets how many ramp requests are in flight at once.
+# GPIO_TRAN_TOGGLE_TIMEOUT_S (default 1800) bounds each local toggle run.
 # Writes sim/gpio-tran/corners/<UTC stamp>-<short sha>/ (requests, reports, results.tsv)
 # and the append-only record sim/gpio-tran/records/<id>.md.
 #
