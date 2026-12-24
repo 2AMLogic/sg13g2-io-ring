@@ -194,6 +194,17 @@ def expected_points(request):
             * len(next(iter(corners["supply_v"].values()))))
 
 
+def not_launched(klt_out):
+    """Requests the set report says were submitted but never launched."""
+    path = klt_out / "set-report.json"
+    try:
+        requests = json.loads(path.read_text(encoding="utf-8")).get("requests", [])
+    except (OSError, ValueError):
+        return []
+    return [Path(r["request"]).stem for r in requests
+            if (r.get("error") or {}).get("code") == "not_launched"]
+
+
 def stale_design(report):
     """True when the report names a `design/io_gpio.spice` other than this one."""
     closure = report.get("environment", {}).get("netlist_closure") or []
@@ -327,7 +338,7 @@ def main() -> int:
         return bool(rows) and all(r[5] == "pass" for r in rows)
 
     healthy_ok, fault_ok = passed(ctl_rows), passed(fault_rows)
-    if not ctl_rows or ctl_rows[0][5] == "not run":
+    if not all(any(r[5] != "not run" for r in rows) for rows in (ctl_rows, fault_rows)):
         nc4_verdict = "not run"
     elif healthy_ok and not fault_ok:
         nc4_verdict = ("pass: the healthy run meets GE.9 at `sf_m40C_hl` and the fault fails "
@@ -423,11 +434,19 @@ def main() -> int:
     for finding in stress_findings(stress):
         md += ["", finding]
     md += ["", "## Not run", ""]
-    if missing:
-        why = ("The batch fleet refused the launch (`batch_no_capacity`; see `klt/klt-sim.stderr`) and the host rules "
+    local = [m for m in missing if m in ("ctl4_hl", "nc4_hl")]
+    if local:
+        md.append(f"- No report for: {', '.join(f'`{m}`' for m in local)} (single point, run on the launching host; it did not finish).")
+    missing_fleet = [m for m in missing if m not in local]
+    if missing_fleet:
+        unlaunched = not_launched(klt_out)
+        why = ("The batch fleet accepted the jobs but launched none of these within the capacity wait (`not_launched`; "
+               "see `klt/set-report.json`), and the host rules forbid running the grid on the launching host."
+               if set(missing_fleet) <= set(unlaunched) else
+               "The batch fleet refused the launch (`batch_no_capacity`; see `klt/klt-sim.stderr`) and the host rules "
                "forbid running the grid on the launching host." if refused else
                "No fleet launch is recorded in this bundle, and the host rules forbid running the grid on the launching host.")
-        md.append(f"- No report for: {', '.join(f'`{m}`' for m in missing)}. {why}")
+        md.append(f"- No report for: {', '.join(f'`{m}`' for m in missing_fleet)}. {why}")
     if stale:
         md.append(f"- Ignored, run against a different design netlist: {', '.join(f'`{m}`' for m in stale)}.")
     if short:

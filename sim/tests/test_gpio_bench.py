@@ -209,6 +209,14 @@ class Collector(unittest.TestCase):
         self.assertIn("output path (up-shifter)", verdict)
         self.assertNotIn("input path", verdict)
 
+    def test_nc4_without_the_fault_point_is_not_run(self):
+        values = {"out_lo": 0.0, "out_hi": 3.63, "din_lo": 0.0, "din_hi": 1.08}
+        values.update({f"{d}_{k}": 1e-9 for d in ("iup", "irx") for k in collect.GE9_CURRENTS})
+        healthy = {"status": "pass", "process": "sf", "temperature_c": -40.0,
+                   "supply_v": {"vvdd": 1.08, "vvddio": 3.63},
+                   "measurements": [{"name": k, "value": v} for k, v in values.items()]}
+        self.assertIn("**NC.4 verdict**: not run", self.collect_record({"ctl4_hl": healthy}))
+
     def test_leakage_is_graded_by_the_base_corner_name(self):
         text = self.collect_record()
         row = next(line for line in text.splitlines() if "VDDIO (tt_25C_nn)" in line)
@@ -238,6 +246,16 @@ class Collector(unittest.TestCase):
                "supply_v": {"vvdd": 1.0, "vvddio": 3.0}, "measurements": []}
         self.assertIn("Not graded, rails are not a coded supply pair: `drive_nn`",
                       self.collect_record({"drive_nn": odd}))
+
+    def test_unlaunched_requests_are_read_from_the_set_report(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(collect.not_launched(Path(tmp)), [])
+            (Path(tmp) / "set-report.json").write_text(json.dumps({"requests": [
+                {"request": "/x/drive_nn.json", "error": {"code": "not_launched"}},
+                {"request": "/x/ge9_nn.json", "error": None}]}))
+            self.assertEqual(collect.not_launched(Path(tmp)), ["drive_nn"])
 
     def test_record_is_written_without_klt_or_git(self):
         import os
