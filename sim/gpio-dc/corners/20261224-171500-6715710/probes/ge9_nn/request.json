@@ -1,0 +1,476 @@
+{
+ "netlist": "ge9_nn.spice",
+ "engine": "ngspice",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "process": [
+   {
+    "name": "tt",
+    "sections": [
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+      "section": "mos_tt"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+     },
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   }
+  ],
+  "temperature_c": [
+   25.0
+  ],
+  "supply_v": {
+   "vvdd": [
+    1.2
+   ],
+   "vvddio": [
+    3.3
+   ],
+   "vls": [
+    1.2
+   ],
+   "vlsio": [
+    3.3
+   ]
+  }
+ },
+ "measurements": [
+  {
+   "name": "up_out_lo",
+   "expr": "abs(up_lo.out)",
+   "unit": "V",
+   "limits": {
+    "max": {
+     "frac_of": "vlsio",
+     "fraction": 0.1
+    }
+   }
+  },
+  {
+   "name": "up_out_hi",
+   "expr": "up_hi.out",
+   "unit": "V",
+   "limits": {
+    "min": {
+     "frac_of": "vlsio",
+     "fraction": 0.9
+    }
+   }
+  },
+  {
+   "name": "up_i_vddio_lo",
+   "expr": "abs(up_lo.i_vddio)",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   }
+  },
+  {
+   "name": "up_i_vddio_hi",
+   "expr": "abs(up_hi.i_vddio)",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   }
+  },
+  {
+   "name": "up_i_vdd_lo",
+   "expr": "abs(up_lo.i_vdd)",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   }
+  },
+  {
+   "name": "up_i_vdd_hi",
+   "expr": "abs(up_hi.i_vdd)",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   }
+  },
+  {
+   "name": "rx_out_lo",
+   "expr": "abs(rx_lo.din)",
+   "unit": "V",
+   "limits": {
+    "max": {
+     "frac_of": "vls",
+     "fraction": 0.1
+    }
+   }
+  },
+  {
+   "name": "rx_out_hi",
+   "expr": "rx_hi.din",
+   "unit": "V",
+   "limits": {
+    "min": {
+     "frac_of": "vls",
+     "fraction": 0.9
+    }
+   }
+  },
+  {
+   "name": "rx_i_vddio_lo",
+   "expr": "abs(rx_lo.i_vddio)",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   }
+  },
+  {
+   "name": "rx_i_vddio_hi",
+   "expr": "abs(rx_hi.i_vddio)",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   }
+  },
+  {
+   "name": "rx_i_vdd_lo",
+   "expr": "abs(rx_lo.i_vdd)",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   }
+  },
+  {
+   "name": "rx_i_vdd_hi",
+   "expr": "abs(rx_hi.i_vdd)",
+   "unit": "A",
+   "limits": {
+    "max": 0.001
+   }
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103_nqs.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/r3_cmc.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/mosvar.osdi"
+   }
+  ],
+  "stage_model_inputs": true,
+  "timeout_s": 300
+ },
+ "analysis_steps": [
+  {
+   "name": "up_lo",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VIN": 0,
+    "VPAD": 0
+   },
+   "measurements": [
+    {
+     "name": "in",
+     "expr": "v(in)",
+     "unit": "V"
+    },
+    {
+     "name": "out",
+     "expr": "v(out)",
+     "unit": "V"
+    },
+    {
+     "name": "din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "i_vddio",
+     "expr": "-@vlsio[i]",
+     "unit": "A"
+    },
+    {
+     "name": "i_vdd",
+     "expr": "-@vls[i]",
+     "unit": "A"
+    },
+    {
+     "name": "n_xup_la",
+     "expr": "v(xup.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xup_lb",
+     "expr": "v(xup.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xup_nli",
+     "expr": "v(xup.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_rxh",
+     "expr": "v(xrx.rxh)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_rxi",
+     "expr": "v(xrx.rxi)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_xds_nxl",
+     "expr": "v(xrx.xds.nxl)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_xhy_n1",
+     "expr": "v(xrx.xhy.n1)",
+     "unit": "V"
+    }
+   ]
+  },
+  {
+   "name": "up_hi",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VIN": 1.2,
+    "VPAD": 0
+   },
+   "measurements": [
+    {
+     "name": "in",
+     "expr": "v(in)",
+     "unit": "V"
+    },
+    {
+     "name": "out",
+     "expr": "v(out)",
+     "unit": "V"
+    },
+    {
+     "name": "din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "i_vddio",
+     "expr": "-@vlsio[i]",
+     "unit": "A"
+    },
+    {
+     "name": "i_vdd",
+     "expr": "-@vls[i]",
+     "unit": "A"
+    },
+    {
+     "name": "n_xup_la",
+     "expr": "v(xup.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xup_lb",
+     "expr": "v(xup.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xup_nli",
+     "expr": "v(xup.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_rxh",
+     "expr": "v(xrx.rxh)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_rxi",
+     "expr": "v(xrx.rxi)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_xds_nxl",
+     "expr": "v(xrx.xds.nxl)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_xhy_n1",
+     "expr": "v(xrx.xhy.n1)",
+     "unit": "V"
+    }
+   ]
+  },
+  {
+   "name": "rx_lo",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VIN": 1.2,
+    "VPAD": 0
+   },
+   "measurements": [
+    {
+     "name": "in",
+     "expr": "v(in)",
+     "unit": "V"
+    },
+    {
+     "name": "out",
+     "expr": "v(out)",
+     "unit": "V"
+    },
+    {
+     "name": "din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "i_vddio",
+     "expr": "-@vlsio[i]",
+     "unit": "A"
+    },
+    {
+     "name": "i_vdd",
+     "expr": "-@vls[i]",
+     "unit": "A"
+    },
+    {
+     "name": "n_xup_la",
+     "expr": "v(xup.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xup_lb",
+     "expr": "v(xup.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xup_nli",
+     "expr": "v(xup.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_rxh",
+     "expr": "v(xrx.rxh)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_rxi",
+     "expr": "v(xrx.rxi)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_xds_nxl",
+     "expr": "v(xrx.xds.nxl)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_xhy_n1",
+     "expr": "v(xrx.xhy.n1)",
+     "unit": "V"
+    }
+   ]
+  },
+  {
+   "name": "rx_hi",
+   "analysis": {
+    "kind": "op",
+    "args": ""
+   },
+   "alter": {
+    "VIN": 1.2,
+    "VPAD": 3.3
+   },
+   "measurements": [
+    {
+     "name": "in",
+     "expr": "v(in)",
+     "unit": "V"
+    },
+    {
+     "name": "out",
+     "expr": "v(out)",
+     "unit": "V"
+    },
+    {
+     "name": "din",
+     "expr": "v(din)",
+     "unit": "V"
+    },
+    {
+     "name": "i_vddio",
+     "expr": "-@vlsio[i]",
+     "unit": "A"
+    },
+    {
+     "name": "i_vdd",
+     "expr": "-@vls[i]",
+     "unit": "A"
+    },
+    {
+     "name": "n_xup_la",
+     "expr": "v(xup.la)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xup_lb",
+     "expr": "v(xup.lb)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xup_nli",
+     "expr": "v(xup.nli)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_rxh",
+     "expr": "v(xrx.rxh)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_rxi",
+     "expr": "v(xrx.rxi)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_xds_nxl",
+     "expr": "v(xrx.xds.nxl)",
+     "unit": "V"
+    },
+    {
+     "name": "n_xrx_xhy_n1",
+     "expr": "v(xrx.xhy.n1)",
+     "unit": "V"
+    }
+   ]
+  }
+ ]
+}

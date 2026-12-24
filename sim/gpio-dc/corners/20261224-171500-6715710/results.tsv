@@ -1,0 +1,17 @@
+request	point	status	measurement	value	limit	margin
+ge9	sf_m40C_hl	pass	i_vddio_lo	1.90655e-09	0.001	0.0009999980934500001
+ge9	sf_m40C_hl	pass	i_vddio_hi	5.79886e-11	0.001	0.0009999999420114
+ge9	sf_m40C_hl	pass	i_vdd_lo	4.87913e-09	0.001	0.00099999512087
+ge9	sf_m40C_hl	pass	i_vdd_hi	-7.68182e-11	0.001	0.0010000000768182
+ge9	sf_m40C_hl	pass	i_vddio_lo	-1.4427e-09	0.001	0.0010000014427
+ge9	sf_m40C_hl	pass	i_vddio_hi	-5.41972e-11	0.001	0.0010000000541972
+ge9	sf_m40C_hl	pass	i_vdd_lo	-4.15974e-09	0.001	0.00100000415974
+ge9	sf_m40C_hl	pass	i_vdd_hi	5.32738e-12	0.001	0.00099999999467262
+ge9	sf_m40C_hl	pass	out_lo_frac	3.3661707988980716e-06	0.1	
+ge9	sf_m40C_hl	pass	out_hi_frac	1.0	0.9	
+ge9	sf_m40C_hl	pass	din_lo_frac	2.3920277777777778e-05	0.1	
+ge9	sf_m40C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	sf_m40C_hl	pass	out_lo_frac	-0.00010986859504132233	0.1	
+ge9	sf_m40C_hl	pass	out_hi_frac	1.0	0.9	
+ge9	sf_m40C_hl	pass	din_lo_frac	0.00037710277777777777	0.1	
+ge9	sf_m40C_hl	pass	din_hi_frac	1.0	0.9	
