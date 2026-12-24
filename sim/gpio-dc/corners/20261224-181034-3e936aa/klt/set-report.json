@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 11,
+  "max_in_flight": 2,
+  "submitted": 11,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/drive_hh.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-f74bc4d49169",
+      "job_ids": [
+        "klt-sim-f74bc4d49169"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/klt/drive_hh/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-f74bc4d49169",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/drive_ll.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-b6872021f829",
+      "job_ids": [
+        "klt-sim-b6872021f829"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/klt/drive_ll/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-b6872021f829",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/drive_nn.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-a088905ab707",
+      "job_ids": [
+        "klt-sim-a088905ab707"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/klt/drive_nn/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-a088905ab707",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/force_hh.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-89cd9141821b",
+      "job_ids": [
+        "klt-sim-89cd9141821b"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/klt/force_hh/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-89cd9141821b",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/force_ll.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-dc800d614a80",
+      "job_ids": [
+        "klt-sim-dc800d614a80"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/klt/force_ll/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-dc800d614a80",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/force_nn.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-1a6762da250e",
+      "job_ids": [
+        "klt-sim-1a6762da250e"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/klt/force_nn/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-1a6762da250e",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/ge9_hh.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-ff540000ade5",
+      "job_ids": [
+        "klt-sim-ff540000ade5"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/klt/ge9_hh/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ff540000ade5",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/ge9_hl.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-428e1662fb12",
+      "job_ids": [
+        "klt-sim-428e1662fb12"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/klt/ge9_hl/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-428e1662fb12",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/ge9_lh.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-31e4e2d2da42",
+      "job_ids": [
+        "klt-sim-31e4e2d2da42"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/klt/ge9_lh/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-31e4e2d2da42",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/ge9_ll.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-36a6a413a462",
+      "job_ids": [
+        "klt-sim-36a6a413a462"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/klt/ge9_ll/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-36a6a413a462",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/ge9_nn.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-b4e25098176c",
+      "job_ids": [
+        "klt-sim-b4e25098176c"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-7/sim/gpio-dc/corners/20261224-181034-3e936aa/klt/ge9_nn/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-b4e25098176c",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

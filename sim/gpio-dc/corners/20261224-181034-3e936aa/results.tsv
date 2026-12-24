@@ -1,0 +1,1645 @@
+request	point	status	measurement	value	limit	margin
+drive	tt_m40C_hh	pass	vol_w	0.05616989	0.4	0.34383011
+drive	tt_m40C_hh	pass	vol_s	0.05616989	0.4	0.34383011
+drive	tt_m40C_hh	pass	voh_w	3.475655	2.904	0.5716550000000002
+drive	tt_m40C_hh	pass	voh_s	3.475655	2.904	0.5716550000000002
+drive	tt_25C_hh	pass	vol_w	0.07146495	0.4	0.32853505000000005
+drive	tt_25C_hh	pass	vol_s	0.07146495	0.4	0.32853505000000005
+drive	tt_25C_hh	pass	voh_w	3.454135	2.904	0.550135
+drive	tt_25C_hh	pass	voh_s	3.454135	2.904	0.550135
+drive	tt_125C_hh	pass	vol_w	0.1000849	0.4	0.2999151
+drive	tt_125C_hh	pass	vol_s	0.1000848	0.4	0.29991520000000005
+drive	tt_125C_hh	pass	voh_w	3.417184	2.904	0.5131840000000003
+drive	tt_125C_hh	pass	voh_s	3.417184	2.904	0.5131840000000003
+drive	ff_m40C_hh	pass	vol_w	0.05144697	0.4	0.34855303000000004
+drive	ff_m40C_hh	pass	vol_s	0.05144697	0.4	0.34855303000000004
+drive	ff_m40C_hh	pass	voh_w	3.502688	2.904	0.5986880000000001
+drive	ff_m40C_hh	pass	voh_s	3.502688	2.904	0.5986880000000001
+drive	ff_25C_hh	pass	vol_w	0.06563211	0.4	0.33436789
+drive	ff_25C_hh	pass	vol_s	0.0656321	0.4	0.33436790000000005
+drive	ff_25C_hh	pass	voh_w	3.483784	2.904	0.5797840000000001
+drive	ff_25C_hh	pass	voh_s	3.483784	2.904	0.5797840000000001
+drive	ff_125C_hh	pass	vol_w	0.09207754	0.4	0.30792246
+drive	ff_125C_hh	pass	vol_s	0.09207728	0.4	0.30792272000000004
+drive	ff_125C_hh	pass	voh_w	3.450711	2.904	0.5467110000000002
+drive	ff_125C_hh	pass	voh_s	3.450711	2.904	0.5467110000000002
+drive	ss_m40C_hh	pass	vol_w	0.06037676	0.4	0.33962324
+drive	ss_m40C_hh	pass	vol_s	0.06037676	0.4	0.33962324
+drive	ss_m40C_hh	pass	voh_w	3.423869	2.904	0.5198689999999999
+drive	ss_m40C_hh	pass	voh_s	3.423869	2.904	0.5198689999999999
+drive	ss_25C_hh	pass	vol_w	0.0767026	0.4	0.3232974
+drive	ss_25C_hh	pass	vol_s	0.0767026	0.4	0.3232974
+drive	ss_25C_hh	pass	voh_w	3.39784	2.904	0.49384000000000006
+drive	ss_25C_hh	pass	voh_s	3.39784	2.904	0.49384000000000006
+drive	ss_125C_hh	pass	vol_w	0.1073583	0.4	0.2926417
+drive	ss_125C_hh	pass	vol_s	0.1073582	0.4	0.2926418
+drive	ss_125C_hh	pass	voh_w	3.354072	2.904	0.450072
+drive	ss_125C_hh	pass	voh_s	3.354072	2.904	0.450072
+drive	fs_m40C_hh	pass	vol_w	0.05374336	0.4	0.34625664
+drive	fs_m40C_hh	pass	vol_s	0.05374336	0.4	0.34625664
+drive	fs_m40C_hh	pass	voh_w	3.455408	2.904	0.5514079999999999
+drive	fs_m40C_hh	pass	voh_s	3.455408	2.904	0.5514079999999999
+drive	fs_25C_hh	pass	vol_w	0.06848339	0.4	0.33151661
+drive	fs_25C_hh	pass	vol_s	0.06848339	0.4	0.33151661
+drive	fs_25C_hh	pass	voh_w	3.432073	2.904	0.528073
+drive	fs_25C_hh	pass	voh_s	3.432073	2.904	0.528073
+drive	fs_125C_hh	pass	vol_w	0.09600892	0.4	0.30399108
+drive	fs_125C_hh	pass	vol_s	0.09600886	0.4	0.30399114000000005
+drive	fs_125C_hh	pass	voh_w	3.3924	2.904	0.48839999999999995
+drive	fs_125C_hh	pass	voh_s	3.392401	2.904	0.4884010000000001
+drive	sf_m40C_hh	pass	vol_w	0.05823359	0.4	0.34176641
+drive	sf_m40C_hh	pass	vol_s	0.05823359	0.4	0.34176641
+drive	sf_m40C_hh	pass	voh_w	3.491492	2.904	0.5874920000000001
+drive	sf_m40C_hh	pass	voh_s	3.491492	2.904	0.5874920000000001
+drive	sf_25C_hh	pass	vol_w	0.07404125	0.4	0.32595875
+drive	sf_25C_hh	pass	vol_s	0.07404125	0.4	0.32595875
+drive	sf_25C_hh	pass	voh_w	3.471454	2.904	0.5674540000000001
+drive	sf_25C_hh	pass	voh_s	3.471454	2.904	0.5674540000000001
+drive	sf_125C_hh	pass	vol_w	0.1036702	0.4	0.29632980000000003
+drive	sf_125C_hh	pass	vol_s	0.10367	0.4	0.29633000000000004
+drive	sf_125C_hh	pass	voh_w	3.436693	2.904	0.5326930000000001
+drive	sf_125C_hh	pass	voh_s	3.436693	2.904	0.5326930000000001
+drive	tt_m40C_ll	pass	vol_w	0.06091509	0.4	0.33908491
+drive	tt_m40C_ll	pass	vol_s	0.06091509	0.4	0.33908491
+drive	tt_m40C_ll	pass	voh_w	2.78976	2.3760000000000003	0.41375999999999946
+drive	tt_m40C_ll	pass	voh_s	2.78976	2.3760000000000003	0.41375999999999946
+drive	tt_25C_ll	pass	vol_w	0.0796435	0.4	0.32035650000000004
+drive	tt_25C_ll	pass	vol_s	0.0796435	0.4	0.32035650000000004
+drive	tt_25C_ll	pass	voh_w	2.762642	2.3760000000000003	0.3866419999999997
+drive	tt_25C_ll	pass	voh_s	2.762642	2.3760000000000003	0.3866419999999997
+drive	tt_125C_ll	pass	vol_w	0.1146705	0.4	0.2853295
+drive	tt_125C_ll	pass	vol_s	0.1146704	0.4	0.2853296
+drive	tt_125C_ll	pass	voh_w	2.71606	2.3760000000000003	0.3400599999999998
+drive	tt_125C_ll	pass	voh_s	2.71606	2.3760000000000003	0.3400599999999998
+drive	ff_m40C_ll	pass	vol_w	0.05632518	0.4	0.34367482000000005
+drive	ff_m40C_ll	pass	vol_s	0.05632518	0.4	0.34367482000000005
+drive	ff_m40C_ll	pass	voh_w	2.818958	2.3760000000000003	0.4429579999999995
+drive	ff_m40C_ll	pass	voh_s	2.818958	2.3760000000000003	0.4429579999999995
+drive	ff_25C_ll	pass	vol_w	0.07355638	0.4	0.32644362000000005
+drive	ff_25C_ll	pass	vol_s	0.07355638	0.4	0.32644362000000005
+drive	ff_25C_ll	pass	voh_w	2.795052	2.3760000000000003	0.41905199999999976
+drive	ff_25C_ll	pass	voh_s	2.795052	2.3760000000000003	0.41905199999999976
+drive	ff_125C_ll	pass	vol_w	0.1057361	0.4	0.2942639
+drive	ff_125C_ll	pass	vol_s	0.1057359	0.4	0.29426410000000003
+drive	ff_125C_ll	pass	voh_w	2.753499	2.3760000000000003	0.3774989999999998
+drive	ff_125C_ll	pass	voh_s	2.753499	2.3760000000000003	0.3774989999999998
+drive	ss_m40C_ll	pass	vol_w	0.06523353	0.4	0.33476647000000004
+drive	ss_m40C_ll	pass	vol_s	0.06523353	0.4	0.33476647000000004
+drive	ss_m40C_ll	pass	voh_w	2.742534	2.3760000000000003	0.3665339999999997
+drive	ss_m40C_ll	pass	voh_s	2.742534	2.3760000000000003	0.3665339999999997
+drive	ss_25C_ll	pass	vol_w	0.08539465	0.4	0.31460535
+drive	ss_25C_ll	pass	vol_s	0.08539465	0.4	0.31460535
+drive	ss_25C_ll	pass	voh_w	2.710557	2.3760000000000003	0.33455699999999977
+drive	ss_25C_ll	pass	voh_s	2.710557	2.3760000000000003	0.33455699999999977
+drive	ss_125C_ll	pass	vol_w	0.1231732	0.4	0.27682680000000004
+drive	ss_125C_ll	pass	vol_s	0.1231731	0.4	0.27682690000000004
+drive	ss_125C_ll	pass	voh_w	2.656131	2.3760000000000003	0.28013099999999946
+drive	ss_125C_ll	pass	voh_s	2.656131	2.3760000000000003	0.28013099999999946
+drive	fs_m40C_ll	pass	vol_w	0.05855741	0.4	0.34144259000000005
+drive	fs_m40C_ll	pass	vol_s	0.05855741	0.4	0.34144259000000005
+drive	fs_m40C_ll	pass	voh_w	2.769967	2.3760000000000003	0.3939669999999995
+drive	fs_m40C_ll	pass	voh_s	2.769967	2.3760000000000003	0.3939669999999995
+drive	fs_25C_ll	pass	vol_w	0.07652897	0.4	0.32347103
+drive	fs_25C_ll	pass	vol_s	0.07652897	0.4	0.32347103
+drive	fs_25C_ll	pass	voh_w	2.740773	2.3760000000000003	0.36477299999999957
+drive	fs_25C_ll	pass	voh_s	2.740773	2.3760000000000003	0.36477299999999957
+drive	fs_125C_ll	pass	vol_w	0.1101129	0.4	0.2898871
+drive	fs_125C_ll	pass	vol_s	0.1101129	0.4	0.2898871
+drive	fs_125C_ll	pass	voh_w	2.690873	2.3760000000000003	0.3148729999999995
+drive	fs_125C_ll	pass	voh_s	2.690873	2.3760000000000003	0.3148729999999995
+drive	sf_m40C_ll	pass	vol_w	0.06302847	0.4	0.33697153
+drive	sf_m40C_ll	pass	vol_s	0.06302847	0.4	0.33697153
+drive	sf_m40C_ll	pass	voh_w	2.806396	2.3760000000000003	0.43039599999999956
+drive	sf_m40C_ll	pass	voh_s	2.806396	2.3760000000000003	0.43039599999999956
+drive	sf_25C_ll	pass	vol_w	0.08246413	0.4	0.31753587000000005
+drive	sf_25C_ll	pass	vol_s	0.08246413	0.4	0.31753587000000005
+drive	sf_25C_ll	pass	voh_w	2.781062	2.3760000000000003	0.4050619999999996
+drive	sf_25C_ll	pass	voh_s	2.781062	2.3760000000000003	0.4050619999999996
+drive	sf_125C_ll	pass	vol_w	0.1188467	0.4	0.28115330000000005
+drive	sf_125C_ll	pass	vol_s	0.1188466	0.4	0.2811534
+drive	sf_125C_ll	pass	voh_w	2.737274	2.3760000000000003	0.3612739999999999
+drive	sf_125C_ll	pass	voh_s	2.737274	2.3760000000000003	0.3612739999999999
+drive	tt_m40C_nn	pass	vol_w	0.057897	0.4	0.34210300000000005
+drive	tt_m40C_nn	pass	vol_s	0.057897	0.4	0.34210300000000005
+drive	tt_m40C_nn	pass	voh_w	3.134453	2.64	0.49445300000000003
+drive	tt_m40C_nn	pass	voh_s	3.134453	2.64	0.49445300000000003
+drive	tt_25C_nn	pass	vol_w	0.07471769	0.4	0.32528231
+drive	tt_25C_nn	pass	vol_s	0.07471769	0.4	0.32528231
+drive	tt_25C_nn	pass	voh_w	3.110521	2.64	0.47052099999999975
+drive	tt_25C_nn	pass	voh_s	3.110521	2.64	0.47052099999999975
+drive	tt_125C_nn	pass	vol_w	0.1061358	0.4	0.2938642
+drive	tt_125C_nn	pass	vol_s	0.1061357	0.4	0.2938643
+drive	tt_125C_nn	pass	voh_w	3.069447	2.64	0.4294469999999997
+drive	tt_125C_nn	pass	voh_s	3.069447	2.64	0.4294469999999997
+drive	ff_m40C_nn	pass	vol_w	0.05332687	0.4	0.34667313
+drive	ff_m40C_nn	pass	vol_s	0.05332687	0.4	0.34667313
+drive	ff_m40C_nn	pass	voh_w	3.162404	2.64	0.5224039999999999
+drive	ff_m40C_nn	pass	voh_s	3.162404	2.64	0.5224039999999999
+drive	ff_25C_nn	pass	vol_w	0.06885933	0.4	0.33114067
+drive	ff_25C_nn	pass	vol_s	0.06885933	0.4	0.33114067
+drive	ff_25C_nn	pass	voh_w	3.141327	2.64	0.5013269999999999
+drive	ff_25C_nn	pass	voh_s	3.141327	2.64	0.5013269999999999
+drive	ff_125C_nn	pass	vol_w	0.09781092	0.4	0.30218908
+drive	ff_125C_nn	pass	vol_s	0.09781067	0.4	0.30218933000000003
+drive	ff_125C_nn	pass	voh_w	3.104587	2.64	0.46458699999999986
+drive	ff_125C_nn	pass	voh_s	3.104587	2.64	0.46458699999999986
+drive	ss_m40C_nn	pass	vol_w	0.06206736	0.4	0.33793264
+drive	ss_m40C_nn	pass	vol_s	0.06206736	0.4	0.33793264
+drive	ss_m40C_nn	pass	voh_w	3.085134	2.64	0.4451339999999999
+drive	ss_m40C_nn	pass	voh_s	3.085134	2.64	0.4451339999999999
+drive	ss_25C_nn	pass	vol_w	0.08009968	0.4	0.31990032
+drive	ss_25C_nn	pass	vol_s	0.08009969	0.4	0.31990031
+drive	ss_25C_nn	pass	voh_w	3.056599	2.64	0.4165989999999997
+drive	ss_25C_nn	pass	voh_s	3.056599	2.64	0.4165989999999997
+drive	ss_125C_nn	pass	vol_w	0.1138584	0.4	0.2861416
+drive	ss_125C_nn	pass	vol_s	0.1138584	0.4	0.2861416
+drive	ss_125C_nn	pass	voh_w	3.008362	2.64	0.36836199999999986
+drive	ss_125C_nn	pass	voh_s	3.008362	2.64	0.36836199999999986
+drive	fs_m40C_nn	pass	vol_w	0.05554963	0.4	0.34445037
+drive	fs_m40C_nn	pass	vol_s	0.05554963	0.4	0.34445037
+drive	fs_m40C_nn	pass	voh_w	3.114501	2.64	0.47450100000000006
+drive	fs_m40C_nn	pass	voh_s	3.114501	2.64	0.47450100000000006
+drive	fs_25C_nn	pass	vol_w	0.07172232	0.4	0.32827768
+drive	fs_25C_nn	pass	vol_s	0.07172232	0.4	0.32827768
+drive	fs_25C_nn	pass	voh_w	3.088658	2.64	0.448658
+drive	fs_25C_nn	pass	voh_s	3.088658	2.64	0.448658
+drive	fs_125C_nn	pass	vol_w	0.1018949	0.4	0.2981051
+drive	fs_125C_nn	pass	vol_s	0.1018948	0.4	0.2981052
+drive	fs_125C_nn	pass	voh_w	3.044638	2.64	0.40463799999999983
+drive	fs_125C_nn	pass	voh_s	3.044638	2.64	0.40463799999999983
+drive	sf_m40C_nn	pass	vol_w	0.05994104	0.4	0.34005896
+drive	sf_m40C_nn	pass	vol_s	0.05994104	0.4	0.34005896
+drive	sf_m40C_nn	pass	voh_w	3.150617	2.64	0.5106169999999999
+drive	sf_m40C_nn	pass	voh_s	3.150617	2.64	0.5106169999999999
+drive	sf_25C_nn	pass	vol_w	0.07736202	0.4	0.32263798
+drive	sf_25C_nn	pass	vol_s	0.07736202	0.4	0.32263798
+drive	sf_25C_nn	pass	voh_w	3.128287	2.64	0.4882869999999997
+drive	sf_25C_nn	pass	voh_s	3.128287	2.64	0.4882869999999997
+drive	sf_125C_nn	pass	vol_w	0.1099371	0.4	0.2900629
+drive	sf_125C_nn	pass	vol_s	0.1099369	0.4	0.2900631
+drive	sf_125C_nn	pass	voh_w	3.089641	2.64	0.44964099999999974
+drive	sf_125C_nn	pass	voh_s	3.089641	2.64	0.44964099999999974
+force	tt_m40C_hh_typ	pass	leak0.ipad	3.969194e-11	nan	
+force	tt_25C_hh_typ	pass	leak0.ipad	1.289491e-10	nan	
+force	tt_125C_hh_typ	pass	leak0.ipad	9.886774e-09	nan	
+force	ff_m40C_hh_typ	pass	leak0.ipad	5.058362e-10	nan	
+force	ff_25C_hh_typ	pass	leak0.ipad	1.277749e-09	nan	
+force	ff_125C_hh_typ	pass	leak0.ipad	2.502976e-08	1e-06	9.7497024e-07
+force	ss_m40C_hh_typ	pass	leak0.ipad	2.188409e-11	nan	
+force	ss_25C_hh_typ	pass	leak0.ipad	2.619399e-11	nan	
+force	ss_125C_hh_typ	pass	leak0.ipad	4.477901e-09	nan	
+force	fs_m40C_hh_typ	pass	leak0.ipad	2.315592e-11	nan	
+force	fs_25C_hh_typ	pass	leak0.ipad	4.040891e-11	nan	
+force	fs_125C_hh_typ	pass	leak0.ipad	6.415097e-09	nan	
+force	sf_m40C_hh_typ	pass	leak0.ipad	1.176899e-10	nan	
+force	sf_25C_hh_typ	pass	leak0.ipad	3.93361e-10	nan	
+force	sf_125C_hh_typ	pass	leak0.ipad	1.550245e-08	nan	
+force	tt_m40C_hh_bcs	pass	leak0.ipad	3.969194e-11	nan	
+force	tt_25C_hh_bcs	pass	leak0.ipad	1.289491e-10	nan	
+force	tt_125C_hh_bcs	pass	leak0.ipad	9.886774e-09	nan	
+force	ff_m40C_hh_bcs	pass	leak0.ipad	5.058362e-10	nan	
+force	ff_25C_hh_bcs	pass	leak0.ipad	1.277749e-09	nan	
+force	ff_125C_hh_bcs	pass	leak0.ipad	2.502976e-08	1e-06	9.7497024e-07
+force	ss_m40C_hh_bcs	pass	leak0.ipad	2.188409e-11	nan	
+force	ss_25C_hh_bcs	pass	leak0.ipad	2.619399e-11	nan	
+force	ss_125C_hh_bcs	pass	leak0.ipad	4.477901e-09	nan	
+force	fs_m40C_hh_bcs	pass	leak0.ipad	2.315592e-11	nan	
+force	fs_25C_hh_bcs	pass	leak0.ipad	4.040891e-11	nan	
+force	fs_125C_hh_bcs	pass	leak0.ipad	6.415097e-09	nan	
+force	sf_m40C_hh_bcs	pass	leak0.ipad	1.176899e-10	nan	
+force	sf_25C_hh_bcs	pass	leak0.ipad	3.93361e-10	nan	
+force	sf_125C_hh_bcs	pass	leak0.ipad	1.550245e-08	nan	
+force	tt_m40C_hh_wcs	pass	leak0.ipad	3.969194e-11	nan	
+force	tt_25C_hh_wcs	pass	leak0.ipad	1.289491e-10	nan	
+force	tt_125C_hh_wcs	pass	leak0.ipad	9.886774e-09	nan	
+force	ff_m40C_hh_wcs	pass	leak0.ipad	5.058362e-10	nan	
+force	ff_25C_hh_wcs	pass	leak0.ipad	1.277749e-09	nan	
+force	ff_125C_hh_wcs	pass	leak0.ipad	2.502976e-08	1e-06	9.7497024e-07
+force	ss_m40C_hh_wcs	pass	leak0.ipad	2.188409e-11	nan	
+force	ss_25C_hh_wcs	pass	leak0.ipad	2.619399e-11	nan	
+force	ss_125C_hh_wcs	pass	leak0.ipad	4.477901e-09	nan	
+force	fs_m40C_hh_wcs	pass	leak0.ipad	2.315592e-11	nan	
+force	fs_25C_hh_wcs	pass	leak0.ipad	4.040891e-11	nan	
+force	fs_125C_hh_wcs	pass	leak0.ipad	6.415097e-09	nan	
+force	sf_m40C_hh_wcs	pass	leak0.ipad	1.176899e-10	nan	
+force	sf_25C_hh_wcs	pass	leak0.ipad	3.93361e-10	nan	
+force	sf_125C_hh_wcs	pass	leak0.ipad	1.550245e-08	nan	
+force	tt_m40C_ll_typ	pass	leak0.ipad	1.9903e-11	nan	
+force	tt_25C_ll_typ	pass	leak0.ipad	4.310013e-11	nan	
+force	tt_125C_ll_typ	pass	leak0.ipad	8.395565e-09	nan	
+force	ff_m40C_ll_typ	pass	leak0.ipad	1.316292e-10	nan	
+force	ff_25C_ll_typ	pass	leak0.ipad	4.035306e-10	nan	
+force	ff_125C_ll_typ	pass	leak0.ipad	2.089386e-08	nan	
+force	ss_m40C_ll_typ	pass	leak0.ipad	1.783122e-11	nan	
+force	ss_25C_ll_typ	pass	leak0.ipad	2.039991e-11	nan	
+force	ss_125C_ll_typ	pass	leak0.ipad	3.986658e-09	nan	
+force	fs_m40C_ll_typ	pass	leak0.ipad	1.792013e-11	nan	
+force	fs_25C_ll_typ	pass	leak0.ipad	2.39471e-11	nan	
+force	fs_125C_ll_typ	pass	leak0.ipad	5.61767e-09	nan	
+force	sf_m40C_ll_typ	pass	leak0.ipad	3.375522e-11	nan	
+force	sf_25C_ll_typ	pass	leak0.ipad	1.132755e-10	nan	
+force	sf_125C_ll_typ	pass	leak0.ipad	1.302692e-08	nan	
+force	tt_m40C_ll_bcs	pass	leak0.ipad	1.9903e-11	nan	
+force	tt_25C_ll_bcs	pass	leak0.ipad	4.310013e-11	nan	
+force	tt_125C_ll_bcs	pass	leak0.ipad	8.395565e-09	nan	
+force	ff_m40C_ll_bcs	pass	leak0.ipad	1.316292e-10	nan	
+force	ff_25C_ll_bcs	pass	leak0.ipad	4.035306e-10	nan	
+force	ff_125C_ll_bcs	pass	leak0.ipad	2.089386e-08	nan	
+force	ss_m40C_ll_bcs	pass	leak0.ipad	1.783122e-11	nan	
+force	ss_25C_ll_bcs	pass	leak0.ipad	2.039991e-11	nan	
+force	ss_125C_ll_bcs	pass	leak0.ipad	3.986658e-09	nan	
+force	fs_m40C_ll_bcs	pass	leak0.ipad	1.792013e-11	nan	
+force	fs_25C_ll_bcs	pass	leak0.ipad	2.39471e-11	nan	
+force	fs_125C_ll_bcs	pass	leak0.ipad	5.61767e-09	nan	
+force	sf_m40C_ll_bcs	pass	leak0.ipad	3.375522e-11	nan	
+force	sf_25C_ll_bcs	pass	leak0.ipad	1.132755e-10	nan	
+force	sf_125C_ll_bcs	pass	leak0.ipad	1.302692e-08	nan	
+force	tt_m40C_ll_wcs	pass	leak0.ipad	1.9903e-11	nan	
+force	tt_25C_ll_wcs	pass	leak0.ipad	4.310013e-11	nan	
+force	tt_125C_ll_wcs	pass	leak0.ipad	8.395565e-09	nan	
+force	ff_m40C_ll_wcs	pass	leak0.ipad	1.316292e-10	nan	
+force	ff_25C_ll_wcs	pass	leak0.ipad	4.035306e-10	nan	
+force	ff_125C_ll_wcs	pass	leak0.ipad	2.089386e-08	nan	
+force	ss_m40C_ll_wcs	pass	leak0.ipad	1.783122e-11	nan	
+force	ss_25C_ll_wcs	pass	leak0.ipad	2.039991e-11	nan	
+force	ss_125C_ll_wcs	pass	leak0.ipad	3.986658e-09	nan	
+force	fs_m40C_ll_wcs	pass	leak0.ipad	1.792013e-11	nan	
+force	fs_25C_ll_wcs	pass	leak0.ipad	2.39471e-11	nan	
+force	fs_125C_ll_wcs	pass	leak0.ipad	5.61767e-09	nan	
+force	sf_m40C_ll_wcs	pass	leak0.ipad	3.375522e-11	nan	
+force	sf_25C_ll_wcs	pass	leak0.ipad	1.132755e-10	nan	
+force	sf_125C_ll_wcs	pass	leak0.ipad	1.302692e-08	nan	
+force	tt_m40C_nn_typ	pass	leak0.ipad	2.649251e-11	nan	
+force	tt_25C_nn_typ	pass	leak0.ipad	7.208263e-11	1e-07	9.992791736999999e-08
+force	tt_125C_nn_typ	pass	leak0.ipad	9.02991e-09	nan	
+force	ff_m40C_nn_typ	pass	leak0.ipad	2.684107e-10	nan	
+force	ff_25C_nn_typ	pass	leak0.ipad	7.415356e-10	nan	
+force	ff_125C_nn_typ	pass	leak0.ipad	2.26924e-08	nan	
+force	ss_m40C_nn_typ	pass	leak0.ipad	1.982965e-11	nan	
+force	ss_25C_nn_typ	pass	leak0.ipad	2.286922e-11	nan	
+force	ss_125C_nn_typ	pass	leak0.ipad	4.208206e-09	nan	
+force	fs_m40C_nn_typ	pass	leak0.ipad	2.020654e-11	nan	
+force	fs_25C_nn_typ	pass	leak0.ipad	2.956222e-11	nan	
+force	fs_125C_nn_typ	pass	leak0.ipad	5.962854e-09	nan	
+force	sf_m40C_nn_typ	pass	leak0.ipad	6.192497e-11	nan	
+force	sf_25C_nn_typ	pass	leak0.ipad	2.141227e-10	nan	
+force	sf_125C_nn_typ	pass	leak0.ipad	1.408747e-08	nan	
+force	tt_m40C_nn_bcs	pass	leak0.ipad	2.649251e-11	nan	
+force	tt_25C_nn_bcs	pass	leak0.ipad	7.208263e-11	1e-07	9.992791736999999e-08
+force	tt_125C_nn_bcs	pass	leak0.ipad	9.02991e-09	nan	
+force	ff_m40C_nn_bcs	pass	leak0.ipad	2.684107e-10	nan	
+force	ff_25C_nn_bcs	pass	leak0.ipad	7.415356e-10	nan	
+force	ff_125C_nn_bcs	pass	leak0.ipad	2.26924e-08	nan	
+force	ss_m40C_nn_bcs	pass	leak0.ipad	1.982965e-11	nan	
+force	ss_25C_nn_bcs	pass	leak0.ipad	2.286922e-11	nan	
+force	ss_125C_nn_bcs	pass	leak0.ipad	4.208206e-09	nan	
+force	fs_m40C_nn_bcs	pass	leak0.ipad	2.020654e-11	nan	
+force	fs_25C_nn_bcs	pass	leak0.ipad	2.956222e-11	nan	
+force	fs_125C_nn_bcs	pass	leak0.ipad	5.962854e-09	nan	
+force	sf_m40C_nn_bcs	pass	leak0.ipad	6.192497e-11	nan	
+force	sf_25C_nn_bcs	pass	leak0.ipad	2.141227e-10	nan	
+force	sf_125C_nn_bcs	pass	leak0.ipad	1.408747e-08	nan	
+force	tt_m40C_nn_wcs	pass	leak0.ipad	2.649251e-11	nan	
+force	tt_25C_nn_wcs	pass	leak0.ipad	7.208263e-11	1e-07	9.992791736999999e-08
+force	tt_125C_nn_wcs	pass	leak0.ipad	9.02991e-09	nan	
+force	ff_m40C_nn_wcs	pass	leak0.ipad	2.684107e-10	nan	
+force	ff_25C_nn_wcs	pass	leak0.ipad	7.415356e-10	nan	
+force	ff_125C_nn_wcs	pass	leak0.ipad	2.26924e-08	nan	
+force	ss_m40C_nn_wcs	pass	leak0.ipad	1.982965e-11	nan	
+force	ss_25C_nn_wcs	pass	leak0.ipad	2.286922e-11	nan	
+force	ss_125C_nn_wcs	pass	leak0.ipad	4.208206e-09	nan	
+force	fs_m40C_nn_wcs	pass	leak0.ipad	2.020654e-11	nan	
+force	fs_25C_nn_wcs	pass	leak0.ipad	2.956222e-11	nan	
+force	fs_125C_nn_wcs	pass	leak0.ipad	5.962854e-09	nan	
+force	sf_m40C_nn_wcs	pass	leak0.ipad	6.192497e-11	nan	
+force	sf_25C_nn_wcs	pass	leak0.ipad	2.141227e-10	nan	
+force	sf_125C_nn_wcs	pass	leak0.ipad	1.408747e-08	nan	
+force	tt_m40C_hh_typ	pass	leakm.ipad	-2.93216e-11	nan	
+force	tt_25C_hh_typ	pass	leakm.ipad	-2.70601e-10	nan	
+force	tt_125C_hh_typ	pass	leakm.ipad	3.800244e-09	nan	
+force	ff_m40C_hh_typ	pass	leakm.ipad	-2.79558e-11	nan	
+force	ff_25C_hh_typ	pass	leakm.ipad	-2.43454e-10	nan	
+force	ff_125C_hh_typ	pass	leakm.ipad	1.18199e-08	1e-06	9.881801e-07
+force	ss_m40C_hh_typ	pass	leakm.ipad	-2.933e-11	nan	
+force	ss_25C_hh_typ	pass	leakm.ipad	-2.75532e-10	nan	
+force	ss_125C_hh_typ	pass	leakm.ipad	7.927946e-10	nan	
+force	fs_m40C_hh_typ	pass	leakm.ipad	-2.93306e-11	nan	
+force	fs_25C_hh_typ	pass	leakm.ipad	-2.7588e-10	nan	
+force	fs_125C_hh_typ	pass	leakm.ipad	6.649183e-10	nan	
+force	sf_m40C_hh_typ	pass	leakm.ipad	-2.92556e-11	nan	
+force	sf_25C_hh_typ	pass	leakm.ipad	-2.61574e-10	nan	
+force	sf_125C_hh_typ	pass	leakm.ipad	8.116376e-09	nan	
+force	tt_m40C_hh_bcs	pass	leakm.ipad	-2.93216e-11	nan	
+force	tt_25C_hh_bcs	pass	leakm.ipad	-2.70601e-10	nan	
+force	tt_125C_hh_bcs	pass	leakm.ipad	3.800244e-09	nan	
+force	ff_m40C_hh_bcs	pass	leakm.ipad	-2.79558e-11	nan	
+force	ff_25C_hh_bcs	pass	leakm.ipad	-2.43454e-10	nan	
+force	ff_125C_hh_bcs	pass	leakm.ipad	1.18199e-08	1e-06	9.881801e-07
+force	ss_m40C_hh_bcs	pass	leakm.ipad	-2.933e-11	nan	
+force	ss_25C_hh_bcs	pass	leakm.ipad	-2.75532e-10	nan	
+force	ss_125C_hh_bcs	pass	leakm.ipad	7.927946e-10	nan	
+force	fs_m40C_hh_bcs	pass	leakm.ipad	-2.93306e-11	nan	
+force	fs_25C_hh_bcs	pass	leakm.ipad	-2.7588e-10	nan	
+force	fs_125C_hh_bcs	pass	leakm.ipad	6.649183e-10	nan	
+force	sf_m40C_hh_bcs	pass	leakm.ipad	-2.92556e-11	nan	
+force	sf_25C_hh_bcs	pass	leakm.ipad	-2.61574e-10	nan	
+force	sf_125C_hh_bcs	pass	leakm.ipad	8.116376e-09	nan	
+force	tt_m40C_hh_wcs	pass	leakm.ipad	-2.93216e-11	nan	
+force	tt_25C_hh_wcs	pass	leakm.ipad	-2.70601e-10	nan	
+force	tt_125C_hh_wcs	pass	leakm.ipad	3.800244e-09	nan	
+force	ff_m40C_hh_wcs	pass	leakm.ipad	-2.79559e-11	nan	
+force	ff_25C_hh_wcs	pass	leakm.ipad	-2.43454e-10	nan	
+force	ff_125C_hh_wcs	pass	leakm.ipad	1.18199e-08	1e-06	9.881801e-07
+force	ss_m40C_hh_wcs	pass	leakm.ipad	-2.933e-11	nan	
+force	ss_25C_hh_wcs	pass	leakm.ipad	-2.75532e-10	nan	
+force	ss_125C_hh_wcs	pass	leakm.ipad	7.927947e-10	nan	
+force	fs_m40C_hh_wcs	pass	leakm.ipad	-2.93306e-11	nan	
+force	fs_25C_hh_wcs	pass	leakm.ipad	-2.7588e-10	nan	
+force	fs_125C_hh_wcs	pass	leakm.ipad	6.649184e-10	nan	
+force	sf_m40C_hh_wcs	pass	leakm.ipad	-2.92556e-11	nan	
+force	sf_25C_hh_wcs	pass	leakm.ipad	-2.61574e-10	nan	
+force	sf_125C_hh_wcs	pass	leakm.ipad	8.116376e-09	nan	
+force	tt_m40C_ll_typ	pass	leakm.ipad	-2.09575e-11	nan	
+force	tt_25C_ll_typ	pass	leakm.ipad	-2.06683e-10	nan	
+force	tt_125C_ll_typ	pass	leakm.ipad	3.976817e-09	nan	
+force	ff_m40C_ll_typ	pass	leakm.ipad	-2.07899e-11	nan	
+force	ff_25C_ll_typ	pass	leakm.ipad	-1.86825e-10	nan	
+force	ff_125C_ll_typ	pass	leakm.ipad	1.184739e-08	nan	
+force	ss_m40C_ll_typ	pass	leakm.ipad	-2.09632e-11	nan	
+force	ss_25C_ll_typ	pass	leakm.ipad	-2.11488e-10	nan	
+force	ss_125C_ll_typ	pass	leakm.ipad	1.008951e-09	nan	
+force	fs_m40C_ll_typ	pass	leakm.ipad	-2.09643e-11	nan	
+force	fs_25C_ll_typ	pass	leakm.ipad	-2.11659e-10	nan	
+force	fs_125C_ll_typ	pass	leakm.ipad	9.625227e-10	nan	
+force	sf_m40C_ll_typ	pass	leakm.ipad	-2.09422e-11	nan	
+force	sf_25C_ll_typ	pass	leakm.ipad	-1.98551e-10	nan	
+force	sf_125C_ll_typ	pass	leakm.ipad	8.151476e-09	nan	
+force	tt_m40C_ll_bcs	pass	leakm.ipad	-2.09575e-11	nan	
+force	tt_25C_ll_bcs	pass	leakm.ipad	-2.06683e-10	nan	
+force	tt_125C_ll_bcs	pass	leakm.ipad	3.976817e-09	nan	
+force	ff_m40C_ll_bcs	pass	leakm.ipad	-2.07899e-11	nan	
+force	ff_25C_ll_bcs	pass	leakm.ipad	-1.86825e-10	nan	
+force	ff_125C_ll_bcs	pass	leakm.ipad	1.184739e-08	nan	
+force	ss_m40C_ll_bcs	pass	leakm.ipad	-2.09632e-11	nan	
+force	ss_25C_ll_bcs	pass	leakm.ipad	-2.11488e-10	nan	
+force	ss_125C_ll_bcs	pass	leakm.ipad	1.008951e-09	nan	
+force	fs_m40C_ll_bcs	pass	leakm.ipad	-2.09643e-11	nan	
+force	fs_25C_ll_bcs	pass	leakm.ipad	-2.11659e-10	nan	
+force	fs_125C_ll_bcs	pass	leakm.ipad	9.625227e-10	nan	
+force	sf_m40C_ll_bcs	pass	leakm.ipad	-2.09422e-11	nan	
+force	sf_25C_ll_bcs	pass	leakm.ipad	-1.98551e-10	nan	
+force	sf_125C_ll_bcs	pass	leakm.ipad	8.151476e-09	nan	
+force	tt_m40C_ll_wcs	pass	leakm.ipad	-2.09575e-11	nan	
+force	tt_25C_ll_wcs	pass	leakm.ipad	-2.06683e-10	nan	
+force	tt_125C_ll_wcs	pass	leakm.ipad	3.976817e-09	nan	
+force	ff_m40C_ll_wcs	pass	leakm.ipad	-2.07899e-11	nan	
+force	ff_25C_ll_wcs	pass	leakm.ipad	-1.86825e-10	nan	
+force	ff_125C_ll_wcs	pass	leakm.ipad	1.184739e-08	nan	
+force	ss_m40C_ll_wcs	pass	leakm.ipad	-2.09632e-11	nan	
+force	ss_25C_ll_wcs	pass	leakm.ipad	-2.11488e-10	nan	
+force	ss_125C_ll_wcs	pass	leakm.ipad	1.008951e-09	nan	
+force	fs_m40C_ll_wcs	pass	leakm.ipad	-2.09643e-11	nan	
+force	fs_25C_ll_wcs	pass	leakm.ipad	-2.11659e-10	nan	
+force	fs_125C_ll_wcs	pass	leakm.ipad	9.625228e-10	nan	
+force	sf_m40C_ll_wcs	pass	leakm.ipad	-2.09422e-11	nan	
+force	sf_25C_ll_wcs	pass	leakm.ipad	-1.98551e-10	nan	
+force	sf_125C_ll_wcs	pass	leakm.ipad	8.151476e-09	nan	
+force	tt_m40C_nn_typ	pass	leakm.ipad	-2.47898e-11	nan	
+force	tt_25C_nn_typ	pass	leakm.ipad	-2.36555e-10	1e-07	1.00236555e-07
+force	tt_125C_nn_typ	pass	leakm.ipad	3.898149e-09	nan	
+force	ff_m40C_nn_typ	pass	leakm.ipad	-2.42894e-11	nan	
+force	ff_25C_nn_typ	pass	leakm.ipad	-2.14336e-10	nan	
+force	ff_125C_nn_typ	pass	leakm.ipad	1.183449e-08	nan	
+force	ss_m40C_nn_typ	pass	leakm.ipad	-2.47961e-11	nan	
+force	ss_25C_nn_typ	pass	leakm.ipad	-2.41408e-10	nan	
+force	ss_125C_nn_typ	pass	leakm.ipad	9.114682e-10	nan	
+force	fs_m40C_nn_typ	pass	leakm.ipad	-2.47971e-11	nan	
+force	fs_25C_nn_typ	pass	leakm.ipad	-2.41665e-10	nan	
+force	fs_125C_nn_typ	pass	leakm.ipad	8.252289e-10	nan	
+force	sf_m40C_nn_typ	pass	leakm.ipad	-2.47633e-11	nan	
+force	sf_25C_nn_typ	pass	leakm.ipad	-2.28119e-10	nan	
+force	sf_125C_nn_typ	pass	leakm.ipad	8.140192e-09	nan	
+force	tt_m40C_nn_bcs	pass	leakm.ipad	-2.47898e-11	nan	
+force	tt_25C_nn_bcs	pass	leakm.ipad	-2.36555e-10	1e-07	1.00236555e-07
+force	tt_125C_nn_bcs	pass	leakm.ipad	3.898149e-09	nan	
+force	ff_m40C_nn_bcs	pass	leakm.ipad	-2.42894e-11	nan	
+force	ff_25C_nn_bcs	pass	leakm.ipad	-2.14336e-10	nan	
+force	ff_125C_nn_bcs	pass	leakm.ipad	1.183449e-08	nan	
+force	ss_m40C_nn_bcs	pass	leakm.ipad	-2.47961e-11	nan	
+force	ss_25C_nn_bcs	pass	leakm.ipad	-2.41408e-10	nan	
+force	ss_125C_nn_bcs	pass	leakm.ipad	9.114682e-10	nan	
+force	fs_m40C_nn_bcs	pass	leakm.ipad	-2.47971e-11	nan	
+force	fs_25C_nn_bcs	pass	leakm.ipad	-2.41665e-10	nan	
+force	fs_125C_nn_bcs	pass	leakm.ipad	8.252288e-10	nan	
+force	sf_m40C_nn_bcs	pass	leakm.ipad	-2.47633e-11	nan	
+force	sf_25C_nn_bcs	pass	leakm.ipad	-2.28119e-10	nan	
+force	sf_125C_nn_bcs	pass	leakm.ipad	8.140192e-09	nan	
+force	tt_m40C_nn_wcs	pass	leakm.ipad	-2.47898e-11	nan	
+force	tt_25C_nn_wcs	pass	leakm.ipad	-2.36555e-10	1e-07	1.00236555e-07
+force	tt_125C_nn_wcs	pass	leakm.ipad	3.898149e-09	nan	
+force	ff_m40C_nn_wcs	pass	leakm.ipad	-2.42894e-11	nan	
+force	ff_25C_nn_wcs	pass	leakm.ipad	-2.14336e-10	nan	
+force	ff_125C_nn_wcs	pass	leakm.ipad	1.183449e-08	nan	
+force	ss_m40C_nn_wcs	pass	leakm.ipad	-2.47961e-11	nan	
+force	ss_25C_nn_wcs	pass	leakm.ipad	-2.41408e-10	nan	
+force	ss_125C_nn_wcs	pass	leakm.ipad	9.114682e-10	nan	
+force	fs_m40C_nn_wcs	pass	leakm.ipad	-2.47971e-11	nan	
+force	fs_25C_nn_wcs	pass	leakm.ipad	-2.41665e-10	nan	
+force	fs_125C_nn_wcs	pass	leakm.ipad	8.252289e-10	nan	
+force	sf_m40C_nn_wcs	pass	leakm.ipad	-2.47633e-11	nan	
+force	sf_25C_nn_wcs	pass	leakm.ipad	-2.28119e-10	nan	
+force	sf_125C_nn_wcs	pass	leakm.ipad	8.140192e-09	nan	
+force	tt_m40C_hh_typ	pass	leakh.ipad	-2.07855e-10	nan	
+force	tt_25C_hh_typ	pass	leakh.ipad	-1.20062e-09	nan	
+force	tt_125C_hh_typ	pass	leakh.ipad	-8.07436e-09	nan	
+force	ff_m40C_hh_typ	pass	leakh.ipad	-2.07828e-10	nan	
+force	ff_25C_hh_typ	pass	leakh.ipad	-1.20858e-09	nan	
+force	ff_125C_hh_typ	pass	leakh.ipad	-1.16311e-08	1e-06	1.0116311e-06
+force	ss_m40C_hh_typ	pass	leakh.ipad	-2.07947e-10	nan	
+force	ss_25C_hh_typ	pass	leakh.ipad	-1.19922e-09	nan	
+force	ss_125C_hh_typ	pass	leakh.ipad	-6.89734e-09	nan	
+force	fs_m40C_hh_typ	pass	leakh.ipad	-2.07833e-10	nan	
+force	fs_25C_hh_typ	pass	leakh.ipad	-1.20313e-09	nan	
+force	fs_125C_hh_typ	pass	leakh.ipad	-9.38254e-09	nan	
+force	sf_m40C_hh_typ	pass	leakh.ipad	-2.07892e-10	nan	
+force	sf_25C_hh_typ	pass	leakh.ipad	-1.19958e-09	nan	
+force	sf_125C_hh_typ	pass	leakh.ipad	-7.33626e-09	nan	
+force	tt_m40C_hh_bcs	pass	leakh.ipad	-2.07855e-10	nan	
+force	tt_25C_hh_bcs	pass	leakh.ipad	-1.20062e-09	nan	
+force	tt_125C_hh_bcs	pass	leakh.ipad	-8.07436e-09	nan	
+force	ff_m40C_hh_bcs	pass	leakh.ipad	-2.07828e-10	nan	
+force	ff_25C_hh_bcs	pass	leakh.ipad	-1.20858e-09	nan	
+force	ff_125C_hh_bcs	pass	leakh.ipad	-1.16311e-08	1e-06	1.0116311e-06
+force	ss_m40C_hh_bcs	pass	leakh.ipad	-2.07947e-10	nan	
+force	ss_25C_hh_bcs	pass	leakh.ipad	-1.19922e-09	nan	
+force	ss_125C_hh_bcs	pass	leakh.ipad	-6.89734e-09	nan	
+force	fs_m40C_hh_bcs	pass	leakh.ipad	-2.07833e-10	nan	
+force	fs_25C_hh_bcs	pass	leakh.ipad	-1.20313e-09	nan	
+force	fs_125C_hh_bcs	pass	leakh.ipad	-9.38254e-09	nan	
+force	sf_m40C_hh_bcs	pass	leakh.ipad	-2.07892e-10	nan	
+force	sf_25C_hh_bcs	pass	leakh.ipad	-1.19958e-09	nan	
+force	sf_125C_hh_bcs	pass	leakh.ipad	-7.33626e-09	nan	
+force	tt_m40C_hh_wcs	pass	leakh.ipad	-2.07855e-10	nan	
+force	tt_25C_hh_wcs	pass	leakh.ipad	-1.20062e-09	nan	
+force	tt_125C_hh_wcs	pass	leakh.ipad	-8.07435e-09	nan	
+force	ff_m40C_hh_wcs	pass	leakh.ipad	-2.07828e-10	nan	
+force	ff_25C_hh_wcs	pass	leakh.ipad	-1.20858e-09	nan	
+force	ff_125C_hh_wcs	pass	leakh.ipad	-1.16311e-08	1e-06	1.0116311e-06
+force	ss_m40C_hh_wcs	pass	leakh.ipad	-2.07947e-10	nan	
+force	ss_25C_hh_wcs	pass	leakh.ipad	-1.19922e-09	nan	
+force	ss_125C_hh_wcs	pass	leakh.ipad	-6.89734e-09	nan	
+force	fs_m40C_hh_wcs	pass	leakh.ipad	-2.07833e-10	nan	
+force	fs_25C_hh_wcs	pass	leakh.ipad	-1.20313e-09	nan	
+force	fs_125C_hh_wcs	pass	leakh.ipad	-9.38254e-09	nan	
+force	sf_m40C_hh_wcs	pass	leakh.ipad	-2.07892e-10	nan	
+force	sf_25C_hh_wcs	pass	leakh.ipad	-1.19958e-09	nan	
+force	sf_125C_hh_wcs	pass	leakh.ipad	-7.33626e-09	nan	
+force	tt_m40C_ll_typ	pass	leakh.ipad	-1.12856e-10	nan	
+force	tt_25C_ll_typ	pass	leakh.ipad	-7.15318e-10	nan	
+force	tt_125C_ll_typ	pass	leakh.ipad	-5.73782e-09	nan	
+force	ff_m40C_ll_typ	pass	leakh.ipad	-1.12859e-10	nan	
+force	ff_25C_ll_typ	pass	leakh.ipad	-7.21581e-10	nan	
+force	ff_125C_ll_typ	pass	leakh.ipad	-8.68092e-09	nan	
+force	ss_m40C_ll_typ	pass	leakh.ipad	-1.12877e-10	nan	
+force	ss_25C_ll_typ	pass	leakh.ipad	-7.14043e-10	nan	
+force	ss_125C_ll_typ	pass	leakh.ipad	-4.76063e-09	nan	
+force	fs_m40C_ll_typ	pass	leakh.ipad	-1.12854e-10	nan	
+force	fs_25C_ll_typ	pass	leakh.ipad	-7.17319e-10	nan	
+force	fs_125C_ll_typ	pass	leakh.ipad	-6.82128e-09	nan	
+force	sf_m40C_ll_typ	pass	leakh.ipad	-1.12864e-10	nan	
+force	sf_25C_ll_typ	pass	leakh.ipad	-7.14429e-10	nan	
+force	sf_125C_ll_typ	pass	leakh.ipad	-5.12553e-09	nan	
+force	tt_m40C_ll_bcs	pass	leakh.ipad	-1.12856e-10	nan	
+force	tt_25C_ll_bcs	pass	leakh.ipad	-7.15318e-10	nan	
+force	tt_125C_ll_bcs	pass	leakh.ipad	-5.73782e-09	nan	
+force	ff_m40C_ll_bcs	pass	leakh.ipad	-1.12859e-10	nan	
+force	ff_25C_ll_bcs	pass	leakh.ipad	-7.21581e-10	nan	
+force	ff_125C_ll_bcs	pass	leakh.ipad	-8.68092e-09	nan	
+force	ss_m40C_ll_bcs	pass	leakh.ipad	-1.12877e-10	nan	
+force	ss_25C_ll_bcs	pass	leakh.ipad	-7.14043e-10	nan	
+force	ss_125C_ll_bcs	pass	leakh.ipad	-4.76063e-09	nan	
+force	fs_m40C_ll_bcs	pass	leakh.ipad	-1.12854e-10	nan	
+force	fs_25C_ll_bcs	pass	leakh.ipad	-7.17319e-10	nan	
+force	fs_125C_ll_bcs	pass	leakh.ipad	-6.82128e-09	nan	
+force	sf_m40C_ll_bcs	pass	leakh.ipad	-1.12864e-10	nan	
+force	sf_25C_ll_bcs	pass	leakh.ipad	-7.14429e-10	nan	
+force	sf_125C_ll_bcs	pass	leakh.ipad	-5.12553e-09	nan	
+force	tt_m40C_ll_wcs	pass	leakh.ipad	-1.12856e-10	nan	
+force	tt_25C_ll_wcs	pass	leakh.ipad	-7.15318e-10	nan	
+force	tt_125C_ll_wcs	pass	leakh.ipad	-5.73782e-09	nan	
+force	ff_m40C_ll_wcs	pass	leakh.ipad	-1.12859e-10	nan	
+force	ff_25C_ll_wcs	pass	leakh.ipad	-7.21581e-10	nan	
+force	ff_125C_ll_wcs	pass	leakh.ipad	-8.68092e-09	nan	
+force	ss_m40C_ll_wcs	pass	leakh.ipad	-1.12877e-10	nan	
+force	ss_25C_ll_wcs	pass	leakh.ipad	-7.14043e-10	nan	
+force	ss_125C_ll_wcs	pass	leakh.ipad	-4.76063e-09	nan	
+force	fs_m40C_ll_wcs	pass	leakh.ipad	-1.12854e-10	nan	
+force	fs_25C_ll_wcs	pass	leakh.ipad	-7.17319e-10	nan	
+force	fs_125C_ll_wcs	pass	leakh.ipad	-6.82128e-09	nan	
+force	sf_m40C_ll_wcs	pass	leakh.ipad	-1.12864e-10	nan	
+force	sf_25C_ll_wcs	pass	leakh.ipad	-7.14429e-10	nan	
+force	sf_125C_ll_wcs	pass	leakh.ipad	-5.12553e-09	nan	
+force	tt_m40C_nn_typ	pass	leakh.ipad	-1.52778e-10	nan	
+force	tt_25C_nn_typ	pass	leakh.ipad	-9.26536e-10	1e-07	1.00926536e-07
+force	tt_125C_nn_typ	pass	leakh.ipad	-6.7921e-09	nan	
+force	ff_m40C_nn_typ	pass	leakh.ipad	-1.52771e-10	nan	
+force	ff_25C_nn_typ	pass	leakh.ipad	-9.33572e-10	nan	
+force	ff_125C_nn_typ	pass	leakh.ipad	-1.00128e-08	nan	
+force	ss_m40C_nn_typ	pass	leakh.ipad	-1.52824e-10	nan	
+force	ss_25C_nn_typ	pass	leakh.ipad	-9.25187e-10	nan	
+force	ss_125C_nn_typ	pass	leakh.ipad	-5.72448e-09	nan	
+force	fs_m40C_nn_typ	pass	leakh.ipad	-1.52769e-10	nan	
+force	fs_25C_nn_typ	pass	leakh.ipad	-9.28769e-10	nan	
+force	fs_125C_nn_typ	pass	leakh.ipad	-7.97721e-09	nan	
+force	sf_m40C_nn_typ	pass	leakh.ipad	-1.52796e-10	nan	
+force	sf_25C_nn_typ	pass	leakh.ipad	-9.25571e-10	nan	
+force	sf_125C_nn_typ	pass	leakh.ipad	-6.12288e-09	nan	
+force	tt_m40C_nn_bcs	pass	leakh.ipad	-1.52778e-10	nan	
+force	tt_25C_nn_bcs	pass	leakh.ipad	-9.26536e-10	1e-07	1.00926536e-07
+force	tt_125C_nn_bcs	pass	leakh.ipad	-6.7921e-09	nan	
+force	ff_m40C_nn_bcs	pass	leakh.ipad	-1.52771e-10	nan	
+force	ff_25C_nn_bcs	pass	leakh.ipad	-9.33572e-10	nan	
+force	ff_125C_nn_bcs	pass	leakh.ipad	-1.00128e-08	nan	
+force	ss_m40C_nn_bcs	pass	leakh.ipad	-1.52824e-10	nan	
+force	ss_25C_nn_bcs	pass	leakh.ipad	-9.25187e-10	nan	
+force	ss_125C_nn_bcs	pass	leakh.ipad	-5.72448e-09	nan	
+force	fs_m40C_nn_bcs	pass	leakh.ipad	-1.52769e-10	nan	
+force	fs_25C_nn_bcs	pass	leakh.ipad	-9.28769e-10	nan	
+force	fs_125C_nn_bcs	pass	leakh.ipad	-7.97721e-09	nan	
+force	sf_m40C_nn_bcs	pass	leakh.ipad	-1.52796e-10	nan	
+force	sf_25C_nn_bcs	pass	leakh.ipad	-9.25571e-10	nan	
+force	sf_125C_nn_bcs	pass	leakh.ipad	-6.12288e-09	nan	
+force	tt_m40C_nn_wcs	pass	leakh.ipad	-1.52778e-10	nan	
+force	tt_25C_nn_wcs	pass	leakh.ipad	-9.26536e-10	1e-07	1.00926536e-07
+force	tt_125C_nn_wcs	pass	leakh.ipad	-6.7921e-09	nan	
+force	ff_m40C_nn_wcs	pass	leakh.ipad	-1.52771e-10	nan	
+force	ff_25C_nn_wcs	pass	leakh.ipad	-9.33572e-10	nan	
+force	ff_125C_nn_wcs	pass	leakh.ipad	-1.00128e-08	nan	
+force	ss_m40C_nn_wcs	pass	leakh.ipad	-1.52824e-10	nan	
+force	ss_25C_nn_wcs	pass	leakh.ipad	-9.25187e-10	nan	
+force	ss_125C_nn_wcs	pass	leakh.ipad	-5.72448e-09	nan	
+force	fs_m40C_nn_wcs	pass	leakh.ipad	-1.52769e-10	nan	
+force	fs_25C_nn_wcs	pass	leakh.ipad	-9.28769e-10	nan	
+force	fs_125C_nn_wcs	pass	leakh.ipad	-7.97721e-09	nan	
+force	sf_m40C_nn_wcs	pass	leakh.ipad	-1.52796e-10	nan	
+force	sf_25C_nn_wcs	pass	leakh.ipad	-9.25571e-10	nan	
+force	sf_125C_nn_wcs	pass	leakh.ipad	-6.12288e-09	nan	
+force	tt_m40C_hh_typ	pass	rpull	35134.71	20000.0	15134.71
+force	tt_25C_hh_typ	pass	rpull	35527.25	20000.0	15527.25
+force	tt_125C_hh_typ	pass	rpull	36389.79	20000.0	16389.79
+force	ff_m40C_hh_typ	pass	rpull	35111.0	20000.0	15111.0
+force	ff_25C_hh_typ	pass	rpull	35498.09	20000.0	15498.089999999997
+force	ff_125C_hh_typ	pass	rpull	36356.0	20000.0	16356.0
+force	ss_m40C_hh_typ	pass	rpull	35155.7	20000.0	15155.699999999997
+force	ss_25C_hh_typ	pass	rpull	35553.26	20000.0	15553.260000000002
+force	ss_125C_hh_typ	pass	rpull	36423.31	20000.0	16423.309999999998
+force	fs_m40C_hh_typ	pass	rpull	35122.54	20000.0	15122.54
+force	fs_25C_hh_typ	pass	rpull	35512.34	20000.0	15512.339999999997
+force	fs_125C_hh_typ	pass	rpull	36367.35	20000.0	16367.349999999999
+force	sf_m40C_hh_typ	pass	rpull	35145.02	20000.0	15145.019999999997
+force	sf_25C_hh_typ	pass	rpull	35540.06	20000.0	15540.059999999998
+force	sf_125C_hh_typ	pass	rpull	36410.57	20000.0	16410.57
+force	tt_m40C_hh_bcs	pass	rpull	31664.46	20000.0	11664.46
+force	tt_25C_hh_bcs	pass	rpull	32024.63	20000.0	12024.630000000001
+force	tt_125C_hh_bcs	pass	rpull	32813.71	20000.0	12813.71
+force	ff_m40C_hh_bcs	pass	rpull	31640.74	20000.0	11640.740000000002
+force	ff_25C_hh_bcs	pass	rpull	31995.46	20000.0	11995.46
+force	ff_125C_hh_bcs	pass	rpull	32778.78	20000.0	12778.779999999999
+force	ss_m40C_hh_bcs	pass	rpull	31685.45	20000.0	11685.45
+force	ss_25C_hh_bcs	pass	rpull	32050.66	20000.0	12050.66
+force	ss_125C_hh_bcs	pass	rpull	32847.67	20000.0	12847.669999999998
+force	fs_m40C_hh_bcs	pass	rpull	31652.28	20000.0	11652.279999999999
+force	fs_25C_hh_bcs	pass	rpull	32009.72	20000.0	12009.720000000001
+force	fs_125C_hh_bcs	pass	rpull	32791.67	20000.0	12791.669999999998
+force	sf_m40C_hh_bcs	pass	rpull	31674.76	20000.0	11674.759999999998
+force	sf_25C_hh_bcs	pass	rpull	32037.45	20000.0	12037.45
+force	sf_125C_hh_bcs	pass	rpull	32833.92	20000.0	12833.919999999998
+force	tt_m40C_hh_wcs	pass	rpull	38604.98	20000.0	18604.980000000003
+force	tt_25C_hh_wcs	pass	rpull	39029.87	20000.0	19029.870000000003
+force	tt_125C_hh_wcs	pass	rpull	39965.97	20000.0	19965.97
+force	ff_m40C_hh_wcs	pass	rpull	38581.27	20000.0	18581.269999999997
+force	ff_25C_hh_wcs	pass	rpull	39000.73	20000.0	19000.730000000003
+force	ff_125C_hh_wcs	pass	rpull	39933.42	20000.0	19933.42
+force	ss_m40C_hh_wcs	pass	rpull	38625.96	20000.0	18625.96
+force	ss_25C_hh_wcs	pass	rpull	39055.88	20000.0	19055.879999999997
+force	ss_125C_hh_wcs	pass	rpull	39999.0	20000.0	19999.0
+force	fs_m40C_hh_wcs	pass	rpull	38592.8	20000.0	18592.800000000003
+force	fs_25C_hh_wcs	pass	rpull	39014.97	20000.0	19014.97
+force	fs_125C_hh_wcs	pass	rpull	39943.07	20000.0	19943.07
+force	sf_m40C_hh_wcs	pass	rpull	38615.28	20000.0	18615.28
+force	sf_25C_hh_wcs	pass	rpull	39042.69	20000.0	19042.690000000002
+force	sf_125C_hh_wcs	pass	rpull	39987.38	20000.0	19987.379999999997
+force	tt_m40C_ll_typ	pass	rpull	35156.48	20000.0	15156.480000000003
+force	tt_25C_ll_typ	pass	rpull	35565.48	20000.0	15565.480000000003
+force	tt_125C_ll_typ	pass	rpull	36458.04	20000.0	16458.04
+force	ff_m40C_ll_typ	pass	rpull	35133.91	20000.0	15133.910000000003
+force	ff_25C_ll_typ	pass	rpull	35535.7	20000.0	15535.699999999997
+force	ff_125C_ll_typ	pass	rpull	36422.07	20000.0	16422.07
+force	ss_m40C_ll_typ	pass	rpull	35177.45	20000.0	15177.449999999997
+force	ss_25C_ll_typ	pass	rpull	35593.27	20000.0	15593.269999999997
+force	ss_125C_ll_typ	pass	rpull	36495.7	20000.0	16495.699999999997
+force	fs_m40C_ll_typ	pass	rpull	35144.9	20000.0	15144.900000000001
+force	fs_25C_ll_typ	pass	rpull	35550.25	20000.0	15550.25
+force	fs_125C_ll_typ	pass	rpull	36433.46	20000.0	16433.46
+force	sf_m40C_ll_typ	pass	rpull	35166.76	20000.0	15166.760000000002
+force	sf_25C_ll_typ	pass	rpull	35579.15	20000.0	15579.150000000001
+force	sf_125C_ll_typ	pass	rpull	36481.64	20000.0	16481.64
+force	tt_m40C_ll_bcs	pass	rpull	31686.25	20000.0	11686.25
+force	tt_25C_ll_bcs	pass	rpull	32062.91	20000.0	12062.91
+force	tt_125C_ll_bcs	pass	rpull	32881.92	20000.0	12881.919999999998
+force	ff_m40C_ll_bcs	pass	rpull	31663.68	20000.0	11663.68
+force	ff_25C_ll_bcs	pass	rpull	32033.11	20000.0	12033.11
+force	ff_125C_ll_bcs	pass	rpull	32844.57	20000.0	12844.57
+force	ss_m40C_ll_bcs	pass	rpull	31707.24	20000.0	11707.240000000002
+force	ss_25C_ll_bcs	pass	rpull	32090.73	20000.0	12090.73
+force	ss_125C_ll_bcs	pass	rpull	32920.13	20000.0	12920.129999999997
+force	fs_m40C_ll_bcs	pass	rpull	31674.67	20000.0	11674.669999999998
+force	fs_25C_ll_bcs	pass	rpull	32047.68	20000.0	12047.68
+force	fs_125C_ll_bcs	pass	rpull	32857.8	20000.0	12857.800000000003
+force	sf_m40C_ll_bcs	pass	rpull	31696.54	20000.0	11696.54
+force	sf_25C_ll_bcs	pass	rpull	32076.59	20000.0	12076.59
+force	sf_125C_ll_bcs	pass	rpull	32904.85	20000.0	12904.849999999999
+force	tt_m40C_ll_wcs	pass	rpull	38626.72	20000.0	18626.72
+force	tt_25C_ll_wcs	pass	rpull	39068.07	20000.0	19068.07
+force	tt_125C_ll_wcs	pass	rpull	40034.29	20000.0	20034.29
+force	ff_m40C_ll_wcs	pass	rpull	38604.16	20000.0	18604.160000000003
+force	ff_25C_ll_wcs	pass	rpull	39038.31	20000.0	19038.309999999998
+force	ff_125C_ll_wcs	pass	rpull	39999.82	20000.0	19999.82
+force	ss_m40C_ll_wcs	pass	rpull	38647.68	20000.0	18647.68
+force	ss_25C_ll_wcs	pass	rpull	39095.84	20000.0	19095.839999999997
+force	ss_125C_ll_wcs	pass	rpull	40071.36	20000.0	20071.36
+force	fs_m40C_ll_wcs	pass	rpull	38615.14	20000.0	18615.14
+force	fs_25C_ll_wcs	pass	rpull	39052.85	20000.0	19052.85
+force	fs_125C_ll_wcs	pass	rpull	40009.17	20000.0	20009.17
+force	sf_m40C_ll_wcs	pass	rpull	38637.0	20000.0	18637.0
+force	sf_25C_ll_wcs	pass	rpull	39081.73	20000.0	19081.730000000003
+force	sf_125C_ll_wcs	pass	rpull	40058.64	20000.0	20058.64
+force	tt_m40C_nn_typ	pass	rpull	35142.59	20000.0	15142.589999999997
+force	tt_25C_nn_typ	pass	rpull	35542.53	20000.0	15542.529999999999
+force	tt_125C_nn_typ	pass	rpull	36418.42	20000.0	16418.42
+force	ff_m40C_nn_typ	pass	rpull	35119.84	20000.0	15119.839999999997
+force	ff_25C_nn_typ	pass	rpull	35513.49	20000.0	15513.489999999998
+force	ff_125C_nn_typ	pass	rpull	36384.03	20000.0	16384.03
+force	ss_m40C_nn_typ	pass	rpull	35163.18	20000.0	15163.18
+force	ss_25C_nn_typ	pass	rpull	35568.98	20000.0	15568.980000000003
+force	ss_125C_nn_typ	pass	rpull	36453.43	20000.0	16453.43
+force	fs_m40C_nn_typ	pass	rpull	35130.91	20000.0	15130.910000000003
+force	fs_25C_nn_typ	pass	rpull	35527.68	20000.0	15527.68
+force	fs_125C_nn_typ	pass	rpull	36395.22	20000.0	16395.22
+force	sf_m40C_nn_typ	pass	rpull	35152.7	20000.0	15152.699999999997
+force	sf_25C_nn_typ	pass	rpull	35555.55	20000.0	15555.550000000003
+force	sf_125C_nn_typ	pass	rpull	36440.29	20000.0	16440.29
+force	tt_m40C_nn_bcs	pass	rpull	31672.35	20000.0	11672.349999999999
+force	tt_25C_nn_bcs	pass	rpull	32039.93	20000.0	12039.93
+force	tt_125C_nn_bcs	pass	rpull	32842.31	20000.0	12842.309999999998
+force	ff_m40C_nn_bcs	pass	rpull	31649.58	20000.0	11649.580000000002
+force	ff_25C_nn_bcs	pass	rpull	32010.87	20000.0	12010.869999999999
+force	ff_125C_nn_bcs	pass	rpull	32806.69	20000.0	12806.690000000002
+force	ss_m40C_nn_bcs	pass	rpull	31692.95	20000.0	11692.95
+force	ss_25C_nn_bcs	pass	rpull	32066.4	20000.0	12066.400000000001
+force	ss_125C_nn_bcs	pass	rpull	32877.81	20000.0	12877.809999999998
+force	fs_m40C_nn_bcs	pass	rpull	31660.66	20000.0	11660.66
+force	fs_25C_nn_bcs	pass	rpull	32025.08	20000.0	12025.080000000002
+force	fs_125C_nn_bcs	pass	rpull	32819.55	20000.0	12819.550000000003
+force	sf_m40C_nn_bcs	pass	rpull	31682.46	20000.0	11682.46
+force	sf_25C_nn_bcs	pass	rpull	32052.96	20000.0	12052.96
+force	sf_125C_nn_bcs	pass	rpull	32863.56	20000.0	12863.559999999998
+force	tt_m40C_nn_wcs	pass	rpull	38612.85	20000.0	18612.85
+force	tt_25C_nn_wcs	pass	rpull	39045.14	20000.0	19045.14
+force	tt_125C_nn_wcs	pass	rpull	39994.64	20000.0	19994.64
+force	ff_m40C_nn_wcs	pass	rpull	38590.1	20000.0	18590.1
+force	ff_25C_nn_wcs	pass	rpull	39016.12	20000.0	19016.120000000003
+force	ff_125C_nn_wcs	pass	rpull	39961.6	20000.0	19961.6
+force	ss_m40C_nn_wcs	pass	rpull	38633.43	20000.0	18633.43
+force	ss_25C_nn_wcs	pass	rpull	39071.57	20000.0	19071.57
+force	ss_125C_nn_wcs	pass	rpull	40029.11	20000.0	20029.11
+force	fs_m40C_nn_wcs	pass	rpull	38601.17	20000.0	18601.17
+force	fs_25C_nn_wcs	pass	rpull	39030.3	20000.0	19030.300000000003
+force	fs_125C_nn_wcs	pass	rpull	39970.94	20000.0	19970.940000000002
+force	sf_m40C_nn_wcs	pass	rpull	38622.95	20000.0	18622.949999999997
+force	sf_25C_nn_wcs	pass	rpull	39058.16	20000.0	19058.160000000003
+force	sf_125C_nn_wcs	pass	rpull	40017.19	20000.0	20017.190000000002
+ge9	tt_m40C_hh	pass	iup_vddio_lo	-1.30402e-11	0.001	0.0010000000130402
+ge9	tt_m40C_hh	pass	iup_vddio_hi	3.41436e-10	0.001	0.000999999658564
+ge9	tt_m40C_hh	pass	iup_vdd_lo	-1.92008e-11	0.001	0.0010000000192008
+ge9	tt_m40C_hh	pass	iup_vdd_hi	-1.67069e-12	0.001	0.00100000000167069
+ge9	tt_m40C_hh	pass	irx_vddio_lo	-7.40797e-11	0.001	0.0010000000740797
+ge9	tt_m40C_hh	pass	irx_vddio_hi	3.16689e-13	0.001	0.000999999999683311
+ge9	tt_m40C_hh	pass	irx_vdd_lo	-6.19414e-11	0.001	0.0010000000619414
+ge9	tt_m40C_hh	pass	irx_vdd_hi	-2.42047e-11	0.001	0.0010000000242047001
+ge9	tt_25C_hh	pass	iup_vddio_lo	1.32734e-12	0.001	0.00099999999867266
+ge9	tt_25C_hh	pass	iup_vddio_hi	-8.18618e-11	0.001	0.0010000000818618001
+ge9	tt_25C_hh	pass	iup_vdd_lo	-6.43243e-11	0.001	0.0010000000643243
+ge9	tt_25C_hh	pass	iup_vdd_hi	-6.46134e-11	0.001	0.0010000000646134
+ge9	tt_25C_hh	pass	irx_vddio_lo	-8.09723e-11	0.001	0.0010000000809723
+ge9	tt_25C_hh	pass	irx_vddio_hi	-1.13028e-10	0.001	0.001000000113028
+ge9	tt_25C_hh	pass	irx_vdd_lo	-1.46434e-10	0.001	0.001000000146434
+ge9	tt_25C_hh	pass	irx_vdd_hi	-4.1233e-11	0.001	0.001000000041233
+ge9	tt_125C_hh	pass	iup_vddio_lo	-5.84477e-10	0.001	0.001000000584477
+ge9	tt_125C_hh	pass	iup_vddio_hi	3.05134e-10	0.001	0.000999999694866
+ge9	tt_125C_hh	pass	iup_vdd_lo	-1.74417e-09	0.001	0.00100000174417
+ge9	tt_125C_hh	pass	iup_vdd_hi	-4.12856e-09	0.001	0.00100000412856
+ge9	tt_125C_hh	pass	irx_vddio_lo	-2.27776e-10	0.001	0.0010000002277760001
+ge9	tt_125C_hh	pass	irx_vddio_hi	-4.15076e-10	0.001	0.001000000415076
+ge9	tt_125C_hh	pass	irx_vdd_lo	-4.2071e-09	0.001	0.0010000042071
+ge9	tt_125C_hh	pass	irx_vdd_hi	-1.75304e-09	0.001	0.00100000175304
+ge9	ff_m40C_hh	pass	iup_vddio_lo	-3.7979e-11	0.001	0.001000000037979
+ge9	ff_m40C_hh	pass	iup_vddio_hi	-4.73144e-10	0.001	0.0010000004731440001
+ge9	ff_m40C_hh	pass	iup_vdd_lo	-7.14637e-11	0.001	0.0010000000714637
+ge9	ff_m40C_hh	pass	iup_vdd_hi	-2.62973e-11	0.001	0.0010000000262973
+ge9	ff_m40C_hh	pass	irx_vddio_lo	-7.98853e-11	0.001	0.0010000000798853
+ge9	ff_m40C_hh	pass	irx_vddio_hi	-1.63922e-10	0.001	0.0010000001639220001
+ge9	ff_m40C_hh	pass	irx_vdd_lo	-1.90093e-10	0.001	0.001000000190093
+ge9	ff_m40C_hh	pass	irx_vdd_hi	-5.07359e-11	0.001	0.0010000000507359
+ge9	ff_25C_hh	pass	iup_vddio_lo	-5.16419e-11	0.001	0.0010000000516419
+ge9	ff_25C_hh	pass	iup_vddio_hi	-3.47883e-10	0.001	0.001000000347883
+ge9	ff_25C_hh	pass	iup_vdd_lo	-2.723e-10	0.001	0.0010000002723
+ge9	ff_25C_hh	pass	iup_vdd_hi	-6.14993e-10	0.001	0.0010000006149930001
+ge9	ff_25C_hh	pass	irx_vddio_lo	-1.11362e-10	0.001	0.001000000111362
+ge9	ff_25C_hh	pass	irx_vddio_hi	2.45448e-11	0.001	0.0009999999754552
+ge9	ff_25C_hh	pass	irx_vdd_lo	-8.65068e-10	0.001	0.0010000008650680001
+ge9	ff_25C_hh	pass	irx_vdd_hi	-2.96234e-10	0.001	0.001000000296234
+ge9	ff_125C_hh	pass	iup_vddio_lo	-1.52706e-09	0.001	0.00100000152706
+ge9	ff_125C_hh	pass	iup_vddio_hi	6.77999e-10	0.001	0.000999999322001
+ge9	ff_125C_hh	pass	iup_vdd_lo	-7.2865e-09	0.001	0.0010000072865
+ge9	ff_125C_hh	pass	iup_vdd_hi	-2.12569e-08	0.001	0.0010000212569
+ge9	ff_125C_hh	pass	irx_vddio_lo	-7.07323e-10	0.001	0.001000000707323
+ge9	ff_125C_hh	pass	irx_vddio_hi	-8.08147e-10	0.001	0.001000000808147
+ge9	ff_125C_hh	pass	irx_vdd_lo	-2.16326e-08	0.001	0.0010000216326
+ge9	ff_125C_hh	pass	irx_vdd_hi	-7.34293e-09	0.001	0.00100000734293
+ge9	ss_m40C_hh	pass	iup_vddio_lo	1.54018e-11	0.001	0.0009999999845982
+ge9	ss_m40C_hh	pass	iup_vddio_hi	1.41461e-10	0.001	0.000999999858539
+ge9	ss_m40C_hh	pass	iup_vdd_lo	-8.72819e-12	0.001	0.00100000000872819
+ge9	ss_m40C_hh	pass	iup_vdd_hi	-1.92584e-13	0.001	0.001000000000192584
+ge9	ss_m40C_hh	pass	irx_vddio_lo	7.30146e-11	0.001	0.0009999999269854
+ge9	ss_m40C_hh	pass	irx_vddio_hi	-5.24401e-11	0.001	0.0010000000524401
+ge9	ss_m40C_hh	pass	irx_vdd_lo	1.62808e-11	0.001	0.0009999999837192
+ge9	ss_m40C_hh	pass	irx_vdd_hi	3.39576e-12	0.001	0.00099999999660424
+ge9	ss_25C_hh	pass	iup_vddio_lo	9.24697e-12	0.001	0.00099999999075303
+ge9	ss_25C_hh	pass	iup_vddio_hi	-1.44893e-10	0.001	0.001000000144893
+ge9	ss_25C_hh	pass	iup_vdd_lo	-1.55686e-11	0.001	0.0010000000155686
+ge9	ss_25C_hh	pass	iup_vdd_hi	-4.48576e-12	0.001	0.00100000000448576
+ge9	ss_25C_hh	pass	irx_vddio_lo	-7.22179e-11	0.001	0.0010000000722179
+ge9	ss_25C_hh	pass	irx_vddio_hi	6.67199e-11	0.001	0.0009999999332801
+ge9	ss_25C_hh	pass	irx_vdd_lo	-3.97409e-11	0.001	0.0010000000397409
+ge9	ss_25C_hh	pass	irx_vdd_hi	-2.43126e-11	0.001	0.0010000000243126
+ge9	ss_125C_hh	pass	iup_vddio_lo	-2.58567e-10	0.001	0.001000000258567
+ge9	ss_125C_hh	pass	iup_vddio_hi	1.77117e-10	0.001	0.000999999822883
+ge9	ss_125C_hh	pass	iup_vdd_lo	-2.1774e-10	0.001	0.00100000021774
+ge9	ss_125C_hh	pass	iup_vdd_hi	-7.02984e-10	0.001	0.001000000702984
+ge9	ss_125C_hh	pass	irx_vddio_lo	-7.59819e-11	0.001	0.0010000000759819
+ge9	ss_125C_hh	pass	irx_vddio_hi	-2.01803e-10	0.001	0.0010000002018030001
+ge9	ss_125C_hh	pass	irx_vdd_lo	-7.09343e-10	0.001	0.001000000709343
+ge9	ss_125C_hh	pass	irx_vdd_hi	-2.21896e-10	0.001	0.001000000221896
+ge9	fs_m40C_hh	pass	iup_vddio_lo	1.33405e-11	0.001	0.0009999999866595
+ge9	fs_m40C_hh	pass	iup_vddio_hi	-2.74848e-10	0.001	0.001000000274848
+ge9	fs_m40C_hh	pass	iup_vdd_lo	-1.93055e-11	0.001	0.0010000000193055
+ge9	fs_m40C_hh	pass	iup_vdd_hi	-4.65276e-13	0.001	0.001000000000465276
+ge9	fs_m40C_hh	pass	irx_vddio_lo	5.24974e-11	0.001	0.0009999999475026
+ge9	fs_m40C_hh	pass	irx_vddio_hi	-6.08267e-11	0.001	0.0010000000608267
+ge9	fs_m40C_hh	pass	irx_vdd_lo	-4.86737e-11	0.001	0.0010000000486737
+ge9	fs_m40C_hh	pass	irx_vdd_hi	-3.301e-12	0.001	0.0010000000033010001
+ge9	fs_25C_hh	pass	iup_vddio_lo	-1.23728e-12	0.001	0.00100000000123728
+ge9	fs_25C_hh	pass	iup_vddio_hi	-2.00017e-10	0.001	0.001000000200017
+ge9	fs_25C_hh	pass	iup_vdd_lo	-8.66012e-11	0.001	0.0010000000866012
+ge9	fs_25C_hh	pass	iup_vdd_hi	-1.70642e-11	0.001	0.0010000000170642001
+ge9	fs_25C_hh	pass	irx_vddio_lo	2.71998e-11	0.001	0.0009999999728002
+ge9	fs_25C_hh	pass	irx_vddio_hi	6.63445e-11	0.001	0.0009999999336555
+ge9	fs_25C_hh	pass	irx_vdd_lo	-1.10193e-10	0.001	0.001000000110193
+ge9	fs_25C_hh	pass	irx_vdd_hi	-9.89805e-11	0.001	0.0010000000989805
+ge9	fs_125C_hh	pass	iup_vddio_lo	-4.7843e-10	0.001	0.00100000047843
+ge9	fs_125C_hh	pass	iup_vddio_hi	4.89318e-11	0.001	0.0009999999510682
+ge9	fs_125C_hh	pass	iup_vdd_lo	-3.52612e-09	0.001	0.00100000352612
+ge9	fs_125C_hh	pass	iup_vdd_hi	-1.64954e-09	0.001	0.00100000164954
+ge9	fs_125C_hh	pass	irx_vddio_lo	-2.59331e-10	0.001	0.001000000259331
+ge9	fs_125C_hh	pass	irx_vddio_hi	-2.01666e-10	0.001	0.0010000002016660001
+ge9	fs_125C_hh	pass	irx_vdd_lo	-1.85742e-09	0.001	0.00100000185742
+ge9	fs_125C_hh	pass	irx_vdd_hi	-3.5484e-09	0.001	0.0010000035484
+ge9	sf_m40C_hh	pass	iup_vddio_lo	5.77997e-12	0.001	0.00099999999422003
+ge9	sf_m40C_hh	pass	iup_vddio_hi	-5.34267e-10	0.001	0.001000000534267
+ge9	sf_m40C_hh	pass	iup_vdd_lo	-4.67862e-11	0.001	0.0010000000467862
+ge9	sf_m40C_hh	pass	iup_vdd_hi	-6.68844e-12	0.001	0.00100000000668844
+ge9	sf_m40C_hh	pass	irx_vddio_lo	-5.85018e-11	0.001	0.0010000000585018
+ge9	sf_m40C_hh	pass	irx_vddio_hi	-1.29185e-12	0.001	0.0010000000012918501
+ge9	sf_m40C_hh	pass	irx_vdd_lo	-4.89876e-11	0.001	0.0010000000489876
+ge9	sf_m40C_hh	pass	irx_vdd_hi	-2.47535e-11	0.001	0.0010000000247535
+ge9	sf_25C_hh	pass	iup_vddio_lo	-2.51115e-11	0.001	0.0010000000251115
+ge9	sf_25C_hh	pass	iup_vddio_hi	-3.65071e-10	0.001	0.001000000365071
+ge9	sf_25C_hh	pass	iup_vdd_lo	-6.03884e-11	0.001	0.0010000000603884
+ge9	sf_25C_hh	pass	iup_vdd_hi	-2.04037e-10	0.001	0.001000000204037
+ge9	sf_25C_hh	pass	irx_vddio_lo	4.39968e-11	0.001	0.0009999999560032001
+ge9	sf_25C_hh	pass	irx_vddio_hi	1.66536e-10	0.001	0.000999999833464
+ge9	sf_25C_hh	pass	irx_vdd_lo	-2.09949e-10	0.001	0.001000000209949
+ge9	sf_25C_hh	pass	irx_vdd_hi	-9.90033e-11	0.001	0.0010000000990033
+ge9	sf_125C_hh	pass	iup_vddio_lo	-8.34353e-10	0.001	0.0010000008343530001
+ge9	sf_125C_hh	pass	iup_vddio_hi	7.38162e-10	0.001	0.000999999261838
+ge9	sf_125C_hh	pass	iup_vdd_lo	-6.97898e-10	0.001	0.001000000697898
+ge9	sf_125C_hh	pass	iup_vdd_hi	-9.43985e-09	0.001	0.00100000943985
+ge9	sf_125C_hh	pass	irx_vddio_lo	-3.56932e-10	0.001	0.001000000356932
+ge9	sf_125C_hh	pass	irx_vddio_hi	-5.82674e-10	0.001	0.001000000582674
+ge9	sf_125C_hh	pass	irx_vdd_lo	-9.46752e-09	0.001	0.00100000946752
+ge9	sf_125C_hh	pass	irx_vdd_hi	-7.13537e-10	0.001	0.0010000007135370001
+ge9	tt_m40C_hl	pass	iup_vddio_lo	-4.35573e-13	0.001	0.001000000000435573
+ge9	tt_m40C_hl	pass	iup_vddio_hi	4.86993e-10	0.001	0.000999999513007
+ge9	tt_m40C_hl	pass	iup_vdd_lo	-1.20696e-11	0.001	0.0010000000120696001
+ge9	tt_m40C_hl	pass	iup_vdd_hi	-1.06684e-12	0.001	0.00100000000106684
+ge9	tt_m40C_hl	pass	irx_vddio_lo	-1.03701e-10	0.001	0.001000000103701
+ge9	tt_m40C_hl	pass	irx_vddio_hi	-6.04905e-11	0.001	0.0010000000604905
+ge9	tt_m40C_hl	pass	irx_vdd_lo	-3.60528e-11	0.001	0.0010000000360528
+ge9	tt_m40C_hl	pass	irx_vdd_hi	8.36459e-13	0.001	0.000999999999163541
+ge9	tt_25C_hl	pass	iup_vddio_lo	-5.72392e-12	0.001	0.00100000000572392
+ge9	tt_25C_hl	pass	iup_vddio_hi	1.94747e-10	0.001	0.000999999805253
+ge9	tt_25C_hl	pass	iup_vdd_lo	-3.85395e-11	0.001	0.0010000000385395
+ge9	tt_25C_hl	pass	iup_vdd_hi	-5.07939e-11	0.001	0.0010000000507939
+ge9	tt_25C_hl	pass	irx_vddio_lo	7.56582e-11	0.001	0.0009999999243418
+ge9	tt_25C_hl	pass	irx_vddio_hi	1.39832e-10	0.001	0.000999999860168
+ge9	tt_25C_hl	pass	irx_vdd_lo	-4.93371e-11	0.001	0.0010000000493371
+ge9	tt_25C_hl	pass	irx_vdd_hi	-6.62559e-11	0.001	0.0010000000662559
+ge9	tt_125C_hl	pass	iup_vddio_lo	-5.94683e-10	0.001	0.001000000594683
+ge9	tt_125C_hl	pass	iup_vddio_hi	2.78981e-10	0.001	0.000999999721019
+ge9	tt_125C_hl	pass	iup_vdd_lo	-1.5044e-09	0.001	0.0010000015044
+ge9	tt_125C_hl	pass	iup_vdd_hi	-3.45405e-09	0.001	0.00100000345405
+ge9	tt_125C_hl	pass	irx_vddio_lo	-4.0076e-10	0.001	0.00100000040076
+ge9	tt_125C_hl	pass	irx_vddio_hi	-4.16875e-10	0.001	0.001000000416875
+ge9	tt_125C_hl	pass	irx_vdd_lo	-3.51362e-09	0.001	0.00100000351362
+ge9	tt_125C_hl	pass	irx_vdd_hi	-1.5052e-09	0.001	0.0010000015052
+ge9	ff_m40C_hl	pass	iup_vddio_lo	-3.69373e-11	0.001	0.0010000000369373
+ge9	ff_m40C_hl	pass	iup_vddio_hi	5.8721e-11	0.001	0.000999999941279
+ge9	ff_m40C_hl	pass	iup_vdd_lo	-3.7009e-11	0.001	0.001000000037009
+ge9	ff_m40C_hl	pass	iup_vdd_hi	-1.9975e-11	0.001	0.001000000019975
+ge9	ff_m40C_hl	pass	irx_vddio_lo	-8.14813e-11	0.001	0.0010000000814813
+ge9	ff_m40C_hl	pass	irx_vddio_hi	-1.74347e-10	0.001	0.001000000174347
+ge9	ff_m40C_hl	pass	irx_vdd_lo	-8.07647e-11	0.001	0.0010000000807647
+ge9	ff_m40C_hl	pass	irx_vdd_hi	-9.29313e-12	0.001	0.00100000000929313
+ge9	ff_25C_hl	pass	iup_vddio_lo	-7.27344e-11	0.001	0.0010000000727344001
+ge9	ff_25C_hl	pass	iup_vddio_hi	-2.38621e-10	0.001	0.001000000238621
+ge9	ff_25C_hl	pass	iup_vdd_lo	-1.96579e-10	0.001	0.001000000196579
+ge9	ff_25C_hl	pass	iup_vdd_hi	-4.94795e-10	0.001	0.001000000494795
+ge9	ff_25C_hl	pass	irx_vddio_lo	-9.58969e-11	0.001	0.0010000000958969
+ge9	ff_25C_hl	pass	irx_vddio_hi	-1.04778e-10	0.001	0.001000000104778
+ge9	ff_25C_hl	pass	irx_vdd_lo	-5.76524e-10	0.001	0.001000000576524
+ge9	ff_25C_hl	pass	irx_vdd_hi	-1.91379e-10	0.001	0.0010000001913790001
+ge9	ff_125C_hl	pass	iup_vddio_lo	-1.53759e-09	0.001	0.00100000153759
+ge9	ff_125C_hl	pass	iup_vddio_hi	1.11214e-09	0.001	0.00099999888786
+ge9	ff_125C_hl	pass	iup_vdd_lo	-6.3087e-09	0.001	0.0010000063087
+ge9	ff_125C_hl	pass	iup_vdd_hi	-1.7938e-08	0.001	0.0010000179380000001
+ge9	ff_125C_hl	pass	irx_vddio_lo	-8.9729e-10	0.001	0.00100000089729
+ge9	ff_125C_hl	pass	irx_vddio_hi	-8.49773e-10	0.001	0.001000000849773
+ge9	ff_125C_hl	pass	irx_vdd_lo	-1.8107e-08	0.001	0.001000018107
+ge9	ff_125C_hl	pass	irx_vdd_hi	-6.3413e-09	0.001	0.0010000063413
+ge9	ss_m40C_hl	pass	iup_vddio_lo	1.39577e-11	0.001	0.0009999999860423
+ge9	ss_m40C_hl	pass	iup_vddio_hi	-1.84965e-10	0.001	0.001000000184965
+ge9	ss_m40C_hl	pass	iup_vdd_lo	-3.33323e-12	0.001	0.00100000000333323
+ge9	ss_m40C_hl	pass	iup_vdd_hi	-2.32779e-14	0.001	0.0010000000000232778
+ge9	ss_m40C_hl	pass	irx_vddio_lo	8.32971e-11	0.001	0.0009999999167029001
+ge9	ss_m40C_hl	pass	irx_vddio_hi	-5.17535e-11	0.001	0.0010000000517535
+ge9	ss_m40C_hl	pass	irx_vdd_lo	1.26648e-11	0.001	0.0009999999873352
+ge9	ss_m40C_hl	pass	irx_vdd_hi	7.37201e-12	0.001	0.0009999999926279901
+ge9	ss_25C_hl	pass	iup_vddio_lo	3.74978e-12	0.001	0.00099999999625022
+ge9	ss_25C_hl	pass	iup_vddio_hi	-3.60076e-11	0.001	0.0010000000360076
+ge9	ss_25C_hl	pass	iup_vdd_lo	-6.52158e-12	0.001	0.00100000000652158
+ge9	ss_25C_hl	pass	iup_vdd_hi	-3.06762e-12	0.001	0.00100000000306762
+ge9	ss_25C_hl	pass	irx_vddio_lo	8.60332e-11	0.001	0.0009999999139668
+ge9	ss_25C_hl	pass	irx_vddio_hi	6.45239e-11	0.001	0.0009999999354761001
+ge9	ss_25C_hl	pass	irx_vdd_lo	9.15249e-12	0.001	0.00099999999084751
+ge9	ss_25C_hl	pass	irx_vdd_hi	-1.83668e-11	0.001	0.0010000000183668
+ge9	ss_125C_hl	pass	iup_vddio_lo	-2.63394e-10	0.001	0.001000000263394
+ge9	ss_125C_hl	pass	iup_vddio_hi	8.00253e-11	0.001	0.0009999999199747
+ge9	ss_125C_hl	pass	iup_vdd_lo	-1.84711e-10	0.001	0.001000000184711
+ge9	ss_125C_hl	pass	iup_vdd_hi	-5.79314e-10	0.001	0.001000000579314
+ge9	ss_125C_hl	pass	irx_vddio_lo	-7.8208e-11	0.001	0.001000000078208
+ge9	ss_125C_hl	pass	irx_vddio_hi	-9.52929e-11	0.001	0.0010000000952929001
+ge9	ss_125C_hl	pass	irx_vdd_lo	-5.76357e-10	0.001	0.0010000005763570001
+ge9	ss_125C_hl	pass	irx_vdd_hi	-2.02299e-10	0.001	0.001000000202299
+ge9	fs_m40C_hl	pass	iup_vddio_lo	-1.30781e-11	0.001	0.0010000000130781
+ge9	fs_m40C_hl	pass	iup_vddio_hi	-1.84832e-10	0.001	0.001000000184832
+ge9	fs_m40C_hl	pass	iup_vdd_lo	-6.0391e-12	0.001	0.0010000000060391
+ge9	fs_m40C_hl	pass	iup_vdd_hi	-2.01117e-13	0.001	0.001000000000201117
+ge9	fs_m40C_hl	pass	irx_vddio_lo	5.28336e-11	0.001	0.0009999999471664001
+ge9	fs_m40C_hl	pass	irx_vddio_hi	-1.21057e-12	0.001	0.00100000000121057
+ge9	fs_m40C_hl	pass	irx_vdd_lo	-6.55138e-12	0.001	0.0010000000065513801
+ge9	fs_m40C_hl	pass	irx_vdd_hi	-8.10354e-12	0.001	0.00100000000810354
+ge9	fs_25C_hl	pass	iup_vddio_lo	-1.01627e-11	0.001	0.0010000000101627
+ge9	fs_25C_hl	pass	iup_vddio_hi	-1.47702e-10	0.001	0.001000000147702
+ge9	fs_25C_hl	pass	iup_vdd_lo	-6.43552e-11	0.001	0.0010000000643552
+ge9	fs_25C_hl	pass	iup_vdd_hi	-1.29339e-11	0.001	0.0010000000129339
+ge9	fs_25C_hl	pass	irx_vddio_lo	5.52248e-11	0.001	0.0009999999447752
+ge9	fs_25C_hl	pass	irx_vddio_hi	6.54219e-11	0.001	0.0009999999345781
+ge9	fs_25C_hl	pass	irx_vdd_lo	-2.86238e-11	0.001	0.0010000000286238
+ge9	fs_25C_hl	pass	irx_vdd_hi	-7.89081e-11	0.001	0.0010000000789081001
+ge9	fs_125C_hl	pass	iup_vddio_lo	-4.73459e-10	0.001	0.001000000473459
+ge9	fs_125C_hl	pass	iup_vddio_hi	4.69458e-11	0.001	0.0009999999530542001
+ge9	fs_125C_hl	pass	iup_vdd_lo	-3.06393e-09	0.001	0.00100000306393
+ge9	fs_125C_hl	pass	iup_vdd_hi	-1.37078e-09	0.001	0.00100000137078
+ge9	fs_125C_hl	pass	irx_vddio_lo	-1.65779e-10	0.001	0.001000000165779
+ge9	fs_125C_hl	pass	irx_vddio_hi	-2.00566e-10	0.001	0.001000000200566
+ge9	fs_125C_hl	pass	irx_vdd_lo	-1.42375e-09	0.001	0.00100000142375
+ge9	fs_125C_hl	pass	irx_vdd_hi	-3.08629e-09	0.001	0.00100000308629
+ge9	sf_m40C_hl	pass	iup_vddio_lo	5.53106e-12	0.001	0.00099999999446894
+ge9	sf_m40C_hl	pass	iup_vddio_hi	4.7063e-10	0.001	0.00099999952937
+ge9	sf_m40C_hl	pass	iup_vdd_lo	-2.18223e-11	0.001	0.0010000000218223
+ge9	sf_m40C_hl	pass	iup_vdd_hi	-4.84365e-12	0.001	0.00100000000484365
+ge9	sf_m40C_hl	pass	irx_vddio_lo	4.3728e-11	0.001	0.000999999956272
+ge9	sf_m40C_hl	pass	irx_vddio_hi	-5.77557e-11	0.001	0.0010000000577557
+ge9	sf_m40C_hl	pass	irx_vdd_lo	6.41465e-12	0.001	0.00099999999358535
+ge9	sf_m40C_hl	pass	irx_vdd_hi	-8.82901e-12	0.001	0.00100000000882901
+ge9	sf_25C_hl	pass	iup_vddio_lo	-1.48125e-11	0.001	0.0010000000148125
+ge9	sf_25C_hl	pass	iup_vddio_hi	-3.18864e-10	0.001	0.0010000003188640001
+ge9	sf_25C_hl	pass	iup_vdd_lo	-3.84878e-11	0.001	0.0010000000384878
+ge9	sf_25C_hl	pass	iup_vdd_hi	-1.6275e-10	0.001	0.00100000016275
+ge9	sf_25C_hl	pass	irx_vddio_lo	3.97274e-11	0.001	0.0009999999602726
+ge9	sf_25C_hl	pass	irx_vddio_hi	5.5205e-11	0.001	0.000999999944795
+ge9	sf_25C_hl	pass	irx_vdd_lo	-1.54583e-10	0.001	0.001000000154583
+ge9	sf_25C_hl	pass	irx_vdd_hi	-4.89291e-11	0.001	0.0010000000489291
+ge9	sf_125C_hl	pass	iup_vddio_lo	-8.33466e-10	0.001	0.001000000833466
+ge9	sf_125C_hl	pass	iup_vddio_hi	5.63982e-10	0.001	0.000999999436018
+ge9	sf_125C_hl	pass	iup_vdd_lo	-5.74156e-10	0.001	0.001000000574156
+ge9	sf_125C_hl	pass	iup_vdd_hi	-7.93435e-09	0.001	0.00100000793435
+ge9	sf_125C_hl	pass	irx_vddio_lo	-3.67099e-10	0.001	0.001000000367099
+ge9	sf_125C_hl	pass	irx_vddio_hi	-4.45295e-10	0.001	0.0010000004452950001
+ge9	sf_125C_hl	pass	irx_vdd_lo	-7.93781e-09	0.001	0.00100000793781
+ge9	sf_125C_hl	pass	irx_vdd_hi	-6.05791e-10	0.001	0.001000000605791
+ge9	tt_m40C_lh	pass	iup_vddio_lo	9.72798e-12	0.001	0.00099999999027202
+ge9	tt_m40C_lh	pass	iup_vddio_hi	-2.40956e-10	0.001	0.001000000240956
+ge9	tt_m40C_lh	pass	iup_vdd_lo	-2.84939e-11	0.001	0.0010000000284939
+ge9	tt_m40C_lh	pass	iup_vdd_hi	-1.69519e-12	0.001	0.00100000000169519
+ge9	tt_m40C_lh	pass	irx_vddio_lo	4.41576e-11	0.001	0.0009999999558424
+ge9	tt_m40C_lh	pass	irx_vddio_hi	1.40357e-10	0.001	0.0009999998596430001
+ge9	tt_m40C_lh	pass	irx_vdd_lo	-1.71087e-11	0.001	0.0010000000171087001
+ge9	tt_m40C_lh	pass	irx_vdd_hi	-4.67779e-11	0.001	0.0010000000467779
+ge9	tt_25C_lh	pass	iup_vddio_lo	7.69373e-12	0.001	0.00099999999230627
+ge9	tt_25C_lh	pass	iup_vddio_hi	5.85725e-12	0.001	0.00099999999414275
+ge9	tt_25C_lh	pass	iup_vdd_lo	-5.55064e-11	0.001	0.0010000000555064
+ge9	tt_25C_lh	pass	iup_vdd_hi	-6.46116e-11	0.001	0.0010000000646116
+ge9	tt_25C_lh	pass	irx_vddio_lo	-5.88016e-11	0.001	0.0010000000588016001
+ge9	tt_25C_lh	pass	irx_vddio_hi	3.82834e-11	0.001	0.0009999999617166
+ge9	tt_25C_lh	pass	irx_vdd_lo	-1.42193e-10	0.001	0.001000000142193
+ge9	tt_25C_lh	pass	irx_vdd_hi	-6.6198e-11	0.001	0.001000000066198
+ge9	tt_125C_lh	pass	iup_vddio_lo	-4.98678e-10	0.001	0.001000000498678
+ge9	tt_125C_lh	pass	iup_vddio_hi	2.18663e-10	0.001	0.000999999781337
+ge9	tt_125C_lh	pass	iup_vdd_lo	-1.74834e-09	0.001	0.00100000174834
+ge9	tt_125C_lh	pass	iup_vdd_hi	-4.12856e-09	0.001	0.00100000412856
+ge9	tt_125C_lh	pass	irx_vddio_lo	-2.0267e-10	0.001	0.00100000020267
+ge9	tt_125C_lh	pass	irx_vddio_hi	-3.62276e-10	0.001	0.001000000362276
+ge9	tt_125C_lh	pass	irx_vdd_lo	-4.20911e-09	0.001	0.00100000420911
+ge9	tt_125C_lh	pass	irx_vdd_hi	-1.75163e-09	0.001	0.00100000175163
+ge9	ff_m40C_lh	pass	iup_vddio_lo	2.64674e-12	0.001	0.00099999999735326
+ge9	ff_m40C_lh	pass	iup_vddio_hi	-3.76538e-10	0.001	0.001000000376538
+ge9	ff_m40C_lh	pass	iup_vdd_lo	-8.56176e-11	0.001	0.0010000000856176
+ge9	ff_m40C_lh	pass	iup_vdd_hi	-2.62957e-11	0.001	0.0010000000262957
+ge9	ff_m40C_lh	pass	irx_vddio_lo	3.68722e-11	0.001	0.0009999999631278
+ge9	ff_m40C_lh	pass	irx_vddio_hi	-5.54103e-11	0.001	0.0010000000554103
+ge9	ff_m40C_lh	pass	irx_vdd_lo	-1.43083e-10	0.001	0.0010000001430830001
+ge9	ff_m40C_lh	pass	irx_vdd_hi	-6.96823e-11	0.001	0.0010000000696823
+ge9	ff_25C_lh	pass	iup_vddio_lo	-2.29502e-11	0.001	0.0010000000229502
+ge9	ff_25C_lh	pass	iup_vddio_hi	-1.76399e-10	0.001	0.001000000176399
+ge9	ff_25C_lh	pass	iup_vdd_lo	-2.7548e-10	0.001	0.00100000027548
+ge9	ff_25C_lh	pass	iup_vdd_hi	-6.14992e-10	0.001	0.001000000614992
+ge9	ff_25C_lh	pass	irx_vddio_lo	4.85541e-11	0.001	0.0009999999514459
+ge9	ff_25C_lh	pass	irx_vddio_hi	-6.10401e-11	0.001	0.0010000000610401
+ge9	ff_25C_lh	pass	irx_vdd_lo	-8.08034e-10	0.001	0.001000000808034
+ge9	ff_25C_lh	pass	irx_vdd_hi	-2.73283e-10	0.001	0.001000000273283
+ge9	ff_125C_lh	pass	iup_vddio_lo	-1.27054e-09	0.001	0.00100000127054
+ge9	ff_125C_lh	pass	iup_vddio_hi	8.10567e-10	0.001	0.000999999189433
+ge9	ff_125C_lh	pass	iup_vdd_lo	-7.28654e-09	0.001	0.00100000728654
+ge9	ff_125C_lh	pass	iup_vdd_hi	-2.12569e-08	0.001	0.0010000212569
+ge9	ff_125C_lh	pass	irx_vddio_lo	-6.22363e-10	0.001	0.001000000622363
+ge9	ff_125C_lh	pass	irx_vddio_hi	-8.86543e-10	0.001	0.001000000886543
+ge9	ff_125C_lh	pass	irx_vdd_lo	-2.1649e-08	0.001	0.001000021649
+ge9	ff_125C_lh	pass	irx_vdd_hi	-7.30089e-09	0.001	0.00100000730089
+ge9	ss_m40C_lh	pass	iup_vddio_lo	1.27661e-11	0.001	0.0009999999872339
+ge9	ss_m40C_lh	pass	iup_vddio_hi	-1.6399e-10	0.001	0.00100000016399
+ge9	ss_m40C_lh	pass	iup_vdd_lo	-7.73316e-12	0.001	0.00100000000773316
+ge9	ss_m40C_lh	pass	iup_vdd_hi	-2.02007e-13	0.001	0.001000000000202007
+ge9	ss_m40C_lh	pass	irx_vddio_lo	-6.53506e-11	0.001	0.0010000000653506
+ge9	ss_m40C_lh	pass	irx_vddio_hi	-1.24248e-10	0.001	0.001000000124248
+ge9	ss_m40C_lh	pass	irx_vdd_lo	-2.83193e-11	0.001	0.0010000000283193
+ge9	ss_m40C_lh	pass	irx_vdd_hi	1.39176e-11	0.001	0.0009999999860824
+ge9	ss_25C_lh	pass	iup_vddio_lo	-7.95854e-13	0.001	0.001000000000795854
+ge9	ss_25C_lh	pass	iup_vddio_hi	9.81936e-11	0.001	0.0009999999018064
+ge9	ss_25C_lh	pass	iup_vdd_lo	-1.48304e-11	0.001	0.0010000000148304
+ge9	ss_25C_lh	pass	iup_vdd_hi	-4.47053e-12	0.001	0.00100000000447053
+ge9	ss_25C_lh	pass	irx_vddio_lo	-7.14023e-11	0.001	0.0010000000714023001
+ge9	ss_25C_lh	pass	irx_vddio_hi	5.83866e-11	0.001	0.0009999999416134
+ge9	ss_25C_lh	pass	irx_vdd_lo	-4.03257e-11	0.001	0.0010000000403257
+ge9	ss_25C_lh	pass	irx_vdd_hi	-2.16342e-11	0.001	0.0010000000216342
+ge9	ss_125C_lh	pass	iup_vddio_lo	-2.27146e-10	0.001	0.001000000227146
+ge9	ss_125C_lh	pass	iup_vddio_hi	-6.21461e-10	0.001	0.001000000621461
+ge9	ss_125C_lh	pass	iup_vdd_lo	-2.19258e-10	0.001	0.001000000219258
+ge9	ss_125C_lh	pass	iup_vdd_hi	-7.02993e-10	0.001	0.001000000702993
+ge9	ss_125C_lh	pass	irx_vddio_lo	-1.94203e-10	0.001	0.001000000194203
+ge9	ss_125C_lh	pass	irx_vddio_hi	-9.39866e-11	0.001	0.0010000000939866
+ge9	ss_125C_lh	pass	irx_vdd_lo	-7.55674e-10	0.001	0.001000000755674
+ge9	ss_125C_lh	pass	irx_vdd_hi	-2.33372e-10	0.001	0.001000000233372
+ge9	fs_m40C_lh	pass	iup_vddio_lo	-1.08497e-11	0.001	0.0010000000108497
+ge9	fs_m40C_lh	pass	iup_vddio_hi	2.14635e-10	0.001	0.000999999785365
+ge9	fs_m40C_lh	pass	iup_vdd_lo	-1.28202e-11	0.001	0.0010000000128202
+ge9	fs_m40C_lh	pass	iup_vdd_hi	-4.19783e-13	0.001	0.001000000000419783
+ge9	fs_m40C_lh	pass	irx_vddio_lo	-6.53257e-11	0.001	0.0010000000653257
+ge9	fs_m40C_lh	pass	irx_vddio_hi	5.89212e-11	0.001	0.0009999999410788
+ge9	fs_m40C_lh	pass	irx_vdd_lo	-9.17055e-11	0.001	0.0010000000917055
+ge9	fs_m40C_lh	pass	irx_vdd_hi	-2.67294e-11	0.001	0.0010000000267294
+ge9	fs_25C_lh	pass	iup_vddio_lo	-2.03041e-12	0.001	0.00100000000203041
+ge9	fs_25C_lh	pass	iup_vddio_hi	1.00611e-10	0.001	0.000999999899389
+ge9	fs_25C_lh	pass	iup_vdd_lo	-8.84368e-11	0.001	0.0010000000884368
+ge9	fs_25C_lh	pass	iup_vdd_hi	-1.70553e-11	0.001	0.0010000000170553001
+ge9	fs_25C_lh	pass	irx_vddio_lo	-7.61573e-11	0.001	0.0010000000761573
+ge9	fs_25C_lh	pass	irx_vddio_hi	6.66502e-11	0.001	0.0009999999333498001
+ge9	fs_25C_lh	pass	irx_vdd_lo	-1.51681e-10	0.001	0.001000000151681
+ge9	fs_25C_lh	pass	irx_vdd_hi	-9.38077e-11	0.001	0.0010000000938077001
+ge9	fs_125C_lh	pass	iup_vddio_lo	-4.10258e-10	0.001	0.0010000004102580001
+ge9	fs_125C_lh	pass	iup_vddio_hi	-8.12331e-10	0.001	0.001000000812331
+ge9	fs_125C_lh	pass	iup_vdd_lo	-3.5261e-09	0.001	0.0010000035261000001
+ge9	fs_125C_lh	pass	iup_vdd_hi	-1.64954e-09	0.001	0.00100000164954
+ge9	fs_125C_lh	pass	irx_vddio_lo	-2.94849e-10	0.001	0.001000000294849
+ge9	fs_125C_lh	pass	irx_vddio_hi	-2.43062e-10	0.001	0.001000000243062
+ge9	fs_125C_lh	pass	irx_vdd_lo	-1.88476e-09	0.001	0.00100000188476
+ge9	fs_125C_lh	pass	irx_vdd_hi	-3.55252e-09	0.001	0.00100000355252
+ge9	sf_m40C_lh	pass	iup_vddio_lo	-9.58182e-12	0.001	0.00100000000958182
+ge9	sf_m40C_lh	pass	iup_vddio_hi	-3.64777e-10	0.001	0.001000000364777
+ge9	sf_m40C_lh	pass	iup_vdd_lo	-3.45119e-11	0.001	0.0010000000345119
+ge9	sf_m40C_lh	pass	iup_vdd_hi	-6.68168e-12	0.001	0.00100000000668168
+ge9	sf_m40C_lh	pass	irx_vddio_lo	-6.1731e-11	0.001	0.001000000061731
+ge9	sf_m40C_lh	pass	irx_vddio_hi	-5.92381e-11	0.001	0.0010000000592381001
+ge9	sf_m40C_lh	pass	irx_vdd_lo	-4.85631e-11	0.001	0.0010000000485631
+ge9	sf_m40C_lh	pass	irx_vdd_hi	-2.99806e-11	0.001	0.0010000000299806
+ge9	sf_25C_lh	pass	iup_vddio_lo	-5.04759e-12	0.001	0.00100000000504759
+ge9	sf_25C_lh	pass	iup_vddio_hi	2.05276e-10	0.001	0.000999999794724
+ge9	sf_25C_lh	pass	iup_vdd_lo	-6.71612e-11	0.001	0.0010000000671612
+ge9	sf_25C_lh	pass	iup_vdd_hi	-2.04015e-10	0.001	0.001000000204015
+ge9	sf_25C_lh	pass	irx_vddio_lo	-9.65117e-11	0.001	0.0010000000965117001
+ge9	sf_25C_lh	pass	irx_vddio_hi	-6.44569e-11	0.001	0.0010000000644569001
+ge9	sf_25C_lh	pass	irx_vdd_lo	-2.72334e-10	0.001	0.001000000272334
+ge9	sf_25C_lh	pass	irx_vdd_hi	-5.78535e-11	0.001	0.0010000000578535
+ge9	sf_125C_lh	pass	iup_vddio_lo	-7.03785e-10	0.001	0.001000000703785
+ge9	sf_125C_lh	pass	iup_vddio_hi	8.74154e-10	0.001	0.000999999125846
+ge9	sf_125C_lh	pass	iup_vdd_lo	-7.0821e-10	0.001	0.00100000070821
+ge9	sf_125C_lh	pass	iup_vdd_hi	-9.43985e-09	0.001	0.00100000943985
+ge9	sf_125C_lh	pass	irx_vddio_lo	-4.39065e-10	0.001	0.001000000439065
+ge9	sf_125C_lh	pass	irx_vddio_hi	-3.6658e-10	0.001	0.00100000036658
+ge9	sf_125C_lh	pass	irx_vdd_lo	-9.52942e-09	0.001	0.00100000952942
+ge9	sf_125C_lh	pass	irx_vdd_hi	-7.27574e-10	0.001	0.001000000727574
+ge9	tt_m40C_ll	pass	iup_vddio_lo	1.34199e-11	0.001	0.0009999999865801
+ge9	tt_m40C_ll	pass	iup_vddio_hi	3.40727e-10	0.001	0.000999999659273
+ge9	tt_m40C_ll	pass	iup_vdd_lo	-1.31057e-11	0.001	0.0010000000131057
+ge9	tt_m40C_ll	pass	iup_vdd_hi	-1.07765e-12	0.001	0.00100000000107765
+ge9	tt_m40C_ll	pass	irx_vddio_lo	3.7047e-11	0.001	0.000999999962953
+ge9	tt_m40C_ll	pass	irx_vddio_hi	-1.55431e-10	0.001	0.0010000001554310001
+ge9	tt_m40C_ll	pass	irx_vdd_lo	1.88548e-12	0.001	0.00099999999811452
+ge9	tt_m40C_ll	pass	irx_vdd_hi	1.58804e-11	0.001	0.0009999999841196
+ge9	tt_25C_ll	pass	iup_vddio_lo	5.91918e-12	0.001	0.00099999999408082
+ge9	tt_25C_ll	pass	iup_vddio_hi	1.93877e-10	0.001	0.000999999806123
+ge9	tt_25C_ll	pass	iup_vdd_lo	-3.91436e-11	0.001	0.0010000000391436
+ge9	tt_25C_ll	pass	iup_vdd_hi	-5.08011e-11	0.001	0.0010000000508011001
+ge9	tt_25C_ll	pass	irx_vddio_lo	-6.17006e-11	0.001	0.0010000000617006
+ge9	tt_25C_ll	pass	irx_vddio_hi	5.22378e-11	0.001	0.0009999999477622
+ge9	tt_25C_ll	pass	irx_vdd_lo	-8.06642e-11	0.001	0.0010000000806642
+ge9	tt_25C_ll	pass	irx_vdd_hi	-4.80524e-11	0.001	0.0010000000480524
+ge9	tt_125C_ll	pass	iup_vddio_lo	-5.03069e-10	0.001	0.001000000503069
+ge9	tt_125C_ll	pass	iup_vddio_hi	-6.78555e-10	0.001	0.001000000678555
+ge9	tt_125C_ll	pass	iup_vdd_lo	-1.50487e-09	0.001	0.0010000015048700001
+ge9	tt_125C_ll	pass	iup_vdd_hi	-3.45404e-09	0.001	0.00100000345404
+ge9	tt_125C_ll	pass	irx_vddio_lo	-1.92731e-10	0.001	0.001000000192731
+ge9	tt_125C_ll	pass	irx_vddio_hi	-3.46572e-10	0.001	0.001000000346572
+ge9	tt_125C_ll	pass	irx_vdd_lo	-3.47501e-09	0.001	0.00100000347501
+ge9	tt_125C_ll	pass	irx_vdd_hi	-1.50716e-09	0.001	0.0010000015071600001
+ge9	ff_m40C_ll	pass	iup_vddio_lo	-1.51486e-11	0.001	0.0010000000151486
+ge9	ff_m40C_ll	pass	iup_vddio_hi	4.36393e-10	0.001	0.000999999563607
+ge9	ff_m40C_ll	pass	iup_vdd_lo	-3.74065e-11	0.001	0.0010000000374065
+ge9	ff_m40C_ll	pass	iup_vdd_hi	-1.99679e-11	0.001	0.0010000000199679
+ge9	ff_m40C_ll	pass	irx_vddio_lo	-6.28763e-11	0.001	0.0010000000628763
+ge9	ff_m40C_ll	pass	irx_vddio_hi	5.46587e-11	0.001	0.0009999999453413
+ge9	ff_m40C_ll	pass	irx_vdd_lo	-7.77904e-11	0.001	0.0010000000777904
+ge9	ff_m40C_ll	pass	irx_vdd_hi	-5.33175e-11	0.001	0.0010000000533175
+ge9	ff_25C_ll	pass	iup_vddio_lo	-2.03523e-11	0.001	0.0010000000203523
+ge9	ff_25C_ll	pass	iup_vddio_hi	2.62171e-10	0.001	0.000999999737829
+ge9	ff_25C_ll	pass	iup_vdd_lo	-2.00607e-10	0.001	0.001000000200607
+ge9	ff_25C_ll	pass	iup_vdd_hi	-4.94763e-10	0.001	0.0010000004947630001
+ge9	ff_25C_ll	pass	irx_vddio_lo	7.21506e-11	0.001	0.0009999999278494
+ge9	ff_25C_ll	pass	irx_vddio_hi	-6.21669e-11	0.001	0.0010000000621669001
+ge9	ff_25C_ll	pass	irx_vdd_lo	-5.33516e-10	0.001	0.001000000533516
+ge9	ff_25C_ll	pass	irx_vdd_hi	-1.92649e-10	0.001	0.001000000192649
+ge9	ff_125C_ll	pass	iup_vddio_lo	-1.27222e-09	0.001	0.00100000127222
+ge9	ff_125C_ll	pass	iup_vddio_hi	7.23612e-10	0.001	0.000999999276388
+ge9	ff_125C_ll	pass	iup_vdd_lo	-6.3066e-09	0.001	0.0010000063066
+ge9	ff_125C_ll	pass	iup_vdd_hi	-1.7938e-08	0.001	0.0010000179380000001
+ge9	ff_125C_ll	pass	irx_vddio_lo	-6.33394e-10	0.001	0.001000000633394
+ge9	ff_125C_ll	pass	irx_vddio_hi	-7.1161e-10	0.001	0.0010000007116100001
+ge9	ff_125C_ll	pass	irx_vdd_lo	-1.80677e-08	0.001	0.0010000180677
+ge9	ff_125C_ll	pass	irx_vdd_hi	-6.32963e-09	0.001	0.00100000632963
+ge9	ss_m40C_ll	pass	iup_vddio_lo	1.17577e-11	0.001	0.0009999999882423
+ge9	ss_m40C_ll	pass	iup_vddio_hi	2.08653e-10	0.001	0.000999999791347
+ge9	ss_m40C_ll	pass	iup_vdd_lo	-2.88416e-12	0.001	0.00100000000288416
+ge9	ss_m40C_ll	pass	iup_vdd_hi	-1.80149e-14	0.001	0.001000000000018015
+ge9	ss_m40C_ll	pass	irx_vddio_lo	6.40785e-11	0.001	0.0009999999359215
+ge9	ss_m40C_ll	pass	irx_vddio_hi	-6.80797e-11	0.001	0.0010000000680797
+ge9	ss_m40C_ll	pass	irx_vdd_lo	9.79268e-12	0.001	0.0009999999902073201
+ge9	ss_m40C_ll	pass	irx_vdd_hi	4.59962e-12	0.001	0.00099999999540038
+ge9	ss_25C_ll	pass	iup_vddio_lo	-6.65576e-14	0.001	0.0010000000000665577
+ge9	ss_25C_ll	pass	iup_vddio_hi	-1.16861e-10	0.001	0.001000000116861
+ge9	ss_25C_ll	pass	iup_vdd_lo	-5.66954e-12	0.001	0.00100000000566954
+ge9	ss_25C_ll	pass	iup_vdd_hi	-3.07283e-12	0.001	0.00100000000307283
+ge9	ss_25C_ll	pass	irx_vddio_lo	-8.19886e-11	0.001	0.0010000000819886
+ge9	ss_25C_ll	pass	irx_vddio_hi	-4.83919e-11	0.001	0.0010000000483919
+ge9	ss_25C_ll	pass	irx_vdd_lo	-2.04081e-11	0.001	0.0010000000204081
+ge9	ss_25C_ll	pass	irx_vdd_hi	2.041e-12	0.001	0.000999999997959
+ge9	ss_125C_ll	pass	iup_vddio_lo	-2.30363e-10	0.001	0.001000000230363
+ge9	ss_125C_ll	pass	iup_vddio_hi	1.10828e-10	0.001	0.000999999889172
+ge9	ss_125C_ll	pass	iup_vdd_lo	-1.8465e-10	0.001	0.00100000018465
+ge9	ss_125C_ll	pass	iup_vdd_hi	-5.79309e-10	0.001	0.001000000579309
+ge9	ss_125C_ll	pass	irx_vddio_lo	-5.77717e-11	0.001	0.0010000000577717
+ge9	ss_125C_ll	pass	irx_vddio_hi	-1.85797e-10	0.001	0.001000000185797
+ge9	ss_125C_ll	pass	irx_vdd_lo	-5.75208e-10	0.001	0.001000000575208
+ge9	ss_125C_ll	pass	irx_vdd_hi	-1.8586e-10	0.001	0.00100000018586
+ge9	fs_m40C_ll	pass	iup_vddio_lo	1.10537e-11	0.001	0.0009999999889463
+ge9	fs_m40C_ll	pass	iup_vddio_hi	2.5224e-10	0.001	0.00099999974776
+ge9	fs_m40C_ll	pass	iup_vdd_lo	-1.06895e-11	0.001	0.0010000000106895
+ge9	fs_m40C_ll	pass	iup_vdd_hi	-1.63402e-13	0.001	0.001000000000163402
+ge9	fs_m40C_ll	pass	irx_vddio_lo	-6.47259e-11	0.001	0.0010000000647259
+ge9	fs_m40C_ll	pass	irx_vddio_hi	5.8588e-11	0.001	0.0009999999414120001
+ge9	fs_m40C_ll	pass	irx_vdd_lo	-3.27181e-11	0.001	0.0010000000327181
+ge9	fs_m40C_ll	pass	irx_vdd_hi	-1.96092e-11	0.001	0.0010000000196092
+ge9	fs_25C_ll	pass	iup_vddio_lo	-5.23716e-13	0.001	0.001000000000523716
+ge9	fs_25C_ll	pass	iup_vddio_hi	-1.37708e-10	0.001	0.001000000137708
+ge9	fs_25C_ll	pass	iup_vdd_lo	-6.63271e-11	0.001	0.0010000000663271
+ge9	fs_25C_ll	pass	iup_vdd_hi	-1.29506e-11	0.001	0.0010000000129506
+ge9	fs_25C_ll	pass	irx_vddio_lo	-4.05427e-11	0.001	0.0010000000405427
+ge9	fs_25C_ll	pass	irx_vddio_hi	-2.65203e-11	0.001	0.0010000000265203
+ge9	fs_25C_ll	pass	irx_vdd_lo	-5.97934e-11	0.001	0.0010000000597934
+ge9	fs_25C_ll	pass	irx_vdd_hi	-7.29058e-11	0.001	0.0010000000729058001
+ge9	fs_125C_ll	pass	iup_vddio_lo	-4.14382e-10	0.001	0.001000000414382
+ge9	fs_125C_ll	pass	iup_vddio_hi	-7.98498e-11	0.001	0.0010000000798498
+ge9	fs_125C_ll	pass	iup_vdd_lo	-3.06639e-09	0.001	0.00100000306639
+ge9	fs_125C_ll	pass	iup_vdd_hi	-1.37079e-09	0.001	0.00100000137079
+ge9	fs_125C_ll	pass	irx_vddio_lo	-1.59699e-10	0.001	0.001000000159699
+ge9	fs_125C_ll	pass	irx_vddio_hi	-1.74725e-10	0.001	0.0010000001747250001
+ge9	fs_125C_ll	pass	irx_vdd_lo	-1.42754e-09	0.001	0.00100000142754
+ge9	fs_125C_ll	pass	irx_vdd_hi	-3.08185e-09	0.001	0.00100000308185
+ge9	sf_m40C_ll	pass	iup_vddio_lo	6.37753e-12	0.001	0.00099999999362247
+ge9	sf_m40C_ll	pass	iup_vddio_hi	-3.498e-10	0.001	0.0010000003498
+ge9	sf_m40C_ll	pass	iup_vdd_lo	-2.34052e-11	0.001	0.0010000000234052
+ge9	sf_m40C_ll	pass	iup_vdd_hi	-4.89244e-12	0.001	0.00100000000489244
+ge9	sf_m40C_ll	pass	irx_vddio_lo	4.11285e-11	0.001	0.0009999999588715001
+ge9	sf_m40C_ll	pass	irx_vddio_hi	5.6542e-11	0.001	0.000999999943458
+ge9	sf_m40C_ll	pass	irx_vdd_lo	4.12007e-12	0.001	0.00099999999587993
+ge9	sf_m40C_ll	pass	irx_vdd_hi	-3.12766e-11	0.001	0.0010000000312766
+ge9	sf_25C_ll	pass	iup_vddio_lo	-6.80333e-12	0.001	0.00100000000680333
+ge9	sf_25C_ll	pass	iup_vddio_hi	-2.63522e-10	0.001	0.001000000263522
+ge9	sf_25C_ll	pass	iup_vdd_lo	-3.20464e-11	0.001	0.0010000000320464
+ge9	sf_25C_ll	pass	iup_vdd_hi	-1.62746e-10	0.001	0.001000000162746
+ge9	sf_25C_ll	pass	irx_vddio_lo	4.43613e-11	0.001	0.0009999999556387
+ge9	sf_25C_ll	pass	irx_vddio_hi	6.13612e-11	0.001	0.0009999999386388
+ge9	sf_25C_ll	pass	irx_vdd_lo	-1.56279e-10	0.001	0.001000000156279
+ge9	sf_25C_ll	pass	irx_vdd_hi	-4.64933e-11	0.001	0.0010000000464933001
+ge9	sf_125C_ll	pass	iup_vddio_lo	-7.04896e-10	0.001	0.001000000704896
+ge9	sf_125C_ll	pass	iup_vddio_hi	6.59237e-10	0.001	0.000999999340763
+ge9	sf_125C_ll	pass	iup_vdd_lo	-5.79264e-10	0.001	0.001000000579264
+ge9	sf_125C_ll	pass	iup_vdd_hi	-7.93437e-09	0.001	0.00100000793437
+ge9	sf_125C_ll	pass	irx_vddio_lo	-4.31223e-10	0.001	0.001000000431223
+ge9	sf_125C_ll	pass	irx_vddio_hi	-4.96828e-10	0.001	0.001000000496828
+ge9	sf_125C_ll	pass	irx_vdd_lo	-7.97411e-09	0.001	0.00100000797411
+ge9	sf_125C_ll	pass	irx_vdd_hi	-5.80182e-10	0.001	0.0010000005801820001
+ge9	tt_m40C_nn	pass	iup_vddio_lo	-1.10432e-11	0.001	0.0010000000110432
+ge9	tt_m40C_nn	pass	iup_vddio_hi	3.6117e-10	0.001	0.00099999963883
+ge9	tt_m40C_nn	pass	iup_vdd_lo	-1.39138e-11	0.001	0.0010000000139138
+ge9	tt_m40C_nn	pass	iup_vdd_hi	-1.27748e-12	0.001	0.00100000000127748
+ge9	tt_m40C_nn	pass	irx_vddio_lo	-6.76048e-11	0.001	0.0010000000676048
+ge9	tt_m40C_nn	pass	irx_vddio_hi	-5.98442e-11	0.001	0.0010000000598442
+ge9	tt_m40C_nn	pass	irx_vdd_lo	-4.05311e-11	0.001	0.0010000000405311
+ge9	tt_m40C_nn	pass	irx_vdd_hi	-5.21446e-12	0.001	0.00100000000521446
+ge9	tt_25C_nn	pass	iup_vddio_lo	3.95803e-12	0.001	0.00099999999604197
+ge9	tt_25C_nn	pass	iup_vddio_hi	-1.87904e-10	0.001	0.001000000187904
+ge9	tt_25C_nn	pass	iup_vdd_lo	-4.62289e-11	0.001	0.0010000000462289
+ge9	tt_25C_nn	pass	iup_vdd_hi	-5.70704e-11	0.001	0.0010000000570704
+ge9	tt_25C_nn	pass	irx_vddio_lo	-6.38708e-11	0.001	0.0010000000638708
+ge9	tt_25C_nn	pass	irx_vddio_hi	6.34564e-11	0.001	0.0009999999365436
+ge9	tt_25C_nn	pass	irx_vdd_lo	-1.06329e-10	0.001	0.001000000106329
+ge9	tt_25C_nn	pass	irx_vdd_hi	-5.97381e-11	0.001	0.0010000000597381001
+ge9	tt_125C_nn	pass	iup_vddio_lo	-5.36642e-10	0.001	0.001000000536642
+ge9	tt_125C_nn	pass	iup_vddio_hi	2.21676e-10	0.001	0.000999999778324
+ge9	tt_125C_nn	pass	iup_vdd_lo	-1.62326e-09	0.001	0.00100000162326
+ge9	tt_125C_nn	pass	iup_vdd_hi	-3.77561e-09	0.001	0.00100000377561
+ge9	tt_125C_nn	pass	irx_vddio_lo	-2.05773e-10	0.001	0.001000000205773
+ge9	tt_125C_nn	pass	irx_vddio_hi	-2.60536e-10	0.001	0.001000000260536
+ge9	tt_125C_nn	pass	irx_vdd_lo	-3.8156e-09	0.001	0.0010000038156
+ge9	tt_125C_nn	pass	irx_vdd_hi	-1.64662e-09	0.001	0.00100000164662
+ge9	ff_m40C_nn	pass	iup_vddio_lo	-2.4214e-11	0.001	0.001000000024214
+ge9	ff_m40C_nn	pass	iup_vddio_hi	4.80512e-10	0.001	0.000999999519488
+ge9	ff_m40C_nn	pass	iup_vdd_lo	-5.20575e-11	0.001	0.0010000000520575
+ge9	ff_m40C_nn	pass	iup_vdd_hi	-2.27981e-11	0.001	0.0010000000227981
+ge9	ff_m40C_nn	pass	irx_vddio_lo	-7.14004e-11	0.001	0.0010000000714004
+ge9	ff_m40C_nn	pass	irx_vddio_hi	-6.51904e-11	0.001	0.0010000000651904
+ge9	ff_m40C_nn	pass	irx_vdd_lo	-1.21551e-10	0.001	0.001000000121551
+ge9	ff_m40C_nn	pass	irx_vdd_hi	-4.68101e-11	0.001	0.0010000000468101
+ge9	ff_25C_nn	pass	iup_vddio_lo	-3.23392e-11	0.001	0.0010000000323392
+ge9	ff_25C_nn	pass	iup_vddio_hi	3.47568e-10	0.001	0.000999999652432
+ge9	ff_25C_nn	pass	iup_vdd_lo	-2.42868e-10	0.001	0.001000000242868
+ge9	ff_25C_nn	pass	iup_vdd_hi	-5.51284e-10	0.001	0.001000000551284
+ge9	ff_25C_nn	pass	irx_vddio_lo	-8.94903e-11	0.001	0.0010000000894903
+ge9	ff_25C_nn	pass	irx_vddio_hi	-8.99694e-11	0.001	0.0010000000899694
+ge9	ff_25C_nn	pass	irx_vdd_lo	-6.94973e-10	0.001	0.001000000694973
+ge9	ff_25C_nn	pass	irx_vdd_hi	-2.26949e-10	0.001	0.001000000226949
+ge9	ff_125C_nn	pass	iup_vddio_lo	-1.38924e-09	0.001	0.00100000138924
+ge9	ff_125C_nn	pass	iup_vddio_hi	1.14626e-09	0.001	0.0009999988537400001
+ge9	ff_125C_nn	pass	iup_vdd_lo	-6.80309e-09	0.001	0.00100000680309
+ge9	ff_125C_nn	pass	iup_vdd_hi	-1.95269e-08	0.001	0.0010000195269
+ge9	ff_125C_nn	pass	irx_vddio_lo	-8.33086e-10	0.001	0.001000000833086
+ge9	ff_125C_nn	pass	irx_vddio_hi	-7.65639e-10	0.001	0.001000000765639
+ge9	ff_125C_nn	pass	irx_vdd_lo	-1.9803e-08	0.001	0.001000019803
+ge9	ff_125C_nn	pass	irx_vdd_hi	-6.83244e-09	0.001	0.00100000683244
+ge9	ss_m40C_nn	pass	iup_vddio_lo	1.16866e-11	0.001	0.0009999999883134
+ge9	ss_m40C_nn	pass	iup_vddio_hi	-1.86815e-10	0.001	0.0010000001868150001
+ge9	ss_m40C_nn	pass	iup_vdd_lo	-8.28824e-12	0.001	0.0010000000082882401
+ge9	ss_m40C_nn	pass	iup_vdd_hi	-7.28795e-14	0.001	0.0010000000000728794
+ge9	ss_m40C_nn	pass	irx_vddio_lo	-7.09953e-11	0.001	0.0010000000709953
+ge9	ss_m40C_nn	pass	irx_vddio_hi	5.70224e-11	0.001	0.0009999999429776
+ge9	ss_m40C_nn	pass	irx_vdd_lo	-2.13276e-11	0.001	0.0010000000213276
+ge9	ss_m40C_nn	pass	irx_vdd_hi	-1.65396e-11	0.001	0.0010000000165396
+ge9	ss_25C_nn	pass	iup_vddio_lo	-5.53338e-12	0.001	0.00100000000553338
+ge9	ss_25C_nn	pass	iup_vddio_hi	-1.44862e-10	0.001	0.001000000144862
+ge9	ss_25C_nn	pass	iup_vdd_lo	-6.54577e-12	0.001	0.00100000000654577
+ge9	ss_25C_nn	pass	iup_vdd_hi	-3.57258e-12	0.001	0.00100000000357258
+ge9	ss_25C_nn	pass	irx_vddio_lo	-9.8317e-11	0.001	0.001000000098317
+ge9	ss_25C_nn	pass	irx_vddio_hi	1.41054e-10	0.001	0.000999999858946
+ge9	ss_25C_nn	pass	irx_vdd_lo	-3.36584e-11	0.001	0.0010000000336584
+ge9	ss_25C_nn	pass	irx_vdd_hi	-3.18389e-11	0.001	0.0010000000318389
+ge9	ss_125C_nn	pass	iup_vddio_lo	-2.42967e-10	0.001	0.001000000242967
+ge9	ss_125C_nn	pass	iup_vddio_hi	2.28333e-10	0.001	0.000999999771667
+ge9	ss_125C_nn	pass	iup_vdd_lo	-2.00225e-10	0.001	0.001000000200225
+ge9	ss_125C_nn	pass	iup_vdd_hi	-6.37751e-10	0.001	0.001000000637751
+ge9	ss_125C_nn	pass	irx_vddio_lo	-7.40146e-11	0.001	0.0010000000740146
+ge9	ss_125C_nn	pass	irx_vddio_hi	-1.9752e-10	0.001	0.00100000019752
+ge9	ss_125C_nn	pass	irx_vdd_lo	-6.37781e-10	0.001	0.0010000006377810001
+ge9	ss_125C_nn	pass	irx_vdd_hi	-2.02459e-10	0.001	0.001000000202459
+ge9	fs_m40C_nn	pass	iup_vddio_lo	-1.55154e-11	0.001	0.0010000000155154
+ge9	fs_m40C_nn	pass	iup_vddio_hi	-3.001e-10	0.001	0.0010000003001
+ge9	fs_m40C_nn	pass	iup_vdd_lo	-9.34181e-12	0.001	0.0010000000093418101
+ge9	fs_m40C_nn	pass	iup_vdd_hi	-2.65354e-13	0.001	0.001000000000265354
+ge9	fs_m40C_nn	pass	irx_vddio_lo	4.97801e-11	0.001	0.0009999999502199
+ge9	fs_m40C_nn	pass	irx_vddio_hi	6.12363e-11	0.001	0.0009999999387637
+ge9	fs_m40C_nn	pass	irx_vdd_lo	-2.07077e-11	0.001	0.0010000000207077001
+ge9	fs_m40C_nn	pass	irx_vdd_hi	-2.40336e-11	0.001	0.0010000000240336
+ge9	fs_25C_nn	pass	iup_vddio_lo	6.90974e-12	0.001	0.00099999999309026
+ge9	fs_25C_nn	pass	iup_vddio_hi	1.69286e-10	0.001	0.000999999830714
+ge9	fs_25C_nn	pass	iup_vdd_lo	-7.85293e-11	0.001	0.0010000000785293
+ge9	fs_25C_nn	pass	iup_vdd_hi	-1.46604e-11	0.001	0.0010000000146604
+ge9	fs_25C_nn	pass	irx_vddio_lo	7.82285e-11	0.001	0.0009999999217715
+ge9	fs_25C_nn	pass	irx_vddio_hi	-6.57041e-11	0.001	0.0010000000657041
+ge9	fs_25C_nn	pass	irx_vdd_lo	-4.99393e-11	0.001	0.0010000000499393001
+ge9	fs_25C_nn	pass	irx_vdd_hi	-6.41032e-11	0.001	0.0010000000641032
+ge9	fs_125C_nn	pass	iup_vddio_lo	-4.38362e-10	0.001	0.001000000438362
+ge9	fs_125C_nn	pass	iup_vddio_hi	-9.31676e-10	0.001	0.001000000931676
+ge9	fs_125C_nn	pass	iup_vdd_lo	-3.29515e-09	0.001	0.00100000329515
+ge9	fs_125C_nn	pass	iup_vdd_hi	-1.50316e-09	0.001	0.00100000150316
+ge9	fs_125C_nn	pass	irx_vddio_lo	-3.13823e-10	0.001	0.001000000313823
+ge9	fs_125C_nn	pass	irx_vddio_hi	-1.9406e-10	0.001	0.00100000019406
+ge9	fs_125C_nn	pass	irx_vdd_lo	-1.64606e-09	0.001	0.00100000164606
+ge9	fs_125C_nn	pass	irx_vdd_hi	-3.31497e-09	0.001	0.0010000033149700001
+ge9	sf_m40C_nn	pass	iup_vddio_lo	-1.86363e-12	0.001	0.00100000000186363
+ge9	sf_m40C_nn	pass	iup_vddio_hi	-4.15376e-10	0.001	0.0010000004153760001
+ge9	sf_m40C_nn	pass	iup_vdd_lo	-2.93044e-11	0.001	0.0010000000293044
+ge9	sf_m40C_nn	pass	iup_vdd_hi	-5.65008e-12	0.001	0.00100000000565008
+ge9	sf_m40C_nn	pass	irx_vddio_lo	-1.0367e-10	0.001	0.0010000001036700001
+ge9	sf_m40C_nn	pass	irx_vddio_hi	5.63518e-11	0.001	0.0009999999436482
+ge9	sf_m40C_nn	pass	irx_vdd_lo	-5.43854e-11	0.001	0.0010000000543854
+ge9	sf_m40C_nn	pass	irx_vdd_hi	-4.08831e-11	0.001	0.0010000000408831
+ge9	sf_25C_nn	pass	iup_vddio_lo	-1.01131e-11	0.001	0.0010000000101131
+ge9	sf_25C_nn	pass	iup_vddio_hi	-3.80737e-10	0.001	0.001000000380737
+ge9	sf_25C_nn	pass	iup_vdd_lo	-4.93021e-11	0.001	0.0010000000493021
+ge9	sf_25C_nn	pass	iup_vdd_hi	-1.81929e-10	0.001	0.001000000181929
+ge9	sf_25C_nn	pass	irx_vddio_lo	-3.19477e-11	0.001	0.0010000000319477
+ge9	sf_25C_nn	pass	irx_vddio_hi	-7.59374e-11	0.001	0.0010000000759374
+ge9	sf_25C_nn	pass	irx_vdd_lo	-2.09658e-10	0.001	0.001000000209658
+ge9	sf_25C_nn	pass	irx_vdd_hi	-3.74515e-11	0.001	0.0010000000374515
+ge9	sf_125C_nn	pass	iup_vddio_lo	-7.60482e-10	0.001	0.001000000760482
+ge9	sf_125C_nn	pass	iup_vddio_hi	1.01751e-09	0.001	0.00099999898249
+ge9	sf_125C_nn	pass	iup_vdd_lo	-6.37433e-10	0.001	0.001000000637433
+ge9	sf_125C_nn	pass	iup_vdd_hi	-8.6538e-09	0.001	0.0010000086538
+ge9	sf_125C_nn	pass	irx_vddio_lo	-3.30226e-10	0.001	0.001000000330226
+ge9	sf_125C_nn	pass	irx_vddio_hi	-5.27793e-10	0.001	0.001000000527793
+ge9	sf_125C_nn	pass	irx_vdd_lo	-8.66414e-09	0.001	0.00100000866414
+ge9	sf_125C_nn	pass	irx_vdd_hi	-6.44502e-10	0.001	0.001000000644502
+ge9	sf_m40C_hl	pass	iup_vddio_lo	5.53106e-12	0.001	0.00099999999446894
+ge9	sf_m40C_hl	pass	iup_vddio_hi	4.7063e-10	0.001	0.00099999952937
+ge9	sf_m40C_hl	pass	iup_vdd_lo	-2.18223e-11	0.001	0.0010000000218223
+ge9	sf_m40C_hl	pass	iup_vdd_hi	-4.84365e-12	0.001	0.00100000000484365
+ge9	sf_m40C_hl	pass	irx_vddio_lo	4.3728e-11	0.001	0.000999999956272
+ge9	sf_m40C_hl	pass	irx_vddio_hi	-5.77557e-11	0.001	0.0010000000577557
+ge9	sf_m40C_hl	pass	irx_vdd_lo	6.41465e-12	0.001	0.00099999999358535
+ge9	sf_m40C_hl	pass	irx_vdd_hi	-8.82901e-12	0.001	0.00100000000882901
+ge9	sf_m40C_hl	pass	iup_vddio_lo	2.27236e-12	0.001	0.00099999999772764
+ge9	sf_m40C_hl	pass	iup_vddio_hi	5.7869e-10	0.001	0.00099999942131
+ge9	sf_m40C_hl	pass	iup_vdd_lo	-2.49775e-11	0.001	0.0010000000249775001
+ge9	sf_m40C_hl	pass	iup_vdd_hi	-4.85826e-12	0.001	0.00100000000485826
+ge9	sf_m40C_hl	pass	irx_vddio_lo	4.38269e-11	0.001	0.0009999999561731
+ge9	sf_m40C_hl	pass	irx_vddio_hi	-5.74493e-11	0.001	0.0010000000574493001
+ge9	sf_m40C_hl	pass	irx_vdd_lo	6.42531e-12	0.001	0.00099999999357469
+ge9	sf_m40C_hl	pass	irx_vdd_hi	-8.90676e-12	0.001	0.0010000000089067601
+ge9	tt_m40C_hh	pass	out_lo_frac	1.4391955922865014e-05	0.1	
+ge9	tt_m40C_hh	pass	out_hi_frac	1.0	0.9	
+ge9	tt_m40C_hh	pass	din_lo_frac	4.7503257575757574e-07	0.1	
+ge9	tt_m40C_hh	pass	din_hi_frac	1.0	0.9	
+ge9	tt_25C_hh	pass	out_lo_frac	-3.7455096418732784e-06	0.1	
+ge9	tt_25C_hh	pass	out_hi_frac	1.0	0.9	
+ge9	tt_25C_hh	pass	din_lo_frac	1.565181818181818e-07	0.1	
+ge9	tt_25C_hh	pass	din_hi_frac	1.0	0.9	
+ge9	tt_125C_hh	pass	out_lo_frac	-1.378573002754821e-06	0.1	
+ge9	tt_125C_hh	pass	out_hi_frac	1.0000055096418734	0.9	
+ge9	tt_125C_hh	pass	din_lo_frac	2.492265151515151e-06	0.1	
+ge9	tt_125C_hh	pass	din_hi_frac	1.0	0.9	
+ge9	ff_m40C_hh	pass	out_lo_frac	1.2416859504132232e-05	0.1	
+ge9	ff_m40C_hh	pass	out_hi_frac	0.9999972451790633	0.9	
+ge9	ff_m40C_hh	pass	din_lo_frac	5.624704545454545e-07	0.1	
+ge9	ff_m40C_hh	pass	din_hi_frac	1.0	0.9	
+ge9	ff_25C_hh	pass	out_lo_frac	-4.44771349862259e-06	0.1	
+ge9	ff_25C_hh	pass	out_hi_frac	1.0000027548209367	0.9	
+ge9	ff_25C_hh	pass	din_lo_frac	5.833787878787878e-07	0.1	
+ge9	ff_25C_hh	pass	din_hi_frac	1.0	0.9	
+ge9	ff_125C_hh	pass	out_lo_frac	1.484030303030303e-06	0.1	
+ge9	ff_125C_hh	pass	out_hi_frac	1.0000055096418734	0.9	
+ge9	ff_125C_hh	pass	din_lo_frac	1.2213560606060605e-05	0.1	
+ge9	ff_125C_hh	pass	din_hi_frac	0.9999924242424242	0.9	
+ge9	ss_m40C_hh	pass	out_lo_frac	-7.770798898071625e-06	0.1	
+ge9	ss_m40C_hh	pass	out_hi_frac	0.9999944903581268	0.9	
+ge9	ss_m40C_hh	pass	din_lo_frac	-1.4111136363636364e-07	0.1	
+ge9	ss_m40C_hh	pass	din_hi_frac	1.0	0.9	
+ge9	ss_25C_hh	pass	out_lo_frac	-1.0634269972451792e-05	0.1	
+ge9	ss_25C_hh	pass	out_hi_frac	1.0	0.9	
+ge9	ss_25C_hh	pass	din_lo_frac	2.0112878787878786e-07	0.1	
+ge9	ss_25C_hh	pass	din_hi_frac	1.0	0.9	
+ge9	ss_125C_hh	pass	out_lo_frac	-1.9463415977961435e-06	0.1	
+ge9	ss_125C_hh	pass	out_hi_frac	0.9999972451790633	0.9	
+ge9	ss_125C_hh	pass	din_lo_frac	5.511037878787879e-07	0.1	
+ge9	ss_125C_hh	pass	din_hi_frac	1.0	0.9	
+ge9	fs_m40C_hh	pass	out_lo_frac	-1.8477741046831957e-05	0.1	
+ge9	fs_m40C_hh	pass	out_hi_frac	1.0000027548209367	0.9	
+ge9	fs_m40C_hh	pass	din_lo_frac	-4.407909090909091e-07	0.1	
+ge9	fs_m40C_hh	pass	din_hi_frac	1.0	0.9	
+ge9	fs_25C_hh	pass	out_lo_frac	-4.1276584022038567e-10	0.1	
+ge9	fs_25C_hh	pass	out_hi_frac	1.0000027548209367	0.9	
+ge9	fs_25C_hh	pass	din_lo_frac	1.1023484848484848e-05	0.1	
+ge9	fs_25C_hh	pass	din_hi_frac	1.0	0.9	
+ge9	fs_125C_hh	pass	out_lo_frac	2.257107438016529e-08	0.1	
+ge9	fs_125C_hh	pass	out_hi_frac	0.9999972451790633	0.9	
+ge9	fs_125C_hh	pass	din_lo_frac	9.955833333333333e-07	0.1	
+ge9	fs_125C_hh	pass	din_hi_frac	0.9999924242424242	0.9	
+ge9	sf_m40C_hh	pass	out_lo_frac	-1.0220633608815428e-05	0.1	
+ge9	sf_m40C_hh	pass	out_hi_frac	0.9999917355371901	0.9	
+ge9	sf_m40C_hh	pass	din_lo_frac	4.49755303030303e-07	0.1	
+ge9	sf_m40C_hh	pass	din_hi_frac	1.0000075757575757	0.9	
+ge9	sf_25C_hh	pass	out_lo_frac	6.905179063360881e-06	0.1	
+ge9	sf_25C_hh	pass	out_hi_frac	0.9999972451790633	0.9	
+ge9	sf_25C_hh	pass	din_lo_frac	-8.685e-08	0.1	
+ge9	sf_25C_hh	pass	din_hi_frac	1.0	0.9	
+ge9	sf_125C_hh	pass	out_lo_frac	4.0707162534435264e-07	0.1	
+ge9	sf_125C_hh	pass	out_hi_frac	1.0000055096418734	0.9	
+ge9	sf_125C_hh	pass	din_lo_frac	5.538886363636363e-06	0.1	
+ge9	sf_125C_hh	pass	din_hi_frac	1.0	0.9	
+ge9	tt_m40C_hl	pass	out_lo_frac	-3.6087052341597795e-07	0.1	
+ge9	tt_m40C_hl	pass	out_hi_frac	1.0000110192837466	0.9	
+ge9	tt_m40C_hl	pass	din_lo_frac	-2.0183888888888887e-07	0.1	
+ge9	tt_m40C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	tt_25C_hl	pass	out_lo_frac	1.8574958677685954e-08	0.1	
+ge9	tt_25C_hl	pass	out_hi_frac	0.9999944903581268	0.9	
+ge9	tt_25C_hl	pass	din_lo_frac	6.767481481481481e-06	0.1	
+ge9	tt_25C_hl	pass	din_hi_frac	0.9999907407407407	0.9	
+ge9	tt_125C_hl	pass	out_lo_frac	3.172451790633609e-06	0.1	
+ge9	tt_125C_hl	pass	out_hi_frac	1.0000055096418734	0.9	
+ge9	tt_125C_hl	pass	din_lo_frac	2.1718518518518516e-06	0.1	
+ge9	tt_125C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	ff_m40C_hl	pass	out_lo_frac	5.784325068870523e-06	0.1	
+ge9	ff_m40C_hl	pass	out_hi_frac	1.0000027548209367	0.9	
+ge9	ff_m40C_hl	pass	din_lo_frac	8.04512037037037e-08	0.1	
+ge9	ff_m40C_hl	pass	din_hi_frac	0.9999907407407407	0.9	
+ge9	ff_25C_hl	pass	out_lo_frac	9.409118457300276e-06	0.1	
+ge9	ff_25C_hl	pass	out_hi_frac	1.0000082644628099	0.9	
+ge9	ff_25C_hl	pass	din_lo_frac	3.781027777777778e-07	0.1	
+ge9	ff_25C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	ff_125C_hl	pass	out_lo_frac	4.03595041322314e-06	0.1	
+ge9	ff_125C_hl	pass	out_hi_frac	1.0	0.9	
+ge9	ff_125C_hl	pass	din_lo_frac	1.5145925925925925e-05	0.1	
+ge9	ff_125C_hl	pass	din_hi_frac	0.9999907407407407	0.9	
+ge9	ss_m40C_hl	pass	out_lo_frac	-7.792451790633609e-06	0.1	
+ge9	ss_m40C_hl	pass	out_hi_frac	1.0000027548209367	0.9	
+ge9	ss_m40C_hl	pass	din_lo_frac	5.00062037037037e-07	0.1	
+ge9	ss_m40C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	ss_25C_hl	pass	out_lo_frac	-5.200247933884297e-06	0.1	
+ge9	ss_25C_hl	pass	out_hi_frac	1.0	0.9	
+ge9	ss_25C_hl	pass	din_lo_frac	7.59962037037037e-07	0.1	
+ge9	ss_25C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	ss_125C_hl	pass	out_lo_frac	5.016776859504133e-07	0.1	
+ge9	ss_125C_hl	pass	out_hi_frac	1.0000027548209367	0.9	
+ge9	ss_125C_hl	pass	din_lo_frac	1.027324074074074e-06	0.1	
+ge9	ss_125C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	fs_m40C_hl	pass	out_lo_frac	1.582498622589532e-05	0.1	
+ge9	fs_m40C_hl	pass	out_hi_frac	1.0000055096418734	0.9	
+ge9	fs_m40C_hl	pass	din_lo_frac	3.473009259259259e-07	0.1	
+ge9	fs_m40C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	fs_25C_hl	pass	out_lo_frac	4.958539944903581e-06	0.1	
+ge9	fs_25C_hl	pass	out_hi_frac	1.0000055096418734	0.9	
+ge9	fs_25C_hl	pass	din_lo_frac	2.218972222222222e-07	0.1	
+ge9	fs_25C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	fs_125C_hl	pass	out_lo_frac	-1.3969476584022039e-06	0.1	
+ge9	fs_125C_hl	pass	out_hi_frac	0.9999972451790633	0.9	
+ge9	fs_125C_hl	pass	din_lo_frac	2.2921018518518514e-06	0.1	
+ge9	fs_125C_hl	pass	din_hi_frac	0.9999907407407407	0.9	
+ge9	sf_m40C_hl	pass	out_lo_frac	-9.546446280991737e-06	0.1	
+ge9	sf_m40C_hl	pass	out_hi_frac	1.0000027548209367	0.9	
+ge9	sf_m40C_hl	pass	din_lo_frac	1.445685185185185e-07	0.1	
+ge9	sf_m40C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	sf_25C_hl	pass	out_lo_frac	-8.697217630853995e-06	0.1	
+ge9	sf_25C_hl	pass	out_hi_frac	1.0	0.9	
+ge9	sf_25C_hl	pass	din_lo_frac	5.065074074074074e-07	0.1	
+ge9	sf_25C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	sf_125C_hl	pass	out_lo_frac	-8.042121212121212e-07	0.1	
+ge9	sf_125C_hl	pass	out_hi_frac	1.0000027548209367	0.9	
+ge9	sf_125C_hl	pass	din_lo_frac	8.151185185185183e-06	0.1	
+ge9	sf_125C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	tt_m40C_lh	pass	out_lo_frac	-9.051077441077441e-06	0.1	
+ge9	tt_m40C_lh	pass	out_hi_frac	1.0000033670033668	0.9	
+ge9	tt_m40C_lh	pass	din_lo_frac	-2.8241969696969694e-07	0.1	
+ge9	tt_m40C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	tt_25C_lh	pass	out_lo_frac	-9.258922558922559e-07	0.1	
+ge9	tt_25C_lh	pass	out_hi_frac	1.0	0.9	
+ge9	tt_25C_lh	pass	din_lo_frac	8.637954545454545e-08	0.1	
+ge9	tt_25C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	tt_125C_lh	pass	out_lo_frac	7.917272727272727e-09	0.1	
+ge9	tt_125C_lh	pass	out_hi_frac	1.0000033670033668	0.9	
+ge9	tt_125C_lh	pass	din_lo_frac	2.65675e-06	0.1	
+ge9	tt_125C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	ff_m40C_lh	pass	out_lo_frac	-5.355387205387205e-06	0.1	
+ge9	ff_m40C_lh	pass	out_hi_frac	1.0	0.9	
+ge9	ff_m40C_lh	pass	din_lo_frac	-2.2142424242424242e-07	0.1	
+ge9	ff_m40C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	ff_25C_lh	pass	out_lo_frac	2.562242424242424e-06	0.1	
+ge9	ff_25C_lh	pass	out_hi_frac	1.000006734006734	0.9	
+ge9	ff_25C_lh	pass	din_lo_frac	1.326810606060606e-07	0.1	
+ge9	ff_25C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	ff_125C_lh	pass	out_lo_frac	5.708619528619529e-07	0.1	
+ge9	ff_125C_lh	pass	out_hi_frac	1.0	0.9	
+ge9	ff_125C_lh	pass	din_lo_frac	1.2211439393939392e-05	0.1	
+ge9	ff_125C_lh	pass	din_hi_frac	0.9999924242424242	0.9	
+ge9	ss_m40C_lh	pass	out_lo_frac	-1.2943097643097642e-05	0.1	
+ge9	ss_m40C_lh	pass	out_hi_frac	1.0	0.9	
+ge9	ss_m40C_lh	pass	din_lo_frac	3.22125e-07	0.1	
+ge9	ss_m40C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	ss_25C_lh	pass	out_lo_frac	1.9357777777777776e-07	0.1	
+ge9	ss_25C_lh	pass	out_hi_frac	0.999996632996633	0.9	
+ge9	ss_25C_lh	pass	din_lo_frac	9.13181818181818e-08	0.1	
+ge9	ss_25C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	ss_125C_lh	pass	out_lo_frac	-4.772962962962962e-07	0.1	
+ge9	ss_125C_lh	pass	out_hi_frac	1.0	0.9	
+ge9	ss_125C_lh	pass	din_lo_frac	3.725560606060606e-07	0.1	
+ge9	ss_125C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	fs_m40C_lh	pass	out_lo_frac	6.972356902356902e-06	0.1	
+ge9	fs_m40C_lh	pass	out_hi_frac	0.999996632996633	0.9	
+ge9	fs_m40C_lh	pass	din_lo_frac	2.367863636363636e-07	0.1	
+ge9	fs_m40C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	fs_25C_lh	pass	out_lo_frac	9.514680134680135e-07	0.1	
+ge9	fs_25C_lh	pass	out_hi_frac	0.999996632996633	0.9	
+ge9	fs_25C_lh	pass	din_lo_frac	1.6774999999999998e-07	0.1	
+ge9	fs_25C_lh	pass	din_hi_frac	0.9999924242424242	0.9	
+ge9	fs_125C_lh	pass	out_lo_frac	1.5241717171717172e-07	0.1	
+ge9	fs_125C_lh	pass	out_hi_frac	1.0	0.9	
+ge9	fs_125C_lh	pass	din_lo_frac	1.066810606060606e-06	0.1	
+ge9	fs_125C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	sf_m40C_lh	pass	out_lo_frac	6.907407407407406e-06	0.1	
+ge9	sf_m40C_lh	pass	out_hi_frac	1.0	0.9	
+ge9	sf_m40C_lh	pass	din_lo_frac	2.903439393939394e-07	0.1	
+ge9	sf_m40C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	sf_25C_lh	pass	out_lo_frac	5.249494949494949e-08	0.1	
+ge9	sf_25C_lh	pass	out_hi_frac	0.999996632996633	0.9	
+ge9	sf_25C_lh	pass	din_lo_frac	1.2967499999999997e-07	0.1	
+ge9	sf_25C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	sf_125C_lh	pass	out_lo_frac	-1.1045622895622894e-06	0.1	
+ge9	sf_125C_lh	pass	out_hi_frac	0.999996632996633	0.9	
+ge9	sf_125C_lh	pass	din_lo_frac	5.707530303030303e-06	0.1	
+ge9	sf_125C_lh	pass	din_hi_frac	1.0	0.9	
+ge9	tt_m40C_ll	pass	out_lo_frac	-1.2637272727272726e-05	0.1	
+ge9	tt_m40C_ll	pass	out_hi_frac	1.0000033670033668	0.9	
+ge9	tt_m40C_ll	pass	din_lo_frac	4.234398148148148e-08	0.1	
+ge9	tt_m40C_ll	pass	din_hi_frac	1.0	0.9	
+ge9	tt_25C_ll	pass	out_lo_frac	-1.6727508417508417e-06	0.1	
+ge9	tt_25C_ll	pass	out_hi_frac	0.999996632996633	0.9	
+ge9	tt_25C_ll	pass	din_lo_frac	5.715231481481481e-09	0.1	
+ge9	tt_25C_ll	pass	din_hi_frac	1.0	0.9	
+ge9	tt_125C_ll	pass	out_lo_frac	8.276632996632996e-07	0.1	
+ge9	tt_125C_ll	pass	out_hi_frac	1.0	0.9	
+ge9	tt_125C_ll	pass	din_lo_frac	3.6950370370370367e-06	0.1	
+ge9	tt_125C_ll	pass	din_hi_frac	1.0	0.9	
+ge9	ff_m40C_ll	pass	out_lo_frac	7.0014141414141415e-06	0.1	
+ge9	ff_m40C_ll	pass	out_hi_frac	1.0000033670033668	0.9	
+ge9	ff_m40C_ll	pass	din_lo_frac	1.2361574074074074e-07	0.1	
+ge9	ff_m40C_ll	pass	din_hi_frac	1.0	0.9	
+ge9	ff_25C_ll	pass	out_lo_frac	1.7979494949494947e-08	0.1	
+ge9	ff_25C_ll	pass	out_hi_frac	0.999996632996633	0.9	
+ge9	ff_25C_ll	pass	din_lo_frac	1.4861574074074072e-06	0.1	
+ge9	ff_25C_ll	pass	din_hi_frac	1.0	0.9	
+ge9	ff_125C_ll	pass	out_lo_frac	-5.181481481481481e-07	0.1	
+ge9	ff_125C_ll	pass	out_hi_frac	1.0000033670033668	0.9	
+ge9	ff_125C_ll	pass	din_lo_frac	1.5740000000000002e-05	0.1	
+ge9	ff_125C_ll	pass	din_hi_frac	0.9999907407407407	0.9	
+ge9	ss_m40C_ll	pass	out_lo_frac	-1.0428148148148147e-05	0.1	
+ge9	ss_m40C_ll	pass	out_hi_frac	1.000006734006734	0.9	
+ge9	ss_m40C_ll	pass	din_lo_frac	4.2647314814814814e-07	0.1	
+ge9	ss_m40C_ll	pass	din_hi_frac	0.9999907407407407	0.9	
+ge9	ss_25C_ll	pass	out_lo_frac	1.9313804713804714e-06	0.1	
+ge9	ss_25C_ll	pass	out_hi_frac	1.0	0.9	
+ge9	ss_25C_ll	pass	din_lo_frac	-2.368546296296296e-07	0.1	
+ge9	ss_25C_ll	pass	din_hi_frac	1.0	0.9	
+ge9	ss_125C_ll	pass	out_lo_frac	5.899663299663299e-07	0.1	
+ge9	ss_125C_ll	pass	out_hi_frac	1.0000033670033668	0.9	
+ge9	ss_125C_ll	pass	din_lo_frac	1.3497685185185183e-06	0.1	
+ge9	ss_125C_ll	pass	din_hi_frac	1.0	0.9	
+ge9	fs_m40C_ll	pass	out_lo_frac	-1.1487205387205385e-05	0.1	
+ge9	fs_m40C_ll	pass	out_hi_frac	1.0	0.9	
+ge9	fs_m40C_ll	pass	din_lo_frac	-3.833916666666666e-08	0.1	
+ge9	fs_m40C_ll	pass	din_hi_frac	1.0	0.9	
+ge9	fs_25C_ll	pass	out_lo_frac	-2.1447845117845115e-10	0.1	
+ge9	fs_25C_ll	pass	out_hi_frac	1.0000033670033668	0.9	
+ge9	fs_25C_ll	pass	din_lo_frac	-7.698703703703703e-06	0.1	
+ge9	fs_25C_ll	pass	din_hi_frac	1.000009259259259	0.9	
+ge9	fs_125C_ll	pass	out_lo_frac	1.456131313131313e-06	0.1	
+ge9	fs_125C_ll	pass	out_hi_frac	1.0000033670033668	0.9	
+ge9	fs_125C_ll	pass	din_lo_frac	1.863638888888889e-06	0.1	
+ge9	fs_125C_ll	pass	din_hi_frac	0.9999907407407407	0.9	
+ge9	sf_m40C_ll	pass	out_lo_frac	-1.0455016835016835e-06	0.1	
+ge9	sf_m40C_ll	pass	out_hi_frac	1.0	0.9	
+ge9	sf_m40C_ll	pass	din_lo_frac	1.8932685185185186e-08	0.1	
+ge9	sf_m40C_ll	pass	din_hi_frac	1.0	0.9	
+ge9	sf_25C_ll	pass	out_lo_frac	1.7763838383838384e-06	0.1	
+ge9	sf_25C_ll	pass	out_hi_frac	1.0	0.9	
+ge9	sf_25C_ll	pass	din_lo_frac	2.0366481481481478e-07	0.1	
+ge9	sf_25C_ll	pass	din_hi_frac	1.0	0.9	
+ge9	sf_125C_ll	pass	out_lo_frac	6.953468013468013e-07	0.1	
+ge9	sf_125C_ll	pass	out_hi_frac	1.0000033670033668	0.9	
+ge9	sf_125C_ll	pass	din_lo_frac	7.3302962962962956e-06	0.1	
+ge9	sf_125C_ll	pass	din_hi_frac	1.0	0.9	
+ge9	tt_m40C_nn	pass	out_lo_frac	1.1869969696969699e-05	0.1	
+ge9	tt_m40C_nn	pass	out_hi_frac	1.0000030303030303	0.9	
+ge9	tt_m40C_nn	pass	din_lo_frac	2.3812416666666667e-07	0.1	
+ge9	tt_m40C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	tt_25C_nn	pass	out_lo_frac	-1.1861272727272729e-06	0.1	
+ge9	tt_25C_nn	pass	out_hi_frac	1.0000030303030303	0.9	
+ge9	tt_25C_nn	pass	din_lo_frac	7.545391666666667e-08	0.1	
+ge9	tt_25C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	tt_125C_nn	pass	out_lo_frac	2.1546545454545455e-06	0.1	
+ge9	tt_125C_nn	pass	out_hi_frac	1.0000030303030303	0.9	
+ge9	tt_125C_nn	pass	din_lo_frac	3.0365583333333335e-06	0.1	
+ge9	tt_125C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	ff_m40C_nn	pass	out_lo_frac	1.0314484848484849e-05	0.1	
+ge9	ff_m40C_nn	pass	out_hi_frac	1.0000030303030303	0.9	
+ge9	ff_m40C_nn	pass	din_lo_frac	3.692e-07	0.1	
+ge9	ff_m40C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	ff_25C_nn	pass	out_lo_frac	-6.136151515151515e-06	0.1	
+ge9	ff_25C_nn	pass	out_hi_frac	1.0	0.9	
+ge9	ff_25C_nn	pass	din_lo_frac	5.387083333333334e-07	0.1	
+ge9	ff_25C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	ff_125C_nn	pass	out_lo_frac	2.227854545454546e-06	0.1	
+ge9	ff_125C_nn	pass	out_hi_frac	0.9999969696969698	0.9	
+ge9	ff_125C_nn	pass	din_lo_frac	1.3415416666666665e-05	0.1	
+ge9	ff_125C_nn	pass	din_hi_frac	0.9999916666666666	0.9	
+ge9	ss_m40C_nn	pass	out_lo_frac	-1.4105212121212122e-05	0.1	
+ge9	ss_m40C_nn	pass	out_hi_frac	1.0	0.9	
+ge9	ss_m40C_nn	pass	din_lo_frac	9.389833333333334e-08	0.1	
+ge9	ss_m40C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	ss_25C_nn	pass	out_lo_frac	5.602606060606061e-06	0.1	
+ge9	ss_25C_nn	pass	out_hi_frac	1.0	0.9	
+ge9	ss_25C_nn	pass	din_lo_frac	-1.2377e-07	0.1	
+ge9	ss_25C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	ss_125C_nn	pass	out_lo_frac	1.1773272727272728e-06	0.1	
+ge9	ss_125C_nn	pass	out_hi_frac	0.9999969696969698	0.9	
+ge9	ss_125C_nn	pass	din_lo_frac	2.4902083333333336e-08	0.1	
+ge9	ss_125C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	fs_m40C_nn	pass	out_lo_frac	1.5724878787878788e-05	0.1	
+ge9	fs_m40C_nn	pass	out_hi_frac	0.9999969696969698	0.9	
+ge9	fs_m40C_nn	pass	din_lo_frac	-1.2777500000000002e-07	0.1	
+ge9	fs_m40C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	fs_25C_nn	pass	out_lo_frac	-8.94518181818182e-06	0.1	
+ge9	fs_25C_nn	pass	out_hi_frac	0.9999969696969698	0.9	
+ge9	fs_25C_nn	pass	din_lo_frac	1.6858666666666668e-07	0.1	
+ge9	fs_25C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	fs_125C_nn	pass	out_lo_frac	-1.540678787878788e-06	0.1	
+ge9	fs_125C_nn	pass	out_hi_frac	1.0	0.9	
+ge9	fs_125C_nn	pass	din_lo_frac	8.940083333333334e-07	0.1	
+ge9	fs_125C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	sf_m40C_nn	pass	out_lo_frac	-4.878909090909092e-07	0.1	
+ge9	sf_m40C_nn	pass	out_hi_frac	0.9999969696969698	0.9	
+ge9	sf_m40C_nn	pass	din_lo_frac	5.639966666666667e-07	0.1	
+ge9	sf_m40C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	sf_25C_nn	pass	out_lo_frac	-2.3391363636363635e-09	0.1	
+ge9	sf_25C_nn	pass	out_hi_frac	0.9999909090909092	0.9	
+ge9	sf_25C_nn	pass	din_lo_frac	-5.214483333333333e-06	0.1	
+ge9	sf_25C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	sf_125C_nn	pass	out_lo_frac	4.901000000000001e-08	0.1	
+ge9	sf_125C_nn	pass	out_hi_frac	0.9999969696969698	0.9	
+ge9	sf_125C_nn	pass	din_lo_frac	7.288900000000001e-06	0.1	
+ge9	sf_125C_nn	pass	din_hi_frac	1.0	0.9	
+ge9	sf_m40C_hl	pass	out_lo_frac	-9.546446280991737e-06	0.1	
+ge9	sf_m40C_hl	pass	out_hi_frac	1.0000027548209367	0.9	
+ge9	sf_m40C_hl	pass	din_lo_frac	1.445685185185185e-07	0.1	
+ge9	sf_m40C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	sf_m40C_hl	pass	out_lo_frac	-9.5799173553719e-06	0.1	
+ge9	sf_m40C_hl	pass	out_hi_frac	1.0000110192837466	0.9	
+ge9	sf_m40C_hl	pass	din_lo_frac	1.482861111111111e-07	0.1	
+ge9	sf_m40C_hl	pass	din_hi_frac	1.0	0.9	

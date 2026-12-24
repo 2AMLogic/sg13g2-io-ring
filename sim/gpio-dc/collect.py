@@ -18,9 +18,7 @@ that did not run is reported as such, never as a pass.
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -29,6 +27,8 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent.parent))
 import gpio_common as g  # noqa: E402
 import gen_requests as gen  # noqa: E402
+from gpio_common import (RAN, Point, claim, expected_points, margin, need_points, not_launched,  # noqa: E402,F401
+                         record_status, report_path, row, stale_design, stress_findings, stress_table, worst)
 
 NODE = gen.NODE_PREFIX
 
@@ -57,41 +57,7 @@ def point_name(report_name: str, corner: dict) -> str | None:
     return g.corner_name(corner["process"], corner["temperature_c"], code)
 
 
-class Point:
-    def __init__(self, name, corner):
-        self.name = name
-        self.corner = corner
-        self.status = corner.get("status")
-        self.v = {m["name"]: m.get("value") for m in corner.get("measurements", [])}
-
-    def get(self, key):
-        return self.v.get(key)
-
-
-def worst(points, key, mode):
-    """The binding point of `key`: the largest (mode 'max') or smallest value."""
-    rows = [(p, p.get(key)) for p in points if g.finite(p.get(key))]
-    if not rows:
-        return None, None
-    p, v = (max if mode == "max" else min)(rows, key=lambda r: r[1])
-    return p, v
-
-
-def margin(mode, value, limit):
-    return limit - value if mode == "max" else value - limit
-
-
-def row(label, points, key, mode, limit, unit="V", scale=1.0, fmt="{:.4g}"):
-    p, v = worst(points, key, mode)
-    if v is None:
-        return [label, "—", fmt.format(limit * scale) if limit is not None else "—", "—", "—", "not run"]
-    m = margin(mode, v, limit)
-    return [label, fmt.format(v * scale), fmt.format(limit * scale), fmt.format(m * scale),
-            f"`{p.name}`", "pass" if m >= 0 else "FAIL"]
-
-
 GE9_CURRENTS = ("vddio_lo", "vddio_hi", "vdd_lo", "vdd_hi")
-RAN = ("pass", "fail")   # a point whose own klt limit failed still ran
 
 
 def device_stress(points, subckts):
@@ -118,100 +84,6 @@ def device_stress(points, subckts):
     return out
 
 
-def stress_table(stress):
-    """One row per device; the verdict is the last cell."""
-    rows = []
-    for (model, inst), s in sorted(stress.items(), key=lambda kv: kv[0][1]):
-        if not s["read"]:
-            rows.append([f"`{inst}`", model, "—", "—", "—", "—", "—", "—", "not run"])
-            continue
-        hv = model.startswith("sg13_hv")
-        gmax, dmax = (g.HV_GATE_MAX_V, g.HV_DRAIN_MAX_V) if hv else (g.LV_GATE_MAX_V, None)
-        gates, gate_at = max(s["vgs"], s["vgd"], key=lambda r: r[0])
-        ok = gates <= gmax and (dmax is None or s["vds"][0] <= dmax)
-        verdict = "FAIL" if not ok else "incomplete" if s["unread"] else "pass"
-        rows.append([f"`{inst}`", model, f"{s['vgs'][0]:.4f}", f"{s['vgd'][0]:.4f}", f"{s['vds'][0]:.4f}",
-                     f"{gmax:g} ({'ESD.6' if hv else 'ESD.8'})" + (f", {dmax:g} (ESD.7)" if dmax else ", no VDS limit"),
-                     f"{gmax - gates:+.4f} V gate" + (f", {dmax - s['vds'][0]:+.4f} V drain" if dmax else ""),
-                     gate_at, verdict])
-    return rows
-
-
-def stress_findings(stress):
-    """Prose for each ESD row that a measured value exceeds; nothing otherwise."""
-    checks = (("ESD.6", "sg13_hv", ("vgs", "vgd"), g.HV_GATE_MAX_V, "gate differential"),
-              ("ESD.7", "sg13_hv", ("vds",), g.HV_DRAIN_MAX_V, "drain-source voltage"),
-              ("ESD.8", "sg13_lv", ("vgs", "vgd"), g.LV_GATE_MAX_V, "gate differential"))
-    out = []
-    for row_id, family, keys, limit, what in checks:
-        over = [(s[k][0], inst, s[k][1]) for (model, inst), s in stress.items()
-                if model.startswith(family) and s["read"] for k in keys if s[k][0] > limit]
-        if not over:
-            continue
-        value, inst, where = max(over)
-        text = (f"**Recorded as a failure of {row_id}**: {len({i for _, i, _ in over})} device(s) exceed the proposed "
-                f"{limit:.2f} V {what}; the largest is {value:.4f} V (margin {limit - value:+.4f} V) on `{inst}` at `{where}`.")
-        if row_id == "ESD.6":
-            text += (" Proposed correction for #17 (a spec change by decision record; analysis in `design/README.md`): "
-                     "ratify the steady-state gate bound of the pad-facing and output-gate devices as VDDIO at the SUP.2 "
-                     "high rail, or reduce that rail.")
-        else:
-            text += " Proposed correction: change the topology or sizing of the devices listed FAIL above."
-        out.append(text)
-    return out
-
-
-def record_status(verdicts, missing):
-    """The record's Status, from every graded verdict."""
-    if "FAIL" in verdicts:
-        return "FAIL"
-    if missing or not verdicts or any(v != "pass" for v in verdicts):
-        return "INCOMPLETE"
-    return "pass"
-
-
-def claim(groups):
-    """The Claim line, generated from the verdicts. `groups` is [(label, verdicts)]."""
-    buckets = {"met at every point graded": [], "FAILED": [], "not established (no or partial data)": []}
-    for label, verdicts in groups:
-        key = {"pass": "met at every point graded", "FAIL": "FAILED",
-               "INCOMPLETE": "not established (no or partial data)"}[record_status(verdicts, [])]
-        buckets[key].append(label)
-    return "; ".join(f"{k}: {', '.join(v)}" for k, v in buckets.items() if v) + "."
-
-
-def need_points(row_, count, expected):
-    """A row passes only on its whole matrix: a pass over fewer points (a
-    measurement missing from a corner that ran) becomes "incomplete"."""
-    if row_[5] == "pass" and count < expected:
-        row_[5] = "incomplete"
-    return row_
-
-
-def expected_points(request):
-    corners = request["corners"]
-    return (len(corners["process"]) * len(corners["temperature_c"])
-            * len(next(iter(corners["supply_v"].values()))))
-
-
-def not_launched(klt_out):
-    """Requests the set report says were submitted but never launched."""
-    path = klt_out / "set-report.json"
-    try:
-        requests = json.loads(path.read_text(encoding="utf-8")).get("requests", [])
-    except (OSError, ValueError):
-        return []
-    return [Path(r["request"]).stem for r in requests
-            if (r.get("error") or {}).get("code") == "not_launched"]
-
-
-def stale_design(report):
-    """True when the report names a `design/io_gpio.spice` other than this one."""
-    closure = report.get("environment", {}).get("netlist_closure") or []
-    return any((e.get("path") or "").endswith(g.DESIGN.name) and e.get("sha256") != g.design_sha256()
-               for e in closure)
-
-
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("record_dir")
@@ -225,8 +97,8 @@ def main() -> int:
 
     reports, missing, stale, short = {}, [], [], []
     for name in sorted(gen.REQUESTS):
-        path = klt_out / name / "report.json"
-        report = g.load_report(path) if path.is_file() else None
+        path = report_path(klt_out, name)
+        report = g.load_report(path) if path else None
         if report is None:
             missing.append(name)
         elif stale_design(report):
@@ -352,7 +224,7 @@ def main() -> int:
 
     # ---- device stress ---------------------------------------------------------------------
     stress = device_stress(force, g.parse_netlist(g.DESIGN.read_text(encoding="utf-8")))
-    stress_rows = stress_table(stress)
+    stress_rows = g.stress_table(stress)
 
     # ---- results.tsv -------------------------------------------------------------------------
     tsv = ["request\tpoint\tstatus\tmeasurement\tvalue\tlimit\tmargin"]
@@ -384,13 +256,7 @@ def main() -> int:
     (record_dir / "results.tsv").write_text("\n".join(tsv) + "\n", encoding="utf-8")
 
     # ---- record -------------------------------------------------------------------------------
-    spec_rev = tool_output(["git", "log", "-1", "--format=%h", "--", "spec/io-ring.md"], cwd=g.REPO) or "unknown"
-    commit = tool_output(["git", "rev-parse", "--short", "HEAD"], cwd=g.REPO) or "unknown"
-    env = next(iter(reports.values())).get("environment", {}) if reports else {}
-    prov = next(iter(reports.values())).get("provenance", {}) if reports else {}
-    klt = tool_output(["klt", "--version"]) or "not recorded"
-    engine = env.get("engine_version") or prov.get("engine_version") or "not recorded"
-    pdk = (prov.get("pdk") or env.get("pdk") or {})
+    prov = g.provenance(reports)
     refusal = klt_out / "klt-sim.stderr"
     refused = refusal.is_file() and "batch_no_capacity" in refusal.read_text(encoding="utf-8", errors="replace")
 
@@ -408,18 +274,11 @@ def main() -> int:
     incomplete = missing + stale + short
     if short:
         groups = [(label, [v if v == "FAIL" else "incomplete" for v in verdicts]) for label, verdicts in groups]
-    status = record_status([v for _, verdicts in groups for v in verdicts], incomplete)
-    started = dt.datetime.strptime(record_id[:15], "%Y%m%d-%H%M%S").replace(tzinfo=dt.timezone.utc)
-    md = []
-    md.append(f"# {record_id}")
-    md += ["", f"**Status**: {status} (exploratory: limits are proposed)", "**Experiment**: gpio-dc (TB.5 `gpio_dc`)",
-           f"**Started (UTC)**: {started.isoformat()}",
-           f"**Spec revision**: `spec/io-ring.md` at `{spec_rev}` (limits proposed; DR-0001 partial ratification for stimuli and methods)",
-           f"**Design netlist**: `design/io_gpio.spice` sha256 `{g.design_sha256()}`",
-           f"**Repo commit**: `{commit}`; klt `{klt}`; engine `{engine}`; PDK `{json_dumps(pdk)}`", ""]
+    status = g.record_status([v for _, verdicts in groups for v in verdicts], incomplete)
+    md = g.header_lines(record_id, status, "gpio-dc (TB.5 `gpio_dc`)", prov)
     if args.supersedes:
         md += [f"**Supersedes**: `{args.supersedes}`. {args.reason or ''}".rstrip(), ""]
-    md += [f"**Claim** (generated from the verdicts below, for `io_gpio` at the points graded): {claim(groups)}", "",
+    md += [f"**Claim** (generated from the verdicts below, for `io_gpio` at the points graded): {g.claim(groups)}", "",
            "## Rows", ""]
     md += ["### GE.1 / GE.2 output levels (45 paired points)"] + H + ["| " + " | ".join(r) + " |" for r in vol + voh]
     md += ["", "### GE.6 tri-state leakage"] + H + ["| " + " | ".join(r) + " |" for r in leak]
@@ -431,7 +290,7 @@ def main() -> int:
            "(tri-state with the pad at 0, VDDIO/2 and VDDIO; pull-down on; standby; driving high and low).", "",
            "| Device | Model | max \\|VGS\\| (V) | max \\|VGD\\| (V) | max \\|VDS\\| (V) | Limit (V) | Margin | Where | Verdict |", "|---|---|---|---|---|---|---|---|---|"]
     md += ["| " + " | ".join(r) + " |" for r in stress_rows]
-    for finding in stress_findings(stress):
+    for finding in g.stress_findings(stress):
         md += ["", finding]
     md += ["", "## Not run", ""]
     local = [m for m in missing if m in ("ctl4_hl", "nc4_hl")]
@@ -439,7 +298,7 @@ def main() -> int:
         md.append(f"- No report for: {', '.join(f'`{m}`' for m in local)} (single point, run on the launching host; it did not finish).")
     missing_fleet = [m for m in missing if m not in local]
     if missing_fleet:
-        unlaunched = not_launched(klt_out)
+        unlaunched = g.not_launched(klt_out)
         why = ("The batch fleet accepted the jobs but launched none of these within the capacity wait (`not_launched`; "
                "see `klt/set-report.json`), and the host rules forbid running the grid on the launching host."
                if set(missing_fleet) <= set(unlaunched) else
@@ -448,7 +307,7 @@ def main() -> int:
                "No fleet launch is recorded in this bundle, and the host rules forbid running the grid on the launching host.")
         md.append(f"- No report for: {', '.join(f'`{m}`' for m in missing_fleet)}. {why}")
     if stale:
-        md.append(f"- Ignored, run against a different design netlist: {', '.join(f'`{m}`' for m in stale)}.")
+        md.append(f"- Ignored, run against a different design netlist or without naming it in the report's closure: {', '.join(f'`{m}`' for m in stale)}.")
     if short:
         md.append(f"- Fewer points ran than requested: {', '.join(f'`{m}`' for m in short)}.")
     if unrecognised:
@@ -457,36 +316,19 @@ def main() -> int:
         md.append("- Every request has a complete report.")
     if args.probes:
         md.append(f"- Single-corner bring-up probes (typical, 25 C, nominal rails; allowed on the launching host; not graded) are in `{Path(args.probes).name}/`.")
-        for path in sorted(Path(args.probes).glob("*/report.json")):
-            match = "DIFFERS from" if stale_design(g.load_report(path)) else "matches"
+        for path in sorted(Path(args.probes).glob("*/report.json*")):
+            match = "DIFFERS from" if g.stale_design(g.load_report(path)) else "matches"
             md.append(f"  - `{path.parent.name}`: design netlist {match} the sha256 above.")
     md += ["", "## Evidence", "",
            "- Requests and circuit bodies: this directory, `<name>.json` and `<name>.spice`, written by `sim/gpio-dc/gen_requests.py`.",
-           "- Reports: `klt/<name>/report.json`; per-point logs and decks beside them when artifacts were kept.",
+           "- Reports: `klt/<name>/report.json.gz`, gzip-compressed JSON; per-point logs and decks beside them when artifacts were kept.",
            "- `results.tsv`: every graded value with its limit and margin.",
            "- Diodes are typical-only (PVT.5, §6.1): no record says anything about diode process spread.",
-           "", "## Environment", "",
-           f"- klt: `{klt}`; backend: batch for multi-corner requests, local for the single-point `ctl4_hl` and `nc4_hl`",
-           f"- ngspice: `{engine}`; PDK: `{json_dumps(pdk)}`",
-           f"- pin: `sim/pdk.json` release `{json.loads((g.SIM_DIR / 'toolchain.json').read_text(encoding='utf-8'))['pdk_version']}`; OSDI files `{', '.join(Path(p).name for p in g.model_libs()['osdi'])}`",
-           f"- repo commit `{commit}`; design sha256 `{g.design_sha256()}`"]
+           ] + g.environment_lines(prov, "batch for multi-corner requests, local for the single-point `ctl4_hl` and `nc4_hl`")
     (g.SIM_DIR / "gpio-dc" / "records").mkdir(parents=True, exist_ok=True)
     (g.SIM_DIR / "gpio-dc" / "records" / f"{record_id}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
     return 0
-
-
-def tool_output(cmd: list, cwd=None) -> str | None:
-    """Stripped stdout of a provenance probe; None if the tool is absent or fails."""
-    try:
-        out = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
-    except OSError:
-        return None
-    return out.stdout.strip() if out.returncode == 0 else None
-
-
-def json_dumps(obj) -> str:
-    return json.dumps(obj, sort_keys=True) if obj else "not recorded"
 
 
 if __name__ == "__main__":
