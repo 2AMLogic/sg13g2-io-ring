@@ -1,0 +1,3547 @@
+{
+ "manifest": {
+  "dut_sha256": "2d74972a9da25b0622a9f348f18c57fbb4b7977e7db3535cf0bdccc32c21d594",
+  "spec_sha256": "dfd8bc98dd7c0f5303f23f57abc4a5fe379941a7d188724d0164835793398ca0",
+  "git_head": "6715710602bd1e16f8268994a438de75068ae918",
+  "seed_base": 20261224,
+  "n_draws": 1200,
+  "manifest_sha256": "fb780409885d1f268bae6c510bdddc35aa9c4eb6dbd2301f6b0a45701342910f"
+ },
+ "environment": {
+  "engine_version": "47",
+  "klt_version": "0.10.11.dev1179+g480134872dfc",
+  "max_workers": 1,
+  "jobs": [],
+  "worker_pdk": null,
+  "pdk_stamp_comparison": null
+ },
+ "results": [
+  {
+   "id": "esd9_tt_25C_bcs",
+   "kind": "esd9",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 0.132,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "values": {
+    "standby_current_a": 1.153345e-10,
+    "standby_90us_a": 1.153133e-10,
+    "standby_1us_a": 1.153215e-10,
+    "v_gcl": 2.998796e-08,
+    "v_ntri": 3.3,
+    "v_vddio": 3.3,
+    "w_ndrv_a": 0.0022773251894,
+    "w_clamp_a": 1.8446675954,
+    "w_pdrv_a": 0.071127788546,
+    "w_rppd_a": 1.1003314525e-05,
+    "clamp_vgs": 2.9987961825e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 1.9246781946e-10,
+    "pdrv_vgd": 3.2999999702,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000002,
+    "ndrv_vgd": 3.2999999702,
+    "ndrv_vds": 2.9987961825e-08
+   },
+   "checks": [
+    {
+     "check": "ESD.9 standby current after 100 us",
+     "value": 1.153345e-10,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| standby",
+     "value": 2.9987961825e-08,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| standby",
+     "value": 3.29999997,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS| standby",
+     "value": 3.3,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| standby",
+     "value": 1.9246781946e-10,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| standby",
+     "value": 3.2999999702,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS| standby",
+     "value": 3.29999997,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| standby",
+     "value": 3.3000000002,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| standby",
+     "value": 3.2999999702,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS| standby",
+     "value": 2.9987961825e-08,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "measurements": {
+    "isup": 1.153345e-10,
+    "isup_90u": 1.153133e-10,
+    "isup_0u": 1.153215e-10,
+    "vgcl": 2.998796e-08,
+    "vntri": 3.3,
+    "vrail": 3.3,
+    "w_ndrv": 0.0022773251894,
+    "w_clamp": 1.8446675954,
+    "w_pdrv": 0.071127788546,
+    "w_rppd": 1.1003314525e-05,
+    "clamp_vgs": 2.9987961825e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 1.9246781946e-10,
+    "pdrv_vgd": 3.2999999702,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000002,
+    "ndrv_vgd": 3.2999999702,
+    "ndrv_vds": 2.9987961825e-08
+   }
+  },
+  {
+   "id": "esd9_tt_25C_typ",
+   "kind": "esd9",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 0.129,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "values": {
+    "standby_current_a": 1.153341e-10,
+    "standby_90us_a": 1.153134e-10,
+    "standby_1us_a": 1.153213e-10,
+    "v_gcl": 2.998796e-08,
+    "v_ntri": 3.3,
+    "v_vddio": 3.3,
+    "w_ndrv_a": 0.0022773251894,
+    "w_clamp_a": 1.8446675954,
+    "w_pdrv_a": 0.071127788546,
+    "w_rppd_a": 9.9037473405e-06,
+    "clamp_vgs": 2.998796187e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 2.1398838257e-10,
+    "pdrv_vgd": 3.2999999702,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000002,
+    "ndrv_vgd": 3.2999999702,
+    "ndrv_vds": 2.998796187e-08
+   },
+   "checks": [
+    {
+     "check": "ESD.9 standby current after 100 us",
+     "value": 1.153341e-10,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| standby",
+     "value": 2.998796187e-08,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| standby",
+     "value": 3.29999997,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS| standby",
+     "value": 3.3,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| standby",
+     "value": 2.1398838257e-10,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| standby",
+     "value": 3.2999999702,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS| standby",
+     "value": 3.29999997,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| standby",
+     "value": 3.3000000002,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| standby",
+     "value": 3.2999999702,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS| standby",
+     "value": 2.998796187e-08,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "measurements": {
+    "isup": 1.153341e-10,
+    "isup_90u": 1.153134e-10,
+    "isup_0u": 1.153213e-10,
+    "vgcl": 2.998796e-08,
+    "vntri": 3.3,
+    "vrail": 3.3,
+    "w_ndrv": 0.0022773251894,
+    "w_clamp": 1.8446675954,
+    "w_pdrv": 0.071127788546,
+    "w_rppd": 9.9037473405e-06,
+    "clamp_vgs": 2.998796187e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 2.1398838257e-10,
+    "pdrv_vgd": 3.2999999702,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000002,
+    "ndrv_vgd": 3.2999999702,
+    "ndrv_vds": 2.998796187e-08
+   }
+  },
+  {
+   "id": "esd9_tt_25C_wcs",
+   "kind": "esd9",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 0.128,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "values": {
+    "standby_current_a": 1.153338e-10,
+    "standby_90us_a": 1.153134e-10,
+    "standby_1us_a": 1.153213e-10,
+    "v_gcl": 2.998796e-08,
+    "v_ntri": 3.3,
+    "v_vddio": 3.3,
+    "w_ndrv_a": 0.0022773251894,
+    "w_clamp_a": 1.8446675954,
+    "w_pdrv_a": 0.071127788546,
+    "w_rppd_a": 9.0039752165e-06,
+    "clamp_vgs": 2.998796161e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 2.3639090685e-10,
+    "pdrv_vgd": 3.2999999702,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000002,
+    "ndrv_vgd": 3.2999999702,
+    "ndrv_vds": 2.998796161e-08
+   },
+   "checks": [
+    {
+     "check": "ESD.9 standby current after 100 us",
+     "value": 1.153338e-10,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| standby",
+     "value": 2.998796161e-08,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| standby",
+     "value": 3.29999997,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS| standby",
+     "value": 3.3,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| standby",
+     "value": 2.3639090685e-10,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| standby",
+     "value": 3.2999999702,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS| standby",
+     "value": 3.29999997,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| standby",
+     "value": 3.3000000002,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| standby",
+     "value": 3.2999999702,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS| standby",
+     "value": 2.998796161e-08,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "measurements": {
+    "isup": 1.153338e-10,
+    "isup_90u": 1.153134e-10,
+    "isup_0u": 1.153213e-10,
+    "vgcl": 2.998796e-08,
+    "vntri": 3.3,
+    "vrail": 3.3,
+    "w_ndrv": 0.0022773251894,
+    "w_clamp": 1.8446675954,
+    "w_pdrv": 0.071127788546,
+    "w_rppd": 9.0039752165e-06,
+    "clamp_vgs": 2.998796161e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 2.3639090685e-10,
+    "pdrv_vgd": 3.2999999702,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000002,
+    "ndrv_vgd": 3.2999999702,
+    "ndrv_vds": 2.998796161e-08
+   }
+  },
+  {
+   "id": "mc_mm_typ_s0000",
+   "kind": "mc_mm",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ",
+    "seed": 20261224,
+    "draw": 0,
+    "mode": "mm"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 0.179,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "values": {
+    "standby_current_a": 1.15204e-10,
+    "standby_90us_a": 1.152e-10,
+    "standby_1us_a": 1.152097e-10,
+    "v_gcl": 3.009292e-08,
+    "v_ntri": 3.3,
+    "v_vddio": 3.3,
+    "w_ndrv_a": 0.0022820700157,
+    "w_clamp_a": 1.8395948336,
+    "w_pdrv_a": 0.071017531923,
+    "w_rppd_a": 9.8908508966e-06,
+    "clamp_vgs": 3.0092926514e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 4.1391379213e-10,
+    "pdrv_vgd": 3.2999999703,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000004,
+    "ndrv_vgd": 3.2999999703,
+    "ndrv_vds": 3.0092926514e-08
+   },
+   "checks": [
+    {
+     "check": "ESD.9 standby current after 100 us",
+     "value": 1.15204e-10,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| standby",
+     "value": 3.0092926514e-08,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| standby",
+     "value": 3.29999997,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS| standby",
+     "value": 3.3,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| standby",
+     "value": 4.1391379213e-10,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| standby",
+     "value": 3.2999999703,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS| standby",
+     "value": 3.29999997,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| standby",
+     "value": 3.3000000004,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| standby",
+     "value": 3.2999999703,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS| standby",
+     "value": 3.0092926514e-08,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "measurements": {
+    "isup": 1.15204e-10,
+    "isup_90u": 1.152e-10,
+    "isup_0u": 1.152097e-10,
+    "vgcl": 3.009292e-08,
+    "vntri": 3.3,
+    "vrail": 3.3,
+    "w_ndrv": 0.0022820700157,
+    "w_clamp": 1.8395948336,
+    "w_pdrv": 0.071017531923,
+    "w_rppd": 9.8908508966e-06,
+    "clamp_vgs": 3.0092926514e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 4.1391379213e-10,
+    "pdrv_vgd": 3.2999999703,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000004,
+    "ndrv_vgd": 3.2999999703,
+    "ndrv_vds": 3.0092926514e-08
+   }
+  },
+  {
+   "id": "mc_mm_typ_s0001",
+   "kind": "mc_mm",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ",
+    "seed": 20261225,
+    "draw": 1,
+    "mode": "mm"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 0.18,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "values": {
+    "standby_current_a": 1.137318e-10,
+    "standby_90us_a": 1.137347e-10,
+    "standby_1us_a": 1.137299e-10,
+    "v_gcl": 2.987875e-08,
+    "v_ntri": 3.3,
+    "v_vddio": 3.3,
+    "w_ndrv_a": 0.0022741120188,
+    "w_clamp_a": 1.8506672639,
+    "w_pdrv_a": 0.07055949258,
+    "w_rppd_a": 9.8977953421e-06,
+    "clamp_vgs": 2.9878753497e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": -3.255427039e-10,
+    "pdrv_vgd": 3.2999999698,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.2999999997,
+    "ndrv_vgd": 3.2999999698,
+    "ndrv_vds": 2.9878753497e-08
+   },
+   "checks": [
+    {
+     "check": "ESD.9 standby current after 100 us",
+     "value": 1.137318e-10,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| standby",
+     "value": 2.9878753497e-08,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| standby",
+     "value": 3.29999997,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS| standby",
+     "value": 3.3,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| standby",
+     "value": 3.255427039e-10,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| standby",
+     "value": 3.2999999698,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS| standby",
+     "value": 3.29999997,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| standby",
+     "value": 3.2999999997,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| standby",
+     "value": 3.2999999698,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS| standby",
+     "value": 2.9878753497e-08,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "measurements": {
+    "isup": 1.137318e-10,
+    "isup_90u": 1.137347e-10,
+    "isup_0u": 1.137299e-10,
+    "vgcl": 2.987875e-08,
+    "vntri": 3.3,
+    "vrail": 3.3,
+    "w_ndrv": 0.0022741120188,
+    "w_clamp": 1.8506672639,
+    "w_pdrv": 0.07055949258,
+    "w_rppd": 9.8977953421e-06,
+    "clamp_vgs": 2.9878753497e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": -3.255427039e-10,
+    "pdrv_vgd": 3.2999999698,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.2999999997,
+    "ndrv_vgd": 3.2999999698,
+    "ndrv_vds": 2.9878753497e-08
+   }
+  },
+  {
+   "id": "mc_mm_typ_s0002",
+   "kind": "mc_mm",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ",
+    "seed": 20261226,
+    "draw": 2,
+    "mode": "mm"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 0.18,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "values": {
+    "standby_current_a": 1.153805e-10,
+    "standby_90us_a": 1.15365e-10,
+    "standby_1us_a": 1.153711e-10,
+    "v_gcl": 3.041377e-08,
+    "v_ntri": 3.3,
+    "v_vddio": 3.3,
+    "w_ndrv_a": 0.0022825462463,
+    "w_clamp_a": 1.8431781395,
+    "w_pdrv_a": 0.070727331452,
+    "w_rppd_a": 9.8952391281e-06,
+    "clamp_vgs": 3.041377488e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 4.1487968616e-10,
+    "pdrv_vgd": 3.29999997,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000004,
+    "ndrv_vgd": 3.29999997,
+    "ndrv_vds": 3.041377488e-08
+   },
+   "checks": [
+    {
+     "check": "ESD.9 standby current after 100 us",
+     "value": 1.153805e-10,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| standby",
+     "value": 3.041377488e-08,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| standby",
+     "value": 3.29999997,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS| standby",
+     "value": 3.3,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| standby",
+     "value": 4.1487968616e-10,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| standby",
+     "value": 3.29999997,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS| standby",
+     "value": 3.29999997,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| standby",
+     "value": 3.3000000004,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| standby",
+     "value": 3.29999997,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS| standby",
+     "value": 3.041377488e-08,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "measurements": {
+    "isup": 1.153805e-10,
+    "isup_90u": 1.15365e-10,
+    "isup_0u": 1.153711e-10,
+    "vgcl": 3.041377e-08,
+    "vntri": 3.3,
+    "vrail": 3.3,
+    "w_ndrv": 0.0022825462463,
+    "w_clamp": 1.8431781395,
+    "w_pdrv": 0.070727331452,
+    "w_rppd": 9.8952391281e-06,
+    "clamp_vgs": 3.041377488e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 4.1487968616e-10,
+    "pdrv_vgd": 3.29999997,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000004,
+    "ndrv_vgd": 3.29999997,
+    "ndrv_vds": 3.041377488e-08
+   }
+  },
+  {
+   "id": "mc_plain_typ_s0000",
+   "kind": "mc_plain",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ",
+    "seed": 20261224,
+    "draw": 0,
+    "mode": "plain"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 0.179,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "values": {
+    "standby_current_a": 1.153341e-10,
+    "standby_90us_a": 1.153134e-10,
+    "standby_1us_a": 1.153213e-10,
+    "v_gcl": 2.998796e-08,
+    "v_ntri": 3.3,
+    "v_vddio": 3.3,
+    "w_ndrv_a": 0.0022773251894,
+    "w_clamp_a": 1.8446675954,
+    "w_pdrv_a": 0.071127788546,
+    "w_rppd_a": 9.9037473405e-06,
+    "clamp_vgs": 2.998796187e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 2.1398838257e-10,
+    "pdrv_vgd": 3.2999999702,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000002,
+    "ndrv_vgd": 3.2999999702,
+    "ndrv_vds": 2.998796187e-08
+   },
+   "checks": [
+    {
+     "check": "ESD.9 standby current after 100 us",
+     "value": 1.153341e-10,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| standby",
+     "value": 2.998796187e-08,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| standby",
+     "value": 3.29999997,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS| standby",
+     "value": 3.3,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| standby",
+     "value": 2.1398838257e-10,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| standby",
+     "value": 3.2999999702,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS| standby",
+     "value": 3.29999997,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| standby",
+     "value": 3.3000000002,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| standby",
+     "value": 3.2999999702,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS| standby",
+     "value": 2.998796187e-08,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "measurements": {
+    "isup": 1.153341e-10,
+    "isup_90u": 1.153134e-10,
+    "isup_0u": 1.153213e-10,
+    "vgcl": 2.998796e-08,
+    "vntri": 3.3,
+    "vrail": 3.3,
+    "w_ndrv": 0.0022773251894,
+    "w_clamp": 1.8446675954,
+    "w_pdrv": 0.071127788546,
+    "w_rppd": 9.9037473405e-06,
+    "clamp_vgs": 2.998796187e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 2.1398838257e-10,
+    "pdrv_vgd": 3.2999999702,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000002,
+    "ndrv_vgd": 3.2999999702,
+    "ndrv_vds": 2.998796187e-08
+   }
+  },
+  {
+   "id": "mc_plain_typ_s0001",
+   "kind": "mc_plain",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ",
+    "seed": 20261225,
+    "draw": 1,
+    "mode": "plain"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 0.128,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "values": {
+    "standby_current_a": 1.153341e-10,
+    "standby_90us_a": 1.153134e-10,
+    "standby_1us_a": 1.153213e-10,
+    "v_gcl": 2.998796e-08,
+    "v_ntri": 3.3,
+    "v_vddio": 3.3,
+    "w_ndrv_a": 0.0022773251894,
+    "w_clamp_a": 1.8446675954,
+    "w_pdrv_a": 0.071127788546,
+    "w_rppd_a": 9.9037473405e-06,
+    "clamp_vgs": 2.998796187e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 2.1398838257e-10,
+    "pdrv_vgd": 3.2999999702,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000002,
+    "ndrv_vgd": 3.2999999702,
+    "ndrv_vds": 2.998796187e-08
+   },
+   "checks": [
+    {
+     "check": "ESD.9 standby current after 100 us",
+     "value": 1.153341e-10,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| standby",
+     "value": 2.998796187e-08,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| standby",
+     "value": 3.29999997,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS| standby",
+     "value": 3.3,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| standby",
+     "value": 2.1398838257e-10,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| standby",
+     "value": 3.2999999702,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS| standby",
+     "value": 3.29999997,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| standby",
+     "value": 3.3000000002,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| standby",
+     "value": 3.2999999702,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS| standby",
+     "value": 2.998796187e-08,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "measurements": {
+    "isup": 1.153341e-10,
+    "isup_90u": 1.153134e-10,
+    "isup_0u": 1.153213e-10,
+    "vgcl": 2.998796e-08,
+    "vntri": 3.3,
+    "vrail": 3.3,
+    "w_ndrv": 0.0022773251894,
+    "w_clamp": 1.8446675954,
+    "w_pdrv": 0.071127788546,
+    "w_rppd": 9.9037473405e-06,
+    "clamp_vgs": 2.998796187e-08,
+    "clamp_vgd": -3.29999997,
+    "clamp_vds": 3.3,
+    "pdrv_vgs": 2.1398838257e-10,
+    "pdrv_vgd": 3.2999999702,
+    "pdrv_vds": -3.29999997,
+    "ndrv_vgs": 3.3000000002,
+    "ndrv_vgd": 3.2999999702,
+    "ndrv_vds": 2.998796187e-08
+   }
+  },
+  {
+   "id": "nc2_tt_25C_typ_typ",
+   "kind": "nc2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 2.843,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "trace": "/tmp/sg13g2-io-ring-clamp/out/probe/nc2_tt_25C_typ_typ/nc2_tt_25C_typ_typ/out/trace.csv",
+   "values": {
+    "path_charge_c": 6.4123e-08,
+    "rail_peak_v": 4.72132,
+    "gate_peak_v": 2.39371,
+    "rail_end_v": 3.3,
+    "gate_end_v": 2.97693e-08,
+    "timer_end_v": 3.30077,
+    "recovery_leakage_a": 3.72775e-11,
+    "recovery_last_a": 3.7276e-11,
+    "supply_1us_a": 3.42339e-11,
+    "supply_2us_a": 3.48521e-11,
+    "supply_4us_a": 3.60734e-11
+   },
+   "checks": [
+    {
+     "check": "recovery leakage, largest |supply current| 5-6 us",
+     "value": 3.72775e-11,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "path charge 0-110 ns (discharge NMOS channel)",
+     "value": 6.4123e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| w",
+     "value": 2.39371,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| p",
+     "value": 0.068766,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| w",
+     "value": 3.75761,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| p",
+     "value": 3.39529,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 clamp |VDS|",
+     "value": 4.72132,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| w",
+     "value": 1.36025,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| p",
+     "value": 0.157943,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| w",
+     "value": 3.3,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| p",
+     "value": 3.30083,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 pdrv |VDS|",
+     "value": 3.75761,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| w",
+     "value": 3.36107,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| p",
+     "value": 3.30611,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| w",
+     "value": 3.3,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| p",
+     "value": 3.30083,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 ndrv |VDS|",
+     "value": 2.39371,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": false,
+   "harness": {
+    "path_charge_c": 6.41309024741801e-08,
+    "rail_peak_v": 4.5851610655,
+    "recovery_leakage_a": 3.727601474e-11,
+    "harness_verdict": {
+     "voltage": false,
+     "leakage": true
+    }
+   },
+   "measurements": {
+    "qch": 6.4123e-08,
+    "vrail_max": 4.72132,
+    "vrail_min": 3.3,
+    "clamp_vgs_w_max": 2.39371,
+    "clamp_vgs_w_min": 2.99879e-08,
+    "clamp_vgd_w_max": -2.02589,
+    "clamp_vgd_w_min": -3.75761,
+    "clamp_vds_w_max": 4.72132,
+    "clamp_vds_w_min": 3.3,
+    "pdrv_vgs_w_max": 2.06498e-08,
+    "pdrv_vgs_w_min": -1.36025,
+    "pdrv_vgd_w_max": 3.3,
+    "pdrv_vgd_w_min": 0.966551,
+    "pdrv_vds_w_max": -2.02589,
+    "pdrv_vds_w_min": -3.75761,
+    "ndrv_vgs_w_max": 3.36107,
+    "ndrv_vgs_w_min": 3.3,
+    "ndrv_vgd_w_max": 3.3,
+    "ndrv_vgd_w_min": 0.966551,
+    "ndrv_vds_w_max": 2.39371,
+    "ndrv_vds_w_min": 2.99879e-08,
+    "clamp_vgs_p_max": 0.068766,
+    "clamp_vgs_p_min": 2.97349e-08,
+    "clamp_vgd_p_max": -3.2969,
+    "clamp_vgd_p_min": -3.39529,
+    "clamp_vds_p_max": 3.46406,
+    "clamp_vds_p_min": 3.29983,
+    "pdrv_vgs_p_max": 0.00100606,
+    "pdrv_vgs_p_min": -0.157943,
+    "pdrv_vgd_p_max": 3.30083,
+    "pdrv_vgd_p_min": 3.23735,
+    "pdrv_vds_p_max": -3.2969,
+    "pdrv_vds_p_min": -3.39529,
+    "ndrv_vgs_p_max": 3.30611,
+    "ndrv_vgs_p_min": 3.30077,
+    "ndrv_vgd_p_max": 3.30083,
+    "ndrv_vgd_p_min": 3.23735,
+    "ndrv_vds_p_max": 0.068766,
+    "ndrv_vds_p_min": 2.97349e-08,
+    "irec": 3.72775e-11,
+    "irec_last": 3.7276e-11,
+    "irec_mean": 3.69766e-11,
+    "isup_1u": 3.42339e-11,
+    "isup_2u": 3.48521e-11,
+    "isup_4u": 3.60734e-11,
+    "vrail_end": 3.3,
+    "gcl_end": 2.97693e-08,
+    "ntri_end": 3.30077
+   }
+  },
+  {
+   "id": "nc2open_tt_25C_typ_typ",
+   "kind": "nc2open",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 2.133,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "trace": "/tmp/sg13g2-io-ring-clamp/out/probe/nc2open_tt_25C_typ_typ/nc2open_tt_25C_typ_typ/out/trace.csv",
+   "values": {
+    "path_charge_c": 7.46297e-08,
+    "rail_peak_v": 2.80088,
+    "gate_peak_v": 2.76158,
+    "rail_end_v": 0.821548,
+    "gate_end_v": 1.01104,
+    "timer_end_v": 0.818766,
+    "recovery_leakage_a": 0.0499103
+   },
+   "checks": [
+    {
+     "check": "NC.2 (pulldown open) recovery leakage, largest |supply current| 5-6 us",
+     "value": 0.0499103,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 clamp |VGS| w",
+     "value": 2.76158,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| p",
+     "value": 1.07726,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| w",
+     "value": 0.787831,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| p",
+     "value": 0.790559,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS|",
+     "value": 2.80088,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| w",
+     "value": 1.67511,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| p",
+     "value": 0.761349,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| w",
+     "value": 1.63581,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| p",
+     "value": 0.28018,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS|",
+     "value": 0.790559,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| w",
+     "value": 1.12583,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| p",
+     "value": 1.046,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| w",
+     "value": 1.63581,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| p",
+     "value": 0.28018,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS|",
+     "value": 2.76158,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": false,
+   "harness": {
+    "path_charge_c": 7.4489415670097e-08,
+    "rail_peak_v": 2.8008788703,
+    "recovery_leakage_a": 0.049910267487,
+    "harness_verdict": {
+     "voltage": true,
+     "leakage": false
+    }
+   },
+   "measurements": {
+    "qch": 7.46297e-08,
+    "vrail_max": 2.80088,
+    "vrail_min": 0.289647,
+    "clamp_vgs_w_max": 2.76158,
+    "clamp_vgs_w_min": 0.994878,
+    "clamp_vgd_w_max": 0.787831,
+    "clamp_vgd_w_min": -0.509791,
+    "clamp_vds_w_max": 2.80088,
+    "clamp_vds_w_min": 0.289647,
+    "pdrv_vgs_w_max": 0.756674,
+    "pdrv_vgs_w_min": -1.67511,
+    "pdrv_vgd_w_max": -9.00366e-10,
+    "pdrv_vgd_w_min": -1.63581,
+    "pdrv_vds_w_max": 0.787831,
+    "pdrv_vds_w_min": -0.509791,
+    "ndrv_vgs_w_max": 1.12583,
+    "ndrv_vgs_w_min": 0.994878,
+    "ndrv_vgd_w_max": -9.00366e-10,
+    "ndrv_vgd_w_min": -1.63581,
+    "ndrv_vds_w_max": 2.76158,
+    "ndrv_vds_w_min": 0.994878,
+    "clamp_vgs_p_max": 1.07726,
+    "clamp_vgs_p_min": 1.01104,
+    "clamp_vgd_p_max": 0.790559,
+    "clamp_vgd_p_min": 0.189489,
+    "clamp_vds_p_max": 0.821548,
+    "clamp_vds_p_min": 0.284622,
+    "pdrv_vgs_p_max": 0.761349,
+    "pdrv_vgs_p_min": -0.0232586,
+    "pdrv_vgd_p_max": -0.0275239,
+    "pdrv_vgd_p_min": -0.28018,
+    "pdrv_vds_p_max": 0.790559,
+    "pdrv_vds_p_min": 0.189489,
+    "ndrv_vgs_p_max": 1.046,
+    "ndrv_vgs_p_min": 0.73925,
+    "ndrv_vgd_p_max": -0.0275239,
+    "ndrv_vgd_p_min": -0.28018,
+    "ndrv_vds_p_max": 1.07726,
+    "ndrv_vds_p_min": 1.01104,
+    "irec": 0.0499103,
+    "irec_last": 0.0498123,
+    "irec_mean": 0.0498589,
+    "isup_1u": 0.0530627,
+    "isup_2u": 0.0508937,
+    "isup_4u": 0.0500506,
+    "vrail_end": 0.821548,
+    "gcl_end": 1.01104,
+    "ntri_end": 0.818766
+   }
+  },
+  {
+   "id": "nc3_tt_25C_typ_typ",
+   "kind": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 0.78,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "trace": "/tmp/sg13g2-io-ring-clamp/out/probe/nc3_tt_25C_typ_typ/nc3_tt_25C_typ_typ/out/trace.csv",
+   "values": {
+    "path_charge_c": 4.87157e-08,
+    "rail_peak_v": 10.5756,
+    "gate_peak_v": 10.5614,
+    "rail_end_v": 0.35623,
+    "gate_end_v": 0.47816,
+    "timer_end_v": 0.480931,
+    "pulse_charge_c": 7.15e-08
+   },
+   "checks": [
+    {
+     "check": "NC.3 path charge 0-110 ns",
+     "value": 4.87157e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "NC.3 ESD.5 rail peak 0-110 ns",
+     "value": 10.5756,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 clamp |VGS| w",
+     "value": 10.5614,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 clamp |VGS| p",
+     "value": 0.771436,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| w",
+     "value": 0.147967,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| p",
+     "value": 0.160062,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS|",
+     "value": 10.5756,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| w",
+     "value": 9.63235,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| p",
+     "value": 0.292554,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| w",
+     "value": 9.61818,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| p",
+     "value": 0.135309,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS|",
+     "value": 0.160062,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| w",
+     "value": 1.06918,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| p",
+     "value": 0.653648,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| w",
+     "value": 9.61818,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| p",
+     "value": 0.135309,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS|",
+     "value": 10.5614,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": false
+    }
+   ],
+   "pass": false,
+   "harness": {
+    "path_charge_c": 4.87014701143845e-08,
+    "rail_peak_v": 10.575553422
+   },
+   "measurements": {
+    "qch": 4.87157e-08,
+    "vrail_max": 10.5756,
+    "vrail_min": 0.0,
+    "clamp_vgs_w_max": 10.5614,
+    "clamp_vgs_w_min": 0.0,
+    "clamp_vgd_w_max": 0.125264,
+    "clamp_vgd_w_min": -0.147967,
+    "clamp_vds_w_max": 10.5756,
+    "clamp_vds_w_min": 0.0,
+    "pdrv_vgs_w_max": 0.0,
+    "pdrv_vgs_w_min": -9.63235,
+    "pdrv_vgd_w_max": 0.0,
+    "pdrv_vgd_w_min": -9.61818,
+    "pdrv_vds_w_max": 0.125264,
+    "pdrv_vds_w_min": -0.147967,
+    "ndrv_vgs_w_max": 1.06918,
+    "ndrv_vgs_w_min": 0.0,
+    "ndrv_vgd_w_max": 0.0,
+    "ndrv_vgd_w_min": -9.61818,
+    "ndrv_vds_w_max": 10.5614,
+    "ndrv_vds_w_min": 0.0,
+    "clamp_vgs_p_max": 0.771436,
+    "clamp_vgs_p_min": 0.47816,
+    "clamp_vgd_p_max": 0.160062,
+    "clamp_vgd_p_min": 0.12193,
+    "clamp_vds_p_max": 0.641727,
+    "clamp_vds_p_min": 0.33769,
+    "pdrv_vgs_p_max": 0.292554,
+    "pdrv_vgs_p_min": 0.0119212,
+    "pdrv_vgd_p_max": 0.135309,
+    "pdrv_vgd_p_min": -0.117788,
+    "pdrv_vds_p_max": 0.160062,
+    "pdrv_vds_p_min": 0.12193,
+    "ndrv_vgs_p_max": 0.653648,
+    "ndrv_vgs_p_min": 0.480931,
+    "ndrv_vgd_p_max": 0.135309,
+    "ndrv_vgd_p_min": -0.117788,
+    "ndrv_vds_p_max": 0.771436,
+    "ndrv_vds_p_min": 0.47816,
+    "qpulse": 7.15e-08,
+    "vrail_end": 0.35623,
+    "gcl_end": 0.47816,
+    "ntri_end": 0.480931
+   }
+  },
+  {
+   "id": "tb1_ss_125C_typ_typ",
+   "kind": "tb1",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 0.734,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "trace": "/tmp/sg13g2-io-ring-clamp/out/probe/tb1_ss_125C_typ_typ/tb1_ss_125C_typ_typ/out/trace.csv",
+   "values": {
+    "path_charge_c": 7.14925e-08,
+    "rail_peak_v": 3.39259,
+    "gate_peak_v": 3.35192,
+    "rail_end_v": 0.0559644,
+    "gate_end_v": 0.275804,
+    "timer_end_v": 0.114992,
+    "pulse_charge_c": 7.15e-08
+   },
+   "checks": [
+    {
+     "check": "path charge 0-110 ns (discharge NMOS channel)",
+     "value": 7.14925e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 3.39259,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| w",
+     "value": 3.35192,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| p",
+     "value": 0.630246,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| w",
+     "value": 0.498279,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| p",
+     "value": 0.419459,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS|",
+     "value": 3.39259,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| w",
+     "value": 3.12115,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| p",
+     "value": 0.179431,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| w",
+     "value": 3.08048,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| p",
+     "value": 0.411495,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS|",
+     "value": 0.498279,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| w",
+     "value": 0.294418,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| p",
+     "value": 0.218751,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| w",
+     "value": 3.08048,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| p",
+     "value": 0.411495,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS|",
+     "value": 3.35192,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "harness": {
+    "path_charge_c": 7.14906097019555e-08,
+    "rail_peak_v": 3.3925943434
+   },
+   "measurements": {
+    "qch": 7.14925e-08,
+    "vrail_max": 3.39259,
+    "vrail_min": 0.0,
+    "clamp_vgs_w_max": 3.35192,
+    "clamp_vgs_w_min": 0.0,
+    "clamp_vgd_w_max": 0.307385,
+    "clamp_vgd_w_min": -0.498279,
+    "clamp_vds_w_max": 3.39259,
+    "clamp_vds_w_min": 0.0,
+    "pdrv_vgs_w_max": 0.0,
+    "pdrv_vgs_w_min": -3.12115,
+    "pdrv_vgd_w_max": 0.0,
+    "pdrv_vgd_w_min": -3.08048,
+    "pdrv_vds_w_max": 0.307385,
+    "pdrv_vds_w_min": -0.498279,
+    "ndrv_vgs_w_max": 0.294418,
+    "ndrv_vgs_w_min": 0.0,
+    "ndrv_vgd_w_max": 0.0,
+    "ndrv_vgd_w_min": -3.08048,
+    "ndrv_vds_w_max": 3.35192,
+    "ndrv_vds_w_min": 0.0,
+    "clamp_vgs_p_max": 0.630246,
+    "clamp_vgs_p_min": 0.275804,
+    "clamp_vgd_p_max": 0.419459,
+    "clamp_vgd_p_min": 0.219839,
+    "clamp_vds_p_max": 0.315134,
+    "clamp_vds_p_min": 0.0199745,
+    "pdrv_vgs_p_max": 0.179431,
+    "pdrv_vgs_p_min": -0.0963821,
+    "pdrv_vgd_p_max": -0.160676,
+    "pdrv_vgd_p_min": -0.411495,
+    "pdrv_vds_p_max": 0.419459,
+    "pdrv_vds_p_min": 0.219839,
+    "ndrv_vgs_p_max": 0.218751,
+    "ndrv_vgs_p_min": 0.114992,
+    "ndrv_vgd_p_max": -0.160676,
+    "ndrv_vgd_p_min": -0.411495,
+    "ndrv_vds_p_max": 0.630246,
+    "ndrv_vds_p_min": 0.275804,
+    "qpulse": 7.15e-08,
+    "vrail_end": 0.0559644,
+    "gcl_end": 0.275804,
+    "ntri_end": 0.114992
+   }
+  },
+  {
+   "id": "tb1_tt_25C_typ_typ",
+   "kind": "tb1",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 0.734,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "trace": "/tmp/sg13g2-io-ring-clamp/out/probe/tb1_tt_25C_typ_typ/tb1_tt_25C_typ_typ/out/trace.csv",
+   "values": {
+    "path_charge_c": 7.1495e-08,
+    "rail_peak_v": 2.77716,
+    "gate_peak_v": 2.75201,
+    "rail_end_v": 0.0843163,
+    "gate_end_v": 0.383458,
+    "timer_end_v": 0.118853,
+    "pulse_charge_c": 7.15e-08
+   },
+   "checks": [
+    {
+     "check": "path charge 0-110 ns (discharge NMOS channel)",
+     "value": 7.1495e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 2.77716,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| w",
+     "value": 2.75201,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| p",
+     "value": 0.648353,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| w",
+     "value": 0.437577,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| p",
+     "value": 0.41097,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS|",
+     "value": 2.77716,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| w",
+     "value": 2.55403,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| p",
+     "value": 0.154523,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| w",
+     "value": 2.52888,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| p",
+     "value": 0.455379,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS|",
+     "value": 0.437577,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| w",
+     "value": 0.249354,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| p",
+     "value": 0.192973,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| w",
+     "value": 2.52888,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| p",
+     "value": 0.455379,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS|",
+     "value": 2.75201,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "harness": {
+    "path_charge_c": 7.14929827185445e-08,
+    "rail_peak_v": 2.7771607764
+   },
+   "measurements": {
+    "qch": 7.1495e-08,
+    "vrail_max": 2.77716,
+    "vrail_min": 0.0,
+    "clamp_vgs_w_max": 2.75201,
+    "clamp_vgs_w_min": 0.0,
+    "clamp_vgd_w_max": 0.293655,
+    "clamp_vgd_w_min": -0.437577,
+    "clamp_vds_w_max": 2.77716,
+    "clamp_vds_w_min": 0.0,
+    "pdrv_vgs_w_max": 0.0,
+    "pdrv_vgs_w_min": -2.55403,
+    "pdrv_vgd_w_max": 0.0,
+    "pdrv_vgd_w_min": -2.52888,
+    "pdrv_vds_w_max": 0.293655,
+    "pdrv_vds_w_min": -0.437577,
+    "ndrv_vgs_w_max": 0.249354,
+    "ndrv_vgs_w_min": 0.0,
+    "ndrv_vgd_w_max": 0.0,
+    "ndrv_vgd_w_min": -2.52888,
+    "ndrv_vds_w_max": 2.75201,
+    "ndrv_vds_w_min": 0.0,
+    "clamp_vgs_p_max": 0.648353,
+    "clamp_vgs_p_min": 0.383458,
+    "clamp_vgd_p_max": 0.41097,
+    "clamp_vgd_p_min": 0.299142,
+    "clamp_vds_p_max": 0.347497,
+    "clamp_vds_p_min": 0.0480968,
+    "pdrv_vgs_p_max": 0.123066,
+    "pdrv_vgs_p_min": -0.154523,
+    "pdrv_vgd_p_max": -0.264588,
+    "pdrv_vgd_p_min": -0.455379,
+    "pdrv_vds_p_max": 0.41097,
+    "pdrv_vds_p_min": 0.299142,
+    "ndrv_vgs_p_max": 0.192973,
+    "ndrv_vgs_p_min": 0.118853,
+    "ndrv_vgd_p_max": -0.264588,
+    "ndrv_vgd_p_min": -0.455379,
+    "ndrv_vds_p_max": 0.648353,
+    "ndrv_vds_p_min": 0.383458,
+    "qpulse": 7.15e-08,
+    "vrail_end": 0.0843163,
+    "gcl_end": 0.383458,
+    "ntri_end": 0.118853
+   }
+  },
+  {
+   "id": "tb1long_nc2_tt_25C_typ_typ",
+   "kind": "nc2_unpowered",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 6.0,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "trace": "/tmp/sg13g2-io-ring-clamp/out/probe/tb1long_nc2_tt_25C_typ_typ/tb1long_nc2_tt_25C_typ_typ/out/trace.csv",
+   "values": {
+    "path_charge_c": 7.14951e-08,
+    "rail_peak_v": 2.77637,
+    "gate_peak_v": 2.75165,
+    "rail_end_v": 0.168338,
+    "gate_end_v": 0.26359,
+    "timer_end_v": 0.0215421,
+    "pulse_charge_c": 7.15e-08,
+    "gate_at_6us_v": 0.284053,
+    "channel_at_6us_a": 2.8059e-08,
+    "gate_at_10us_v": 0.26359
+   },
+   "checks": [
+    {
+     "check": "ESD.6 clamp |VGS| w",
+     "value": 2.75165,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| p",
+     "value": 0.667326,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| w",
+     "value": 0.44815,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| p",
+     "value": 0.22351,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS|",
+     "value": 2.77637,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| w",
+     "value": 2.6098,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| p",
+     "value": 0.478489,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| w",
+     "value": 2.58507,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| p",
+     "value": 0.645784,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS|",
+     "value": 0.44815,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| w",
+     "value": 0.166639,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| p",
+     "value": 0.0215424,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| w",
+     "value": 2.58507,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| p",
+     "value": 0.645784,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS|",
+     "value": 2.75165,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "harness": {
+    "path_charge_c": 7.1497074875039e-08,
+    "rail_peak_v": 2.776372953
+   },
+   "measurements": {
+    "qch": 7.14951e-08,
+    "vrail_max": 2.77637,
+    "vrail_min": 0.0,
+    "clamp_vgs_w_max": 2.75165,
+    "clamp_vgs_w_min": 0.0,
+    "clamp_vgd_w_max": 0.162337,
+    "clamp_vgd_w_min": -0.44815,
+    "clamp_vds_w_max": 2.77637,
+    "clamp_vds_w_min": 0.0,
+    "pdrv_vgs_w_max": 0.0,
+    "pdrv_vgs_w_min": -2.6098,
+    "pdrv_vgd_w_max": 0.0,
+    "pdrv_vgd_w_min": -2.58507,
+    "pdrv_vds_w_max": 0.162337,
+    "pdrv_vds_w_min": -0.44815,
+    "ndrv_vgs_w_max": 0.166639,
+    "ndrv_vgs_w_min": 0.0,
+    "ndrv_vgd_w_max": 0.0,
+    "ndrv_vgd_w_min": -2.58507,
+    "ndrv_vds_w_max": 2.75165,
+    "ndrv_vds_w_min": 0.0,
+    "clamp_vgs_p_max": 0.667326,
+    "clamp_vgs_p_min": 0.26359,
+    "clamp_vgd_p_max": 0.22351,
+    "clamp_vgd_p_min": 0.0952517,
+    "clamp_vds_p_max": 0.500031,
+    "clamp_vds_p_min": 0.168338,
+    "pdrv_vgs_p_max": -0.146796,
+    "pdrv_vgs_p_min": -0.478489,
+    "pdrv_vgd_p_max": -0.242048,
+    "pdrv_vgd_p_min": -0.645784,
+    "pdrv_vds_p_max": 0.22351,
+    "pdrv_vds_p_min": 0.0952517,
+    "ndrv_vgs_p_max": 0.0215424,
+    "ndrv_vgs_p_min": 0.0113908,
+    "ndrv_vgd_p_max": -0.242048,
+    "ndrv_vgd_p_min": -0.645784,
+    "ndrv_vds_p_max": 0.667326,
+    "ndrv_vds_p_min": 0.26359,
+    "qpulse": 7.15e-08,
+    "gcl_6u": 0.284053,
+    "ids_6u": 2.8059e-08,
+    "vrail_end": 0.168338,
+    "gcl_end": 0.26359,
+    "ntri_end": 0.0215421
+   }
+  },
+  {
+   "id": "tb1long_tt_25C_typ_typ",
+   "kind": "tb1long",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 6.052,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "trace": "/tmp/sg13g2-io-ring-clamp/out/probe/tb1long_tt_25C_typ_typ/tb1long_tt_25C_typ_typ/out/trace.csv",
+   "values": {
+    "path_charge_c": 7.1495e-08,
+    "rail_peak_v": 2.77716,
+    "gate_peak_v": 2.75201,
+    "rail_end_v": 0.0765052,
+    "gate_end_v": 0.283749,
+    "timer_end_v": 0.0776088,
+    "pulse_charge_c": 7.15e-08,
+    "gate_at_6us_v": 0.304061,
+    "channel_at_6us_a": 4.53477e-08,
+    "gate_at_10us_v": 0.283749
+   },
+   "checks": [
+    {
+     "check": "ESD.6 clamp |VGS| w",
+     "value": 2.75201,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| p",
+     "value": 0.648353,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| w",
+     "value": 0.437577,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| p",
+     "value": 0.41097,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 clamp |VDS|",
+     "value": 2.77716,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| w",
+     "value": 2.55403,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| p",
+     "value": 0.154523,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| w",
+     "value": 2.52888,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| p",
+     "value": 0.455379,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 pdrv |VDS|",
+     "value": 0.437577,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| w",
+     "value": 0.249354,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| p",
+     "value": 0.192973,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| w",
+     "value": 2.52888,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| p",
+     "value": 0.455379,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.7 ndrv |VDS|",
+     "value": 2.75201,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "harness": {
+    "path_charge_c": 7.14929827185445e-08,
+    "rail_peak_v": 2.7771607764
+   },
+   "measurements": {
+    "qch": 7.1495e-08,
+    "vrail_max": 2.77716,
+    "vrail_min": 0.0,
+    "clamp_vgs_w_max": 2.75201,
+    "clamp_vgs_w_min": 0.0,
+    "clamp_vgd_w_max": 0.293655,
+    "clamp_vgd_w_min": -0.437577,
+    "clamp_vds_w_max": 2.77716,
+    "clamp_vds_w_min": 0.0,
+    "pdrv_vgs_w_max": 0.0,
+    "pdrv_vgs_w_min": -2.55403,
+    "pdrv_vgd_w_max": 0.0,
+    "pdrv_vgd_w_min": -2.52888,
+    "pdrv_vds_w_max": 0.293655,
+    "pdrv_vds_w_min": -0.437577,
+    "ndrv_vgs_w_max": 0.249354,
+    "ndrv_vgs_w_min": 0.0,
+    "ndrv_vgd_w_max": 0.0,
+    "ndrv_vgd_w_min": -2.52888,
+    "ndrv_vds_w_max": 2.75201,
+    "ndrv_vds_w_min": 0.0,
+    "clamp_vgs_p_max": 0.648353,
+    "clamp_vgs_p_min": 0.283749,
+    "clamp_vgd_p_max": 0.41097,
+    "clamp_vgd_p_min": 0.207244,
+    "clamp_vds_p_max": 0.347497,
+    "clamp_vds_p_min": 0.0480968,
+    "pdrv_vgs_p_max": 0.123066,
+    "pdrv_vgs_p_min": -0.154523,
+    "pdrv_vgd_p_max": -0.20614,
+    "pdrv_vgd_p_min": -0.455379,
+    "pdrv_vds_p_max": 0.41097,
+    "pdrv_vds_p_min": 0.207244,
+    "ndrv_vgs_p_max": 0.192973,
+    "ndrv_vgs_p_min": 0.0776088,
+    "ndrv_vgd_p_max": -0.20614,
+    "ndrv_vgd_p_min": -0.455379,
+    "ndrv_vds_p_max": 0.648353,
+    "ndrv_vds_p_min": 0.283749,
+    "qpulse": 7.15e-08,
+    "gcl_6u": 0.304061,
+    "ids_6u": 4.53477e-08,
+    "vrail_end": 0.0765052,
+    "gcl_end": 0.283749,
+    "ntri_end": 0.0776088
+   }
+  },
+  {
+   "id": "tb3_nocff_tt_25C_typ_typ",
+   "kind": "tb3_nocff",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 2.786,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "trace": "/tmp/sg13g2-io-ring-clamp/out/probe/tb3_nocff_tt_25C_typ_typ/tb3_nocff_tt_25C_typ_typ/out/trace.csv",
+   "values": {
+    "path_charge_c": 6.34701e-08,
+    "rail_peak_v": 5.138,
+    "gate_peak_v": 2.39999,
+    "rail_end_v": 3.3,
+    "gate_end_v": 2.97252e-08,
+    "timer_end_v": 3.30001,
+    "recovery_leakage_a": 1.00354e-08,
+    "recovery_last_a": 3.86995e-09,
+    "supply_1us_a": -4.26849e-07,
+    "supply_2us_a": -1.67594e-07,
+    "supply_4us_a": -2.57405e-08
+   },
+   "checks": [
+    {
+     "check": "recovery leakage, largest |supply current| 5-6 us",
+     "value": 1.00354e-08,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "path charge 0-110 ns (discharge NMOS channel)",
+     "value": 6.34701e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| w",
+     "value": 2.39999,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| p",
+     "value": 0.148249,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| w",
+     "value": 4.25206,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 clamp |VGD| p",
+     "value": 3.30005,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 clamp |VDS|",
+     "value": 5.138,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| w",
+     "value": 1.73846,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| p",
+     "value": 0.105766,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| w",
+     "value": 3.3,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| p",
+     "value": 3.40129,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 pdrv |VDS|",
+     "value": 4.25206,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| w",
+     "value": 3.45442,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| p",
+     "value": 3.40642,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| w",
+     "value": 3.3,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| p",
+     "value": 3.40129,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 ndrv |VDS|",
+     "value": 2.39999,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": false,
+   "harness": {
+    "path_charge_c": 6.34766270666384e-08,
+    "rail_peak_v": 4.5414042776,
+    "recovery_leakage_a": 1.0035757e-08,
+    "harness_verdict": {
+     "voltage": false,
+     "leakage": true
+    }
+   },
+   "measurements": {
+    "qch": 6.34701e-08,
+    "vrail_max": 5.138,
+    "vrail_min": 3.3,
+    "clamp_vgs_w_max": 2.39999,
+    "clamp_vgs_w_min": 2.9988e-08,
+    "clamp_vgd_w_max": -2.03961,
+    "clamp_vgd_w_min": -4.25206,
+    "clamp_vds_w_max": 5.138,
+    "clamp_vds_w_min": 3.3,
+    "pdrv_vgs_w_max": 0.0142489,
+    "pdrv_vgs_w_min": -1.73846,
+    "pdrv_vgd_w_max": 3.3,
+    "pdrv_vgd_w_min": 0.983302,
+    "pdrv_vds_w_max": -2.03961,
+    "pdrv_vds_w_min": -4.25206,
+    "ndrv_vgs_w_max": 3.45442,
+    "ndrv_vgs_w_min": 3.3,
+    "ndrv_vgd_w_max": 3.3,
+    "ndrv_vgd_w_min": 0.983302,
+    "ndrv_vds_w_max": 2.39999,
+    "ndrv_vds_w_min": 2.9988e-08,
+    "clamp_vgs_p_max": 0.148249,
+    "clamp_vgs_p_min": -2.55278e-06,
+    "clamp_vgd_p_max": -3.1659,
+    "clamp_vgd_p_min": -3.30005,
+    "clamp_vds_p_max": 3.34585,
+    "clamp_vds_p_min": 3.29763,
+    "pdrv_vgs_p_max": 0.105766,
+    "pdrv_vgs_p_min": 9.91148e-06,
+    "pdrv_vgd_p_max": 3.40129,
+    "pdrv_vgd_p_min": 3.25817,
+    "pdrv_vds_p_max": -3.1659,
+    "pdrv_vds_p_min": -3.30005,
+    "ndrv_vgs_p_max": 3.40642,
+    "ndrv_vgs_p_min": 3.30001,
+    "ndrv_vgd_p_max": 3.40129,
+    "ndrv_vgd_p_min": 3.25817,
+    "ndrv_vds_p_max": 0.148249,
+    "ndrv_vds_p_min": -2.55278e-06,
+    "irec": 1.00354e-08,
+    "irec_last": 3.86995e-09,
+    "irec_mean": 6.47936e-09,
+    "isup_1u": -4.26849e-07,
+    "isup_2u": -1.67594e-07,
+    "isup_4u": -2.57405e-08,
+    "vrail_end": 3.3,
+    "gcl_end": 2.97252e-08,
+    "ntri_end": 3.30001
+   }
+  },
+  {
+   "id": "tb3_tt_25C_typ_typ",
+   "kind": "tb3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 2.988,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "trace": "/tmp/sg13g2-io-ring-clamp/out/probe/tb3_tt_25C_typ_typ/tb3_tt_25C_typ_typ/out/trace.csv",
+   "values": {
+    "path_charge_c": 6.34793e-08,
+    "rail_peak_v": 4.66765,
+    "gate_peak_v": 2.38739,
+    "rail_end_v": 3.3,
+    "gate_end_v": 2.97167e-08,
+    "timer_end_v": 3.30001,
+    "recovery_leakage_a": 1.00137e-08,
+    "recovery_last_a": 3.86147e-09,
+    "supply_1us_a": -4.25939e-07,
+    "supply_2us_a": -1.67236e-07,
+    "supply_4us_a": -2.56854e-08
+   },
+   "checks": [
+    {
+     "check": "recovery leakage, largest |supply current| 5-6 us",
+     "value": 1.00137e-08,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "path charge 0-110 ns (discharge NMOS channel)",
+     "value": 6.34793e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| w",
+     "value": 2.38739,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| p",
+     "value": 0.0589292,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| w",
+     "value": 3.7505,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| p",
+     "value": 3.4497,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 clamp |VDS|",
+     "value": 4.66765,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| w",
+     "value": 1.30001,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| p",
+     "value": 0.101123,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| w",
+     "value": 3.4308,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| p",
+     "value": 3.46341,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 pdrv |VDS|",
+     "value": 3.7505,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| w",
+     "value": 3.45384,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| p",
+     "value": 3.40667,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| w",
+     "value": 3.4308,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| p",
+     "value": 3.46341,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 ndrv |VDS|",
+     "value": 2.38739,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": false,
+   "harness": {
+    "path_charge_c": 6.34864032547257e-08,
+    "rail_peak_v": 4.5982676846,
+    "recovery_leakage_a": 1.0014127276e-08,
+    "harness_verdict": {
+     "voltage": false,
+     "leakage": true
+    }
+   },
+   "measurements": {
+    "qch": 6.34793e-08,
+    "vrail_max": 4.66765,
+    "vrail_min": 3.3,
+    "clamp_vgs_w_max": 2.38739,
+    "clamp_vgs_w_min": -0.0223321,
+    "clamp_vgd_w_max": -2.0603,
+    "clamp_vgd_w_min": -3.7505,
+    "clamp_vds_w_max": 4.66765,
+    "clamp_vds_w_min": 3.3,
+    "pdrv_vgs_w_max": 2.11756e-10,
+    "pdrv_vgs_w_min": -1.30001,
+    "pdrv_vgd_w_max": 3.4308,
+    "pdrv_vgd_w_min": 0.999887,
+    "pdrv_vds_w_max": -2.0603,
+    "pdrv_vds_w_min": -3.7505,
+    "ndrv_vgs_w_max": 3.45384,
+    "ndrv_vgs_w_min": 3.3,
+    "ndrv_vgd_w_max": 3.4308,
+    "ndrv_vgd_w_min": 0.999887,
+    "ndrv_vds_w_max": 2.38739,
+    "ndrv_vds_w_min": -0.0223321,
+    "clamp_vgs_p_max": 2.97171e-08,
+    "clamp_vgs_p_min": -0.0589292,
+    "clamp_vgd_p_max": -3.3,
+    "clamp_vgd_p_min": -3.4497,
+    "clamp_vds_p_max": 3.40074,
+    "clamp_vds_p_min": 3.3,
+    "pdrv_vgs_p_max": 0.101123,
+    "pdrv_vgs_p_min": 9.88789e-06,
+    "pdrv_vgd_p_max": 3.46341,
+    "pdrv_vgd_p_min": 3.30001,
+    "pdrv_vds_p_max": -3.3,
+    "pdrv_vds_p_min": -3.4497,
+    "ndrv_vgs_p_max": 3.40667,
+    "ndrv_vgs_p_min": 3.30001,
+    "ndrv_vgd_p_max": 3.46341,
+    "ndrv_vgd_p_min": 3.30001,
+    "ndrv_vds_p_max": 2.97171e-08,
+    "ndrv_vds_p_min": -0.0589292,
+    "irec": 1.00137e-08,
+    "irec_last": 3.86147e-09,
+    "irec_mean": 6.46527e-09,
+    "isup_1u": -4.25939e-07,
+    "isup_2u": -1.67236e-07,
+    "isup_4u": -2.56854e-08,
+    "vrail_end": 3.3,
+    "gcl_end": 2.97167e-08,
+    "ntri_end": 3.30001
+   }
+  },
+  {
+   "id": "tb4_tt_25C_typ_typ_100u",
+   "kind": "tb4",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 3.537,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "trace": "/tmp/sg13g2-io-ring-clamp/out/probe/tb4_tt_25C_typ_typ_100u/tb4_tt_25C_typ_typ_100u/out/trace.csv",
+   "values": {
+    "in_ramp_channel_a": 3.29195e-07,
+    "post_ramp_channel_a": 3.60732e-11,
+    "late_supply_a": 2.04452e-10,
+    "late_supply_last_a": 2.04446e-10,
+    "rail_end_v": 3.63,
+    "timer_end_v": 3.63,
+    "gate_blip_v": 0.228031,
+    "supply_1u_a": 3.42217e-07,
+    "supply_10u_a": 4.80813e-07,
+    "supply_25u_a": 6.15157e-07,
+    "supply_50u_a": 6.07758e-07,
+    "supply_75u_a": 6.031e-07,
+    "supply_90u_a": 6.00929e-07,
+    "supply_100u_a": 5.99716e-07,
+    "supply_110u_a": 2.35377e-10
+   },
+   "checks": [
+    {
+     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "value": 3.29195e-07,
+     "limit": 0.0001,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "late |supply current| 120-130 us",
+     "value": 2.04452e-10,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| r",
+     "value": 0.364413,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| h",
+     "value": 7.69575e-05,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| r",
+     "value": 3.62992,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 clamp |VGD| h",
+     "value": 3.63,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 clamp |VDS|",
+     "value": 3.63,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| r",
+     "value": 0.0384402,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| h",
+     "value": 0.037419,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| r",
+     "value": 3.5925,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| h",
+     "value": 3.63,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 pdrv |VDS|",
+     "value": 3.63,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| r",
+     "value": 3.59258,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| h",
+     "value": 3.63,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| r",
+     "value": 3.5925,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| h",
+     "value": 3.63,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 ndrv |VDS|",
+     "value": 0.364413,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": false,
+   "harness": {
+    "in_ramp_channel_a": 3.2913642627e-07,
+    "late_supply_a": 2.0444964699e-10,
+    "rail_peak_v": 3.6300000004
+   },
+   "measurements": {
+    "iramp": 3.29195e-07,
+    "iramp_post": 3.60732e-11,
+    "ileak": 2.04452e-10,
+    "ileak_last": 2.04446e-10,
+    "ileak_mean": 2.0444e-10,
+    "isup_1u": 3.42217e-07,
+    "isup_10u": 4.80813e-07,
+    "isup_25u": 6.15157e-07,
+    "isup_50u": 6.07758e-07,
+    "isup_75u": 6.031e-07,
+    "isup_90u": 6.00929e-07,
+    "isup_100u": 5.99716e-07,
+    "isup_110u": 2.35377e-10,
+    "gcl_5u": 0.113023,
+    "gcl_10u": 0.228031,
+    "gcl_20u": 0.0684147,
+    "gcl_50u": 0.000142625,
+    "gcl_100u": 7.69575e-05,
+    "gcl_130u": 5.90931e-08,
+    "vrail_end": 3.63,
+    "ntri_end": 3.63,
+    "vrail_r_max": 3.63,
+    "vrail_r_min": 0.0,
+    "clamp_vgs_r_max": 0.364413,
+    "clamp_vgs_r_min": 0.0,
+    "clamp_vgd_r_max": 0.0,
+    "clamp_vgd_r_min": -3.62992,
+    "clamp_vds_r_max": 3.63,
+    "clamp_vds_r_min": 0.0,
+    "pdrv_vgs_r_max": 0.0,
+    "pdrv_vgs_r_min": -0.0384402,
+    "pdrv_vgd_r_max": 3.5925,
+    "pdrv_vgd_r_min": -0.00871193,
+    "pdrv_vds_r_max": 0.0,
+    "pdrv_vds_r_min": -3.62992,
+    "ndrv_vgs_r_max": 3.59258,
+    "ndrv_vgs_r_min": 0.0,
+    "ndrv_vgd_r_max": 3.5925,
+    "ndrv_vgd_r_min": -0.00871193,
+    "ndrv_vds_r_max": 0.364413,
+    "ndrv_vds_r_min": 0.0,
+    "vrail_h_max": 3.63,
+    "vrail_h_min": 3.63,
+    "clamp_vgs_h_max": 7.69575e-05,
+    "clamp_vgs_h_min": 5.90931e-08,
+    "clamp_vgd_h_max": -3.62992,
+    "clamp_vgd_h_min": -3.63,
+    "clamp_vds_h_max": 3.63,
+    "clamp_vds_h_min": 3.63,
+    "pdrv_vgs_h_max": 5.02127e-10,
+    "pdrv_vgs_h_min": -0.037419,
+    "pdrv_vgd_h_max": 3.63,
+    "pdrv_vgd_h_min": 3.5925,
+    "pdrv_vds_h_max": -3.62992,
+    "pdrv_vds_h_min": -3.63,
+    "ndrv_vgs_h_max": 3.63,
+    "ndrv_vgs_h_min": 3.59258,
+    "ndrv_vgd_h_max": 3.63,
+    "ndrv_vgd_h_min": 3.5925,
+    "ndrv_vds_h_max": 7.69575e-05,
+    "ndrv_vds_h_min": 5.90931e-08
+   }
+  },
+  {
+   "id": "tb4_tt_25C_typ_typ_10u",
+   "kind": "tb4_stretch",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 4.049,
+   "diagnostics": [],
+   "missing": [],
+   "simulator_errors": [],
+   "trace": "/tmp/sg13g2-io-ring-clamp/out/probe/tb4_tt_25C_typ_typ_10u/tb4_tt_25C_typ_typ_10u/out/trace.csv",
+   "values": {
+    "in_ramp_channel_a": 0.000478177,
+    "post_ramp_channel_a": 3.59981e-11,
+    "late_supply_a": 2.04494e-10,
+    "late_supply_last_a": 2.04487e-10,
+    "rail_end_v": 3.63,
+    "timer_end_v": 3.63,
+    "gate_blip_v": 0.00209607,
+    "supply_1u_a": 3.36381e-06,
+    "supply_10u_a": 6.16179e-06,
+    "supply_25u_a": 2.07297e-10,
+    "supply_50u_a": 2.04438e-10,
+    "supply_75u_a": 2.04438e-10,
+    "supply_90u_a": 2.04438e-10,
+    "supply_100u_a": 2.04445e-10,
+    "supply_110u_a": 2.04445e-10
+   },
+   "checks": [
+    {
+     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "value": 0.000478177,
+     "limit": 0.0001,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "late |supply current| 120-130 us",
+     "value": 2.04494e-10,
+     "limit": 1e-07,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| r",
+     "value": 0.614467,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGS| h",
+     "value": 5.90932e-08,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 clamp |VGD| r",
+     "value": 3.63,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 clamp |VGD| h",
+     "value": 3.63,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 clamp |VDS|",
+     "value": 3.63,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| r",
+     "value": 0.374173,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGS| h",
+     "value": 5.04133e-10,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| r",
+     "value": 3.63,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 pdrv |VGD| h",
+     "value": 3.63,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 pdrv |VDS|",
+     "value": 3.63,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| r",
+     "value": 3.63,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 ndrv |VGS| h",
+     "value": 3.63,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| r",
+     "value": 3.63,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 ndrv |VGD| h",
+     "value": 3.63,
+     "limit": 3.3,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.7 ndrv |VDS|",
+     "value": 0.614467,
+     "limit": 5.3,
+     "rule": "max",
+     "pass": true
+    }
+   ],
+   "pass": false,
+   "harness": {
+    "in_ramp_channel_a": 0.00047767408427,
+    "late_supply_a": 2.044869546e-10,
+    "rail_peak_v": 3.63
+   },
+   "measurements": {
+    "iramp": 0.000478177,
+    "iramp_post": 3.59981e-11,
+    "ileak": 2.04494e-10,
+    "ileak_last": 2.04487e-10,
+    "ileak_mean": 2.0444e-10,
+    "isup_1u": 3.36381e-06,
+    "isup_10u": 6.16179e-06,
+    "isup_25u": 2.07297e-10,
+    "isup_50u": 2.04438e-10,
+    "isup_75u": 2.04438e-10,
+    "isup_90u": 2.04438e-10,
+    "isup_100u": 2.04445e-10,
+    "isup_110u": 2.04445e-10,
+    "gcl_5u": 0.00209607,
+    "gcl_10u": 0.00086665,
+    "gcl_20u": 5.99097e-08,
+    "gcl_50u": 5.90931e-08,
+    "gcl_100u": 5.90931e-08,
+    "gcl_130u": 5.90932e-08,
+    "vrail_end": 3.63,
+    "ntri_end": 3.63,
+    "vrail_r_max": 3.63,
+    "vrail_r_min": 0.0,
+    "clamp_vgs_r_max": 0.614467,
+    "clamp_vgs_r_min": 0.0,
+    "clamp_vgd_r_max": 0.0,
+    "clamp_vgd_r_min": -3.63,
+    "clamp_vds_r_max": 3.63,
+    "clamp_vds_r_min": 0.0,
+    "pdrv_vgs_r_max": 5.04127e-10,
+    "pdrv_vgs_r_min": -0.374173,
+    "pdrv_vgd_r_max": 3.63,
+    "pdrv_vgd_r_min": -0.0902999,
+    "pdrv_vds_r_max": 0.0,
+    "pdrv_vds_r_min": -3.63,
+    "ndrv_vgs_r_max": 3.63,
+    "ndrv_vgs_r_min": 0.0,
+    "ndrv_vgd_r_max": 3.63,
+    "ndrv_vgd_r_min": -0.0902999,
+    "ndrv_vds_r_max": 0.614467,
+    "ndrv_vds_r_min": 0.0,
+    "vrail_h_max": 3.63,
+    "vrail_h_min": 3.63,
+    "clamp_vgs_h_max": 5.90932e-08,
+    "clamp_vgs_h_min": 5.90931e-08,
+    "clamp_vgd_h_max": -3.63,
+    "clamp_vgd_h_min": -3.63,
+    "clamp_vds_h_max": 3.63,
+    "clamp_vds_h_min": 3.63,
+    "pdrv_vgs_h_max": 5.04133e-10,
+    "pdrv_vgs_h_min": 5.03463e-10,
+    "pdrv_vgd_h_max": 3.63,
+    "pdrv_vgd_h_min": 3.63,
+    "pdrv_vds_h_max": -3.63,
+    "pdrv_vds_h_min": -3.63,
+    "ndrv_vgs_h_max": 3.63,
+    "ndrv_vgs_h_min": 3.63,
+    "ndrv_vgd_h_max": 3.63,
+    "ndrv_vgd_h_min": 3.63,
+    "ndrv_vds_h_max": 5.90932e-08,
+    "ndrv_vds_h_min": 5.90931e-08
+   }
+  }
+ ],
+ "monte_carlo": {
+  "typ": {
+   "mm": {
+    "n_planned": 1200,
+    "n_ok": 3,
+    "n_pass": 3,
+    "seeds_unique": true,
+    "standby_current_a": {
+     "n": 3,
+     "mean": 1.1477209999999999e-10,
+     "sigma": 9.05238162032512e-13,
+     "min": 1.137318e-10,
+     "max": 1.153805e-10
+    },
+    "witness": {
+     "w_ndrv": {
+      "n": 3,
+      "mean": 0.0022795760936,
+      "sigma": 4.73801477003702e-06,
+      "min": 0.0022741120188,
+      "max": 0.0022825462463
+     },
+     "w_clamp": {
+      "n": 3,
+      "mean": 1.844480079,
+      "sigma": 0.005649863983613567,
+      "min": 1.8395948336,
+      "max": 1.8506672639
+     },
+     "w_pdrv": {
+      "n": 3,
+      "mean": 0.07076811865166667,
+      "sigma": 0.0002317276562615193,
+      "min": 0.07055949258,
+      "max": 0.071017531923
+     },
+     "w_rppd": {
+      "n": 3,
+      "mean": 9.8946284556e-06,
+      "sigma": 3.512267287994045e-09,
+      "min": 9.8908508966e-06,
+      "max": 9.8977953421e-06
+     }
+    },
+    "replay": []
+   },
+   "plain": {
+    "n_planned": 1200,
+    "n_ok": 2,
+    "n_pass": 2,
+    "seeds_unique": true,
+    "standby_current_a": {
+     "n": 2,
+     "mean": 1.153341e-10,
+     "sigma": 0.0,
+     "min": 1.153341e-10,
+     "max": 1.153341e-10
+    },
+    "witness": {
+     "w_ndrv": {
+      "n": 2,
+      "mean": 0.0022773251894,
+      "sigma": 0.0,
+      "min": 0.0022773251894,
+      "max": 0.0022773251894
+     },
+     "w_clamp": {
+      "n": 2,
+      "mean": 1.8446675954,
+      "sigma": 0.0,
+      "min": 1.8446675954,
+      "max": 1.8446675954
+     },
+     "w_pdrv": {
+      "n": 2,
+      "mean": 0.071127788546,
+      "sigma": 0.0,
+      "min": 0.071127788546,
+      "max": 0.071127788546
+     },
+     "w_rppd": {
+      "n": 2,
+      "mean": 9.9037473405e-06,
+      "sigma": 0.0,
+      "min": 9.9037473405e-06,
+      "max": 9.9037473405e-06
+     }
+    },
+    "replay": []
+   },
+   "control": {
+    "plain_all_seeds_identical": true,
+    "plain_n_ok": 2,
+    "mm_witness_distinct": {
+     "w_ndrv": true,
+     "w_clamp": true,
+     "w_pdrv": true,
+     "w_rppd": true
+    },
+    "mm_all_witnesses_vary": true,
+    "replays_identical": true,
+    "plain_replays_identical": true,
+    "pass": true
+   },
+   "pass": false
+  },
+  "bcs": {
+   "mm": {
+    "n_planned": 1200,
+    "n_ok": 0,
+    "n_pass": 0,
+    "seeds_unique": true,
+    "standby_current_a": null,
+    "witness": {
+     "w_ndrv": null,
+     "w_clamp": null,
+     "w_pdrv": null,
+     "w_rppd": null
+    },
+    "replay": []
+   },
+   "plain": {
+    "n_planned": 1200,
+    "n_ok": 0,
+    "n_pass": 0,
+    "seeds_unique": true,
+    "standby_current_a": null,
+    "witness": {
+     "w_ndrv": null,
+     "w_clamp": null,
+     "w_pdrv": null,
+     "w_rppd": null
+    },
+    "replay": []
+   },
+   "control": {
+    "plain_all_seeds_identical": false,
+    "plain_n_ok": 0,
+    "mm_witness_distinct": {
+     "w_ndrv": false,
+     "w_clamp": false,
+     "w_pdrv": false,
+     "w_rppd": false
+    },
+    "mm_all_witnesses_vary": false,
+    "replays_identical": true,
+    "plain_replays_identical": true,
+    "pass": false
+   },
+   "pass": false
+  },
+  "wcs": {
+   "mm": {
+    "n_planned": 1200,
+    "n_ok": 0,
+    "n_pass": 0,
+    "seeds_unique": true,
+    "standby_current_a": null,
+    "witness": {
+     "w_ndrv": null,
+     "w_clamp": null,
+     "w_pdrv": null,
+     "w_rppd": null
+    },
+    "replay": []
+   },
+   "plain": {
+    "n_planned": 1200,
+    "n_ok": 0,
+    "n_pass": 0,
+    "seeds_unique": true,
+    "standby_current_a": null,
+    "witness": {
+     "w_ndrv": null,
+     "w_clamp": null,
+     "w_pdrv": null,
+     "w_rppd": null
+    },
+    "replay": []
+   },
+   "control": {
+    "plain_all_seeds_identical": false,
+    "plain_n_ok": 0,
+    "mm_witness_distinct": {
+     "w_ndrv": false,
+     "w_clamp": false,
+     "w_pdrv": false,
+     "w_rppd": false
+    },
+    "mm_all_witnesses_vary": false,
+    "replays_identical": true,
+    "plain_replays_identical": true,
+    "pass": false
+   },
+   "pass": false
+  }
+ }
+}

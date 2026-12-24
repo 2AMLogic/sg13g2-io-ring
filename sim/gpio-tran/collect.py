@@ -129,14 +129,16 @@ def ns(value) -> str:
 
 
 def frac_row(label, points, key, mode, fraction, rail="vvdd") -> list:
-    """A row graded against `fraction` of the corner's `rail` voltage."""
-    rows = [(p, p.get(key) - fraction * p.corner["supply_v"][rail]) for p in points if g.finite(p.get(key))]
+    """A row graded against `fraction` of each corner's own `rail` voltage.
+
+    The limit moves with the rail, so the binding point is the one with the
+    smallest margin to its own limit: the row passes only if every point does."""
+    rows = [(g.margin(mode, p.get(key), fraction * p.corner["supply_v"][rail]), p)
+            for p in points if g.finite(p.get(key))]
     limit = f"{'>=' if mode == 'min' else '<='} {fraction:g} {rail.upper()}"
     if not rows:
         return [label, "—", limit, "—", "—", "not run"]
-    sign = -1 if mode == "max" else 1          # the margin is positive inside the limit
-    p, m = (max if mode == "max" else min)(rows, key=lambda r: sign * r[1])
-    m *= sign
+    m, p = min(rows, key=lambda r: r[0])
     return [label, f"{p.get(key):.4g} V", limit, f"{m:+.4g} V", f"`{p.name}`", "pass" if m >= 0 else "FAIL"]
 
 
@@ -176,8 +178,8 @@ def main() -> int:
     vih = g.row("VIH, largest over the corners (PAD at the rising 50 % crossing of DIN)", ramp, "vih", "max", g.VIH_MAX_V)
     vil = g.row("VIL, smallest over the corners (PAD at the falling 50 % crossing of DIN)", ramp, "vil", "min", g.VIL_MIN_V)
     hyst = g.row("hysteresis VIH - VIL, smallest over the corners", ramp, "hyst", "min", g.HYST_MIN_V)
-    din_max = frac_row("DIN high with PAD at VDDIO, smallest over the corners", ramp, "din_max", "min", g.GE9_HIGH_FRAC)
-    din_min = frac_row("DIN low with PAD at 0, largest over the corners", ramp, "din_min", "max", g.GE9_LOW_FRAC)
+    din_max = frac_row("DIN high with PAD at VDDIO, at the corner with the least margin", ramp, "din_max", "min", g.GE9_HIGH_FRAC)
+    din_min = frac_row("DIN low with PAD at 0, at the corner with the least margin", ramp, "din_min", "max", g.GE9_LOW_FRAC)
     for r, key in ((vih, "vih"), (vil, "vil"), (hyst, "hyst"), (din_max, "din_max"), (din_min, "din_min")):
         count = len([p for p in ramp if g.finite(p.get(key))])
         r.append(f"{count} points")
@@ -201,7 +203,7 @@ def main() -> int:
         r = ge5s[name]
         p = points.get(name, [None])[0]
         if r["verdict"] == "not run":
-            ge5_rows.append([f"`{name}`: {path}", point, "every half-cycle of 80 periods", "—", "—", "—", "not run"])
+            ge5_rows.append([f"`{name}`: {path}", point, "—", "—", "—", "—", "not run"])
             continue
         high, low = p.get("dest_max"), p.get("dest_min")
         swing = (f"{low:.4g} .. {high:.4g} V" if g.finite(high) and g.finite(low) else "—")
@@ -265,7 +267,7 @@ def main() -> int:
     if silent:
         md += ["", f"- Ran, but DIN never crossed 50 % of `VDD` in the ramp (the receiver did not switch inside the PAD range): "
                    f"{', '.join(f'`{n}`' for n in silent)}. Recorded as a failure of GE.3."]
-    md += ["", "### GE.5 toggle, 50 MHz into 20 pF: the §4 edge-by-edge rule over 80 periods after 20 settling periods"] + ge5_h
+    md += ["", "### GE.5 toggle, 50 MHz into 20 pF: the §4 edge-by-edge rule, every half-cycle of 80 periods after 20 settling periods"] + ge5_h
     md += ["| " + " | ".join(r) + " |" for r in ge5_rows]
     md += ["", "Slowest crossing is the largest delay from a stimulus edge (50 % of its rail) to the destination's "
                "90 % or 10 % crossing in the same half-cycle; the margin is the smallest time left before that "

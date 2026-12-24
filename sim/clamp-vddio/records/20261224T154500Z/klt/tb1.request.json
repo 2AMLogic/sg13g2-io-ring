@@ -1,0 +1,1551 @@
+{
+ "backend": "batch",
+ "models": {
+  "pdk": "ihp-sg13g2"
+ },
+ "decks": [
+  {
+   "id": "tb1_tt_m40C_typ_typ",
+   "deck": "tb1_tt_m40C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_m40C_typ_bcs",
+   "deck": "tb1_tt_m40C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_m40C_typ_wcs",
+   "deck": "tb1_tt_m40C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_m40C_bcs_typ",
+   "deck": "tb1_tt_m40C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_m40C_bcs_bcs",
+   "deck": "tb1_tt_m40C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_m40C_bcs_wcs",
+   "deck": "tb1_tt_m40C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_m40C_wcs_typ",
+   "deck": "tb1_tt_m40C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_m40C_wcs_bcs",
+   "deck": "tb1_tt_m40C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_m40C_wcs_wcs",
+   "deck": "tb1_tt_m40C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_25C_typ_typ",
+   "deck": "tb1_tt_25C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_25C_typ_bcs",
+   "deck": "tb1_tt_25C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_25C_typ_wcs",
+   "deck": "tb1_tt_25C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_25C_bcs_typ",
+   "deck": "tb1_tt_25C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_25C_bcs_bcs",
+   "deck": "tb1_tt_25C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_25C_bcs_wcs",
+   "deck": "tb1_tt_25C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_25C_wcs_typ",
+   "deck": "tb1_tt_25C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_25C_wcs_bcs",
+   "deck": "tb1_tt_25C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_25C_wcs_wcs",
+   "deck": "tb1_tt_25C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_125C_typ_typ",
+   "deck": "tb1_tt_125C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_125C_typ_bcs",
+   "deck": "tb1_tt_125C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_125C_typ_wcs",
+   "deck": "tb1_tt_125C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_125C_bcs_typ",
+   "deck": "tb1_tt_125C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_125C_bcs_bcs",
+   "deck": "tb1_tt_125C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_125C_bcs_wcs",
+   "deck": "tb1_tt_125C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_125C_wcs_typ",
+   "deck": "tb1_tt_125C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_125C_wcs_bcs",
+   "deck": "tb1_tt_125C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_tt_125C_wcs_wcs",
+   "deck": "tb1_tt_125C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_m40C_typ_typ",
+   "deck": "tb1_ff_m40C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_m40C_typ_bcs",
+   "deck": "tb1_ff_m40C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_m40C_typ_wcs",
+   "deck": "tb1_ff_m40C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_m40C_bcs_typ",
+   "deck": "tb1_ff_m40C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_m40C_bcs_bcs",
+   "deck": "tb1_ff_m40C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_m40C_bcs_wcs",
+   "deck": "tb1_ff_m40C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_m40C_wcs_typ",
+   "deck": "tb1_ff_m40C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_m40C_wcs_bcs",
+   "deck": "tb1_ff_m40C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_m40C_wcs_wcs",
+   "deck": "tb1_ff_m40C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_25C_typ_typ",
+   "deck": "tb1_ff_25C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_25C_typ_bcs",
+   "deck": "tb1_ff_25C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_25C_typ_wcs",
+   "deck": "tb1_ff_25C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_25C_bcs_typ",
+   "deck": "tb1_ff_25C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_25C_bcs_bcs",
+   "deck": "tb1_ff_25C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_25C_bcs_wcs",
+   "deck": "tb1_ff_25C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_25C_wcs_typ",
+   "deck": "tb1_ff_25C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_25C_wcs_bcs",
+   "deck": "tb1_ff_25C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_25C_wcs_wcs",
+   "deck": "tb1_ff_25C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_125C_typ_typ",
+   "deck": "tb1_ff_125C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_125C_typ_bcs",
+   "deck": "tb1_ff_125C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_125C_typ_wcs",
+   "deck": "tb1_ff_125C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_125C_bcs_typ",
+   "deck": "tb1_ff_125C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_125C_bcs_bcs",
+   "deck": "tb1_ff_125C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_125C_bcs_wcs",
+   "deck": "tb1_ff_125C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_125C_wcs_typ",
+   "deck": "tb1_ff_125C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_125C_wcs_bcs",
+   "deck": "tb1_ff_125C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ff_125C_wcs_wcs",
+   "deck": "tb1_ff_125C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_m40C_typ_typ",
+   "deck": "tb1_ss_m40C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_m40C_typ_bcs",
+   "deck": "tb1_ss_m40C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_m40C_typ_wcs",
+   "deck": "tb1_ss_m40C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_m40C_bcs_typ",
+   "deck": "tb1_ss_m40C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_m40C_bcs_bcs",
+   "deck": "tb1_ss_m40C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_m40C_bcs_wcs",
+   "deck": "tb1_ss_m40C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_m40C_wcs_typ",
+   "deck": "tb1_ss_m40C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_m40C_wcs_bcs",
+   "deck": "tb1_ss_m40C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_m40C_wcs_wcs",
+   "deck": "tb1_ss_m40C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_25C_typ_typ",
+   "deck": "tb1_ss_25C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_25C_typ_bcs",
+   "deck": "tb1_ss_25C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_25C_typ_wcs",
+   "deck": "tb1_ss_25C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_25C_bcs_typ",
+   "deck": "tb1_ss_25C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_25C_bcs_bcs",
+   "deck": "tb1_ss_25C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_25C_bcs_wcs",
+   "deck": "tb1_ss_25C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_25C_wcs_typ",
+   "deck": "tb1_ss_25C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_25C_wcs_bcs",
+   "deck": "tb1_ss_25C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_25C_wcs_wcs",
+   "deck": "tb1_ss_25C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_125C_typ_typ",
+   "deck": "tb1_ss_125C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_125C_typ_bcs",
+   "deck": "tb1_ss_125C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_125C_typ_wcs",
+   "deck": "tb1_ss_125C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_125C_bcs_typ",
+   "deck": "tb1_ss_125C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_125C_bcs_bcs",
+   "deck": "tb1_ss_125C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_125C_bcs_wcs",
+   "deck": "tb1_ss_125C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_125C_wcs_typ",
+   "deck": "tb1_ss_125C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_125C_wcs_bcs",
+   "deck": "tb1_ss_125C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_ss_125C_wcs_wcs",
+   "deck": "tb1_ss_125C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_m40C_typ_typ",
+   "deck": "tb1_fs_m40C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_m40C_typ_bcs",
+   "deck": "tb1_fs_m40C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_m40C_typ_wcs",
+   "deck": "tb1_fs_m40C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_m40C_bcs_typ",
+   "deck": "tb1_fs_m40C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_m40C_bcs_bcs",
+   "deck": "tb1_fs_m40C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_m40C_bcs_wcs",
+   "deck": "tb1_fs_m40C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_m40C_wcs_typ",
+   "deck": "tb1_fs_m40C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_m40C_wcs_bcs",
+   "deck": "tb1_fs_m40C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_m40C_wcs_wcs",
+   "deck": "tb1_fs_m40C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_25C_typ_typ",
+   "deck": "tb1_fs_25C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_25C_typ_bcs",
+   "deck": "tb1_fs_25C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_25C_typ_wcs",
+   "deck": "tb1_fs_25C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_25C_bcs_typ",
+   "deck": "tb1_fs_25C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_25C_bcs_bcs",
+   "deck": "tb1_fs_25C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_25C_bcs_wcs",
+   "deck": "tb1_fs_25C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_25C_wcs_typ",
+   "deck": "tb1_fs_25C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_25C_wcs_bcs",
+   "deck": "tb1_fs_25C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_25C_wcs_wcs",
+   "deck": "tb1_fs_25C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_125C_typ_typ",
+   "deck": "tb1_fs_125C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_125C_typ_bcs",
+   "deck": "tb1_fs_125C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_125C_typ_wcs",
+   "deck": "tb1_fs_125C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_125C_bcs_typ",
+   "deck": "tb1_fs_125C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_125C_bcs_bcs",
+   "deck": "tb1_fs_125C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_125C_bcs_wcs",
+   "deck": "tb1_fs_125C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_125C_wcs_typ",
+   "deck": "tb1_fs_125C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_125C_wcs_bcs",
+   "deck": "tb1_fs_125C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_fs_125C_wcs_wcs",
+   "deck": "tb1_fs_125C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_m40C_typ_typ",
+   "deck": "tb1_sf_m40C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_m40C_typ_bcs",
+   "deck": "tb1_sf_m40C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_m40C_typ_wcs",
+   "deck": "tb1_sf_m40C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_m40C_bcs_typ",
+   "deck": "tb1_sf_m40C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_m40C_bcs_bcs",
+   "deck": "tb1_sf_m40C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_m40C_bcs_wcs",
+   "deck": "tb1_sf_m40C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_m40C_wcs_typ",
+   "deck": "tb1_sf_m40C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_m40C_wcs_bcs",
+   "deck": "tb1_sf_m40C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_m40C_wcs_wcs",
+   "deck": "tb1_sf_m40C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_25C_typ_typ",
+   "deck": "tb1_sf_25C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_25C_typ_bcs",
+   "deck": "tb1_sf_25C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_25C_typ_wcs",
+   "deck": "tb1_sf_25C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_25C_bcs_typ",
+   "deck": "tb1_sf_25C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_25C_bcs_bcs",
+   "deck": "tb1_sf_25C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_25C_bcs_wcs",
+   "deck": "tb1_sf_25C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_25C_wcs_typ",
+   "deck": "tb1_sf_25C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_25C_wcs_bcs",
+   "deck": "tb1_sf_25C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_25C_wcs_wcs",
+   "deck": "tb1_sf_25C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_125C_typ_typ",
+   "deck": "tb1_sf_125C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_125C_typ_bcs",
+   "deck": "tb1_sf_125C_typ_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_125C_typ_wcs",
+   "deck": "tb1_sf_125C_typ_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_125C_bcs_typ",
+   "deck": "tb1_sf_125C_bcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_125C_bcs_bcs",
+   "deck": "tb1_sf_125C_bcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_125C_bcs_wcs",
+   "deck": "tb1_sf_125C_bcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_125C_wcs_typ",
+   "deck": "tb1_sf_125C_wcs_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_125C_wcs_bcs",
+   "deck": "tb1_sf_125C_wcs_bcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1_sf_125C_wcs_wcs",
+   "deck": "tb1_sf_125C_wcs_wcs.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "nc3_tt_25C_typ_typ",
+   "deck": "nc3_tt_25C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "nc3_ff_m40C_typ_typ",
+   "deck": "nc3_ff_m40C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "nc3_ss_125C_typ_typ",
+   "deck": "nc3_ss_125C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 180,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1long_tt_25C_typ_typ",
+   "deck": "tb1long_tt_25C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  },
+  {
+   "id": "tb1long_nc2_tt_25C_typ_typ",
+   "deck": "tb1long_nc2_tt_25C_typ_typ.spice",
+   "inputs": [
+    "io_clamp_vddio.spice"
+   ],
+   "timeout_s": 300,
+   "outputs": [
+    "out/trace.csv"
+   ]
+  }
+ ],
+ "options": {
+  "max_workers": 16
+ }
+}

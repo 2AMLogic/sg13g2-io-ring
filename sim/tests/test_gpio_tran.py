@@ -171,6 +171,33 @@ class Requests(unittest.TestCase):
             self.assertEqual(gen.REQUESTS[name][0], gen.toggle)
 
 
+class FractionRow(unittest.TestCase):
+    """Rows whose limit is a fraction of each corner's own rail."""
+
+    def point(self, name, vdd, value):
+        return g.Point(name, {"status": "pass", "supply_v": {"vvdd": vdd},
+                              "measurements": [{"name": "din", "value": value}]})
+
+    def row(self, mode, fraction, *points):
+        points = [self.point(*p) for p in points]
+        forward = collect.frac_row("DIN", points, "din", mode, fraction)
+        self.assertEqual(forward, collect.frac_row("DIN", points[::-1], "din", mode, fraction))
+        return forward[1], forward[4], forward[5]
+
+    def test_one_violating_corner_fails_a_max_row(self):
+        self.assertEqual(self.row("max", 0.1, ("bad", 1.08, 0.5), ("good", 1.32, -0.001)),
+                         ("0.5 V", "`bad`", "FAIL"))
+
+    def test_one_violating_corner_fails_a_min_row(self):
+        self.assertEqual(self.row("min", 0.9, ("good", 1.08, 1.08), ("bad", 1.32, 0.5)),
+                         ("0.5 V", "`bad`", "FAIL"))
+
+    def test_the_limit_is_taken_at_each_corners_own_rail(self):
+        # 0.12 V is within 0.1 of 1.32 V; the smaller 0.11 V is over 0.1 of 1.08 V.
+        self.assertEqual(self.row("max", 0.1, ("low_rail", 1.08, 0.11), ("high_rail", 1.32, 0.12)),
+                         ("0.11 V", "`low_rail`", "FAIL"))
+
+
 class Collector(unittest.TestCase):
     """The whole collector on synthetic reports."""
 
