@@ -8,6 +8,8 @@ __pycache__/
 # sim/ harness: per-corner ngspice logs under corners/ are committed evidence
 # (append-only record trail), so they escape the *.log rule.
 !sim/*/corners/**/*.log
+# sim/gpio-mc: one engine log per point under records/<id>/logs/ is the same kind of evidence.
+!sim/gpio-mc/records/*/logs/*.log
 sim/build/
 # per-invocation harness scratch workspaces (kept for diagnosis, never evidence)
 sim/*/_build/

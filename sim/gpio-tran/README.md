@@ -84,5 +84,5 @@ parameters whose change clears it. Those runs stay "not run" in every record
 until a simulator or model correction is ratified for #17.
 
 Not in this bench: the mismatch Monte Carlo of §7.1 (GE.3, GE.4, GE.6, GE.7
-with the MC.5 seeds and NC.5 witnesses) and TB.2, which waits on the clamp
-netlist of #8.
+with the MC.5 seeds and NC.5 witnesses, in [`../gpio-mc`](../gpio-mc/README.md))
+and TB.2.

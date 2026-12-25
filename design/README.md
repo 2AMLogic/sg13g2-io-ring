@@ -110,7 +110,9 @@ Limits are the proposed values. Records are append-only under `sim/`; the two ci
 (TB.5, the whole grid) and
 [`sim/gpio-tran/records/20261224-213626-cae604e`](../sim/gpio-tran/records/20261224-213626-cae604e.md)
 (TB.6), both on the netlist above. They supersede `3e936aa` and `a09b59e`, taken on the first
-sizing.
+sizing. The mismatch Monte Carlo of §7.1 is
+[`sim/gpio-mc/records/20261224-233048-e95a663`](../sim/gpio-mc/records/20261224-233048-e95a663/record.md),
+21,600 seeded draws on the same netlist with the NC.5 control passing at all 18 points.
 
 | Row | Result | Worst point |
 |---|---|---|
@@ -125,6 +127,9 @@ sizing.
 | GE.9 shifter logic and current | both paths at the rails, supply currents below 22 nA against 1 mA, all 75 points | |
 | NC.4 at `sf_m40C_hl` | **the control bites**: the healthy shifter meets GE.9; with the pull-down width / 4 the output stays at 0 Vdest for a high input and the shifter draws 114 µA, so the fault fails GE.9 | |
 | ESD.6, ESD.7, ESD.8 | see the next section | |
+| GE.3, GE.4 mismatch (1200 draws at the four §7.1 points) | `VIH` at most 1.857 V and `VIL` at least 1.170 V; hysteresis 328 to 398 mV in every draw that ran. **GE.3 and GE.4 fail MC.6 at `ff_m40C_hh` and `ff_125C_hh`**: one draw in 1200 at each aborts at the receiver's switching point (see "Open items") | `ff_125C_hh`, `ss_125C_ll` |
+| GE.6 mismatch (1200 draws at `tt_25C_nn`, `ff_125C_hh`) | largest pad current 0.927 nA against 100 nA, 25.7 nA against 1 µA | |
+| GE.7 mismatch (1200 draws at the four points × three resistor corners) | 31.35 to 40.48 kΩ against 20 to 60 kΩ | `ff_m40C_hh` `res_bcs`, `ss_125C_ll` `res_wcs` |
 
 In the exploratory deck that clears the 125 °C stall (the `dantenna` models' transit time at
 1 ps instead of the PDK's 700 ns; [`sim/gpio-tran/repro`](../sim/gpio-tran/repro/README.md)),
@@ -190,6 +195,17 @@ the two runs that completed they pass, and because the two 125 °C runs did not 
   simulation-model decision record that pins a simulator whose diode model does not stall, or
   sets the `dantenna` transit time to the `dpantenna` value for the TB.6 decks. Until then the
   row stays "not run" at its corner.
+- **GE.3 and GE.4 do not meet MC.6 at `ff_m40C_hh` and `ff_125C_hh`.** In the mismatch Monte Carlo
+  ([`sim/gpio-mc`](../sim/gpio-mc/README.md)) one draw in 1200 at each of these two points stops the
+  solver with `timestep too small` at the receiver's switching point (0.242 ms and 0.254 ms), the
+  same event as the `sf_m40C_hh` abort below; the other 1199 draws at each are far inside the limits.
+  A draw that does not converge fails its point, so both are recorded as failures. Proposed
+  correction for #17: the receiver's switching-point abort needs a diagnosed deck (the regenerative
+  switching of `io_gpio_hyst`) or a simulation-model decision record, as the 125 °C stall does.
+- **An operating-point solve can land on a latch's unstable equilibrium.** Without a `.nodeset` on
+  the up-shifters' latch nodes, 6 of 14,400 pull draws read a driver slice instead of the pull
+  (2.2 Ω to 2.9 Ω); with it every draw reads the pull. The nodeset is in every operating-point Monte Carlo
+  deck; the TB.5 `force` request has no such hint and has not shown the event in its 135 points.
 - **The receiver ramp aborts at `sf_m40C_hh`** (`timestep too small` at 0.25 ms, the switching
   point, on node `xdut.xrx.xhy.n1`), so GE.3 and GE.4 are graded over 44 of 45 corners in record
   `cae604e`. The receiver did not change and the same point ran in the superseded record

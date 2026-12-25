@@ -1,0 +1,70 @@
+* gpio_mc ge6 mismatch: io_gpio, tt_25C_nn (VDD 1.2 V, VDDIO 3.3 V), res_typ, seed 20261232
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib" mos_tt_mismatch
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib" mos_tt_mismatch
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib" res_typ_mismatch
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib" cap_typ
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerDIO.lib" dio_tt
+.temp 25
+.include io_gpio.spice
+VVDD vdd 0 1.2
+VVSS vss 0 0
+VVDDIO vddio 0 3.3
+VVSSIO vssio 0 0
+VDOUT dout vss 0
+VOE oe vss 0
+VDRV drv vss 0
+VPD pd vss 0
+XDUT pad din dout oe pd drv vdd vss vddio vssio io_gpio
+VWHVND whvnd 0 3.3
+VWHVNG whvng 0 3.3
+XWHVN whvnd whvng 0 0 sg13_hv_nmos w=5u l=0.6u m=1
+VWHVPD whvpd 0 3.3
+VWHVPG whvpg 0 0
+XWHVP 0 whvpg whvpd whvpd sg13_hv_pmos w=13u l=0.5u m=1
+VWLVND wlvnd 0 1.2
+VWLVNG wlvng 0 1.2
+XWLVN wlvnd wlvng 0 0 sg13_lv_nmos w=1.0u l=0.13u m=1
+VWLVPD wlvpd 0 1.2
+VWLVPG wlvpg 0 0
+XWLVP 0 wlvpg wlvpd wlvpd sg13_lv_pmos w=1.5u l=0.13u m=1
+VWRPD wrp 0 1.0
+XWRP wrp 0 0 rppd w=0.5u l=69u m=1
+* VPAD forces the pad relative to VSSIO and carries the cell's pad current.
+VPAD pad vssio 0
+.control
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi'
+setseed 20261232
+reset
+set num_threads=1
+set numdgt=10
+op
+let m_leak0 = abs(i(vpad))
+alter vpad = 1.65
+op
+let m_leakm = abs(i(vpad))
+alter vpad = 3.3
+op
+let m_leakh = abs(i(vpad))
+print m_leak0
+print m_leakm
+print m_leakh
+setseed 20261232
+reset
+set num_threads=1
+set numdgt=10
+op
+let m_w_hvn = abs(@n.xwHVN.nsg13_hv_nmos[ids])
+let m_w_hvp = abs(@n.xwHVP.nsg13_hv_pmos[ids])
+let m_w_lvn = abs(@n.xwLVN.nsg13_lv_nmos[ids])
+let m_w_lvp = abs(@n.xwLVP.nsg13_lv_pmos[ids])
+let m_w_rp = abs(i(vwrpd))
+print m_w_hvn
+print m_w_hvp
+print m_w_lvn
+print m_w_lvp
+print m_w_rp
+.endc
+.end

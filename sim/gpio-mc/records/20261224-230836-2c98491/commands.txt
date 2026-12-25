@@ -1,0 +1,9 @@
+# gen (2026-12-24T23:07Z, repo commit 2c98491)
+python3 sim/gpio-mc/mc_bench.py gen <gen>
+# submit: klt sim --backend batch --submit-only, --wait-for-capacity 600, --max-concurrent-jobs 12, one request per group
+klt sim <gen>/ge34.request.json --backend batch --submit-only --wait-for-capacity 600 --max-units-per-job 1200 -o <out>/ge34 --format json   # 23:09Z, four slices
+klt sim <gen>/ge6.request.json --backend batch --submit-only --wait-for-capacity 600 --max-units-per-job 2400 -o <out>/ge6 --format json   # 23:10Z
+klt sim <gen>/ctl.request.json --backend batch --submit-only --wait-for-capacity 600 -o <out>/ctl --format json   # 23:11Z
+klt sim <gen>/ge7.request.json --backend batch --submit-only --wait-for-capacity 600 --max-units-per-job 2400 -o <out>/ge7 --format json   # 23:12Z, six slices; three waited on the shared vCPU budget (batch_no_capacity), the longest 56 s
+# attach and collect the envelopes (23:16Z to 23:26Z)
+klt sim <gen>/<group>.request.json --backend batch --attach <out>/<group>/batch-shards.json | klt-sim-<id> -o <out>/<group> --report-out <record>/klt/<group>.report.json.gz --format json

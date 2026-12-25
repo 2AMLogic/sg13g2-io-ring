@@ -1,0 +1,33 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * gpio_mc ge7 plain: io_gpio, tt_25c_nn (vdd 1.2 v, vddio 3.3 v), res_typ, seed 20261232
+
+Reset re-loads circuit * gpio_mc ge7 plain: io_gpio, tt_25c_nn (vdd 1.2 v, vddio 3.3 v), res_typ, seed 20261232
+
+Circuit: * gpio_mc ge7 plain: io_gpio, tt_25c_nn (vdd 1.2 v, vddio 3.3 v), res_typ, seed 20261232
+
+Doing analysis at TEMP = 25.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+ Reference value :  0.00000e+00
+No. of Data Rows : 1
+m_rpull = 3.5542528067e+04
+m_pull_i = 4.6423259395e-05
+m_pull_v = 1.6500000000e+00
+Reset re-loads circuit * gpio_mc ge7 plain: io_gpio, tt_25c_nn (vdd 1.2 v, vddio 3.3 v), res_typ, seed 20261232
+
+Circuit: * gpio_mc ge7 plain: io_gpio, tt_25c_nn (vdd 1.2 v, vddio 3.3 v), res_typ, seed 20261232
+
+Doing analysis at TEMP = 25.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 1
+m_w_hvn = 2.2773251894e-03
+m_w_hvp = 2.3374828404e-03
+m_w_lvn = 4.0113569811e-04
+m_w_lvp = 3.1540274232e-04
+m_w_rp = 2.8435316069e-05
+Note: Simulation executed from .control section 

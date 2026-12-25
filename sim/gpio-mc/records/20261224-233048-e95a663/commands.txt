@@ -1,0 +1,15 @@
+# gen (2026-12-24T23:30:48Z, repo commit e95a663)
+python3 sim/gpio-mc/mc_bench.py gen <gen>
+# submit: klt sim --backend batch --submit-only, one request per group, --wait-for-capacity 600
+klt sim <gen>/ge34.request.json --backend batch --submit-only --wait-for-capacity 600 --max-units-per-job 1200 -o <out>/ge34 --format json   # 23:09Z, from commit 2c98491: its 4800 decks and its request are byte-identical to this commit's
+klt sim <gen>/ge6.request.json --backend batch --submit-only --wait-for-capacity 600 --max-units-per-job 2400 -o <out>/ge6 --format json   # 23:31Z
+klt sim <gen>/ctl.request.json --backend batch --submit-only --wait-for-capacity 600 -o <out>/ctl --format json   # 23:32Z
+klt sim <gen>/ge7.request.json --backend batch --submit-only --wait-for-capacity 600 --max-units-per-job 2400 -o <out>/ge7 --format json   # 23:45Z, into an empty directory (see Fleet)
+# attach and collect the envelopes
+klt sim <gen>/ge34.request.json --backend batch --attach <out>/ge34/batch-shards.json --max-units-per-job 1200 -o <out>/ge34 --report-out <record>/klt/ge34.report.json.gz --format json
+klt sim <gen>/ge6.request.json --backend batch --attach klt-sim-74514cffcbb9 --max-units-per-job 2400 -o <out>/ge6 --report-out <record>/klt/ge6.report.json.gz --format json
+klt sim <gen>/ctl.request.json --backend batch --attach klt-sim-11b8a686d112 -o <out>/ctl --report-out <record>/klt/ctl.report.json.gz --format json
+klt sim <gen>/ge7.request.json --backend batch --attach <out>/ge7/batch-shards.json --max-units-per-job 2400 -o <out>/ge7 --report-out <record>/klt/ge7.report.json.gz --format json
+# evaluate and render
+python3 sim/gpio-mc/mc_bench.py collect <gen> <record> <out>/ge34=<record>/klt/ge34.report.json.gz <out>/ge6=<record>/klt/ge6.report.json.gz <out>/ge7=<record>/klt/ge7.report.json.gz <out>/ctl=<record>/klt/ctl.report.json.gz
+python3 sim/gpio-mc/mc_bench.py record <record>

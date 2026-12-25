@@ -1,0 +1,62 @@
+klt: batch job klt-sim-308feb88d1d0 submitting to s3://<bucket>/jobs/klt-sim-308feb88d1d0
+klt: batch job klt-sim-a365681abeb1 submitting to s3://<bucket>/jobs/klt-sim-a365681abeb1
+klt: batch job klt-sim-9698070ab619 submitting to s3://<bucket>/jobs/klt-sim-9698070ab619
+klt: batch job klt-sim-e4f03a90f726 submitting to s3://<bucket>/jobs/klt-sim-e4f03a90f726
+{
+  "schema_version": 1,
+  "status": "submitted",
+  "sharded": true,
+  "shards": [
+    {
+      "index": 0,
+      "job_id": "klt-sim-308feb88d1d0",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-308feb88d1d0",
+      "unit_start": 0,
+      "unit_count": 1200
+    },
+    {
+      "index": 1,
+      "job_id": "klt-sim-a365681abeb1",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-a365681abeb1",
+      "unit_start": 1200,
+      "unit_count": 1200
+    },
+    {
+      "index": 2,
+      "job_id": "klt-sim-9698070ab619",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-9698070ab619",
+      "unit_start": 2400,
+      "unit_count": 1200
+    },
+    {
+      "index": 3,
+      "job_id": "klt-sim-e4f03a90f726",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-e4f03a90f726",
+      "unit_start": 3600,
+      "unit_count": 1200
+    }
+  ],
+  "manifest_path": "<out>/out/ge34/batch-shards.json",
+  "bucket": "2am-batch-jobs-221082181346",
+  "region": "us-east-1",
+  "jobs_prefix": "jobs",
+  "launched_at": "2026-12-24T23:10:49Z",
+  "request_sha256": "9049b35827cdb0b858bf6fd6c60fa547a71cae5600e8dcaa715749e5895de097",
+  "unit_count": 4800,
+  "job_ceiling": {
+    "basis": "caller_job_timeout",
+    "unit_count": 1,
+    "per_unit_timeout_s": 144000.0,
+    "overhead_s": 0.0,
+    "job_bound_s": 2400.0,
+    "max_job_seconds": 3600.0,
+    "max_job_seconds_source": "fleet_config",
+    "exceeds_ceiling": false,
+    "check": "warn",
+    "max_units_per_job": 1,
+    "recommended_hosts": 1,
+    "image_profile": "sim",
+    "split": false,
+    "effective_hosts": 1
+  }
+}

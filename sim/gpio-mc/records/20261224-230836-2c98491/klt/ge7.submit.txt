@@ -1,0 +1,81 @@
+klt: batch job klt-sim-d6f42e8f7b61 submitting to s3://<bucket>/jobs/klt-sim-d6f42e8f7b61
+klt: batch job klt-sim-f571478bb570 submitting to s3://<bucket>/jobs/klt-sim-f571478bb570
+klt: batch job klt-sim-90ea56c69988 submitting to s3://<bucket>/jobs/klt-sim-90ea56c69988
+klt: batch job klt-sim-5f3150b797d3 submitting to s3://<bucket>/jobs/klt-sim-5f3150b797d3
+klt: batch job klt-sim-150037cbefa2 submitting to s3://<bucket>/jobs/klt-sim-150037cbefa2
+klt: batch job klt-sim-d74aa36843c1 submitting to s3://<bucket>/jobs/klt-sim-d74aa36843c1
+klt sim: waiting for capacity: 6 of 6 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget); waiting: shard 3 (klt-sim-5f3150b797d3) [batch_no_capacity, limit shared_vcpu_budget, capacity wait budget 600s]
+klt sim: waiting for capacity: 6 of 6 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget); waiting: shard 3 (klt-sim-5f3150b797d3) [batch_no_capacity, limit shared_vcpu_budget, capacity wait budget 600s], shard 4 (klt-sim-150037cbefa2) [batch_no_capacity, limit shared_vcpu_budget, capacity wait budget 600s]
+klt sim: waiting for capacity: 4 of 6 shards pending, 3 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget); waiting: shard 3 (klt-sim-5f3150b797d3) [batch_no_capacity, limit shared_vcpu_budget, capacity wait budget 600s], shard 4 (klt-sim-150037cbefa2) [batch_no_capacity, limit shared_vcpu_budget, capacity wait budget 600s], shard 5 (klt-sim-d74aa36843c1) [batch_no_capacity, limit shared_vcpu_budget, capacity wait budget 600s]
+{
+  "schema_version": 1,
+  "status": "submitted",
+  "sharded": true,
+  "shards": [
+    {
+      "index": 0,
+      "job_id": "klt-sim-d6f42e8f7b61",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-d6f42e8f7b61",
+      "unit_start": 0,
+      "unit_count": 2400
+    },
+    {
+      "index": 1,
+      "job_id": "klt-sim-f571478bb570",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-f571478bb570",
+      "unit_start": 2400,
+      "unit_count": 2400
+    },
+    {
+      "index": 2,
+      "job_id": "klt-sim-90ea56c69988",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-90ea56c69988",
+      "unit_start": 4800,
+      "unit_count": 2400
+    },
+    {
+      "index": 3,
+      "job_id": "klt-sim-5f3150b797d3",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-5f3150b797d3",
+      "unit_start": 7200,
+      "unit_count": 2400
+    },
+    {
+      "index": 4,
+      "job_id": "klt-sim-150037cbefa2",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-150037cbefa2",
+      "unit_start": 9600,
+      "unit_count": 2400
+    },
+    {
+      "index": 5,
+      "job_id": "klt-sim-d74aa36843c1",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-d74aa36843c1",
+      "unit_start": 12000,
+      "unit_count": 2400
+    }
+  ],
+  "manifest_path": "<out>/out/ge7/batch-shards.json",
+  "bucket": "2am-batch-jobs-221082181346",
+  "region": "us-east-1",
+  "jobs_prefix": "jobs",
+  "launched_at": "2026-12-24T23:16:32Z",
+  "request_sha256": "416a234ee7d2d39168501a3fcc7f85440a3e33da0cabcf26306607320d45fee2",
+  "unit_count": 14400,
+  "job_ceiling": {
+    "basis": "caller_job_timeout",
+    "unit_count": 1,
+    "per_unit_timeout_s": 72000.0,
+    "overhead_s": 0.0,
+    "job_bound_s": 2400.0,
+    "max_job_seconds": 3600.0,
+    "max_job_seconds_source": "fleet_config",
+    "exceeds_ceiling": false,
+    "check": "warn",
+    "max_units_per_job": 1,
+    "recommended_hosts": 1,
+    "image_profile": "sim",
+    "split": false,
+    "effective_hosts": 1
+  }
+}
