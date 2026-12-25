@@ -23,11 +23,6 @@ class Corners(unittest.TestCase):
         self.assertEqual(g.parse_corner_name("sf_m40C_hl"), ("sf", -40.0, "hl"))
 
     def test_matrices(self):
-        self.assertEqual(len(g.paired_units()), 45)
-        self.assertEqual(len(g.cross_units()), 30)
-        self.assertEqual({g.unit_name(u) for u in g.paired_units() + g.cross_units()},
-                         {g.corner_name(p, t, c) for p in g.PROCESS for t in g.TEMPERATURES_C
-                          for c in g.PAIRED + g.CROSS})
         self.assertEqual(g.SUPPLIES["hl"], (1.08, 3.63))
         self.assertEqual(g.SUPPLIES["lh"], (1.32, 2.97))
 
@@ -334,8 +329,6 @@ class Requests(unittest.TestCase):
                 self.assertIn(".include", (Path(tmp) / f"{name}.spice").read_text())
                 self.assertIn("io_gpio.spice", (Path(tmp) / f"{name}.spice").read_text())
                 corners = req["corners"]
-                if "units" in corners:
-                    continue
                 if name.startswith("nc4") or name.startswith("ctl4"):
                     self.assertEqual(len(corners["process"]), 1)
                     self.assertEqual(corners["temperature_c"], [-40.0])

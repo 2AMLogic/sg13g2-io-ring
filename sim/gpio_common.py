@@ -22,7 +22,6 @@ import gzip
 import hashlib
 import json
 import math
-import re
 import subprocess
 from pathlib import Path
 
@@ -87,35 +86,6 @@ def process_axis(resistors=("typ",)) -> list[dict]:
             name = process if resistor == "typ" and len(resistors) == 1 else f"{process}_{resistor}"
             axis.append({"name": name, "sections": sections(process, resistor)})
     return axis
-
-
-def paired_units(processes=PROCESS, resistors=("typ",)) -> list[dict]:
-    """The 45-corner matrix as explicit units (or a subset of its processes)."""
-    return [
-        {"process": p["name"], "temperature_c": t,
-         "supply_v": dict(zip(RAILS, SUPPLIES[code]))}
-        for p in process_axis(resistors) for t in TEMPERATURES_C for code in PAIRED
-    ]
-
-
-def cross_units() -> list[dict]:
-    """The 30 cross-supply points: `hl` and `lh` at every process and temperature."""
-    return [
-        {"process": p, "temperature_c": t, "supply_v": dict(zip(RAILS, SUPPLIES[code]))}
-        for p in PROCESS for t in TEMPERATURES_C for code in CROSS
-    ]
-
-
-def unit_name(unit: dict) -> str:
-    """PVT.6 name of a unit; the resistor corner is a suffix when it is not typ."""
-    vdd, vddio = unit["supply_v"]["vvdd"], unit["supply_v"]["vvddio"]
-    code = next(c for c, v in SUPPLIES.items() if v == (vdd, vddio))
-    process = unit["process"]
-    suffix = ""
-    if "_" in process:
-        process, suffix = process.split("_")
-        suffix = f"_{suffix}"
-    return corner_name(process, unit["temperature_c"], code) + suffix
 
 
 def osdi_preload() -> list[dict]:
@@ -187,7 +157,6 @@ def _logical_lines(text: str):
     return out
 
 
-_DEVICE_RE = re.compile(r"^([A-Z])([A-Z0-9_#]+)(.*)$", re.IGNORECASE)
 _PDK_SUBCKTS = {"sg13_lv_nmos", "sg13_lv_pmos", "sg13_hv_nmos", "sg13_hv_pmos",
                 "dantenna", "dpantenna", "rppd"}
 PINS = {"sg13_lv_nmos": ("d", "g", "s", "b"), "sg13_lv_pmos": ("d", "g", "s", "b"),
@@ -515,7 +484,6 @@ def stress_findings(stress):
 
 STRESS_HEADER = ["Device", "Model", "max \\|VGS\\| (V)", "max \\|VGD\\| (V)", "max \\|VDS\\| (V)",
                  "Limit (V)", "Margin", "Where", "Verdict"]
-STRESS_SEPARATOR = ["---"] * len(STRESS_HEADER)
 
 
 # --- Record header --------------------------------------------------------------------------
