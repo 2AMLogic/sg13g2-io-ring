@@ -35,6 +35,8 @@ DUT_FILES = (GPIO_FILE, cb.DUT_FILE)
 POINTS = (("tt", 25), ("ss", 125), ("ff", -40))
 POLARITIES = ("pos", "neg")
 STOP_S = 1e-6
+#: a run takes about 20 s; 54 of these stay under the fleet's 3600 s job ceiling.
+UNIT_TIMEOUT_S = 60
 STRESS = cb.STRESS
 LIMITS = cb.LIMITS
 ESD11_MAX_V, ESD11_MIN_V = 5.0, -2.0          # ESD.11, provisional
@@ -128,7 +130,7 @@ def plan() -> dict[str, list]:
     groups: dict[str, list] = {"tb2": [], "nc3": [], "diag": []}
 
     def add(group, uid, text, point):
-        unit = cb.Unit(uid, group, text, 900, point)
+        unit = cb.Unit(uid, group, text, UNIT_TIMEOUT_S, point)
         groups[group].append(unit)
 
     for pol in POLARITIES:
