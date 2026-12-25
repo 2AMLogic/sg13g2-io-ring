@@ -85,7 +85,10 @@ serial sum of 1200 per-deck timeouts, and a slice of 1200 ramp draws or 2400
 operating points runs in two to four minutes on its 16-worker `c7i.4xlarge`
 or `m6i.4xlarge`. `submit` refuses a directory that already holds a shard
 map: `klt sim --submit-only` re-attaches to such a map's jobs and launches
-nothing, whatever the request holds (seen on 2026-12-24).
+nothing, whatever the request holds (seen on 2026-12-24; klayout-tools#11104). Each request
+also states `batch.job_timeout_s`: the fleet's whole-job ceiling otherwise
+refuses a slice on the serial sum of its per-deck timeouts, although a slice
+runs in two to four minutes (klayout-tools#11105).
 
 ## Reading a record
 
