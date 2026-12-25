@@ -1,0 +1,10 @@
+klt sim --backend batch --job-status, read 2026-12-25T10:21:39Z
+job: klt-sim-d73eccb6210b  state: pending
+job: klt-sim-53ea94a42805  state: pending
+job: klt-sim-b376c81c7b03  state: pending
+job: klt-sim-01435ae8d961  state: pending
+Fleet at 2026-12-25T10:22:03Z
+Instance cap: 0 of 50 (50 remaining, launch reservations not counted)
+Shared vCPU budget: 0 in use + 1760 reserved of 224 (-1536 remaining)
+Launch reservations: 55 holding 1760 vCPU, oldest 8 h 15 min old
+These budgets do not show Spot capacity or whether a job fits its profile vCPU slice.

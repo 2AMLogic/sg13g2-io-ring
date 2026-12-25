@@ -1,0 +1,156 @@
+{
+ "manifest": {
+  "dut_sha256": "2d74972a9da25b0622a9f348f18c57fbb4b7977e7db3535cf0bdccc32c21d594",
+  "spec_sha256": "dfd8bc98dd7c0f5303f23f57abc4a5fe379941a7d188724d0164835793398ca0",
+  "git_head": "39465b7fb2064ae3b8f39b53f3022e001844517b",
+  "seed_base": 20261224,
+  "n_draws": 1200,
+  "manifest_sha256": "d7da298b57cae717e284b2d141ed7906ba1b329598f8c473bcb3185e597b6dcb"
+ },
+ "environment": {
+  "engine_version": null,
+  "klt_version": null,
+  "max_workers": null,
+  "jobs": [],
+  "worker_pdk": null,
+  "pdk_stamp_comparison": null
+ },
+ "results": [],
+ "monte_carlo": {
+  "typ": {
+   "mm": {
+    "n_planned": 1200,
+    "n_ok": 0,
+    "n_pass": 0,
+    "seeds_unique": true,
+    "standby_current_a": null,
+    "witness": {
+     "w_ndrv": null,
+     "w_clamp": null,
+     "w_pdrv": null,
+     "w_rppd": null
+    },
+    "replay": []
+   },
+   "plain": {
+    "n_planned": 1200,
+    "n_ok": 0,
+    "n_pass": 0,
+    "seeds_unique": true,
+    "standby_current_a": null,
+    "witness": {
+     "w_ndrv": null,
+     "w_clamp": null,
+     "w_pdrv": null,
+     "w_rppd": null
+    },
+    "replay": []
+   },
+   "control": {
+    "plain_all_seeds_identical": false,
+    "plain_n_ok": 0,
+    "mm_witness_distinct": {
+     "w_ndrv": false,
+     "w_clamp": false,
+     "w_pdrv": false,
+     "w_rppd": false
+    },
+    "mm_all_witnesses_vary": false,
+    "replays_identical": false,
+    "plain_replays_identical": false,
+    "pass": false
+   },
+   "pass": false
+  },
+  "bcs": {
+   "mm": {
+    "n_planned": 1200,
+    "n_ok": 0,
+    "n_pass": 0,
+    "seeds_unique": true,
+    "standby_current_a": null,
+    "witness": {
+     "w_ndrv": null,
+     "w_clamp": null,
+     "w_pdrv": null,
+     "w_rppd": null
+    },
+    "replay": []
+   },
+   "plain": {
+    "n_planned": 1200,
+    "n_ok": 0,
+    "n_pass": 0,
+    "seeds_unique": true,
+    "standby_current_a": null,
+    "witness": {
+     "w_ndrv": null,
+     "w_clamp": null,
+     "w_pdrv": null,
+     "w_rppd": null
+    },
+    "replay": []
+   },
+   "control": {
+    "plain_all_seeds_identical": false,
+    "plain_n_ok": 0,
+    "mm_witness_distinct": {
+     "w_ndrv": false,
+     "w_clamp": false,
+     "w_pdrv": false,
+     "w_rppd": false
+    },
+    "mm_all_witnesses_vary": false,
+    "replays_identical": false,
+    "plain_replays_identical": false,
+    "pass": false
+   },
+   "pass": false
+  },
+  "wcs": {
+   "mm": {
+    "n_planned": 1200,
+    "n_ok": 0,
+    "n_pass": 0,
+    "seeds_unique": true,
+    "standby_current_a": null,
+    "witness": {
+     "w_ndrv": null,
+     "w_clamp": null,
+     "w_pdrv": null,
+     "w_rppd": null
+    },
+    "replay": []
+   },
+   "plain": {
+    "n_planned": 1200,
+    "n_ok": 0,
+    "n_pass": 0,
+    "seeds_unique": true,
+    "standby_current_a": null,
+    "witness": {
+     "w_ndrv": null,
+     "w_clamp": null,
+     "w_pdrv": null,
+     "w_rppd": null
+    },
+    "replay": []
+   },
+   "control": {
+    "plain_all_seeds_identical": false,
+    "plain_n_ok": 0,
+    "mm_witness_distinct": {
+     "w_ndrv": false,
+     "w_clamp": false,
+     "w_pdrv": false,
+     "w_rppd": false
+    },
+    "mm_all_witnesses_vary": false,
+    "replays_identical": false,
+    "plain_replays_identical": false,
+    "pass": false
+   },
+   "pass": false
+  }
+ }
+}

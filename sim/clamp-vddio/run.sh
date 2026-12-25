@@ -62,8 +62,10 @@ EOF
       n="$(units_per_job "$g")"
       args=(--submit-only --wait-for-capacity 600 --max-concurrent-jobs "$CONCURRENT" -o "$OUT/$g")
       if [ "$n" != "0" ]; then args+=(--max-units-per-job "$n"); fi
-      echo "== submit $g"
-      klt sim "$GEN/$g.request.json" --backend batch "${args[@]}" 2>&1 | tee "$RECORD/klt/$g.submit.txt"
+      # Every attempt is appended under its own "===" header: the record
+      # writer counts attempts from these lines.
+      echo "=== $(date -u +%Y-%m-%dT%H:%M:%SZ) submit $g" | tee -a "$RECORD/klt/$g.submit.txt"
+      klt sim "$GEN/$g.request.json" --backend batch "${args[@]}" 2>&1 | tee -a "$RECORD/klt/$g.submit.txt"
     done
     ;;
   attach)
@@ -73,7 +75,7 @@ EOF
     if [ -f "$OUT/$g/batch-shards.json" ]; then
       target="$OUT/$g/batch-shards.json"
     else
-      target="$(grep -oE 'klt-sim-[0-9a-f]{12}' "$RECORD/klt/$g.submit.txt" | head -1)"
+      target="$(grep -oE 'klt-sim-[0-9a-f]{12}' "$RECORD/klt/$g.submit.txt" | tail -1)"
     fi
     args=(--attach "$target" -o "$OUT/$g" --report-out "$RECORD/klt/$g.report.json.gz")
     n="$(units_per_job "$g")"

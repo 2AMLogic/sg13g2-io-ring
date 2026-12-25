@@ -494,6 +494,27 @@ class TestRecordCompleteness(unittest.TestCase):
         self.assertNotRegex(text, r"\| res_typ \|.*\| met \|")
 
 
+class TestRecordStatements(unittest.TestCase):
+    def test_submit_summaries_count_only_what_the_log_holds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            klt = Path(tmp) / "klt"
+            klt.mkdir()
+            (klt / "tb1.submit.txt").write_text(
+                "=== 2026-01-01T00:00:00Z submit tb1\nlaunch refused [batch_no_capacity]\n"
+                "klt sim: batch backend failed: fleet instance cap reached\n")
+            lines = clamp_record.submit_summaries(Path(tmp))
+            self.assertIn("tb1: 1 submit attempt(s), 1 log line(s) reporting `batch_no_capacity`, no report", lines)
+            self.assertIn("mc: no submit log", lines)
+            self.assertIn("fleet instance cap reached", clamp_record.backend_error(Path(tmp), "tb1"))
+
+    def test_every_over_limit_value_is_listed_with_its_conditions(self):
+        results = [{"id": f"u{i}", "kind": "tb1", "point": {"proc": "tt", "temp_c": 25, "res": "typ", "cap": "typ"},
+                    "checks": [cb.check("ESD.5 rail peak 0-110 ns", 5.0, 4.0)]} for i in range(9)]
+        rows = clamp_record.over_limit_rows(results)
+        self.assertEqual(len(rows), 9)
+        self.assertIn("| `u8` | tb1 | tt | 25 | typ | typ |", rows[8])
+
+
 class TestCommittedRecord(unittest.TestCase):
     """A committed ``record.md`` is what the writer renders from its own ``results.json``.
 
@@ -501,7 +522,7 @@ class TestCommittedRecord(unittest.TestCase):
     remove that record from ``PINNED`` instead of rewriting it.
     """
 
-    PINNED = ("20261224T154500Z",)
+    PINNED = ("20261225T080656Z",)
 
     def test_record_md_is_reproducible(self):
         for name in self.PINNED:

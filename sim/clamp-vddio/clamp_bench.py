@@ -428,6 +428,12 @@ def request_for(units: list[Unit], max_workers: int = 16) -> dict:
             "options": {"max_workers": max_workers}}
 
 
+# The backend's pre-submit check refuses a deck slice whose serial bound (sum of
+# unit timeouts) passes the job ceiling. A job runs its units concurrently, so
+# the Monte Carlo states the whole-job wall bound instead; no deck changes.
+JOB_TIMEOUT_S = {"mc": 3480}
+
+
 def generate(outdir: Path, only: set[str] | None = None) -> dict:
     outdir.mkdir(parents=True, exist_ok=True)
     dut_text = (REPO / "design" / DUT_FILE).read_text()
@@ -439,7 +445,10 @@ def generate(outdir: Path, only: set[str] | None = None) -> dict:
     for name, units in groups.items():
         for unit in units:
             (outdir / f"{unit.id}.spice").write_text(unit.deck)
-        (outdir / f"{name}.request.json").write_text(json.dumps(request_for(units), indent=1) + "\n")
+        request = request_for(units)
+        if name in JOB_TIMEOUT_S:
+            request["batch"] = {"job_timeout_s": JOB_TIMEOUT_S[name]}
+        (outdir / f"{name}.request.json").write_text(json.dumps(request, indent=1) + "\n")
         manifest["groups"][name] = [{"id": u.id, "kind": u.kind, "point": u.point,
                                      "deck_sha256": sha256_text(u.deck)} for u in units]
     (outdir / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
