@@ -203,8 +203,8 @@ the two runs that completed they pass, and because the two 125 °C runs did not 
   correction for #17: the receiver's switching-point abort needs a diagnosed deck (the regenerative
   switching of `io_gpio_hyst`) or a simulation-model decision record, as the 125 °C stall does.
 - **An operating-point solve can land on a latch's unstable equilibrium.** Without a `.nodeset` on
-  the up-shifters' latch nodes, 5 of 14,400 pull draws read a driver slice instead of the pull
-  (2.4 Ω); with it every draw reads the pull. The nodeset is in every operating-point Monte Carlo
+  the up-shifters' latch nodes, 6 of 14,400 pull draws read a driver slice instead of the pull
+  (2.2 Ω to 2.9 Ω); with it every draw reads the pull. The nodeset is in every operating-point Monte Carlo
   deck; the TB.5 `force` request has no such hint and has not shown the event in its 135 points.
 - **The receiver ramp aborts at `sf_m40C_hh`** (`timestep too small` at 0.25 ms, the switching
   point, on node `xdut.xrx.xhy.n1`), so GE.3 and GE.4 are graded over 44 of 45 corners in record

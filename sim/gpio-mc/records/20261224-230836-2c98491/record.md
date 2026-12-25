@@ -20,6 +20,7 @@
 - Sections (MC.2): `mos_<p>_mismatch` of both MOS libraries and the `_mismatch` section of the point's resistor corner; `cap_typ` and the diodes stay typical (section 6.1).
 - Seeding: `setseed <seed>` then `reset` before each solve; on ngspice-47 the re-parse is what pins the instance-parameter `agauss` draws (`sim/clamp-vddio/README.md`, "Seeding").
 - Witnesses (MC.7): one fixed-bias copy per family, with the geometry of a DUT instance: HV NMOS (`XMNPD` of the pull-down) and HV PMOS (`XMP_PAD` of a driver slice) at VDS = VGS = 3.30 V (PMOS VSD = VSG = 3.30 V); LV NMOS and LV PMOS (`XLV_N`, `XLV_P` of the down-shifter) at 1.20 V; `rppd` (`XRPD` of the pull-down) with 1.0 V across it.
+- Each witness is one device (`m = 1`). `XMP_PAD` has `m = 10` in the DUT and mismatch sigma scales as 1/sqrt(m*l*w), so the `hvp` witness sigma is sqrt(10) (about 3.2) times that instance's; the other four DUT instances have `m = 1`.
 
 ## Commands
 
@@ -150,9 +151,10 @@ klt sim <gen>/<group>.request.json --backend batch --attach <out>/<group>/batch-
 
 - **Superseded by `20261224-233048-e95a663`.** This attempt is the first submission of the whole plan (23:09Z to 23:16Z on 2026-12-24, repo commit `2c98491`, 12 fleet jobs, every unit back). It is kept because the evidence is append-only, and it shows two bench defects that the next record's decks correct.
 - The GE.6 deck printed its three leakage values after the last of its three operating points, by which time the plot holding the first two had been replaced: every `ge6` unit printed `leakh` alone, so all 2400 leakage draws have no complete result here. The value that did print is sound (0.927 nA at `tt_25C_nn`).
-- The operating-point decks had no `.nodeset` on the up-shifters' latch nodes: 5 of 14,400 pull draws converged to a latch's unstable equilibrium with a driver gate conducting, and read 2.4 Ω to 2.9 Ω at `tt_25C_nn` `res_bcs` (1 draw), `ff_m40C_hh` at `res_typ` (1), `res_bcs` (1) and `res_wcs` (2), and `ff_125C_hh` `res_bcs` (1). With the nodeset the same seeds read 31 to 41 kΩ (record `20261224-233048-e95a663`); the seed of the `tt_25C_nn` `res_bcs` draw was re-run locally without and with it: 2.1546844686 Ω on the fleet and locally, 32.149262138 kΩ with the nodeset.
+- The operating-point decks had no `.nodeset` on the up-shifters' latch nodes: 6 of 14,400 pull draws converged to a latch's unstable equilibrium with a driver gate conducting, and read 2.2 Ω to 2.9 Ω at `tt_25C_nn` `res_bcs` (1 draw), `ff_m40C_hh` at `res_typ` (1), `res_bcs` (1) and `res_wcs` (2), and `ff_125C_hh` `res_bcs` (1). With the nodeset the same seeds read 31.8 to 38.6 kΩ (record `20261224-233048-e95a663`); the seed of the `tt_25C_nn` `res_bcs` draw was re-run locally without and with it: 2.1546844686 Ω on the fleet and locally, 32.149262138 kΩ with the nodeset.
 - The two ramp draws that abort at the receiver's switching point are the same two as in the superseding record: that record keeps this attempt's `ge34` group unchanged.
 - The units' engine output of `ge6`, `ge7` and `ctl` was overwritten on the collecting host by the later attach and is not kept; `results.json` carries every unit that did not pass with the error lines that were read at collection.
+- The nodeset bullet above first gave 5 draws and a 2.4 Ω floor; corrected on 2026-12-25 to the 6 draws (2.2 Ω to 2.9 Ω) that this record's `results.json` and `draws.tsv.gz` hold.
 - `draws.tsv.gz` was rewritten on 2026-12-25: the first copy had empty measurement cells (a column-lookup defect in `draws_tsv()`). The values were read back by attaching to the same fleet jobs, with nothing re-run; every unit's status and pass flag equals the first copy's. `results.json` lists 8 of the 2416 units that did not pass (the `ge6` ones are not listed), not every one as stated above; `draws.tsv.gz` has all of them.
 
 ## Files

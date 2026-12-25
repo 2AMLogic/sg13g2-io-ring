@@ -128,10 +128,11 @@ def latch_nodeset(pd_high: bool) -> list[str]:
     `la` low; the pull-down shifter follows PD).
 
     An operating-point solve of a cross-coupled latch has a second, unstable
-    equilibrium at which both driver gates conduct. Without the hint, 5 of the
+    equilibrium at which both driver gates conduct. Without the hint, 6 of the
     first 14,400 pull draws converged to it and read a pull resistance of a few
     ohms (a driver slice on, 0.77 A at midrail). The hint selects the stable
-    state a powered cell is in; it changes no other draw's value."""
+    state a powered cell is in; it changes no other draw's verdict, and moves healthy
+    pull draws by at most 5.4e-4 relative."""
     states = []
     subckts = g.parse_netlist(g.DESIGN.read_text(encoding="utf-8"))
     for tokens in subckts["io_gpio"].lines:
@@ -144,7 +145,9 @@ def latch_nodeset(pd_high: bool) -> list[str]:
 
 def witness_lines() -> list[str]:
     """The MC.7 witnesses: one fixed-bias copy per family, each with the geometry
-    of the DUT instance it derives from (``m = 1``, one device). NMOS: drain and
+    of one device of the DUT instance it derives from (``m = 1``). ``XMP_PAD``
+    has ``m = 10`` in the DUT, so the ``hvp`` witness spreads sqrt(10) times as
+    much as that instance; the other four DUT instances have ``m = 1``. NMOS: drain and
     gate at the bias, source and body at 0. PMOS: source and body at the bias,
     gate and drain at 0. The ``rppd`` carries 1.0 V."""
     lines = []
@@ -525,6 +528,9 @@ def record_text(record_dir: Path, n_back: int, mc: dict, prov: dict, commands: l
                   "(`XMNPD` of the pull-down) and HV PMOS (`XMP_PAD` of a driver slice) at VDS = VGS = 3.30 V "
                   "(PMOS VSD = VSG = 3.30 V); LV NMOS and LV PMOS (`XLV_N`, `XLV_P` of the down-shifter) at 1.20 V; "
                   "`rppd` (`XRPD` of the pull-down) with 1.0 V across it.",
+                  "- Each witness is one device (`m = 1`). `XMP_PAD` has `m = 10` in the DUT and mismatch sigma scales "
+                  "as 1/sqrt(m*l*w), so the `hvp` witness sigma is sqrt(10) (about 3.2) times that instance's; the "
+                  "other four DUT instances have `m = 1`.",
                   "", "## Commands", "", "```", *commands, "```", ""]
     out += ["", *g.environment_lines(prov, "batch (`klt sim` deck lists)")[1:]]
     jobs = prov.get("jobs") or []

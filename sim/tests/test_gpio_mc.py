@@ -470,6 +470,29 @@ class Record(unittest.TestCase):
             self.assertEqual(cells, u["measurements"])
         self.assertEqual({u["group"] for u in results if u["measurements"]}, set(mb.GROUPS))
 
+    def test_nodeset_prose_matches_the_committed_tables(self):
+        """The figures quoted for the latch nodeset are those of the two records' tables."""
+        def pull_draws(record):
+            with gzip.open(SIM / "gpio-mc" / "records" / record / "draws.tsv.gz", "rt") as f:
+                header, *rows = [line.rstrip("\n").split("\t") for line in f]
+            table = (dict(zip(header, r)) for r in rows)
+            return {(r["corner"], r["res"], r["seed"]): r for r in table if r["group"] == "ge7" and r["mode"] == "mm"}
+
+        before, after = pull_draws("20261224-230836-2c98491"), pull_draws("20261224-233048-e95a663")
+        bad = [float(r["m_rpull"]) for r in before.values() if r["pass"] != "1"]
+        count = f"{len(bad)} of"
+        span = f"{min(bad):.1f} Ω to {max(bad):.1f} Ω"
+        root = SIM.parent
+        docs = [root / "design" / "README.md", SIM / "gpio-mc" / "README.md",
+                *sorted((SIM / "gpio-mc" / "records").glob("*/record.md"))]
+        for doc in docs:
+            text = " ".join(doc.read_text(encoding="utf-8").split())
+            self.assertRegex(text, rf"{count} (the first )?14,400 pull draws", doc)
+            self.assertIn(span, text, doc)
+        drift = [abs(float(r["m_rpull"]) / float(after[k]["m_rpull"]) - 1) for k, r in before.items() if r["pass"] == "1"]
+        self.assertLessEqual(max(drift), 5.4e-4)
+        self.assertEqual(sum(d > 0 for d in drift), 2153)
+
     def test_environment_reads_split_and_single_reports(self):
         reports = [
             {"environment": {"engine_version": "47", "klt_version": "0.10.0", "max_workers": 16, "remote": {

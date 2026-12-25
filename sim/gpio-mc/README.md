@@ -35,7 +35,7 @@ value, and it did at all 18 points, across fleet jobs and between the fleet
 and a local run.
 
 **Witnesses (MC.7).** Every deck carries one fixed-bias copy per family the
-mismatch sections cover, with the geometry of a DUT instance: HV NMOS
+mismatch sections cover, with the W and L of a DUT instance: HV NMOS
 (`XMNPD` of the pull-down, 5 / 0.6 µm) and HV PMOS (`XMP_PAD` of a driver
 slice, 13 / 0.5 µm) at VDS = VGS = 3.30 V (PMOS VSD = VSG = 3.30 V); LV NMOS
 and LV PMOS (`XLV_N`, `XLV_P` of the down-shifter) at 1.20 V; and the `rppd`
@@ -45,16 +45,22 @@ conditions. NC.5 requires every witness to vary across enabled seeds, the two
 selected seeds to differ on every witness, the replays to be identical, and
 the plain control to be invariant.
 
+Each witness is one device (`m = 1`). `XMP_PAD` has `m = 10` in the DUT, and
+mismatch sigma scales as 1/sqrt(m·l·w), so the `hvp` witness spreads sqrt(10)
+(about 3.2) times as much as that instance. The other four DUT instances have
+`m = 1`. The witness sigma of `hvp` is not the driver slice's.
+
 **The latch nodeset of the operating-point decks.** A DC solve of the
 up-shifter's cross-coupled latch has a second, unstable equilibrium, at which
-a driver gate conducts. Without a hint, 5 of 14,400 pull draws converged to
-it and read a pull resistance of 2.4 Ω to 2.9 Ω (a driver slice on, 0.77 A at
+a driver gate conducts. Without a hint, 6 of 14,400 pull draws converged to
+it and read a pull resistance of 2.2 Ω to 2.9 Ω (a driver slice on, 0.77 A at
 midrail). The `ge6` and `ge7` decks carry a `.nodeset` on the `la` and `lb`
 nodes of all five up-shifters, to the state their static inputs dictate (OE
 and DOUT low; the pull-down's shifter follows PD). It selects the stable state
-a powered cell is in and changes no other draw's value: the healthy draws
-read the same resistance with and without it, and the failing draw reads
-32.15 kΩ with it.
+a powered cell is in and changes no other draw's verdict. It does move the
+other 14,394 pull draws slightly, through the different starting guess: 2,153
+of them differ between the two records, by at most 5.4e-4 relative. The
+witnesses are identical. The six failing draws read 31.8 to 38.6 kΩ with it.
 
 **Deck convention.** Models are the PDK's own `.lib` sections through
 `$PDK_ROOT`; the DUT is included by relative path; the control block opens
