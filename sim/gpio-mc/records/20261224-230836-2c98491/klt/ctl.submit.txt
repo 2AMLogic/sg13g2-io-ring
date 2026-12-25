@@ -1,0 +1,27 @@
+klt: batch job klt-sim-0d8f9cdd9af5 submitting to s3://<bucket>/jobs/klt-sim-0d8f9cdd9af5
+{
+  "schema_version": 1,
+  "status": "submitted",
+  "job_id": "klt-sim-0d8f9cdd9af5",
+  "bucket": "2am-batch-jobs-221082181346",
+  "region": "us-east-1",
+  "jobs_prefix": "jobs",
+  "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-0d8f9cdd9af5",
+  "launched_at": "2026-12-24T23:12:31Z",
+  "request_sha256": "3d8fd15179759618971cc6d372b2cf14c177f66a5be1a6b62d1905c74ed2ab2a",
+  "unit_count": 72,
+  "job_ceiling": {
+    "basis": "caller_job_timeout",
+    "unit_count": 1,
+    "per_unit_timeout_s": 3600.0,
+    "overhead_s": 0.0,
+    "job_bound_s": 2400.0,
+    "max_job_seconds": 3600.0,
+    "max_job_seconds_source": "fleet_config",
+    "exceeds_ceiling": false,
+    "check": "warn",
+    "max_units_per_job": 1,
+    "recommended_hosts": 1,
+    "image_profile": "sim"
+  }
+}

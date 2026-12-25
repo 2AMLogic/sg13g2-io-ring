@@ -1,0 +1,43 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * gpio_mc ge6 mismatch: io_gpio, ff_125c_hh (vdd 1.32 v, vddio 3.63 v), res_typ, seed 20261232
+
+Reset re-loads circuit * gpio_mc ge6 mismatch: io_gpio, ff_125c_hh (vdd 1.32 v, vddio 3.63 v), res_typ, seed 20261232
+
+Circuit: * gpio_mc ge6 mismatch: io_gpio, ff_125c_hh (vdd 1.32 v, vddio 3.63 v), res_typ, seed 20261232
+
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+ Reference value :  0.00000e+00
+No. of Data Rows : 1
+m_leak0 = 2.4738267717e-08
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 1
+m_leakm = 1.1637533288e-08
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 1
+m_leakh = 1.1529130447e-08
+Reset re-loads circuit * gpio_mc ge6 mismatch: io_gpio, ff_125c_hh (vdd 1.32 v, vddio 3.63 v), res_typ, seed 20261232
+
+Circuit: * gpio_mc ge6 mismatch: io_gpio, ff_125c_hh (vdd 1.32 v, vddio 3.63 v), res_typ, seed 20261232
+
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 1
+m_w_hvn = 1.9963980138e-03
+m_w_hvp = 2.2486249820e-03
+m_w_lvn = 4.1696136899e-04
+m_w_lvp = 3.8611666113e-04
+m_w_rp = 2.7753185398e-05
+Note: Simulation executed from .control section 

@@ -1,0 +1,78 @@
+klt: batch job klt-sim-1d967aaaa5df submitting to s3://<bucket>/jobs/klt-sim-1d967aaaa5df
+klt: batch job klt-sim-e5d19442694a submitting to s3://<bucket>/jobs/klt-sim-e5d19442694a
+klt: batch job klt-sim-eb8b50875065 submitting to s3://<bucket>/jobs/klt-sim-eb8b50875065
+klt: batch job klt-sim-fb845164977f submitting to s3://<bucket>/jobs/klt-sim-fb845164977f
+klt: batch job klt-sim-38f63617b9c1 submitting to s3://<bucket>/jobs/klt-sim-38f63617b9c1
+klt: batch job klt-sim-aa7c99f7b424 submitting to s3://<bucket>/jobs/klt-sim-aa7c99f7b424
+{
+  "schema_version": 1,
+  "status": "submitted",
+  "sharded": true,
+  "shards": [
+    {
+      "index": 0,
+      "job_id": "klt-sim-1d967aaaa5df",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-1d967aaaa5df",
+      "unit_start": 0,
+      "unit_count": 2400
+    },
+    {
+      "index": 1,
+      "job_id": "klt-sim-e5d19442694a",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-e5d19442694a",
+      "unit_start": 2400,
+      "unit_count": 2400
+    },
+    {
+      "index": 2,
+      "job_id": "klt-sim-eb8b50875065",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-eb8b50875065",
+      "unit_start": 4800,
+      "unit_count": 2400
+    },
+    {
+      "index": 3,
+      "job_id": "klt-sim-fb845164977f",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-fb845164977f",
+      "unit_start": 7200,
+      "unit_count": 2400
+    },
+    {
+      "index": 4,
+      "job_id": "klt-sim-38f63617b9c1",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-38f63617b9c1",
+      "unit_start": 9600,
+      "unit_count": 2400
+    },
+    {
+      "index": 5,
+      "job_id": "klt-sim-aa7c99f7b424",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-aa7c99f7b424",
+      "unit_start": 12000,
+      "unit_count": 2400
+    }
+  ],
+  "manifest_path": "<out>/out/ge7/batch-shards.json",
+  "bucket": "2am-batch-jobs-221082181346",
+  "region": "us-east-1",
+  "jobs_prefix": "jobs",
+  "launched_at": "2026-12-24T23:47:20Z",
+  "request_sha256": "416a234ee7d2d39168501a3fcc7f85440a3e33da0cabcf26306607320d45fee2",
+  "unit_count": 14400,
+  "job_ceiling": {
+    "basis": "caller_job_timeout",
+    "unit_count": 1,
+    "per_unit_timeout_s": 72000.0,
+    "overhead_s": 0.0,
+    "job_bound_s": 2400.0,
+    "max_job_seconds": 3600.0,
+    "max_job_seconds_source": "fleet_config",
+    "exceeds_ceiling": false,
+    "check": "warn",
+    "max_units_per_job": 1,
+    "recommended_hosts": 1,
+    "image_profile": "sim",
+    "split": false,
+    "effective_hosts": 1
+  }
+}

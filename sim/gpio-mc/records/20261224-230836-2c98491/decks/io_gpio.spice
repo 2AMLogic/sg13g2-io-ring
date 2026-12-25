@@ -1,0 +1,183 @@
+* io_gpio: bidirectional GPIO cell for the IHP SG13G2 1.2 V / 3.3 V I/O ring.
+*
+* Pins:  PAD   bond pad (I/O domain)
+*        DIN   receiver output, 1.2 V (follows PAD)
+*        DOUT  output data, 1.2 V
+*        OE    output enable, 1.2 V (high drives PAD)
+*        PD    pull-down enable, 1.2 V (pull-down on when PD is high and OE is low)
+*        DRV   drive select, 1.2 V (low: 4 mA, one slice; high: 8 mA, both slices)
+*        VDD VSS          core rails
+*        VDDIO VSSIO      I/O rails
+*
+* Device rules (spec/io-ring.md SUP.4-SUP.7, ESD.1, LU.1): every node that can see
+* PAD or VDDIO is an sg13_hv device (NMOS L >= 0.6 um, PMOS L >= 0.5 um); sg13_lv
+* devices sit only on the core side of the level shifters. HV NMOS bodies tie to
+* VSSIO and HV PMOS bodies to VDDIO; LV NMOS bodies tie to VSS and LV PMOS bodies
+* to VDD. The two grounds are one substrate and are not shorted in this netlist.
+*
+* Sizing notes and the bias analysis are in design/README.md. Every subcircuit
+* takes its device sizes as parameters so a bench can seed a fault (NC.4).
+
+* ---------------------------------------------------------------------------------------
+* io_gpio_upshift: 1.2 V -> 3.3 V level shifter, non-inverting.
+* An LV inverter drives one HV pull-down; the input drives the other. The HV
+* pull-down gates never leave the core domain (|VGS| <= VDD). A cross-coupled HV
+* PMOS pair holds the state, so there is no static current once the latch has
+* flipped; the output inverter restores rail-to-rail I/O levels.
+*
+* Sizing: the latch is what pulls a node up, so its W/L sets the output-path
+* delay (GE.5). The pull-down must still win against a fully-on latch PMOS at
+* sf_m40C_hl. The pull-down-to-latch W/L ratio is 9.5. In single-corner probes
+* at that point the shifter stops flipping between ratios 4 and 6: the healthy
+* ratio is about twice that, and the NC.4 fault (pull-down width / 4) gives 2.4,
+* below it (design/README.md).
+* ---------------------------------------------------------------------------------------
+.subckt io_gpio_upshift in out vdd vss vddio vssio
++ wpd=20u lpd=0.6u
++ wpl=1.75u lpl=0.5u
++ won=10u lons=0.6u wop=13u lop=0.5u
++ wlvn=1.0u wlvp=1.5u llv=0.13u
+XMIN_N nli in vss vss sg13_lv_nmos w={wlvn} l={llv}
+XMIN_P nli in vdd vdd sg13_lv_pmos w={wlvp} l={llv}
+XMPD_A la nli vssio vssio sg13_hv_nmos w={wpd} l={lpd}
+XMPD_B lb in vssio vssio sg13_hv_nmos w={wpd} l={lpd}
+XMPL_A lb la vddio vddio sg13_hv_pmos w={wpl} l={lpl}
+XMPL_B la lb vddio vddio sg13_hv_pmos w={wpl} l={lpl}
+XMO_N out lb vssio vssio sg13_hv_nmos w={won} l={lons}
+XMO_P out lb vddio vddio sg13_hv_pmos w={wop} l={lop}
+.ends io_gpio_upshift
+
+* ---------------------------------------------------------------------------------------
+* io_gpio_downshift: 3.3 V -> 1.2 V level shifter, non-inverting.
+* A thick-oxide inverter powered from the core rail: its gates take the full
+* I/O swing (no sg13_lv gate sees VDDIO) and its output is a 1.2 V CMOS level.
+* ---------------------------------------------------------------------------------------
+.subckt io_gpio_downshift in out vdd vss
++ whn=2.0u lhn=0.6u whp=3.0u lhp=0.5u wlvn=1.0u wlvp=1.5u llv=0.13u
+XD_N nxl in vss vss sg13_hv_nmos w={whn} l={lhn}
+XD_P nxl in vdd vdd sg13_hv_pmos w={whp} l={lhp}
+XLV_N out nxl vss vss sg13_lv_nmos w={wlvn} l={llv}
+XLV_P out nxl vdd vdd sg13_lv_pmos w={wlvp} l={llv}
+.ends io_gpio_downshift
+
+* ---------------------------------------------------------------------------------------
+* io_gpio_hyst: non-inverting hysteretic buffer in the I/O domain (the receiver's
+* "Schmitt" stage). Inverter XI1 drives node n1, XI2 restores the polarity, and a
+* weak third inverter XF, driven by the output, also drives n1. XF only matters
+* while the input is near XI1's trip point, where it reinforces the present
+* state: that widens the threshold into a band of about VDDIO / 6. In either
+* settled state XI1 and XF agree, so no static current flows.
+* ---------------------------------------------------------------------------------------
+.subckt io_gpio_hyst in out vddio vssio
++ wn=4.0u lns=0.6u wp=6.6u lp=0.5u wnf=0.70u lnf=0.6u wpf=1.15u lpf=0.5u
+XI1_N n1 in vssio vssio sg13_hv_nmos w={wn} l={lns}
+XI1_P n1 in vddio vddio sg13_hv_pmos w={wp} l={lp}
+XI2_N out n1 vssio vssio sg13_hv_nmos w={wn} l={lns}
+XI2_P out n1 vddio vddio sg13_hv_pmos w={wp} l={lp}
+XF_N n1 out vssio vssio sg13_hv_nmos w={wnf} l={lnf}
+XF_P n1 out vddio vddio sg13_hv_pmos w={wpf} l={lpf}
+.ends io_gpio_hyst
+
+* ---------------------------------------------------------------------------------------
+* io_gpio_receiver: PAD -> series rppd -> receiver-gate node, with the secondary
+* diode pair returning to the I/O rails, then the hysteretic buffer and the
+* down-shifter. DIN follows PAD.
+* ---------------------------------------------------------------------------------------
+.subckt io_gpio_receiver pad din vdd vss vddio vssio
++ wrin=1u lrin=2u
++ wsec=5u lsec=2u
++ wn=4.0u lns=0.6u wp=6.6u lp=0.5u wnf=0.70u lnf=0.6u wpf=1.15u lpf=0.5u
++ whn=2.0u lhn=0.6u whp=3.0u lhp=0.5u wlvn=1.0u wlvp=1.5u llv=0.13u
+XRIN pad rxi vssio rppd w={wrin} l={lrin}
+XDSU rxi vddio dpantenna l={lsec} w={wsec}
+XDSL vssio rxi dantenna l={lsec} w={wsec}
+XHY rxi rxh vddio vssio io_gpio_hyst
++ wn={wn} lns={lns} wp={wp} lp={lp} wnf={wnf} lnf={lnf} wpf={wpf} lpf={lpf}
+XDS rxh din vdd vss io_gpio_downshift
++ whn={whn} lhn={lhn} whp={whp} lhp={lhp} wlvn={wlvn} wlvp={wlvp} llv={llv}
+.ends io_gpio_receiver
+
+* ---------------------------------------------------------------------------------------
+* io_gpio_driver_slice: one 4 mA push-pull slice. Drain of each device is on PAD.
+* ---------------------------------------------------------------------------------------
+.subckt io_gpio_driver_slice pad ngate pgate vddio vssio
++ wn=10u lns=0.6u mn=10 wp=13u lp=0.5u mp=10
+XMN_PAD pad ngate vssio vssio sg13_hv_nmos w={wn} l={lns} m={mn}
+XMP_PAD pad pgate vddio vddio sg13_hv_pmos w={wp} l={lp} m={mp}
+.ends io_gpio_driver_slice
+
+* ---------------------------------------------------------------------------------------
+* io_gpio_pulldown: weak pull-down, rppd in series with an HV NMOS switch whose
+* gate is an I/O-domain signal.
+* ---------------------------------------------------------------------------------------
+.subckt io_gpio_pulldown pad en vddio vssio
++ wr=0.5u lr=69u wsw=5u lsw=0.6u
+XRPD pad pdn vssio rppd w={wr} l={lr}
+XMNPD pdn en vssio vssio sg13_hv_nmos w={wsw} l={lsw}
+.ends io_gpio_pulldown
+
+* ---------------------------------------------------------------------------------------
+* Core-domain gates (sg13_lv, L = 0.13 um).
+* ---------------------------------------------------------------------------------------
+.subckt io_gpio_inv a y vdd vss
+XN y a vss vss sg13_lv_nmos w=1.0u l=0.13u
+XP y a vdd vdd sg13_lv_pmos w=1.5u l=0.13u
+.ends io_gpio_inv
+
+.subckt io_gpio_nand2 a b y vdd vss
+XN0 y a na vss sg13_lv_nmos w=1.0u l=0.13u
+XN1 na b vss vss sg13_lv_nmos w=1.0u l=0.13u
+XP0 y a vdd vdd sg13_lv_pmos w=1.5u l=0.13u
+XP1 y b vdd vdd sg13_lv_pmos w=1.5u l=0.13u
+.ends io_gpio_nand2
+
+.subckt io_gpio_nand3 a b c y vdd vss
+XN0 y a na vss sg13_lv_nmos w=1.5u l=0.13u
+XN1 na b nb vss sg13_lv_nmos w=1.5u l=0.13u
+XN2 nb c vss vss sg13_lv_nmos w=1.5u l=0.13u
+XP0 y a vdd vdd sg13_lv_pmos w=1.5u l=0.13u
+XP1 y b vdd vdd sg13_lv_pmos w=1.5u l=0.13u
+XP2 y c vdd vdd sg13_lv_pmos w=1.5u l=0.13u
+.ends io_gpio_nand3
+
+.subckt io_gpio_nor2 a b y vdd vss
+XN0 y a vss vss sg13_lv_nmos w=1.5u l=0.13u
+XN1 y b vss vss sg13_lv_nmos w=1.5u l=0.13u
+XP0 y a nq vdd sg13_lv_pmos w=2.0u l=0.13u
+XP1 nq b vdd vdd sg13_lv_pmos w=2.0u l=0.13u
+.ends io_gpio_nor2
+
+* ---------------------------------------------------------------------------------------
+* io_gpio: the cell.
+* ---------------------------------------------------------------------------------------
+.subckt io_gpio pad din dout oe pd drv vdd vss vddio vssio
+* Primary ESD stage: PAD to VDDIO (dpantenna, anode on PAD) and VSSIO to PAD
+* (dantenna, anode on VSSIO). The driver drains connect directly to PAD.
+XDPU pad vddio dpantenna l=7u w=10u
+XDPL vssio pad dantenna l=7u w=10u
+* Receiver with its series resistor and secondary diode pair.
+XRX pad din vdd vss vddio vssio io_gpio_receiver
+* Core logic. Slice A drives when OE is high: the pull-down gate is high only for
+* DOUT low (NOR with the inverted OE), the pull-up gate low only for DOUT high
+* (NAND with OE). Slice B needs DRV as well. With OE low both gates are off.
+XNEN oe nen vdd vss io_gpio_inv
+XNOR_A dout nen ngatelong_a vdd vss io_gpio_nor2
+XNAND_A dout oe pgatelong_a vdd vss io_gpio_nand2
+XNENB oe drv enb vdd vss io_gpio_nand2
+XNOR_B dout enb ngatelong_b vdd vss io_gpio_nor2
+XNAND_B dout oe drv pgatelong_b vdd vss io_gpio_nand3
+* Pull-down enable: PD high and OE low.
+XNPD pd npd vdd vss io_gpio_inv
+XPULL npd oe pullen vdd vss io_gpio_nor2
+* Output path level shifters (1.2 V -> 3.3 V), non-inverting.
+XS_NA ngatelong_a ngate_a vdd vss vddio vssio io_gpio_upshift
+XS_PA pgatelong_a pgate_a vdd vss vddio vssio io_gpio_upshift
+XS_NB ngatelong_b ngate_b vdd vss vddio vssio io_gpio_upshift
+XS_PB pgatelong_b pgate_b vdd vss vddio vssio io_gpio_upshift
+XS_PL pullen pull_h vdd vss vddio vssio io_gpio_upshift
+* Driver: two 4 mA slices in parallel.
+XSLA pad ngate_a pgate_a vddio vssio io_gpio_driver_slice
+XSLB pad ngate_b pgate_b vddio vssio io_gpio_driver_slice
+* Weak pull-down.
+XPD pad pull_h vddio vssio io_gpio_pulldown
+.ends io_gpio

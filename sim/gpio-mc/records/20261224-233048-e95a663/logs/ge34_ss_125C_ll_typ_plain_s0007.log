@@ -1,0 +1,130 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * gpio_mc ge34 plain: io_gpio, ss_125c_ll (vdd 1.08 v, vddio 2.97 v), res_typ, seed 20261232
+
+Reset re-loads circuit * gpio_mc ge34 plain: io_gpio, ss_125c_ll (vdd 1.08 v, vddio 2.97 v), res_typ, seed 20261232
+
+Circuit: * gpio_mc ge34 plain: io_gpio, ss_125c_ll (vdd 1.08 v, vddio 2.97 v), res_typ, seed 20261232
+
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                       1.08
+vss                                          0
+vddio                                     2.97
+vssio                                        0
+dout                                         0
+oe                                           0
+drv                                          0
+pd                                           0
+pad                                          0
+xdut.xrx.rxi                       5.33624e-09
+xdut.xrx.xrin.dt                             0
+xdut.xrx.xhy.n1                           2.97
+xdut.xrx.rxh                       7.79231e-08
+xdut.xrx.xds.nxl                          1.08
+din                                6.22606e-07
+xdut.nen                                  1.08
+xdut.ngatelong_a                    7.0516e-07
+xdut.xnor_a.nq                        0.197662
+xdut.pgatelong_a                          1.08
+xdut.xnand_a.na                      0.0527508
+xdut.enb                                  1.08
+xdut.xnenb.na                        0.0527508
+xdut.ngatelong_b                   7.05158e-07
+xdut.xnor_b.nq                        0.197662
+xdut.pgatelong_b                          1.08
+xdut.xnand_b.na                      0.0742225
+xdut.xnand_b.nb                      0.0211875
+xdut.npd                                  1.08
+xdut.pullen                        5.31185e-07
+xdut.xpull.nq                             1.08
+xdut.xs_na.nli                            1.08
+xdut.xs_na.la                      1.89421e-08
+xdut.xs_na.lb                             2.97
+xdut.ngate_a                       5.92883e-08
+xdut.xs_pa.nli                     6.22606e-07
+xdut.xs_pa.la                             2.97
+xdut.xs_pa.lb                      1.89421e-08
+xdut.pgate_a                              2.97
+xdut.xs_nb.nli                            1.08
+xdut.xs_nb.la                      1.89421e-08
+xdut.xs_nb.lb                             2.97
+xdut.ngate_b                       5.92883e-08
+xdut.xs_pb.nli                     6.22606e-07
+xdut.xs_pb.la                             2.97
+xdut.xs_pb.lb                      1.89421e-08
+xdut.pgate_b                              2.97
+xdut.xs_pl.nli                            1.08
+xdut.xs_pl.la                      1.89421e-08
+xdut.xs_pl.lb                             2.97
+xdut.pull_h                        5.92883e-08
+xdut.xpd.pdn                                 0
+xdut.xpd.xrpd.dt                             0
+whvnd                                      3.3
+whvng                                      3.3
+whvpd                                      3.3
+whvpg                                        0
+wlvnd                                      1.2
+wlvng                                      1.2
+wlvpd                                      1.2
+wlvpg                                        0
+wrp                                          1
+xwrp.dt                                      0
+vpad#branch                        3.98666e-09
+vwrpd#branch                      -2.78672e-05
+vwlvpg#branch                      6.41524e-12
+vwlvpd#branch                     -0.000242981
+vwlvng#branch                     -5.06175e-12
+vwlvnd#branch                     -0.000290172
+vwhvpg#branch                                0
+vwhvpd#branch                      -0.00166117
+vwhvng#branch                                0
+vwhvnd#branch                      -0.00159632
+vpd#branch                         8.28805e-12
+vdrv#branch                        1.57573e-11
+voe#branch                         4.30085e-11
+vdout#branch                       1.69251e-11
+vvssio#branch                      5.16427e-09
+vvddio#branch                     -5.16427e-09
+vvss#branch                        5.70906e-09
+vvdd#branch                       -5.70906e-09
+
+ Reference value :  0.00000e+00
+ Reference value :  2.53280e-04
+ Reference value :  4.22928e-04
+ Reference value :  6.41500e-04
+ Reference value :  9.17700e-04
+No. of Data Rows : 1074
+m_vih               =  1.52235e+00
+m_vil               =  1.18206e+00
+m_din_hi            =  1.07946e+00
+m_din_lo            =  6.22605e-07
+m_vih = 1.5223460000e+00
+m_vil = 1.1820600000e+00
+m_hyst = 3.4028600000e-01
+m_din_hi = 1.0794640000e+00
+m_din_lo = 6.2260550000e-07
+Reset re-loads circuit * gpio_mc ge34 plain: io_gpio, ss_125c_ll (vdd 1.08 v, vddio 2.97 v), res_typ, seed 20261232
+
+Circuit: * gpio_mc ge34 plain: io_gpio, ss_125c_ll (vdd 1.08 v, vddio 2.97 v), res_typ, seed 20261232
+
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+ Reference value :  0.00000e+00
+No. of Data Rows : 1
+m_w_hvn = 1.5961050532e-03
+m_w_hvp = 1.6611665221e-03
+m_w_lvn = 2.9017125228e-04
+m_w_lvp = 2.4298074490e-04
+m_w_rp = 2.7867222765e-05
+Note: Simulation executed from .control section 
