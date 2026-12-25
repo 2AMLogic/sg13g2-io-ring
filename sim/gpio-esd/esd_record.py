@@ -37,6 +37,8 @@ def graded_checks(results: list[dict], pol: str) -> list[list]:
         scale, unit = (1e9, "nC") if charge else (1.0, "V")
         margin = worst["value"] - worst["limit"] if rule == "min" else worst["limit"] - worst["value"]
         where = f"`{point_name(at['point'])}`" + (f", `{worst['where']}`" if worst.get("where") else "")
+        if worst.get("over"):
+            where += f" ({len(worst['over'])} devices over)"
         rows.append([name, f"{worst['value'] * scale:.4g} {unit}", f"{worst['limit'] * scale:.4g} {unit}",
                      f"{margin * scale:+.4g} {unit}", where, f"{failed} of {len(hits)}", verdict])
     return rows
