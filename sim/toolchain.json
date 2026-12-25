@@ -14,7 +14,14 @@
     "was taken on (ngspice-47); an older engine is unvalidated and refused, a",
     "newer one is allowed and recorded. python_min is the oldest interpreter",
     "the hermetic suite under sim/tests was run on (3.10 to 3.13); Python does",
-    "not touch the simulated numbers, only whether the harness itself runs."
+    "not touch the simulated numbers, only whether the harness itself runs.",
+    "",
+    "RUNNER REMOVED (issue #29, 2026-12-25; no pin value changed). These pins",
+    "are now enforced by sim/pdk-smoke/run.py: pdk_version as `klt sim`'s",
+    "models.pdk_version (refused before simulating), ngspice_min_major and",
+    "python_min by run.py itself, because klt's engine_version pin is exact and",
+    "this is a floor. A drift exits 3 and writes no record. There is no",
+    "--allow-toolchain-drift override any more."
   ],
   "pdk_version": "0.3.0",
   "ngspice_min_major": 47,

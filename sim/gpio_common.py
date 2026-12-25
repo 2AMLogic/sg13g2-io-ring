@@ -6,13 +6,9 @@ constant names the `spec/io-ring.md` row it comes from; the values there are the
 as a failure with a proposed correction; nothing here is changed to make a
 result pass.
 
-The benches are `klt sim` requests: the in-repo runner starts one ngspice per
-point on the launching host, which the dispatch hosts forbid for a grid, and
-`klt sim` carries the paired rails, the 25 C point and the cross-supply codes
-that the harness's single supply axis lacks (issue #29 is about which runner
-stays; these benches do not decide it). The model libraries, the OSDI list and
-the release pin still come from `sim/pdk.json` and `sim/toolchain.json`, so a
-record names the same pin facts as a harness record.
+The benches are `klt sim` requests. The model libraries, the OSDI list and the
+release pin come from `sim/pdk.json` and `sim/toolchain.json`, so every record
+names the same pin facts.
 """
 
 from __future__ import annotations

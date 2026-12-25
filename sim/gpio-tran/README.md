@@ -3,7 +3,7 @@
 The transient bench of `design/io_gpio.spice` ([`gen_requests.py`](gen_requests.py)
 writes the requests, [run.sh](run.sh) runs them, [`collect.py`](collect.py)
 grades the reports and applies the GE.5 rule). Like [`../gpio-dc`](../gpio-dc/README.md)
-it is a set of `klt sim` requests, not a harness testbench: the grid goes to the
+it is a set of `klt sim` requests: the grid goes to the
 batch fleet, and the single points run on the launching host. The limits, the
 PVT axes and the record format come from [`../gpio_common.py`](../gpio_common.py).
 

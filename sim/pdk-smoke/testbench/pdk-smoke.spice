@@ -1,9 +1,11 @@
 * pdk-smoke: one sg13_lv NMOS, one sg13_hv NMOS and one rppd at fixed bias.
-* A hand-written device deck with no cell in it. The harness supplies the
-* models (the OSDI files and this corner's model sections), .temp and the
-* control block, and hands the fragment vdd_val (the run's single supply,
-* 1.20 V) plus the manifest's params. Every bias below is the same at every
-* corner and at both runs of the selftest; only the MOS sections switch.
+* A hand-written device deck with no cell in it: a `klt sim` circuit body.
+* klt sim supplies the models (this corner's model sections and the OSDI
+* files of the request), .temp and the control block; ../run.py writes the
+* request. Every bias and size below is the same at every corner; only the
+* MOS sections switch.
+.param vdd_val=1.2 vddio_v=3.3
+.param w_lv=10u l_lv=0.13u w_hv=10u l_hv=0.5u w_rppd=2u l_rppd=2u
 *
 * sg13_lv NMOS: VGS = VDS = vdd_val (1.20 V), VBS = 0 V.
 Vdlv dlv 0 {vdd_val}
