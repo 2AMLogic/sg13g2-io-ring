@@ -12,7 +12,7 @@
 
 **Completeness**: 21600 of 21600 mismatch draws came back; 0 over a limit; 2 came back without a complete result; 0 not run.
 
-**Collected at**: `f3e2865` (the decks were generated and submitted at the repo commit above; the collector changed in between and touches no deck).
+**Collected at**: `93749b1` (the decks were generated and submitted at the repo commit above; the collector changed in between and touches no deck).
 
 ## Plan and method
 
@@ -149,6 +149,7 @@ python3 sim/gpio-mc/mc_bench.py record <record>
 - The first submission of the whole plan (23:09Z to 23:16Z, 12 jobs) came back complete, and two bench defects showed in it: the GE.6 deck printed two of its three values after the plot they lived in was replaced, and the operating-point decks had no latch nodeset, so 5 of 14,400 pull draws read a driver slice instead of the pull (2.4 Ω to 2.9 Ω). That attempt is record `20261224-230836-2c98491`, superseded by this one. Its `ge34` group (4800 draws) is kept here unchanged: the ramp decks and the `ge34` request are byte-identical between the two commits (deck sha256 compared), and it was not run again.
 - `ge6` and `ctl` were re-submitted at 23:31Z and 23:32Z on the corrected decks. The first re-submission of `ge7` (23:33Z) returned the job ids of the earlier attempt and launched nothing: `klt sim --submit-only` found that directory's `batch-shards.json` and re-attached to it whatever the request held. Its collected envelope was the earlier attempt's, which the collection showed (the same five failing draws). The directory was removed and `ge7` was submitted again at 23:45Z into an empty one; `run.sh submit` now refuses a directory that holds a shard map.
 - Every group was launched with `--wait-for-capacity 600`. The twelve jobs of this record report no capacity wait; the superseded attempt's first `ge7` submission did (`batch_no_capacity`, `shared_vcpu_budget`: three of its six shards waited, the longest 56 s). No grid ran on the launching host; the local runs were single-unit probes.
+- `draws.tsv.gz` was rewritten on 2026-12-25: the first copy had empty measurement cells (a column-lookup defect in `draws_tsv()`). The values were read back by attaching to the same fleet jobs, with nothing re-run; the digests, verdicts and non-passing units recomputed from them equal `results.json`.
 
 ## Files
 
