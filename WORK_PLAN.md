@@ -6,7 +6,7 @@ The generated timestamp dates the snapshot. Run `git log -1 -- WORK_PLAN.md` to 
 
 <!-- Maintained automatically by the Guide triage agent. -->
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-24T18:30:29Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T01:45:53Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -26,6 +26,7 @@ _None._
 - **#7**: Design and simulate the SG13G2 bidirectional GPIO cell
 - **#17**: Ratify the DR-0001 schematic simulation targets *(held)*
 - **#29**: Run PVT grids through `klt sim` and retire the in-repo ngspice runner *(held)*
+- **#41**: Run the remaining io_clamp_vddio bench grids and mismatch Monte Carlo, and commit a complete record
 
 ## Ready
 
@@ -63,6 +64,7 @@ Issues carrying `loom:curated`.
 
 - **#7**: Design and simulate the SG13G2 bidirectional GPIO cell *(curated)*
 - **#17**: Ratify the DR-0001 schematic simulation targets *(curated)* *(held)*
+- **#41**: Run the remaining io_clamp_vddio bench grids and mismatch Monte Carlo, and commit a complete record *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -78,13 +80,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 3 |
+| Important | 4 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 2 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 2 |
+| Curated | 3 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

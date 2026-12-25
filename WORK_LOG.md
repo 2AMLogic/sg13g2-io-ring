@@ -4,8 +4,14 @@ Merged pull requests and closed issues.
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #40**: sim(gpio-mc): the mismatch Monte Carlo of io_gpio for GE.3, GE.4, GE.6 and GE.7
+
 ### 2026-12-24
 
+- **PR #39**: Re-size the io_gpio up-shifter; TB.5 and TB.6 records on the new netlist; diagnose the 125 C toggle stall
+- **PR #38**: sim(gpio): first full TB.5 grid, TB.6 bench and record
 - **PR #36**: Design and simulate the SG13G2 RC-triggered VDDIO rail clamp (exploratory, issue #8)
 - **PR #35**: feat(design): transistor-level io_gpio cell and first DC bench (TB.5)
 - **Issue #8** (closed): Design and simulate the SG13G2 RC-triggered VDDIO rail clamp
