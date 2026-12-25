@@ -38,6 +38,7 @@ COMMANDS = {
     "deck": "identify a built-in rule deck, resolve one to its release",
     "version": "report the running build's identity (release vs post-tag build)",
     "draw": "write a primitive GDSII/OASIS stream from a JSON shape description",
+    "sim": "run a headless SPICE PVT corner matrix (ngspice)",
 }
 
 
@@ -56,7 +57,7 @@ def klt_help(*names):
 
 
 #: Every command the committed pin lists, plus `extract`, which it does not.
-KLT_HELP = klt_help("drc", "extract", "lvs", "deck", "version", "draw")
+KLT_HELP = klt_help("drc", "extract", "lvs", "deck", "version", "draw", "sim")
 KLT_HELP_WITHOUT_LVS = klt_help("drc", "extract")
 
 #: Records argv and stdin, then replays the step named by argv[0].
