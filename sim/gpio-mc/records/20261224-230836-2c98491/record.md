@@ -153,6 +153,7 @@ klt sim <gen>/<group>.request.json --backend batch --attach <out>/<group>/batch-
 - The operating-point decks had no `.nodeset` on the up-shifters' latch nodes: 5 of 14,400 pull draws converged to a latch's unstable equilibrium with a driver gate conducting, and read 2.4 Ω to 2.9 Ω at `tt_25C_nn` `res_bcs` (1 draw), `ff_m40C_hh` at `res_typ` (1), `res_bcs` (1) and `res_wcs` (2), and `ff_125C_hh` `res_bcs` (1). With the nodeset the same seeds read 31 to 41 kΩ (record `20261224-233048-e95a663`); the seed of the `tt_25C_nn` `res_bcs` draw was re-run locally without and with it: 2.1546844686 Ω on the fleet and locally, 32.149262138 kΩ with the nodeset.
 - The two ramp draws that abort at the receiver's switching point are the same two as in the superseding record: that record keeps this attempt's `ge34` group unchanged.
 - The units' engine output of `ge6`, `ge7` and `ctl` was overwritten on the collecting host by the later attach and is not kept; `results.json` carries every unit that did not pass with the error lines that were read at collection.
+- `draws.tsv.gz` was rewritten on 2026-12-25: the first copy had empty measurement cells (a column-lookup defect in `draws_tsv()`). The values were read back by attaching to the same fleet jobs, with nothing re-run; every unit's status and pass flag equals the first copy's. `results.json` lists 8 of the 2416 units that did not pass (the `ge6` ones are not listed), not every one as stated above; `draws.tsv.gz` has all of them.
 
 ## Files
 
