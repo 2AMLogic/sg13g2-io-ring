@@ -131,7 +131,7 @@ def write_record(record: Path) -> None:
            "**Claim**: " + (("FAILED: " + "; ".join(failed) + ".") if failed else status + "."),
            "**No ESD rating is claimed** (ESD.10). `io_ana` and `io_ana_lc` do not exist and are not covered.",
            "", "## Commands", "",
-           "```", "sim/gpio-esd/run.sh gen && sim/gpio-esd/run.sh run && sim/gpio-esd/run.sh collect", "```",
+           "```", "sim/gpio-esd/run.sh gen && sim/gpio-esd/run.sh run && sim/gpio-esd/run.sh collect   # one batch job, --wait-for-capacity", "```",
            "",
            "Corners: (`tt`, 25 °C), (`ss`, 125 °C), (`ff`, −40 °C), each at the nine `res_*` × `cap_*` pairs, "
            "both polarities (54 runs); diodes `dio_tt` (PVT.5). Representative decks are under `decks/`, every "

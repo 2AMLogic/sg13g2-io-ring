@@ -35,8 +35,8 @@ DUT_FILES = (GPIO_FILE, cb.DUT_FILE)
 POINTS = (("tt", 25), ("ss", 125), ("ff", -40))
 POLARITIES = ("pos", "neg")
 STOP_S = 1e-6
-#: a run takes about 20 s; 54 of these stay under the fleet's 3600 s job ceiling.
-UNIT_TIMEOUT_S = 60
+#: a run takes about 20 s; all 72 units at this bound stay under the fleet's 3600 s job ceiling.
+UNIT_TIMEOUT_S = 48
 STRESS = cb.STRESS
 LIMITS = cb.LIMITS
 ESD11_MAX_V, ESD11_MIN_V = 5.0, -2.0          # ESD.11, provisional
@@ -167,15 +167,18 @@ def generate(outdir: Path) -> dict:
         text = (REPO / "design" / name).read_text()
         (outdir / name).write_text(text)
         hashes[name] = cb.sha256_text(text)
+    everything = []
     manifest = {"dut_sha256": hashes, "spec_sha256": cb.sha256_file(REPO / cb.SPEC_FILE),
                 "git_head": cb.git_head(),
                 "devices": [{"instance": d["instance"], "model": d["model"]} for d in devices()], "groups": {}}
     for name, units in plan().items():
         for unit in units:
             (outdir / f"{unit.id}.spice").write_text(unit.deck)
-        (outdir / f"{name}.request.json").write_text(json.dumps(request_for(units), indent=1) + "\n")
+        everything += units
         manifest["groups"][name] = [{"id": u.id, "point": u.point, "deck_sha256": cb.sha256_text(u.deck)}
                                     for u in units]
+    # One request, so one admission to the shared fleet covers every group.
+    (outdir / "all.request.json").write_text(json.dumps(request_for(everything), indent=1) + "\n")
     (outdir / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
     return manifest
 
