@@ -1,0 +1,22 @@
+* pdk-smoke: one sg13_lv NMOS, one sg13_hv NMOS and one rppd at fixed bias.
+* A hand-written device deck with no cell in it: a `klt sim` circuit body.
+* klt sim supplies the models (this corner's model sections and the OSDI
+* files of the request), .temp and the control block; ../run.py writes the
+* request. Every bias and size below is the same at every corner; only the
+* MOS sections switch.
+.param vdd_val=1.2 vddio_v=3.3
+.param w_lv=10u l_lv=0.13u w_hv=10u l_hv=0.5u w_rppd=2u l_rppd=2u
+*
+* sg13_lv NMOS: VGS = VDS = vdd_val (1.20 V), VBS = 0 V.
+Vdlv dlv 0 {vdd_val}
+Vglv glv 0 {vdd_val}
+Xlv dlv glv 0 0 sg13_lv_nmos w={w_lv} l={l_lv}
+*
+* sg13_hv NMOS: VGS = VDS = vddio_v (3.30 V), VBS = 0 V.
+Vdhv dhv 0 {vddio_v}
+Vghv ghv 0 {vddio_v}
+Xhv dhv ghv 0 0 sg13_hv_nmos w={w_hv} l={l_hv}
+*
+* rppd poly resistor: vdd_val (1.20 V) across it, bulk at 0 V.
+Vrppd rp 0 {vdd_val}
+Xrppd rp 0 0 rppd w={w_rppd} l={l_rppd}

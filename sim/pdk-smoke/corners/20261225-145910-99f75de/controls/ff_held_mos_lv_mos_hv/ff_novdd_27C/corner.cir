@@ -1,0 +1,29 @@
+* klt sim -- generated corner deck, do not edit
+.lib /home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib mos_tt
+.lib /home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib mos_tt
+.lib /home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.lib /home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib cap_typ
+.include /home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-29/sim/pdk-smoke/corners/20261225-145910-99f75de/controls/ff_held_mos_lv_mos_hv/pdk-smoke.spice
+.temp 27
+.control
+pre_osdi /home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi /home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi
+pre_osdi /home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+pre_osdi /home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi
+save all
+op 
+echo klt_expr_begin id_lv_a
+let id_lv_a = -@vdlv[i]
+print id_lv_a
+echo klt_expr_end
+echo klt_expr_begin id_hv_a
+let id_hv_a = -@vdhv[i]
+print id_hv_a
+echo klt_expr_end
+echo klt_expr_begin i_rppd_a
+let i_rppd_a = -@vrppd[i]
+print i_rppd_a
+echo klt_expr_end
+quit
+.endc
+.end
