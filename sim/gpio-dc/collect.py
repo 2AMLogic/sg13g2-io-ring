@@ -30,8 +30,6 @@ import gen_requests as gen  # noqa: E402
 from gpio_common import (RAN, Point, claim, expected_points, margin, need_points, not_launched,  # noqa: E402,F401
                          record_status, report_path, row, stale_design, stress_findings, stress_table, worst)
 
-NODE = gen.NODE_PREFIX
-
 
 def base_name(name: str) -> str:
     """A PVT.6 name without its resistor-corner suffix."""
