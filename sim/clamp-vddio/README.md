@@ -76,6 +76,10 @@ A single unit may be run locally (`run.sh probe`); a grid goes to the fleet.
 If the fleet refuses the launch, the error is reported with the record and
 the grid is not run locally.
 
+The Monte Carlo request states `batch.job_timeout_s`: the client refuses a
+deck slice whose serial bound (the sum of its unit timeouts) passes the job
+ceiling, and a job runs its units concurrently. The decks are unchanged.
+
 ## Reading a record
 
 Records are in `records/<id>/`, append-only.
@@ -90,6 +94,8 @@ Records are in `records/<id>/`, append-only.
   trace; the Monte Carlo digests; the manifest's header fields and sha256
   (the per-deck list stays in `manifest.json` only).
 - **`klt/`**: the requests as submitted and the `klt sim` envelopes.
+- **`missing.json`** (incomplete records only): every absent or unusable unit,
+  with the backend error.
 - **`decks/`** and **`traces/`**: one deck per kind, and its returned trace
   (the solver's steps resampled at 1 ns, 2 ns or 50 ns).
 

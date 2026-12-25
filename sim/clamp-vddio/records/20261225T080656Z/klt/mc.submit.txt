@@ -1,0 +1,344 @@
+=== 2026-12-25T08:07:43Z submit mc
+klt sim: backend 'batch' refused before submission: batch job bound 54270s (serial upper bound: sum of decks[].timeout_s 54150s + 120s startup) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config). A job still running at the ceiling is killed and reported batch_job_timeout. lower the sum of decks[].timeout_s to at most 3480s
+=== 2026-12-25T08:09:46Z submit mc
+klt: batch job klt-sim-d73eccb6210b submitting to s3://<bucket>/jobs/klt-sim-d73eccb6210b
+klt: batch job klt-sim-53ea94a42805 submitting to s3://<bucket>/jobs/klt-sim-53ea94a42805
+klt: batch job klt-sim-b376c81c7b03 submitting to s3://<bucket>/jobs/klt-sim-b376c81c7b03
+klt: batch job klt-sim-01435ae8d961 submitting to s3://<bucket>/jobs/klt-sim-01435ae8d961
+klt sim: waiting for capacity: 4 of 4 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget); waiting: shard 1 (klt-sim-53ea94a42805) [batch_no_capacity, limit shared_vcpu_budget, capacity wait budget 600s]
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown (batch-fleet-provision.sh launch timed out after 900.0s)
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown (batch-fleet-provision.sh launch timed out after 900.0s)
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown (batch-fleet-provision.sh launch timed out after 900.0s)
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown (batch-fleet-provision.sh launch timed out after 900.0s)
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:30:19Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:32:27Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:34:33Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:36:17Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:38:15Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:39:46Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:41:12Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:42:59Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:44:43Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:46:25Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:47:57Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:49:54Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:51:54Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:53:43Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:55:27Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:57:18Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T08:58:59Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:00:38Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:02:33Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:04:27Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:06:12Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:07:57Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:09:41Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:11:48Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:13:48Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:15:35Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:17:28Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:19:12Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:20:58Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:22:46Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:24:33Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:26:18Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:28:07Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:29:56Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:31:41Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:33:33Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:35:26Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:37:17Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:39:08Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:40:53Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:42:32Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:44:14Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:45:59Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:47:54Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:49:49Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:51:37Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:53:37Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:55:29Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:57:19Z submit mc
+klt sim: warning: the fleet runner's klt version could not be read from the published batch image pointer, so it cannot be checked against this client (klt 0.10.12.dev16+g9ff9a5764e1a) before launch; the runner-side gate requires the runner's klt major.minor to equal the client's (0.10) and otherwise refuses the job with exit 87 after the instance launches -- submit from a client of the runner's major.minor, or update the runner image (see docs/cli/sim.md)
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T09:59:24Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T10:01:21Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T10:03:15Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T10:05:13Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T10:07:09Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.
+=== 2026-12-25T10:09:06Z submit mc
+klt sim: --submit-only: shard 0 (job klt-sim-d73eccb6210b): launch outcome unknown
+shard 1 (job klt-sim-53ea94a42805): launch outcome unknown
+shard 2 (job klt-sim-b376c81c7b03): launch outcome unknown
+shard 3 (job klt-sim-01435ae8d961): launch outcome unknown
+Shard map '/tmp/sg13g2-io-ring-clamp/out/mc/batch-shards.json' retained. Re-run the same --submit-only to retry eligible shards, or use --attach with --collect-partial.

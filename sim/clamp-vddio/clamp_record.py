@@ -65,6 +65,79 @@ def worst(results: list[dict], name: str, rule: str):
             "n_pass": len(rows) - len(failing), "n": len(rows), "failing": failing}
 
 
+def unit_of(check: str) -> str:
+    if "path charge" in check:
+        return "C"
+    return "A" if "current" in check or "leakage" in check or "supply" in check else "V"
+
+
+def submit_summaries(record_dir: Path) -> list[str]:
+    """Per group, what the committed submit log and report show; nothing else is claimed."""
+    out = []
+    for group in ("tb1", "tb3", "tb4", "esd9", "mc"):
+        log = record_dir / "klt" / f"{group}.submit.txt"
+        if not log.exists():
+            out.append(f"{group}: no submit log")
+            continue
+        lines = log.read_text(errors="replace").splitlines()
+        attempts = sum(1 for l in lines if l.startswith("=== ") and " submit " in l)
+        capacity = sum(1 for l in lines if "batch_no_capacity" in l)
+        rejected = sum(1 for l in lines if "refused before submission" in l)
+        collected = any((record_dir / "klt").glob(f"{group}.report.json*"))
+        text = f"{group}: {attempts} submit attempt(s), {capacity} log line(s) reporting `batch_no_capacity`"
+        if rejected:
+            text += f", {rejected} attempt(s) refused before submission by the client's job-ceiling check"
+        unknown = sum(1 for l in lines if "launch outcome unknown" in l)
+        if unknown:
+            text += f", {unknown} log line(s) reporting a shard's launch outcome as unknown"
+        out.append(text + (", report collected" if collected else ", no report"))
+    return out
+
+
+def backend_error(record_dir: Path, group: str) -> str:
+    """The last backend error line of the group's committed submit log."""
+    log = record_dir / "klt" / f"{group}.submit.txt"
+    if not log.exists():
+        return "no submit log"
+    errors = [l for l in log.read_text(errors="replace").splitlines()
+              if "batch backend failed" in l or "refused before submission" in l or "batch_no_capacity" in l]
+    final = [l for l in errors if "batch backend failed" in l]
+    return (final or errors or ["no error line in the submit log"])[-1]
+
+
+def missing_units(record_dir: Path, plan: dict, by_id: dict) -> dict:
+    """Every planned unit that is absent or unusable, by group, with why."""
+    out = {}
+    for group, units in plan.items():
+        absent = [u.id for u in units if u.id not in by_id]
+        unusable = [{"id": u.id, "status": by_id[u.id].get("status"),
+                     "diagnostics": by_id[u.id].get("diagnostics"),
+                     "missing_measurements": by_id[u.id].get("missing"),
+                     "simulator_errors": by_id[u.id].get("simulator_errors")}
+                    for u in units if u.id in by_id and (by_id[u.id].get("status") != "pass"
+                    or by_id[u.id].get("missing") or by_id[u.id].get("simulator_errors"))]
+        if absent or unusable:
+            out[group] = {"backend_error": backend_error(record_dir, group) if absent else None,
+                          "absent": absent, "unusable": unusable}
+    return out
+
+
+def over_limit_rows(results: list[dict]) -> list[str]:
+    rows = []
+    for r in results:
+        point = r.get("point", {})
+        for c in r.get("checks", []):
+            if c["pass"]:
+                continue
+            unit = unit_of(c["check"])
+            name = c["check"].replace("|", "\\|")
+            bound = ">=" if c["rule"] == "min" else "<="
+            rows.append(f"| `{r['id']}` | {r['kind']} | {point.get('proc', '-')} | {point.get('temp_c', '-')} | "
+                        f"{point.get('res', '-')} | {point.get('cap', '-')} | {name} | {eng(c['value'], unit)} | "
+                        f"{bound} {eng(c['limit'], unit)} |")
+    return rows
+
+
 def replay_cell(replays: list[dict]) -> str:
     """Whether the planned replays matched; missing replays are not a match."""
     planned = len(__import__("clamp_bench").REPLAY_DRAWS)
@@ -86,7 +159,7 @@ def check_table(results: list[dict], kinds: tuple[str, ...]) -> tuple[list[str],
         rule = next(c["rule"] for r in kinds_results for c in r["checks"] if c["check"] == name)
         w = worst(kinds_results, name, rule)
         rows.append(dict(name=name, rule=rule, **w))
-        unit = "C" if "path charge" in name else ("A" if "current" in name or "leakage" in name else "V")
+        unit = unit_of(name)
         cell = lambda v: str(v).replace("|", "\\|")  # noqa: E731
         lines.append(f"| {cell(name)} | {'>=' if rule == 'min' else '<='} {eng(w['limit'], unit)} | {eng(w['value'], unit)} | `{w['at']}` | "
                      f"{w['n_pass']} / {w['n']} | {', '.join('`' + f + '`' for f in w['failing'][:6])}"
@@ -133,7 +206,7 @@ def write_record(record_dir: Path) -> None:
     over = {k: [r["id"] for r in v] for k, v in limited.items()}
     out = []
     w = out.append
-    w(f"# {record_id}: io_clamp_vddio exploratory benches (issue #8)")
+    w(f"# {record_id}: io_clamp_vddio exploratory benches (issue #41)")
     w("")
     w("**Status**: EXPLORATORY. Measured against the proposed rows of `spec/io-ring.md` under the "
       "operator ruling of 2026-12-24 on #17 (design and simulation may start on the proposed rows; "
@@ -158,31 +231,23 @@ def write_record(record_dir: Path) -> None:
           f"back without a passing status, a measurement or a trace: {shown}. Per the issue, a missing "
           f"point, trace or control fails the milestone; the tables below hold what was measured.")
     w("")
-    if env.get("jobs"):
-        w("**Evidence class**: the batch fleet ran every unit of this record (job ids under Identification).")
+    jobs = env.get("jobs") or []
+    if jobs and complete:
+        w("**Evidence class**: batch-fleet grid. Every unit of this record ran in a fleet job; the job ids "
+          "are under Identification.")
+    elif jobs:
+        w("**Evidence class**: PARTIAL batch-fleet grid. The units held here ran in the fleet jobs listed "
+          "under Identification; the plan is not complete.")
     else:
-        w("**Evidence class**: LOCAL SINGLE-UNIT DEBUG PROBES. No fleet job is part of this record: every "
-          "unit below is one `klt sim --backend local` run of one deck kind on the dispatch host "
-          "(ngspice-47, IHP-Open-PDK 0.3.0). They exercise the decks and the record path and show the "
-          "design's order of magnitude; they are not a grid and not evidence for #17.")
+        w("**Evidence class**: no fleet job is part of this record; it is not evidence for #17.")
     w("")
-    submits = []
-    for group in ("tb1", "tb3", "tb4", "esd9", "mc"):
-        log = record_dir / "klt" / f"{group}.submit.txt"
-        if not log.exists():
-            submits.append(f"{group}: no submit log")
-            continue
-        text = log.read_text(errors="replace")
-        attempts = len([l for l in text.splitlines() if l.startswith("=== ") and " submit " in l])
-        refused = text.count("batch_no_capacity")
-        admitted = "submitted" in text and any(" submitted " in l for l in text.splitlines())
-        submits.append(f"{group}: {attempts} submit attempt(s), {refused} capacity refusals, "
-                       f"{'admitted' if admitted else 'not admitted'}")
-    if submits:
-        w("**Fleet submits** (`klt sim --backend batch --submit-only --wait-for-capacity`): "
-          + "; ".join(submits) + ". The refusal is `batch_no_capacity`: launch reservations in flight "
-          "exceeded the fleet's shared vCPU budget (`BATCH_MAX_VCPU=224`) for the whole run window. The "
-          "full logs are `klt/<group>.submit.txt`.")
+    w("**Fleet submits** (`klt sim --backend batch --submit-only --wait-for-capacity 600`), counted from "
+      "`klt/<group>.submit.txt`: " + "; ".join(submit_summaries(record_dir)) + ".")
+    w("")
+    if not complete:
+        missing = missing_units(record_dir, __import__("clamp_bench").plan(), by_id)
+        (record_dir / "missing.json").write_text(json.dumps(missing, indent=1) + "\n")
+        w("Every missing or unusable unit is named, with its backend error, in `missing.json`.")
         w("")
     w("| Bench | Units | Every check met | Over a proposed limit |")
     w("|---|---|---|---|")
@@ -205,35 +270,37 @@ def write_record(record_dir: Path) -> None:
       f"controls proposed).")
     w(f"- **DUT netlist**: `design/io_clamp_vddio.spice` sha256 `{manifest['dut_sha256']}`; every "
       f"deck's sha256 is in `manifest.json`, and one deck per kind is under `decks/`.")
-    w(f"- **Simulator**: ngspice {env.get('engine_version')} with `num_threads=1`, run through `klt sim` "
-      f"{env.get('klt_version')} deck-list requests; the worker pool was {env.get('max_workers')} unit(s) "
-      f"wide.")
+    if env.get("engine_version"):
+        w(f"- **Simulator**: ngspice {env.get('engine_version')} with `num_threads=1`, run through `klt sim` "
+          f"{env.get('klt_version')} deck-list requests; the worker pool was {env.get('max_workers')} unit(s) "
+          f"wide.")
+    else:
+        w("- **Simulator**: none; no unit of this record ran.")
     pin = json.loads((Path(__file__).resolve().parents[1] / "pdk.json").read_text())
+    observed = (f" The fleet worker observed {json.dumps(env.get('worker_pdk'))} (stamp comparison "
+                f"{json.dumps(env.get('pdk_stamp_comparison'))}).") if jobs else " No fleet worker observed it."
     w(f"- **PDK**: IHP-Open-PDK release 0.3.0 (commit 5cccb161f7492697cfa52eb14dc03beb00bdca9e, "
       f"`sim/pdk.json`), variant `{pin['default_variant']}`, model files "
-      f"{', '.join(Path(v).name for v in pin['model_libs'].values())}. The fleet worker "
-      f"observed {json.dumps(env.get('worker_pdk'))} (stamp comparison "
-      f"{json.dumps(env.get('pdk_stamp_comparison'))}).")
+      f"{', '.join(Path(v).name for v in pin['model_libs'].values())}.{observed}")
     w("- **OSDI**: `psp103.osdi`, `psp103_nqs.osdi`, `r3_cmc.osdi`, `mosvar.osdi` of the pinned "
       "release, loaded by `pre_osdi` in every deck (the four files of the PDK's own `.spiceinit`).")
-    w(f"- **Fleet jobs**: {json.dumps(env.get('jobs')) or 'none in this record (local single-unit runs)'}")
+    w(f"- **Fleet jobs**: {json.dumps(jobs) if jobs else 'none'}")
     w(f"- **Seed base**: {manifest['seed_base']} (seed = SEED_BASE + draw index, MC.5); "
       f"{manifest['n_draws']} draws per resistor corner.")
     w("")
     w("## Commands")
     w("")
     w("```")
+    w("export CLAMP_RECORD=$PWD/sim/clamp-vddio/records/<id>")
     w("sim/clamp-vddio/run.sh gen")
-    w("klt sim <gen>/tb1.request.json  --backend batch --submit-only --wait-for-capacity 600 -o <out>/tb1")
-    w("klt sim <gen>/tb3.request.json  --backend batch --submit-only --wait-for-capacity 600 -o <out>/tb3")
-    w("klt sim <gen>/tb4.request.json  --backend batch --submit-only --wait-for-capacity 600 -o <out>/tb4")
-    w("klt sim <gen>/esd9.request.json --backend batch --submit-only --wait-for-capacity 600 -o <out>/esd9")
-    w("klt sim <gen>/mc.request.json   --backend batch --submit-only --wait-for-capacity 600 \\")
-    w("    --max-units-per-job 1805 -o <out>/mc")
-    w("klt sim <gen>/<group>.request.json --backend batch --attach <out>/<group>/batch-shards.json \\")
-    w("    -o <out>/<group> --report-out records/<id>/klt/<group>.report.json.gz")
-    w("python3 sim/clamp-vddio/clamp_bench.py collect <gen> records/<id> <out>/<group>=records/<id>/klt/<group>.report.json.gz ...")
-    w("python3 sim/clamp-vddio/clamp_bench.py record records/<id>")
+    w("sim/clamp-vddio/run.sh submit <group>   # tb1 tb3 tb4 esd9 mc")
+    w("#   klt sim <gen>/<group>.request.json --backend batch --submit-only --wait-for-capacity 600 \\")
+    w("#       --max-concurrent-jobs 6 -o <out>/<group>      (mc also: --max-units-per-job 1805)")
+    if jobs:
+        w("sim/clamp-vddio/run.sh attach <group>")
+        w("#   klt sim <gen>/<group>.request.json --backend batch --attach <job id | batch-shards.json> \\")
+        w("#       -o <out>/<group> --report-out records/<id>/klt/<group>.report.json.gz")
+    w("sim/clamp-vddio/run.sh collect          # parses, evaluates, renders record.md")
     w("```")
     w("")
     for name, title, points in BENCHES[:4]:
@@ -376,6 +443,19 @@ def write_record(record_dir: Path) -> None:
         w(f"| NC.5 | mismatch sections replaced by plain | every seed identical | no result for "
           f"{len(nc5_absent)} planned unit(s) | - | INVALID |")
     w("")
+    w("## Every value over a proposed limit")
+    w("")
+    lines = over_limit_rows(results)
+    if lines:
+        w("All kinds are listed, seeded faults (`nc*`) and the reduced-capacitor variant included. "
+          "`tb4_stretch` has no limit of its own; its rows are against the 100 us limits, for scale.")
+        w("")
+        w("| unit | kind | process | temp C | res | cap | check | value | limit |")
+        w("|---|---|---|---|---|---|---|---|---|")
+        w("\n".join(lines))
+    else:
+        w("None among the units held here.")
+    w("")
     w("## Measured failures against proposed limits, and proposed corrections")
     w("")
     findings = []
@@ -384,8 +464,9 @@ def write_record(record_dir: Path) -> None:
         for r in tb1_bad:
             for c in r["checks"]:
                 if not c["pass"]:
-                    findings.append(f"- **TB.1 `{r['id']}`**: {c['check']} = {eng(c['value'], 'V')} "
-                                    f"against {eng(c['limit'], 'V')}.")
+                    findings.append(f"- **TB.1 `{r['id']}`**: {c['check']} = "
+                                    f"{eng(c['value'], unit_of(c['check']))} against "
+                                    f"{eng(c['limit'], unit_of(c['check']))}.")
     tb3_bad = [r for r in results if r["kind"] == "tb3" and "checks" in r and not r["pass"]]
     tb3_post = {}
     for r in tb3_bad:
@@ -506,12 +587,14 @@ def write_record(record_dir: Path) -> None:
       "`results.json` holds its sha256 and header fields, not a second copy.")
     w("- `results.json`: every unit's point, status, measurements, per-check outcomes and the "
       "harness extractor values from its returned trace; the Monte Carlo digests.")
-    w("- `klt/<group>.report.json.gz`: the `klt sim` envelopes (unit status, deck digests, worker "
-      "environment, job ids).")
+    if jobs:
+        w("- `klt/<group>.report.json.gz`: the `klt sim` envelopes (unit status, deck digests, worker "
+          "environment, job ids).")
     w("- `klt/<group>.request.json[.gz]`: the deck-list requests as submitted.")
     w("- `decks/`: one deck per kind and the DUT file as run.")
-    w("- `traces/`: the returned resampled trace of one representative unit per kind "
-      "(columns: time, then each vector's real and imaginary part).")
+    if jobs:
+        w("- `traces/`: the returned resampled trace of one representative unit per kind "
+          "(columns: time, then each vector's real and imaginary part).")
     w("")
     (record_dir / "record.md").write_text("\n".join(out) + "\n")
     print(f"wrote {record_dir / 'record.md'} ({len(out)} lines)")
