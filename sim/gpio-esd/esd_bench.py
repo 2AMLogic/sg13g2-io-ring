@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""TB.2 ``esd_pad`` for ``io_gpio`` with the ``io_clamp_vddio`` of issue #8.
+
+    python3 esd_bench.py gen <gen-dir>
+    python3 esd_bench.py collect <gen-dir> <record-dir> <outdir>=<report>...
+
+Unpowered pad and clamp on shared rails (spec/io-ring.md section 8): one ESD.4
+pulse into or out of ``PAD``, 1 us, only ``VSSIO`` grounded. One self-contained
+ngspice deck per point, carried to the batch fleet as a ``klt sim`` deck list.
+Nothing here runs ngspice itself.
+
+Groups: ``tb2`` (3 PVT points x 9 R/C pairs x 2 polarities), ``nc3`` (clamp
+width / 10) and ``diag``. The ``diag`` units alter the diode models and are a
+diagnosis only: they grade no row and never stand in for a ``tb2`` point.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SIM = HERE.parent
+REPO = SIM.parent
+sys.path.insert(0, str(SIM))
+sys.path.insert(0, str(SIM / "clamp-vddio"))
+
+import clamp_bench as cb  # noqa: E402
+import gpio_common as gc  # noqa: E402
+
+GPIO_FILE = "io_gpio.spice"
+DUT_FILES = (GPIO_FILE, cb.DUT_FILE)
+POINTS = (("tt", 25), ("ss", 125), ("ff", -40))
+POLARITIES = ("pos", "neg")
+STOP_S = 1e-6
+#: a run takes about 20 s; all 72 units at this bound stay under the fleet's 3600 s job ceiling.
+UNIT_TIMEOUT_S = 48
+STRESS = cb.STRESS
+LIMITS = cb.LIMITS
+ESD11_MAX_V, ESD11_MIN_V = 5.0, -2.0          # ESD.11, provisional
+
+#: the fixture's connections: controls tied to local VSS, DIN unloaded.
+GPIO_NODES = ["pad", "din", "vss", "vss", "vss", "vss", "vdd", "vss", "vddio", "vssio"]
+CLAMP_NODES = ["vddio", "vssio", "vdd", "vss"]
+
+#: the diode models of the pinned PDK's diodes.lib that the cell instantiates.
+ANTENNA_MODELS = ("darea", "dperim", "dcorner", "dparea", "dpperim", "dpcorner")
+ALTERATIONS = {
+    "rs0": [f"altermod {m} rs=0" for m in ANTENNA_MODELS],
+    "tt1p": ["altermod darea tt=1e-12", "altermod dperim tt=1e-12"],
+}
+
+PRIMARY = {"dpu": "xdut.xdpu", "dpl": "xdut.xdpl"}     # upper and lower primary diode
+CLAMP_CH = "@n.xclamp.xclamp.nsg13_hv_nmos"
+#: output driver channels, recorded to say where pad current goes.
+DRIVERS = {f"{kind}{s}": f"@n.xdut.xsl{s}.x{kind}_pad.nsg13_hv_{fam}mos"
+           for kind, fam in (("mp", "p"), ("mn", "n")) for s in ("a", "b")}
+
+
+def devices() -> list[dict]:
+    """Every sg13 MOS device of the two cells as the fixture connects them."""
+    out = gc.devices(gc.parse_netlist((REPO / "design" / GPIO_FILE).read_text()), "io_gpio", "xdut", GPIO_NODES)
+    # The shared walker knows no capacitor; the clamp's two are not MOS gates to check.
+    text = "\n".join(line for line in (REPO / "design" / cb.DUT_FILE).read_text().splitlines()
+                     if "cap_cmim" not in line.split())
+    clamp = gc.devices(gc.parse_netlist(text), "io_clamp_vddio", "xclamp", CLAMP_NODES)
+    return [d for d in (*out, *clamp) if d["model"].startswith("sg13_")]
+
+
+def v(node: str) -> str:
+    return "0" if node == "0" else f"v({node})"
+
+
+def differential_names(devs: list[dict]) -> list[str]:
+    return [f"d{i}_{q}" for i in range(len(devs)) for q, _, _ in gc.DIFFERENTIALS]
+
+
+def deck(proc: str, temp_c: int, res: str, cap: str, pol: str,
+         clamp_width: str | None = None, alteration: str | None = None) -> str:
+    devs = devices()
+    source = "Iesd 0 padf" if pol == "pos" else "Iesd padf 0"
+    clamp = "Xclamp " + " ".join(CLAMP_NODES) + " io_clamp_vddio" + (f" wc={clamp_width}" if clamp_width else "")
+    diodes = [f"@d.{path}.d{k}[{q}]" for path in PRIMARY.values() for k in (1, 2, 3) for q in ("id", "capcur")]
+    channels = [f"{dev}[{q}]" for dev in (CLAMP_CH, *DRIVERS.values()) for q in ("ids", "idedge")]
+    channels += [f"{dev}[{q}]" for dev in DRIVERS.values() for q in ("ijs", "ijd")]
+    lines = [
+        f"* tb2: io_gpio + io_clamp_vddio unpowered, {proc} {cb.temp_name(temp_c)}, res_{res}, cap_{cap},"
+        f" {pol} ESD.4 pulse at PAD, to {cb.tnum(STOP_S)}"
+        + (f", clamp wc={clamp_width} (NC.3)" if clamp_width else "")
+        + (f", MODEL ALTERATION {alteration} (diagnosis only)" if alteration else ""),
+        *cb.model_lines(proc, res, cap),
+        f'.lib "{cb.PDK_REL}/libs.tech/ngspice/models/cornerDIO.lib" dio_tt',
+        f".temp {temp_c}", *(f".include {name}" for name in DUT_FILES),
+        "Vssio vssio 0 0",
+        f"{source} pwl(0 0 {cb.tnum(cb.PULSE.rise_s)} {cb.PULSE.peak_a:g} {cb.tnum(STRESS[1])} 0)",
+        "Vpad padf pad 0",
+        "Xdut " + " ".join(GPIO_NODES) + " io_gpio", clamp,
+        ".save all " + " ".join(diodes + channels),
+        *cb.control_head(), *ALTERATIONS.get(alteration, []),
+        f"tran 1n {cb.tnum(STOP_S)} 0 50p",
+        "let tlast = time[length(time)-1]", "let m_tlast = tlast", "print m_tlast",
+        "let vrail = v(vddio) - v(vssio)", "let vpad = v(pad) - v(vssio)",
+        "let vprot = v(xdut.xrx.rxi) - v(vssio)", "let vcore = v(vdd) - v(vss)",
+    ]
+    for name, path in PRIMARY.items():
+        total = " + ".join(f"@d.{path}.d{k}[id]" for k in (1, 2, 3))
+        capacitive = " + ".join(f"@d.{path}.d{k}[capcur]" for k in (1, 2, 3))
+        lines.append(f"let i_{name} = {total} - ({capacitive})")
+    for name, dev in (("clamp", CLAMP_CH), *DRIVERS.items()):
+        lines.append(f"let i_{name} = {dev}[ids] + {dev}[idedge]")
+    for name, dev in DRIVERS.items():
+        lines.append(f"let i_j{name} = {dev}[ijs] + {dev}[ijd]")
+    lines.append("let i_src = i(vpad)")
+    for name in ("dpu", "dpl", "clamp", *DRIVERS, *(f"j{d}" for d in DRIVERS), "src"):
+        lines += [f"let q_{name} = integ(i_{name})", cb.find(f"q_{name}", STRESS[1], f"q_{name}")]
+    for vec in ("vrail", "vpad", "vprot", "vcore"):
+        lines += [f"meas tran m_{vec}_w_{how.lower()} {how} {vec} FROM=0 TO={cb.tnum(STRESS[1])}"
+                  for how in ("MAX", "MIN")]
+    for i, d in enumerate(devs):
+        lines += [f"let d{i}_{q} = {v(d['nodes'][a])} - {v(d['nodes'][b])}" for q, a, b in gc.DIFFERENTIALS]
+    for label, window in (("w", STRESS), ("p", (STRESS[1], STOP_S))):
+        lines += [f"meas tran m_{vec}_{label}_{how.lower()} {how} {vec} FROM={cb.tnum(window[0])}"
+                  f" TO={cb.tnum(window[1])}" for vec in differential_names(devs) for how in ("MAX", "MIN")]
+    return "\n".join(lines + cb.trace_lines(["vpad", "vprot", "vrail", "vcore", "i_dpu", "i_dpl", "i_clamp"]))
+
+
+def plan() -> dict[str, list]:
+    groups: dict[str, list] = {"tb2": [], "nc3": [], "diag": []}
+
+    def add(group, uid, text, point):
+        unit = cb.Unit(uid, group, text, UNIT_TIMEOUT_S, point)
+        groups[group].append(unit)
+
+    for pol in POLARITIES:
+        for proc, temp in POINTS:
+            tag = f"{proc}_{cb.temp_name(temp)}"
+            base = {"proc": proc, "temp_c": temp, "pol": pol}
+            for res, cap in cb.RC_PAIRS:
+                add("tb2", f"tb2_{pol}_{tag}_{res}_{cap}", deck(proc, temp, res, cap, pol),
+                    {**base, "res": res, "cap": cap})
+            narrow = cb._scale(cb.DUT["wc"], 0.1)
+            add("nc3", f"nc3_{pol}_{tag}_typ_typ", deck(proc, temp, "typ", "typ", pol, clamp_width=narrow),
+                {**base, "res": "typ", "cap": "typ"})
+            for alteration in ALTERATIONS:
+                add("diag", f"diag_{alteration}_{pol}_{tag}",
+                    deck(proc, temp, "typ", "typ", pol, alteration=alteration),
+                    {**base, "res": "typ", "cap": "typ", "alteration": alteration})
+    return groups
+
+
+def request_for(units: list) -> dict:
+    entries = []
+    for unit in units:
+        entry = unit.request_entry()
+        entry["inputs"] = list(DUT_FILES)
+        entries.append(entry)
+    return {"backend": "batch", "models": {"pdk": cb.PDK_VARIANT}, "decks": entries,
+            "options": {"max_workers": 16}}
+
+
+def generate(outdir: Path) -> dict:
+    outdir.mkdir(parents=True, exist_ok=True)
+    hashes = {}
+    for name in DUT_FILES:
+        text = (REPO / "design" / name).read_text()
+        (outdir / name).write_text(text)
+        hashes[name] = cb.sha256_text(text)
+    everything = []
+    manifest = {"dut_sha256": hashes, "spec_sha256": cb.sha256_file(REPO / cb.SPEC_FILE),
+                "git_head": cb.git_head(),
+                "devices": [{"instance": d["instance"], "model": d["model"]} for d in devices()], "groups": {}}
+    for name, units in plan().items():
+        for unit in units:
+            (outdir / f"{unit.id}.spice").write_text(unit.deck)
+        everything += units
+        manifest["groups"][name] = [{"id": u.id, "point": u.point, "deck_sha256": cb.sha256_text(u.deck)}
+                                    for u in units]
+    # One request, so one admission to the shared fleet covers every group.
+    (outdir / "all.request.json").write_text(json.dumps(request_for(everything), indent=1) + "\n")
+    (outdir / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    return manifest
+
+
+# ----------------------------------------------------------------- evaluate
+
+def required(n_devices: int) -> list[str]:
+    names = ["tlast", "q_dpu", "q_dpl", "q_clamp", "q_src", *(f"q_{d}" for d in DRIVERS), *(f"q_j{d}" for d in DRIVERS)]
+    names += [f"{vec}_w_{h}" for vec in ("vrail", "vpad", "vprot", "vcore") for h in ("max", "min")]
+    names += [f"d{i}_{q}_{w}_{h}" for i in range(n_devices) for q, _, _ in gc.DIFFERENTIALS
+              for w in ("w", "p") for h in ("max", "min")]
+    return names
+
+
+def stress(m: dict, devs: list[dict]) -> list[dict]:
+    """ESD.6 (window and after), ESD.7 and ESD.8: the worst device of each."""
+    rows = {}
+
+    def take(key, limit, value, where):
+        if key not in rows or value > rows[key]["value"]:
+            rows[key] = {"check": key, "value": value, "limit": limit, "where": where, "over": []}
+
+    over: dict[str, set] = {}
+    for i, d in enumerate(devs):
+        hv = d["model"].startswith("sg13_hv")
+        for q in ("vgs", "vgd", "vds"):
+            for label in ("w", "p"):
+                value = cb.peak(m, f"d{i}_{q}_{label}")
+                if q == "vds":
+                    if not hv:
+                        continue
+                    key, limit = "ESD.7 sg13_hv |VDS|", LIMITS["hv_drain_max_v"]
+                elif not hv:
+                    key, limit = "ESD.8 sg13_lv gate", LIMITS["lv_gate_max_v"]
+                elif label == "w":
+                    key, limit = "ESD.6 sg13_hv gate, 0-110 ns", LIMITS["hv_gate_pulse_max_v"]
+                else:
+                    key, limit = "ESD.6 sg13_hv gate, 110 ns-1 us", LIMITS["hv_gate_max_v"]
+                take(key, limit, value, f"{d['instance']} {q}")
+                if value > limit * (1 + cb.TOLERANCE):
+                    over.setdefault(key, set()).add(d["instance"])
+    for key, r in rows.items():
+        r["over"] = sorted(over.get(key, ()))
+        r["pass"] = not r["over"]
+    return [rows[k] for k in sorted(rows)]
+
+
+def evaluate(m: dict, pol: str, devs: list[dict]) -> dict:
+    """Every TB.2 check of one complete run."""
+    floor = LIMITS["path_charge_min_c"]
+    if pol == "pos":
+        checks = [cb.check("path charge, upper primary diode", m["q_dpu"], floor, "min"),
+                  cb.check("path charge, clamp channel", m["q_clamp"], floor, "min"),
+                  cb.check("ESD.5 rail peak 0-110 ns", cb.peak(m, "vrail_w"), LIMITS["rail_peak_max_v"]),
+                  cb.check("ESD.11 PAD maximum 0-110 ns", m["vpad_w_max"], ESD11_MAX_V)]
+    else:
+        # ESD.11's negative bound is a floor: the value must stay at or above -2.0 V.
+        checks = [cb.check("path charge, lower primary diode", m["q_dpl"], floor, "min"),
+                  {"check": "ESD.11 PAD minimum 0-110 ns", "value": m["vpad_w_min"], "limit": ESD11_MIN_V,
+                   "rule": "min", "pass": m["vpad_w_min"] >= ESD11_MIN_V * (1 + cb.TOLERANCE)}]
+    checks += stress(m, devs)
+    values = {k: m[k] for k in ("q_src", "q_dpu", "q_dpl", "q_clamp", "vpad_w_max", "vpad_w_min",
+                                "vprot_w_max", "vprot_w_min", "vrail_w_max", "vrail_w_min",
+                                "vcore_w_max", "vcore_w_min")}
+    for fam in ("p", "n"):
+        values[f"q_driver_{fam}"] = abs(m[f"q_m{fam}a"] + m[f"q_m{fam}b"])
+        values[f"q_junction_{fam}"] = abs(m[f"q_jm{fam}a"] + m[f"q_jm{fam}b"])
+    return {"values": values, "checks": checks}
+
+
+def grade(unit_status: str, text: str, pol: str, devs: list[dict]) -> dict:
+    """One unit: complete only if every trace ran to 1 us; an incomplete run fails."""
+    m = cb.parse_measurements(text)
+    errors = [line.strip() for line in cb._ERROR_RE.findall(text)][:4]
+    if "Timestep too small" in text:
+        errors.append("Timestep too small")
+    missing = sorted(name for name in required(len(devs)) if name not in m)
+    complete = (unit_status == "pass" and not errors and not missing
+                and m.get("tlast", 0.0) >= STOP_S * (1 - 1e-9))
+    entry = {"complete": complete, "tlast_s": m.get("tlast"), "errors": errors, "n_missing": len(missing)}
+    if complete:
+        entry.update(evaluate(m, pol, devs))
+        entry["pass"] = all(c["pass"] for c in entry["checks"])
+    else:
+        # The stress window is over at 110 ns; what a run that got past it
+        # measured there is kept for information and grades nothing.
+        past = m.get("tlast", 0.0) > STRESS[1]
+        entry["window_only"] = ({k: m[k] for k in ("q_dpu", "q_dpl", "q_clamp", "vpad_w_max", "vpad_w_min",
+                                                   "vrail_w_max") if k in m} if past else {})
+        entry["pass"] = False
+    return entry
+
+
+def collect(gen_dir: Path, pairs: list) -> dict:
+    manifest = json.loads((gen_dir / "manifest.json").read_text())
+    meta = {u["id"]: (group, u["point"]) for group, units in manifest["groups"].items() for u in units}
+    devs = devices()
+    results, reports = {}, []
+    for outdir, report_path in pairs:
+        opener = gzip.open if report_path.suffix == ".gz" else open
+        with opener(report_path, "rt") as handle:
+            report = json.load(handle)
+        reports.append(report)
+        for unit in report.get("units", []):
+            group, point = meta[unit["id"]]
+            stdout = outdir / unit["id"] / "stdout.bin"
+            text = stdout.read_text(errors="replace") if stdout.exists() else ""
+            results[unit["id"]] = {"id": unit["id"], "group": group, "point": point,
+                                   "status": unit.get("status"),
+                                   **grade(unit.get("status"), text, point["pol"], devs)}
+    for uid, (group, point) in meta.items():          # a unit no report returned is "not run"
+        results.setdefault(uid, {"id": uid, "group": group, "point": point, "status": None,
+                                 "complete": False, "pass": False, "tlast_s": None, "errors": [],
+                                 "window_only": {}})
+    header = {k: val for k, val in manifest.items() if k not in ("groups", "devices")}
+    header["manifest_sha256"] = cb.sha256_file(gen_dir / "manifest.json")
+    return {"manifest": header, "environment": cb.environment(reports),
+            "results": [results[uid] for uid in meta]}
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) == 3 and argv[1] == "gen":
+        manifest = generate(Path(argv[2]))
+        print({k: len(val) for k, val in manifest["groups"].items()})
+        return 0
+    if len(argv) >= 4 and argv[1] == "collect":
+        record_dir = Path(argv[3])
+        pairs = [(Path(a), Path(b)) for a, b in (item.split("=", 1) for item in argv[4:])]
+        payload = collect(Path(argv[2]), pairs)
+        record_dir.mkdir(parents=True, exist_ok=True)
+        (record_dir / "results.json").write_text(json.dumps(payload, indent=1) + "\n")
+        from esd_record import write_record
+        write_record(record_dir)
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
