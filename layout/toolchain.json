@@ -105,7 +105,14 @@
     "",
     "What this bump does NOT do: it checks none of the 230 rules. That is the",
     "native-deck runner's job (layout/native_drc/), and a cell is not signed",
-    "off while any of them is unchecked."
+    "off while any of them is unchecked.",
+    "",
+    "COMMAND LIST (issue #29, 2026-12-25; klt_install UNCHANGED).",
+    "klt_required_commands GREW by `sim`: sim/pdk-smoke/run.py, the host",
+    "check, runs `klt sim` and calls the same shared capability check.",
+    "Verified at 14ac9485: that build's subcommand list contains `sim`, and",
+    "`klt sim --backend local` ran the pdk-smoke requests, refusing another",
+    "PDK release with `pdk_version_unmet`."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@14ac9485f78e7515be806b39154ee676270d2691",
   "klt_required_commands": [
@@ -113,7 +120,8 @@
     "lvs",
     "deck",
     "version",
-    "draw"
+    "draw",
+    "sim"
   ],
   "klt_last_verified_commit": "14ac9485f78e7515be806b39154ee676270d2691",
   "klayout_package_min": "klayout>=0.30"

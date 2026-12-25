@@ -39,7 +39,8 @@ Done and on `main`:
 - **Measurement extractors with tests.** The TLP/HBM clamp transient extractor
   with planted-fault controls (#5) and the pad DC, switching and
   AC-capacitance extractors (#4), sharing one waveform validation (#20), in
-  [`sim/harness/`](sim/harness/README.md).
+  [`sim/harness/`](sim/harness/README.md). Simulation runs through `klt sim`;
+  the in-repo ngspice runner was removed (#29).
 - **The layout toolchain pin and the mini-ring template.**
   [`layout/toolchain.json`](layout/toolchain.json), the one shared pin check,
   and `check_mini_ring.py` (#6, #11), described in

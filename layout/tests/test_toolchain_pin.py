@@ -66,6 +66,7 @@ KLT_COMMANDS = (
         "version",
         ("report the running build's identity (release vs post-tag build)",),
     ),
+    ("sim", ("run a headless SPICE PVT corner matrix (ngspice)",)),
 )
 KLT_NAMES = tuple(name for name, _ in KLT_COMMANDS)
 

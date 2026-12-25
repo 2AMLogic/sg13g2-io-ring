@@ -1,0 +1,75 @@
+{
+  "netlist": "pdk-smoke.spice",
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+    "pdk_version": "0.3.0"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "ff",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      27
+    ]
+  },
+  "analysis": {
+    "kind": "op",
+    "args": ""
+  },
+  "options": {
+    "osdi_preload": [
+      {
+        "pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"
+      },
+      {
+        "pdk_relative": "libs.tech/ngspice/osdi/psp103_nqs.osdi"
+      },
+      {
+        "pdk_relative": "libs.tech/ngspice/osdi/r3_cmc.osdi"
+      },
+      {
+        "pdk_relative": "libs.tech/ngspice/osdi/mosvar.osdi"
+      }
+    ],
+    "keep_artifacts": true
+  },
+  "measurements": [
+    {
+      "name": "id_lv_a",
+      "unit": "A",
+      "expr": "-@vdlv[i]"
+    },
+    {
+      "name": "id_hv_a",
+      "unit": "A",
+      "expr": "-@vdhv[i]"
+    },
+    {
+      "name": "i_rppd_a",
+      "unit": "A",
+      "expr": "-@vrppd[i]"
+    }
+  ]
+}

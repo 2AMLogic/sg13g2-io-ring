@@ -2,12 +2,8 @@
 
 The DC bench of `design/io_gpio.spice` ([`gen_requests.py`](gen_requests.py) writes
 the requests, [run.sh](run.sh) runs them, [`collect.py`](collect.py) grades the
-reports). It is a set of `klt sim` requests, not a harness testbench: the in-repo
-runner starts one ngspice per point on the launching host, which the dispatch
-hosts forbid for a grid, and `klt sim` carries the paired rails, the 25 °C point
-and the cross-supply codes that the harness's single supply axis lacks. Issue #29
-decides which runner stays; nothing here removes the harness. The model sections,
-the OSDI list and the release pin still come from [`../pdk.json`](../pdk.json) and
+reports). It is a set of `klt sim` requests. The model sections, the OSDI list
+and the release pin come from [`../pdk.json`](../pdk.json) and
 [`../toolchain.json`](../toolchain.json) through [`../gpio_common.py`](../gpio_common.py).
 
 ## Requests

@@ -37,7 +37,15 @@
     "sg13_hv), psp103_nqs -> pspnqs103va (their *_rf cards), r3_cmc -> rppd,",
     "rsil and rhigh, mosvar -> sg13_hv_svaricap. The harness runs ngspice",
     "with -n -b to skip user .spiceinit files. Each deck explicitly loads",
-    "the OSDI files above to resolve those model types."
+    "the OSDI files above to resolve those model types.",
+    "",
+    "RUNNER REMOVED (issue #29, 2026-12-25; no pin value changed). The in-repo",
+    "harness runner is gone and `klt sim` runs every bench; the paragraphs above",
+    "that name harness/pdk.py, harness/corners.py, SG13G2_PDK_PATH,",
+    "sim/pdk.local.json and search_roots are history. default_variant,",
+    "model_libs and osdi are read by sim/pdk-smoke/run.py, sim/gpio_common.py",
+    "and the bench generators. A host points klt at its install with PDK_ROOT",
+    "and PDK, or lets klt's own discovery find it."
   ],
   "name": "sg13g2",
   "default_variant": "ihp-sg13g2",

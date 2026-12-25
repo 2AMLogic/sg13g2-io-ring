@@ -7,7 +7,7 @@ row depends on it.
 
 ## What it runs
 
-One operating point per process corner, `tt` then `ff`, with every bias and
+One `klt sim` operating point per process corner, `tt` then `ff`, with every bias and
 the temperature the same at both corners. Only the MOS sections switch.
 
 | Device | Model | Bias | Size |
@@ -28,69 +28,56 @@ capacitor is instantiated.
 
 ## The comparison
 
-For each drain current, `corner_pair_spread` compares `tt` and `ff` at the
-same temperature and supply. Both corners must be present, even when the
-run includes other corners. A family that stays at its typical section has
-zero spread. The floor of 0.001 % is well below the 19.1 % LV spread and
-12.0 % HV spread in the first record.
+A drain current must differ between `tt` and `ff` by at least 0.001 %, well
+below the 19.1 % LV and 12.0 % HV spreads in the records. A family that stays at
+its typical section has zero spread.
 
-- The record **passes** when both currents change between `mos_tt` and
-  `mos_ff`.
+- The run **passes** when both currents move and every planted fault fails as
+  it should.
 - It **fails**, naming the current, when either stays at its typical value,
-  even if the other switches. The harness's generic selftest alone cannot
-  see that: it passes as soon as any one measurement moves.
-- `i_rppd_a` is measured and not limited. It is read as the control that the
-  passive section did not move: its process spread is in the record's
-  Summary, and the passive sections named on the record's Process line are
-  the same at both corners.
+  even if the other switches.
+- `i_rppd_a` is measured and not limited: the control that the passive section
+  did not move.
 
-`sim/tests/test_pdk_smoke.py` runs this same check, from the manifest,
-against synthetic results for both faults.
+The planted faults hold `mos_lv`, `mos_hv`, then both, at `mos_tt` in the `ff`
+bundle; each run must fail naming exactly the families held.
+`sim/tests/test_pdk_smoke.py` runs the same grading against synthetic results.
 
 ## Running it
 
-From `sim/`:
+From the repository root:
 
 ```
-python3 -m harness.cli selftest pdk-smoke
-python3 -m harness.cli run pdk-smoke --corners tt,ff \
-    --subset-reason "PDK model-loading smoke test at fixed bias and temperature"
+python3 sim/pdk-smoke/run.py check    # host check, no record
+python3 sim/pdk-smoke/run.py record   # the same, then a record
 ```
 
-The selftest runs the pin preflight and then the all-typical negative
-control; it writes no record. `--subset-reason` is required for a recorded
-run: one temperature, one supply and two corners are a subset of the
-mandated PVT matrix by design, because the matrix belongs to the cell
-benches and this experiment isolates model selection.
+To run with the pinned klt build instead of the installed one, prefix
+`uvx --from <klt_install of ../../layout/toolchain.json>`. What a drifted host
+gets is in [`../README.md`](../README.md).
+
+Both points are single-corner requests run with `--backend local`, because the
+experiment tests the host it runs on. The matrix is fixed; `run.py` has no
+corner selection.
 
 ## Reading a record
 
-Records are in `records/<record-id>.md`, append-only.
+Records are in `records/<record-id>.md`, append-only. Each names the PDK
+release, the ngspice version, the klt commit and the OSDI digests, gives both
+points' currents and the planted-fault outcomes, and points into
+`corners/<record-id>/`: per point the request, the frozen netlist body, the
+`klt sim` report, the composed deck and the ngspice log.
 
-- **Corner matrix run** names, on its Process line, the section of every
-  device family at each corner: the two MOS families differ between `tt`
-  and `ff`, `res` and `cap` do not.
-- **Evidence** states each device's terminal biases and the common
-  temperature.
-- **Environment** names the PDK release and the marker file it was read
-  from, the ngspice version, every OSDI file loaded and the toolchain pin
-  verdict.
-- **Summary** gives each current's minimum and maximum with the corner id
-  each was taken at.
-- **Raw evidence** points into `corners/<record-id>/`: each point's composed
-  deck and ngspice log, and `frozen/`, the exact manifest and netlist
-  fragment the decks include.
+`20261221-183329-e56c534` was taken with the removed in-repo runner. Its
+`corners/` bundle and `netlist-snapshots/` copy are kept as they were.
 
-`netlist-snapshots/<record-id>.spice` is the fragment as the record took it.
-`_build/` and `_selftest/` are scratch workspaces, kept for diagnosis and
-not committed.
+`_build/` is a scratch workspace and is not committed.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
-| `testbench/tb.json` | The manifest: devices' sizes, biases as parameters, the measurements, the two checks and the evidence fields. |
-| `testbench/pdk-smoke.spice` | The netlist fragment: the three devices and their sources. The harness supplies models, `.temp` and the control block. |
+| `run.py` | Writes the requests, runs `klt sim`, grades, records. |
+| `testbench/pdk-smoke.spice` | The circuit body: the three devices, their sources and sizes. |
 | `records/` | The records. |
 | `corners/<record-id>/` | Per-record evidence bundles. |
-| `netlist-snapshots/` | Per-record copies of the fragment. |
