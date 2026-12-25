@@ -6,6 +6,10 @@ Merged pull requests and closed issues.
 
 ### 2026-12-25
 
+- **PR #48**: sim(clamp-vddio): record refused fleet run of the remaining grids; fix record writer
+- **PR #45**: refactor(sim): remove three uncalled definitions from the GPIO bench code
+- **Issue #41** (closed): Run the remaining io_clamp_vddio bench grids and mismatch Monte Carlo, and commit a complete record
+- **Issue #43** (closed): Remove three uncalled definitions from the GPIO bench code (corner_results, _Line, node_of)
 - **PR #40**: sim(gpio-mc): the mismatch Monte Carlo of io_gpio for GE.3, GE.4, GE.6 and GE.7
 
 ### 2026-12-24
