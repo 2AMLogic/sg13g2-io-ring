@@ -73,6 +73,8 @@ REPLAY_DRAWS = (7, 603)
 GE34_POINTS = ("tt_25C_nn", "ff_m40C_hh", "ss_125C_ll", "ff_125C_hh")
 GE6_POINTS = ("tt_25C_nn", "ff_125C_hh")
 RESISTORS = ("typ", "bcs", "wcs")
+#: group -> the specification rows it grades, as a record names them.
+ROW_LABEL = {"ge34": "GE.3 and GE.4", "ge6": "GE.6", "ge7": "GE.7"}
 GROUPS = {
     "ge34": [(c, "typ") for c in GE34_POINTS],
     "ge6": [(c, "typ") for c in GE6_POINTS],
@@ -102,8 +104,8 @@ _MEAS_RE = re.compile(
     r"^\s*m_(\w+)\s*=\s*([-+]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)(?:\s+at=\s*\S+|\s+from=\s*\S+\s+to=\s*\S+)?\s*$", re.M)
 #: a line of either engine stream that means the unit produced no complete result
 _ERROR_RE = re.compile(
-    r"^\s*(?:Error\b|ERROR|Fatal|fatal error|doAnalyses:|.*simulation\(s\) aborted|.*: no such command available"
-    r"|.*is not available or has zero length|.*\bfailed!)", re.M)
+    r"^.*(?:Error\b|ERROR|Fatal|fatal error|doAnalyses:|simulation\(s\) aborted|: no such command available"
+    r"|is not available or has zero length|\bfailed!).*$", re.M)
 
 
 # ----------------------------------------------------------------- decks
@@ -395,6 +397,7 @@ def collect(gen_dir: Path, pairs: list[tuple[Path, Path]]) -> dict:
                 body = path.read_text(errors="replace")
                 text += body
                 errors += [f"{stream[:-4]}: {e.strip()}" for e in _ERROR_RE.findall(body)][:4]
+            m = parse_measurements(text)
             missing = sorted(name for name in measurements_of(group) if name not in m)
             entry = {"id": uid, "group": group, "kind": kind, "point": info["point"],
                      "status": unit.get("status"), "exit_code": unit.get("exit_code"),
@@ -419,8 +422,6 @@ def monte_carlo(results: list[dict]) -> dict:
             key = f"{group}_{corner}_{resistor}"
             draws = [r for r in results if r["group"] == group and r["kind"] == "mm"
                      and r["point"]["corner"] == corner and r["point"]["res"] == resistor]
-            if not draws:
-                continue
             by_seed = {r["point"]["seed"]: r for r in draws}
             ok = [r for r in draws if r["pass"]]
             quantities = measurements_of(group)
@@ -434,7 +435,7 @@ def monte_carlo(results: list[dict]) -> dict:
                 "witness": {w: digest([r["measurements"][w] for r in ok if w in r["measurements"]]) for w in WITNESS_NAMES},
                 "failures": [{"seed": r["point"]["seed"], "check": c["check"], "value": c["value"], "limit": c["limit"]}
                              for r in draws if r["ran"] and not r["pass"] for c in r["checks"] if not c["pass"]][:20],
-                "not_run": [{"seed": r["point"]["seed"], "status": r["status"], "diagnostics": r["diagnostics"],
+                "not_run": [{"seed": r["point"]["seed"], "status": r["status"], "diagnostics": r.get("diagnostics"),
                              "missing": r["missing"], "errors": r["simulator_errors"]}
                             for r in draws if not r["ran"]][:20],
                 "n_aborted": sum(1 for r in draws if not r["ran"]),
@@ -498,7 +499,7 @@ def _cell(d: dict | None, key: str, scale=1.0, fmt="{:.4g}") -> str:
     return "—" if d is None else fmt.format(d[key] * scale)
 
 
-def record_text(record_dir: Path, results: dict, mc: dict, prov: dict, commands: list[str], notes: list[str]) -> str:
+def record_text(record_dir: Path, n_back: int, mc: dict, prov: dict, commands: list[str], notes: list[str]) -> str:
     record_id = record_dir.name
     status = "pass"
     verdicts = [b["verdict"] for b in mc.values()]
@@ -510,11 +511,10 @@ def record_text(record_dir: Path, results: dict, mc: dict, prov: dict, commands:
                            "MC.1-MC.7, NC.5) on rows GE.3, GE.4, GE.6 and GE.7",
                            prov) + [
         "", f"**Claim**: {claim(mc)}", "",
-        f"**Completeness**: {completeness(results, mc)}", "",
-        "**Operating-point decks** (`ge6`, `ge7`) carry a `.nodeset` on the latch nodes of the five "
-        "up-shifters, to the state their static inputs dictate: without it a draw can converge to a latch's "
-        "unstable equilibrium, where a driver gate conducts (5 of the first 14,400 pull draws read 2.4 Ω). "
-        "The first pull and leakage grids were taken without it and are superseded by this record.", ""]
+        f"**Completeness**: {completeness(n_back, mc)}", "",
+        *( [f"**Collected at**: `{prov['collector']}` (the decks were generated and submitted at the repo commit "
+           f"above; the collector changed in between and touches no deck)."]
+           if prov.get("collector") and prov["collector"] != prov["commit"] else [] )]
     out = head + ["", "## Plan and method", "",
                   f"- Seed base `{SEED_BASE}` (seed = base + draw, {N_DRAWS} draws per point and resistor corner, MC.4-MC.5); "
                   f"replay and plain control at draws {', '.join(str(i) for i in REPLAY_DRAWS)}.",
@@ -532,9 +532,11 @@ def record_text(record_dir: Path, results: dict, mc: dict, prov: dict, commands:
     if jobs:
         waits = [(j["capacity_wait"] or {}) for j in jobs]
         waited = [w.get("waited_s") or 0.0 for w in waits]
-        out += [f"- Fleet jobs: {len(jobs)}, each on `{jobs[0]['instance_type']}` (runner klt "
+        stamps = sorted({str(j["pdk_stamp"]) for j in jobs if j.get("pdk_stamp")}) or ["not reported"]
+        types = ", ".join(sorted({f"`{j['instance_type']}`" for j in jobs}))
+        out += [f"- Fleet jobs: {len(jobs)}, on {types} (runner klt "
                 f"`{jobs[0]['runner_klt_version']}`, pool of `{prov.get('max_workers')}` workers, PDK stamp "
-                f"{', '.join(sorted({str(j['pdk_stamp']) for j in jobs}))}); states "
+                f"{', '.join(stamps)}); states "
                 f"{', '.join(sorted({str(j['state']) for j in jobs}))}. Capacity waits: "
                 f"{sum(1 for w in waits if (w.get('attempts') or 0) > 0)} job(s) re-launched, "
                 f"longest wait {max(waited):.0f} s of the 600 s asked. Job ids: "
@@ -580,7 +582,7 @@ def record_text(record_dir: Path, results: dict, mc: dict, prov: dict, commands:
             "|---|---|---|---|---|---|---|---|"]
     for b in mc.values():
         c = b["control"]
-        out.append(f"| {b['group'].upper()} | `{b['corner']}` | `res_{b['res']}` | {'yes' if c['selected_seeds_distinct'] else 'NO'} | "
+        out.append(f"| {ROW_LABEL[b['group']]} | `{b['corner']}` | `res_{b['res']}` | {'yes' if c['selected_seeds_distinct'] else 'NO'} | "
                    f"{'yes' if c['replays_identical'] else 'NO'} | "
                    f"{'yes' if c['plain_invariant'] else 'NO'} ({c['plain_n_ran']} of {len(REPLAY_DRAWS)} ran) | "
                    f"{'all vary' if c['all_witnesses_vary'] else 'constant: ' + ', '.join(w for w, v in c['witness_vary'].items() if not v)} | "
@@ -594,12 +596,13 @@ def record_text(record_dir: Path, results: dict, mc: dict, prov: dict, commands:
             "- Limits are the proposed values of section 7.1; results are exploratory under the operator ruling of 2026-12-24 on #17.",
             ""]
     if notes:
-        out += ["## Fleet", ""] + [f"- {n}" for n in notes] + [""]
+        out += ["## Fleet", ""] + [f"- {n.lstrip('- ').strip()}" for n in notes if n.strip()] + [""]
     out += ["## Files", "",
-            f"- `manifest.json`: the DUT and spec digests, git head, seed base and every deck's sha256.",
             "- `klt/`: the requests as submitted (gzip) and the `klt sim` envelopes; `decks/`: one deck per kind and the DUT.",
-            "- `draws.tsv.gz`: every unit's measured values and witnesses by seed (mismatch, replay and plain).",
-            "- `results.json`: the digests, the NC.5 outcomes, the per-unit status and the environment.", ""]
+            "- `draws.tsv.gz`: every unit's status, pass flag, measured values and witnesses by seed (mismatch, replay and plain).",
+            "- `logs/`: the engine output of one unit per point, resistor corner and kind (draw 7, a selected seed).",
+            "- `results.json`: the digests, the NC.5 outcomes, the environment, and every unit that did not pass.",
+            "- `manifest.json.gz`: the DUT and spec digests, git head, seed base and every deck's sha256.", ""]
     return "\n".join(out)
 
 
@@ -618,15 +621,15 @@ def _sci(d: dict | None) -> str:
 def claim(mc: dict) -> str:
     buckets = {"met at every draw": [], "FAILED": [], "not established (no or partial data)": []}
     for key, b in mc.items():
-        name = f"{b['group'].upper()} at `{b['corner']}`" + (f", `res_{b['res']}`" if b['group'] == "ge7" else "")
+        name = f"{ROW_LABEL[b['group']]} at `{b['corner']}`" + (f", `res_{b['res']}`" if b['group'] == "ge7" else "")
         bucket = {"pass": "met at every draw", "FAIL": "FAILED"}.get(b["verdict"], "not established (no or partial data)")
         buckets[bucket].append(name)
     return "; ".join(f"{k}: {', '.join(v)}" for k, v in buckets.items() if v) + "."
 
 
-def completeness(results: list[dict], mc: dict) -> str:
+def completeness(n_back: int, mc: dict) -> str:
     planned = sum(len(v) for v in GROUPS.values()) * N_DRAWS
-    back = sum(1 for r in results if r["kind"] == "mm")
+    back = n_back
     failing = sum(b["n_failing"] for b in mc.values())
     aborted = sum(b["n_aborted"] for b in mc.values())
     return (f"{back} of {planned} mismatch draws came back; {failing} over a limit; "
@@ -636,7 +639,7 @@ def completeness(results: list[dict], mc: dict) -> str:
 def findings(mc: dict) -> list[str]:
     out = []
     for key, b in mc.items():
-        where = f"{b['group'].upper()} at `{b['corner']}`" + (f", `res_{b['res']}`" if b['group'] == "ge7" else "")
+        where = f"{ROW_LABEL[b['group']]} at `{b['corner']}`" + (f", `res_{b['res']}`" if b['group'] == "ge7" else "")
         worst = {}
         for f in b["failures"]:
             if f["check"] not in worst or abs(f["value"] - f["limit"]) > abs(worst[f["check"]]["value"] - worst[f["check"]]["limit"]):
@@ -644,12 +647,20 @@ def findings(mc: dict) -> list[str]:
         for check, f in worst.items():
             out.append(f"- **Recorded as a failure of the {check.split(' ')[0]} per-draw limit** at {where}: "
                        f"`{check}` measured {f['value']:.6g} against the limit {f['limit']:.6g} "
-                       f"(seed {f['seed']}); {b['n_failing']} of {b['n_back']} draws fail the point.")
+                       f"(seed {f['seed']}); {b['n_failing']} of {b['n_back']} draws fail the point. Proposed "
+                       "correction: a sizing or topology change of the devices this row measures, or a decision "
+                       "record on the limit for #17; nothing here relaxes the limit.")
         if b["n_aborted"]:
             first = b["not_run"][0]
             out.append(f"- **Recorded as a failure under MC.6 (a draw that does not converge fails)** at {where}: "
                        f"{b['n_aborted']} of {b['n_back']} draws came back without a complete result "
-                       f"(klt status `{first['status']}`; first error: {first['errors'][:1] or first['missing']}).")
+                       f"(klt status `{first['status']}`; first error: {first['errors'][:1] or first['missing']}). "
+                       + ("Proposed correction for #17: the receiver's switching-point abort is the event the "
+                          "TB.6 record `cae604e` has at `sf_m40C_hh`; it needs a diagnosed deck or a "
+                          "simulation-model decision record before the point can meet MC.6, and it is not a "
+                          "mismatch outcome." if b["group"] == "ge34" else
+                          "Proposed correction: diagnose the abort (deck, solver options) before the point can "
+                          "meet MC.6; it is not a mismatch outcome."))
         if b["n_missing"]:
             out.append(f"- {b['n_missing']} draw(s) at {where} never came back from the fleet: not run.")
         c = b["control"]
@@ -702,13 +713,25 @@ def main(argv: list[str]) -> int:
             artifacts, _, report = arg.partition("=")
             pairs.append((Path(artifacts), Path(report)))
         collected = collect(gen_dir, pairs)
-        mc = monte_carlo(collected["results"])
-        (record_dir / "results.json").write_text(json.dumps(
-            {"units": [{k: v for k, v in r.items() if k != "measurements"} | {"m": r["measurements"]}
-                       for r in collected["results"]], "monte_carlo": mc,
-             "environment": collected["environment"]}, indent=1, sort_keys=True) + "\n")
+        results = collected["results"]
+        mc = monte_carlo(results)
+        manifest_path = gen_dir / "manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        keep_logs(record_dir, pairs, [u for group in manifest["groups"].values() for u in group
+                                      if u["point"]["draw"] == REPLAY_DRAWS[0]])
+        (record_dir / "manifest.json.gz").write_bytes(gzip.compress(manifest_path.read_bytes(), 9))
+        summary = {
+            "monte_carlo": mc, "environment": collected["environment"],
+            "manifest_header": {k: v for k, v in manifest.items() if k != "groups"},
+            "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+            "counts": {"units": len(results), "mismatch_draws_back": sum(1 for r in results if r["kind"] == "mm"),
+                       "by_kind": {k: sum(1 for r in results if r["kind"] == k) for k in ("mm", "mmr", "plain")},
+                       "units_not_passing": sum(1 for r in results if not r["pass"])},
+            "units_not_passing": [r for r in results if not r["pass"]],
+        }
+        (record_dir / "results.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
         with gzip.open(record_dir / "draws.tsv.gz", "wt") as fh:
-            fh.write(draws_tsv(collected["results"]))
+            fh.write(draws_tsv(results))
         print(json.dumps({k: {"verdict": v["verdict"], "n_pass": v["n_pass"], "n_back": v["n_back"]}
                           for k, v in mc.items()}, indent=1))
         return 0
@@ -718,34 +741,54 @@ def main(argv: list[str]) -> int:
     return 2
 
 
+def keep_logs(record_dir: Path, pairs: list[tuple[Path, Path]], units: list[dict]) -> None:
+    """One engine log per point, resistor corner and kind (both streams), the
+    `[SIB]` convention: a representative deck and log, never all of them."""
+    (record_dir / "logs").mkdir(parents=True, exist_ok=True)
+    for unit in units:
+        for outdir, _ in pairs:
+            stdout, stderr = outdir / unit["id"] / "stdout.bin", outdir / unit["id"] / "stderr.bin"
+            if stdout.exists():
+                text = stdout.read_text(errors="replace")
+                if stderr.exists() and stderr.stat().st_size:
+                    text += "\n--- stderr ---\n" + stderr.read_text(errors="replace")
+                (record_dir / "logs" / f"{unit['id']}.log").write_text(text, encoding="utf-8")
+                break
+
+
+def load_manifest(record_dir: Path) -> dict:
+    path = record_dir / "manifest.json.gz"
+    if path.exists():
+        with gzip.open(path, "rt") as fh:
+            return json.load(fh)
+    return json.loads((record_dir / "manifest.json").read_text())
+
+
 def write_record(record_dir: Path) -> int:
     results = json.loads((record_dir / "results.json").read_text())
-    units = results["units"]
-    for r in units:
-        r["measurements"] = r.pop("m")
     mc = results["monte_carlo"]
-    env = results["environment"]
-    manifest = json.loads((record_dir / "manifest.json").read_text())
-    prov = _provenance(env, manifest)
+    prov = _provenance(results["environment"], load_manifest(record_dir))
     commands = (record_dir / "commands.txt").read_text().splitlines() if (record_dir / "commands.txt").exists() else []
     notes = (record_dir / "notes.txt").read_text().splitlines() if (record_dir / "notes.txt").exists() else []
-    text = record_text(record_dir, units, mc, prov, commands, notes)
+    text = record_text(record_dir, results["counts"]["mismatch_draws_back"], mc, prov, commands, notes)
     (record_dir / "record.md").write_text(text, encoding="utf-8")
     print(text.splitlines()[0], "->", record_dir / "record.md")
     return 0
 
-
 def _provenance(env: dict, manifest: dict) -> dict:
+    """What the record names: the spec revision, the commits, the engine and the
+    worker's PDK, from the envelopes and the manifest."""
     try:
         pin = json.loads((SIM / "toolchain.json").read_text(encoding="utf-8"))["pdk_version"]
     except (OSError, ValueError, KeyError):
         pin = "not recorded"
     return {"spec_rev": g.tool_output(["git", "log", "-1", "--format=%h", "--", SPEC_FILE], cwd=g.REPO) or "unknown",
-            "commit": manifest.get("git_head", "unknown")[:7],
+            "commit": manifest.get("git_head", "unknown")[:7], "collector": git_head()[:7],
             "klt": env.get("klt_version") or g.tool_output(["klt", "--version"]) or "not recorded",
             "engine": env.get("engine_version") or "not recorded",
             "pdk": _pdk_summary(env.get("worker_pdk")), "jobs": env.get("jobs") or [],
-            "pin": pin, "osdi": ", ".join(Path(p).name for p in PDK_JSON["osdi"])}
+            "pin": pin, "osdi": ", ".join(Path(p).name for p in PDK_JSON["osdi"]),
+            "max_workers": env.get("max_workers")}
 
 
 def _pdk_summary(pdk: dict | None) -> dict | str:

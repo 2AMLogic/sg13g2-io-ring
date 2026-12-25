@@ -37,7 +37,7 @@ case "${1:-}" in
   gen)
     mkdir -p "$GEN" "$OUT" "$RECORD/klt" "$RECORD/decks"
     python3 "$HERE/mc_bench.py" gen "$GEN"
-    cp "$GEN/manifest.json" "$RECORD/manifest.json"
+    gzip -9 -c "$GEN/manifest.json" > "$RECORD/manifest.json.gz"
     for g in ge34 ge6 ge7 ctl; do gzip -9 -c "$GEN/$g.request.json" > "$RECORD/klt/$g.request.json.gz"; done
     python3 - "$GEN" "$RECORD/decks" <<'EOF'
 import json, shutil, sys
@@ -60,6 +60,13 @@ EOF
     shift
     mkdir -p "$OUT" "$RECORD/klt"
     for g in $(groups "$@"); do
+      # A split `--submit-only` into a directory that already holds a shard map
+      # returns the map's jobs and launches nothing, whatever the request holds
+      # (seen 2026-12-24: the second pull grid came back as the first one's jobs).
+      if [ -f "$OUT/$g/batch-shards.json" ]; then
+        echo "gpio-mc: $OUT/$g/batch-shards.json exists: submit would re-attach to those jobs, not launch. Move it away or set GPIO_MC_SCRATCH." >&2
+        exit 1
+      fi
       n="$(units_per_job "$g")"
       args=(--submit-only --wait-for-capacity 600 --max-concurrent-jobs 12 -o "$OUT/$g")
       if [ "$n" != "0" ]; then args+=(--max-units-per-job "$n"); fi

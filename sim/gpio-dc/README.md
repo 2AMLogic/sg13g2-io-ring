@@ -77,4 +77,5 @@ table row has no label cell, so those cells sit one column left, and its single
 `drive` request held the core inputs at 1.2 V for every supply code (no
 multi-corner `drive` run exists).
 
-Not in this bench: TB.6 (GE.3, GE.4, GE.5), the mismatch Monte Carlo and TB.2.
+Not in this bench: TB.6 (GE.3, GE.4, GE.5, in [`../gpio-tran`](../gpio-tran/README.md)), the
+mismatch Monte Carlo of §7.1 (in [`../gpio-mc`](../gpio-mc/README.md)) and TB.2.
