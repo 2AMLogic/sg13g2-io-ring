@@ -479,13 +479,12 @@ def monte_carlo(results: list[dict]) -> dict:
 
 def draws_tsv(results: list[dict]) -> str:
     """Every unit's values by seed: the per-draw data the digests summarise."""
-    header = ["group", "corner", "res", "mode", "seed", "status", "pass"] + [
-        f"m_{q}" for q in sorted({q for r in results for q in r["measurements"]})]
+    quantities = sorted({q for r in results for q in r["measurements"]})
+    header = ["group", "corner", "res", "mode", "seed", "status", "pass"] + [f"m_{q}" for q in quantities]
     rows = []
     for r in sorted(results, key=lambda r: (r["group"], r["point"]["corner"], r["point"]["res"], r["kind"], r["point"]["seed"])):
         rows.append([r["group"], r["point"]["corner"], r["point"]["res"], r["kind"], r["point"]["seed"],
-                     r["status"], int(bool(r["pass"]))] + [repr(r["measurements"].get(q, "")) if q in r["measurements"] else ""
-                                                          for q in header[7:]])
+                     r["status"], int(bool(r["pass"]))] + [r["measurements"].get(q, "") for q in quantities])
     return "\n".join("\t".join(str(c) for c in row) for row in [header] + rows) + "\n"
 
 

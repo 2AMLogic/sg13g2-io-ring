@@ -455,6 +455,21 @@ class Record(unittest.TestCase):
         self.assertIn("m_rpull", rows[0])
         self.assertEqual(rows[-1][3], "plain")
 
+    def test_draws_table_holds_the_values_of_every_group(self):
+        results = full_plan()
+        aborted = pick(results, kind="mm", group="ge34", corner="ff_125C_hh", draw=5)[0]
+        aborted.update(measurements={}, ran=False)
+        aborted["pass"] = False
+        header, *rows = [r.split("\t") for r in mb.draws_tsv(results).rstrip("\n").split("\n")]
+        table = {(r[0], r[1], r[2], r[3], int(r[4])): dict(zip(header, r)) for r in rows}
+        self.assertEqual(len(table), len(results))
+        for u in results:
+            p = u["point"]
+            row = table[u["group"], p["corner"], p["res"], u["kind"], p["seed"]]
+            cells = {k[2:]: float(v) for k, v in row.items() if k.startswith("m_") and v != ""}
+            self.assertEqual(cells, u["measurements"])
+        self.assertEqual({u["group"] for u in results if u["measurements"]}, set(mb.GROUPS))
+
     def test_environment_reads_split_and_single_reports(self):
         reports = [
             {"environment": {"engine_version": "47", "klt_version": "0.10.0", "max_workers": 16, "remote": {
