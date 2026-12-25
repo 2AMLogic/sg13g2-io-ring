@@ -168,10 +168,6 @@ def design_sha256() -> str:
 
 
 # --- Design netlist: subcircuits, devices and their terminals ---------------------------
-class _Line:
-    pass
-
-
 def _logical_lines(text: str):
     """Non-blank, non-comment cards with `+` continuations joined (ngspice's own
     preprocessing order: a comment line never interrupts a continuation)."""
@@ -295,23 +291,6 @@ def load_report(path: Path) -> dict:
     opener = gzip.open if str(path).endswith(".gz") else open
     with opener(path, "rt", encoding="utf-8") as fh:
         return json.load(fh)
-
-
-def corner_results(report: dict) -> dict[str, dict]:
-    """`corner_id` -> {measurement name: value}, the step measurements flattened
-    under `<step>.<name>` and the derived top-level ones under their own names."""
-    out = {}
-    for corner in report.get("corners", []):
-        values = {}
-        for m in corner.get("measurements", []):
-            name = f"{m['step']}.{m['name']}" if m.get("step") else m["name"]
-            values[name] = m.get("value")
-        out[corner["corner_id"]] = {"values": values, "status": corner.get("status"),
-                                    "process": corner.get("process"),
-                                    "temperature_c": corner.get("temperature_c"),
-                                    "supply_v": corner.get("supply_v"),
-                                    "diagnostics": corner.get("diagnostics", [])}
-    return out
 
 
 def finite(value) -> bool:
