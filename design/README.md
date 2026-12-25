@@ -181,6 +181,10 @@ the two runs that completed they pass, and because the two 125 °C runs did not 
 
 ### Open items
 
+- **TB.2 has a bench and no record** ([`sim/gpio-esd`](../sim/gpio-esd/README.md)). Single-corner
+  probes there predict failures of the path charge through the primary diodes, ESD.6, ESD.7 and
+  ESD.11 with the pinned diode models, whose series resistance comes to kilohms in forward bias.
+  The row stays "not run" until the grid runs.
 - `io_gpio_upshift` has no defined state with `VDD` down and `VDDIO` up: both HV pull-downs are off and
   the latch holds an arbitrary value, so both driver gates can be asserted. ESD.6 includes the whole
   power ramp; the sequencing behaviour is neither designed for nor simulated.

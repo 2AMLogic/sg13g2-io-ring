@@ -5,8 +5,8 @@
 #   run.sh run [WAIT_S]  submit all 72 units as one batch job (--wait-for-capacity, default 600)
 #   run.sh collect   parse the reports, grade, write RECORD
 #
-# The request goes to the batch fleet; there is no
-# local fallback. The decks live in SCRATCH, outside the repository: `gen`
+# The request goes to the batch fleet; there is no local fallback.
+# The decks live in SCRATCH, outside the repository: `gen`
 # regenerates them byte for byte, and the record keeps every deck's SHA-256.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
