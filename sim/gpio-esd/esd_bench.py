@@ -19,6 +19,7 @@ from __future__ import annotations
 import gzip
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -257,11 +258,14 @@ def evaluate(m: dict, pol: str, devs: list[dict]) -> dict:
     return {"values": values, "checks": checks}
 
 
-_STOP_RE = re.compile(r"Timestep too small;\s*time\s*=\s*([-+\d.eE]+)"
-                      r"(?:.*?trouble with node\s*\"?([^\s\";]+)\"?)?")
+_TRANSIENT_ERROR_RE = re.compile(
+    r"Timestep too small|simulation\(s\) aborted|is not available or has zero length"
+    r"|^\s*meas(?:ure)?\s+.*\bfailed!", re.I)
+_STOP_RE = re.compile(r"Timestep too small;\s*time\s*=\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)"
+                      r"(?:.*?trouble with node\s*\"?([^\s\";]+)\"?)?", re.I)
 
 
-def stop_reason(status, timed_out: bool, errors: list[str]) -> str:
+def stop_reason(status: str | None, timed_out: bool, errors: list[str]) -> str:
     """Why an incomplete run stopped, as the record states it."""
     if timed_out:
         return f"killed at the {UNIT_TIMEOUT_S} s unit timeout"
@@ -273,16 +277,17 @@ def stop_reason(status, timed_out: bool, errors: list[str]) -> str:
     return errors[0] if errors else "no result returned" if status is None else f"status `{status}`, no reason reported"
 
 
-def grade(unit_status: str, text: str, pol: str, devs: list[dict],
+def grade(unit_status: str | None, text: str, pol: str, devs: list[dict],
           stderr: str = "", timed_out: bool = False) -> dict:
     """One unit: complete only if every trace ran to 1 us; an incomplete run fails."""
     m = cb.parse_measurements(text)
-    errors = [" ".join(line.split()) for line in text.splitlines() if cb._ERROR_RE.match(line)][:4]
-    errors += [" ".join(line.split()) for line in stderr.splitlines() if line.strip()][:4]
+    # ngspice also writes recoverable convergence messages to stderr.
+    errors = [" ".join(line.split()) for stream in (text, stderr) for line in stream.splitlines()
+              if cb._ERROR_RE.match(line) or _TRANSIENT_ERROR_RE.search(line)]
     missing = sorted(name for name in required(len(devs)) if name not in m)
     complete = (unit_status == "pass" and not timed_out and not errors and not missing
                 and m.get("tlast", 0.0) >= STOP_S * (1 - 1e-9))
-    entry = {"complete": complete, "tlast_s": m.get("tlast"), "errors": errors, "n_missing": len(missing),
+    entry = {"complete": complete, "tlast_s": m.get("tlast"), "errors": errors[:4], "n_missing": len(missing),
              "reason": "" if complete else stop_reason(unit_status, timed_out, errors)}
     if complete:
         entry.update(evaluate(m, pol, devs))
@@ -333,16 +338,27 @@ def collect(gen_dir: Path, pairs: list) -> dict:
             "results": [results[uid] for uid in meta], "measurements": measurements}
 
 
+def archive_representative_decks(gen_dir: Path, decks_dir: Path, results: list[dict]) -> None:
+    """Archive nominal decks using the manifest IDs carried by the planned results."""
+    decks_dir.mkdir(parents=True, exist_ok=True)
+    for run in results:
+        point = run["point"]
+        nominal = (point["proc"], point["temp_c"], point["res"], point["cap"]) == ("tt", 25, "typ", "typ")
+        if nominal and (run["group"] == "tb2" or point["pol"] == "pos"):
+            deck_path = gen_dir / f"{run['id']}.spice"
+            shutil.copyfile(deck_path, decks_dir / deck_path.name)
+
+
 def main(argv: list[str]) -> int:
     if len(argv) == 3 and argv[1] == "gen":
         manifest = generate(Path(argv[2]))
         print({k: len(val) for k, val in manifest["groups"].items()})
         return 0
     if len(argv) >= 4 and argv[1] == "collect":
-        record_dir = Path(argv[3])
+        gen_dir, record_dir = Path(argv[2]), Path(argv[3])
         pairs = [(Path(a), Path(b)) for a, b in (item.split("=", 1) for item in argv[4:])]
-        payload = collect(Path(argv[2]), pairs)
-        record_dir.mkdir(parents=True, exist_ok=True)
+        payload = collect(gen_dir, pairs)
+        archive_representative_decks(gen_dir, record_dir / "decks", payload["results"])
         # Every measurement of every unit, the per-device terminal extrema among
         # them; `results.json` keeps each run's checks and what they were graded on.
         with gzip.open(record_dir / "measurements.json.gz", "wt") as handle:

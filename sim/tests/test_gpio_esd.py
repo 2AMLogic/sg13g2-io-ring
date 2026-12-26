@@ -1,6 +1,11 @@
 """Hermetic tests of the TB.2 bench (sim/gpio-esd): no PDK, no ngspice, no fleet."""
 
+import gzip
+import json
+import os
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,6 +14,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gpio-esd"))
 import esd_bench as eb  # noqa: E402
 
 DEVS = eb.devices()
+RECOVERY_MESSAGES = (
+    'Warning: singular matrix: check node vddio\n'
+    'Note: Starting dynamic gmin stepping\n'
+    'Trying gmin = 1.0000E-03 Note: One successful gmin step\n'
+    'Trying gmin = 1.0000E-04 Note: One successful gmin step\n'
+    'Note: Dynamic gmin stepping completed\n'
+)
 
 
 def healthy(pol: str) -> dict:
@@ -114,10 +126,41 @@ class Grading(unittest.TestCase):
         m["tlast"] = 1.3610157028e-07
         stderr = ('doAnalyses: TRAN:  Timestep too small; time = 1.36102e-07, timestep = 6.25e-23:'
                   ' trouble with node "vssio#branch"\n\ntran simulation(s) aborted\n')
-        entry = eb.grade("error", text_of(m), "pos", DEVS, stderr=stderr)
+        entry = eb.grade("pass", text_of(m), "pos", DEVS, stderr=RECOVERY_MESSAGES + stderr)
         self.assertFalse(entry["complete"])
+        self.assertNotIn("checks", entry)
         self.assertEqual(entry["reason"], "`timestep too small` at 136.1 ns on `vssio#branch`")
         self.assertTrue(any("Timestep too small" in line for line in entry["errors"]))
+
+        # A display cap on earlier errors must not hide the detailed abort reason.
+        stdout = text_of(m) + "Error: earlier measurement failed\n" * 5
+        capped = eb.grade("pass", stdout, "pos", DEVS, stderr=stderr)
+        self.assertEqual(len(capped["errors"]), 4)
+        self.assertEqual(capped["reason"], entry["reason"])
+
+    def test_recovery_messages_keep_electrical_failures(self):
+        m = healthy("pos")
+        m.update(q_dpu=1e-9, q_clamp=1e-9, vrail_w_max=4.2, vpad_w_max=5.2)
+        text = text_of(m)
+        expected = failed(eb.grade("pass", text, "pos", DEVS))
+        self.assertEqual(len(expected), 4)
+        entry = eb.grade("pass", text, "pos", DEVS, stderr=RECOVERY_MESSAGES)
+        self.assertTrue(entry["complete"])
+        self.assertEqual(entry["errors"], [])
+        self.assertEqual(failed(entry), expected)
+
+    def test_late_fatal_diagnostics_in_either_stream(self):
+        text = text_of(healthy("pos"))
+        for diagnostic in ("Error: measure m_tlast failed", "meas tran m_tlast failed!",
+                           "tran simulation(s) aborted"):
+            for stream in ("stdout", "stderr"):
+                with self.subTest(diagnostic=diagnostic, stream=stream):
+                    log = RECOVERY_MESSAGES + diagnostic + "\n"
+                    stdout, stderr = (text + log, "") if stream == "stdout" else (text, log)
+                    entry = eb.grade("pass", stdout, "pos", DEVS, stderr=stderr)
+                    self.assertFalse(entry["complete"])
+                    self.assertNotIn("checks", entry)
+                    self.assertEqual(entry["reason"], diagnostic)
 
     def test_timed_out_unit_fails_and_says_so(self):
         entry = eb.grade("timeout", "", "pos", DEVS, timed_out=True)
@@ -157,6 +200,43 @@ class Record(unittest.TestCase):
         entry = eb.grade("pass", text_of(m), "neg", DEVS)
         self.assertFalse(entry["complete"])
         self.assertFalse(entry["pass"])
+
+    def test_run_sh_collect_archives_generated_decks_and_writes_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = Path(tmp) / "scratch"
+            record = Path(tmp) / "record"
+            env = {**os.environ, "GPIO_ESD_SCRATCH": str(scratch), "GPIO_ESD_RECORD": str(record)}
+            script = eb.HERE / "run.sh"
+            subprocess.run([script, "gen"], env=env, check=True, capture_output=True, text=True)
+
+            uid = "tb2_pos_tt_25C_typ_typ"
+            out = scratch / "out"
+            unit_dir = out / "all" / uid
+            unit_dir.mkdir(parents=True)
+            m = healthy("pos")
+            m["vpad_w_max"] = 5.2
+            (unit_dir / "stdout.bin").write_text(text_of(m))
+            (unit_dir / "stderr.bin").write_text(RECOVERY_MESSAGES)
+            (out / "all.log").write_text("fixture report\n")
+            with gzip.open(out / "all.report.json.gz", "wt") as report:
+                json.dump({"units": [{"id": uid, "status": "pass"}]}, report)
+
+            result = subprocess.run([script, "collect"], env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            decks = {deck.name: deck.read_bytes() for deck in (record / "decks").glob("*.spice")}
+            self.assertEqual(set(decks), {"tb2_pos_tt_25C_typ_typ.spice", "tb2_neg_tt_25C_typ_typ.spice",
+                                          "nc3_pos_tt_25C_typ_typ.spice", "diag_rs0_pos_tt_25C.spice",
+                                          "diag_tt1p_pos_tt_25C.spice"})
+            for name, data in decks.items():
+                self.assertEqual(data, (scratch / "gen" / name).read_bytes(), name)
+            results = json.loads((record / "results.json").read_text())["results"]
+            self.assertEqual(len(results), 72)
+            entry = next(r for r in results if r["id"] == uid)
+            self.assertTrue(entry["complete"])
+            self.assertEqual(failed(entry), ["ESD.11 PAD maximum 0-110 ns"])
+            with gzip.open(record / "measurements.json.gz", "rt") as archive:
+                self.assertEqual(json.load(archive), {uid: m})
+            self.assertIn("**Status**: FAIL", (record / "record.md").read_text())
 
 
 if __name__ == "__main__":

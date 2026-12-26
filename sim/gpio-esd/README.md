@@ -39,7 +39,8 @@ python3 -m unittest discover -s sim/tests -p 'test_gpio_esd.py'
 Records are in `records/<id>/`, append-only: `record.md`, `results.json`,
 `manifest.json` (every deck's SHA-256), `measurements.json.gz` (every `m_` value
 of every run, the terminal extrema of each device among them), `klt/` (requests
-and reports) and one representative deck per group.
+and reports) and nominal decks for both TB.2 polarities, the positive NC.3
+control and both positive diagnostic alterations.
 
 A unit's engine timeout is 300 s and the request states a whole-job wall bound
 of 2400 s (`batch.job_timeout_s`): the units of a job run concurrently, so the
