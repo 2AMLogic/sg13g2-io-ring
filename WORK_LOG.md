@@ -4,8 +4,27 @@ Merged pull requests and closed issues.
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #63**: sim: share one sample sigma calculation for the MC.6 and MC.7 digests
+- **PR #64**: sim: drop the unused formatting parameters of gpio_common.row and the uncalled mc_bench._fmt
+- **PR #61**: sim: share the GPIO DC and transient report intake
+- **PR #59**: sim: share one ngspice measurement parser across the collectors
+- **PR #56**: sim(clamp-vddio): finish the TB.1, TB.3 and ESD.9 fleet runs; complete record reusing #54's TB.4 and Monte Carlo
+- **PR #55**: sim(gpio-esd): wall-clock job bound and stop reasons; fleet refused the TB.2 record again
+- **PR #54**: sim(clamp-vddio): run TB.4 and the ESD.9 Monte Carlo on the fleet; one job per group; record writer states what ran
+- **Issue #62** (closed): Use one sample sigma calculation for MC.6 and MC.7 digests
+- **Issue #60** (closed): Drop the unused formatting parameters of gpio_common.row and the uncalled mc_bench._fmt
+- **Issue #57** (closed): Share GPIO DC and transient report intake
+- **Issue #58** (closed): Share ngspice measurement parsing across the fleet benches
+
 ### 2026-12-25
 
+- **PR #53**: sim: run pdk-smoke through klt sim and retire the in-repo ngspice runner
+- **PR #49**: refactor(sim): remove test-only corner-matrix helpers and unused constants
+- **PR #52**: sim(gpio-esd): TB.2 bench for io_gpio with the rail clamp (no record yet)
+- **Issue #29** (closed): Run PVT grids through `klt sim` and retire the in-repo ngspice runner
+- **Issue #44** (closed): Remove the test-only corner-matrix helpers and unused constants from the GPIO bench code
 - **PR #48**: sim(clamp-vddio): record refused fleet run of the remaining grids; fix record writer
 - **PR #45**: refactor(sim): remove three uncalled definitions from the GPIO bench code
 - **Issue #41** (closed): Run the remaining io_clamp_vddio bench grids and mismatch Monte Carlo, and commit a complete record
