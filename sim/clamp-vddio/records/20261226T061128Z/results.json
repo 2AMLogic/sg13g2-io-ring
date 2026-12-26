@@ -87,7 +87,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 3.29195e-07,
      "limit": 0.0001,
      "rule": "max",
@@ -313,7 +313,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000478177,
      "limit": 0.0001,
      "rule": "max",
@@ -539,7 +539,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 2.0916e-07,
      "limit": 0.0001,
      "rule": "max",
@@ -765,7 +765,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000171472,
      "limit": 0.0001,
      "rule": "max",
@@ -991,7 +991,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 5.03371e-07,
      "limit": 0.0001,
      "rule": "max",
@@ -1217,7 +1217,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.0011262,
      "limit": 0.0001,
      "rule": "max",
@@ -1443,7 +1443,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 3.07059e-07,
      "limit": 0.0001,
      "rule": "max",
@@ -1669,7 +1669,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000292133,
      "limit": 0.0001,
      "rule": "max",
@@ -1895,7 +1895,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 1.9687e-07,
      "limit": 0.0001,
      "rule": "max",
@@ -2121,7 +2121,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000105324,
      "limit": 0.0001,
      "rule": "max",
@@ -2347,7 +2347,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 4.65192e-07,
      "limit": 0.0001,
      "rule": "max",
@@ -2573,7 +2573,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000695002,
      "limit": 0.0001,
      "rule": "max",
@@ -2799,7 +2799,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 3.52943e-07,
      "limit": 0.0001,
      "rule": "max",
@@ -3025,7 +3025,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000768838,
      "limit": 0.0001,
      "rule": "max",
@@ -3251,7 +3251,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 2.22226e-07,
      "limit": 0.0001,
      "rule": "max",
@@ -3477,7 +3477,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000274412,
      "limit": 0.0001,
      "rule": "max",
@@ -3703,7 +3703,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 5.44714e-07,
      "limit": 0.0001,
      "rule": "max",
@@ -3929,7 +3929,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.00182957,
      "limit": 0.0001,
      "rule": "max",
@@ -4155,7 +4155,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 6.28315e-08,
      "limit": 0.0001,
      "rule": "max",
@@ -4381,7 +4381,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000426419,
      "limit": 0.0001,
      "rule": "max",
@@ -4607,7 +4607,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 3.52521e-08,
      "limit": 0.0001,
      "rule": "max",
@@ -4833,7 +4833,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.0001305,
      "limit": 0.0001,
      "rule": "max",
@@ -5059,7 +5059,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 1.07821e-07,
      "limit": 0.0001,
      "rule": "max",
@@ -5285,7 +5285,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.00105168,
      "limit": 0.0001,
      "rule": "max",
@@ -5511,7 +5511,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 5.73857e-08,
      "limit": 0.0001,
      "rule": "max",
@@ -5737,7 +5737,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000248786,
      "limit": 0.0001,
      "rule": "max",
@@ -5963,7 +5963,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 3.25752e-08,
      "limit": 0.0001,
      "rule": "max",
@@ -6189,7 +6189,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 7.26096e-05,
      "limit": 0.0001,
      "rule": "max",
@@ -6415,7 +6415,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 9.73053e-08,
      "limit": 0.0001,
      "rule": "max",
@@ -6641,7 +6641,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000659642,
      "limit": 0.0001,
      "rule": "max",
@@ -6867,7 +6867,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 6.87968e-08,
      "limit": 0.0001,
      "rule": "max",
@@ -7093,7 +7093,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000679025,
      "limit": 0.0001,
      "rule": "max",
@@ -7319,7 +7319,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 3.81501e-08,
      "limit": 0.0001,
      "rule": "max",
@@ -7545,7 +7545,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000221627,
      "limit": 0.0001,
      "rule": "max",
@@ -7771,7 +7771,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 1.1948e-07,
      "limit": 0.0001,
      "rule": "max",
@@ -7997,7 +7997,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.0015749,
      "limit": 0.0001,
      "rule": "max",
@@ -8223,7 +8223,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 2.67167e-06,
      "limit": 0.0001,
      "rule": "max",
@@ -8449,7 +8449,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.0040332,
      "limit": 0.0001,
      "rule": "max",
@@ -8675,7 +8675,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 1.95002e-06,
      "limit": 0.0001,
      "rule": "max",
@@ -8901,7 +8901,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.00131103,
      "limit": 0.0001,
      "rule": "max",
@@ -9127,7 +9127,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 3.5974e-06,
      "limit": 0.0001,
      "rule": "max",
@@ -9353,7 +9353,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.0112973,
      "limit": 0.0001,
      "rule": "max",
@@ -9579,7 +9579,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 2.51599e-06,
      "limit": 0.0001,
      "rule": "max",
@@ -9805,7 +9805,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.00167168,
      "limit": 0.0001,
      "rule": "max",
@@ -10031,7 +10031,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 1.85059e-06,
      "limit": 0.0001,
      "rule": "max",
@@ -10257,7 +10257,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.000594288,
      "limit": 0.0001,
      "rule": "max",
@@ -10483,7 +10483,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 3.36111e-06,
      "limit": 0.0001,
      "rule": "max",
@@ -10709,7 +10709,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.00430152,
      "limit": 0.0001,
      "rule": "max",
@@ -10935,7 +10935,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 2.83903e-06,
      "limit": 0.0001,
      "rule": "max",
@@ -11161,7 +11161,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.0102732,
      "limit": 0.0001,
      "rule": "max",
@@ -11387,7 +11387,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 2.05599e-06,
      "limit": 0.0001,
      "rule": "max",
@@ -11613,7 +11613,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.0030808,
      "limit": 0.0001,
      "rule": "max",
@@ -11839,7 +11839,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 3.85367e-06,
      "limit": 0.0001,
      "rule": "max",
@@ -12065,7 +12065,7 @@
    },
    "checks": [
     {
-     "check": "in-ramp |discharge-channel current| 0-100 us",
+     "check": "|discharge-channel current| 0-100 us",
      "value": 0.0309866,
      "limit": 0.0001,
      "rule": "max",
@@ -993928,6 +993928,7 @@
     "n_ok": 1200,
     "n_pass": 1200,
     "seeds_unique": true,
+    "seeds_as_planned": true,
     "standby_current_a": {
      "n": 1200,
      "mean": 1.1532832675e-10,
@@ -993991,6 +993992,7 @@
     "n_ok": 1200,
     "n_pass": 1200,
     "seeds_unique": true,
+    "seeds_as_planned": true,
     "standby_current_a": {
      "n": 1200,
      "mean": 1.1533409999999999e-10,
@@ -994059,6 +994061,24 @@
      "w_rppd": true
     },
     "mm_all_witnesses_vary": true,
+    "selected_witness_seeds": {
+     "w_ndrv": [
+      20261231,
+      20261827
+     ],
+     "w_clamp": [
+      20261231,
+      20261827
+     ],
+     "w_pdrv": [
+      20261231,
+      20261827
+     ],
+     "w_rppd": [
+      20261231,
+      20261827
+     ]
+    },
     "replays_identical": true,
     "plain_replays_identical": true,
     "pass": true
@@ -994071,6 +994091,7 @@
     "n_ok": 1200,
     "n_pass": 1200,
     "seeds_unique": true,
+    "seeds_as_planned": true,
     "standby_current_a": {
      "n": 1200,
      "mean": 1.1532860791666666e-10,
@@ -994134,6 +994155,7 @@
     "n_ok": 1200,
     "n_pass": 1200,
     "seeds_unique": true,
+    "seeds_as_planned": true,
     "standby_current_a": {
      "n": 1200,
      "mean": 1.1533449999999999e-10,
@@ -994202,6 +994224,24 @@
      "w_rppd": true
     },
     "mm_all_witnesses_vary": true,
+    "selected_witness_seeds": {
+     "w_ndrv": [
+      20261231,
+      20261827
+     ],
+     "w_clamp": [
+      20261231,
+      20261827
+     ],
+     "w_pdrv": [
+      20261231,
+      20261827
+     ],
+     "w_rppd": [
+      20261231,
+      20261827
+     ]
+    },
     "replays_identical": true,
     "plain_replays_identical": true,
     "pass": true
@@ -994214,6 +994254,7 @@
     "n_ok": 1200,
     "n_pass": 1200,
     "seeds_unique": true,
+    "seeds_as_planned": true,
     "standby_current_a": {
      "n": 1200,
      "mean": 1.1532802566666667e-10,
@@ -994277,6 +994318,7 @@
     "n_ok": 1200,
     "n_pass": 1200,
     "seeds_unique": true,
+    "seeds_as_planned": true,
     "standby_current_a": {
      "n": 1200,
      "mean": 1.1533379999999999e-10,
@@ -994345,6 +994387,24 @@
      "w_rppd": true
     },
     "mm_all_witnesses_vary": true,
+    "selected_witness_seeds": {
+     "w_ndrv": [
+      20261231,
+      20261827
+     ],
+     "w_clamp": [
+      20261231,
+      20261827
+     ],
+     "w_pdrv": [
+      20261231,
+      20261827
+     ],
+     "w_rppd": [
+      20261231,
+      20261827
+     ]
+    },
     "replays_identical": true,
     "plain_replays_identical": true,
     "pass": true

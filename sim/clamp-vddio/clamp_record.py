@@ -3,10 +3,8 @@
 
     python3 clamp_record.py <record-dir>      (reads results.json, writes record.md)
 
-Every number in the record is read from ``results.json``, which the
-collector wrote from the fleet's own logs. The prose that names a measured
-failure and its proposed correction is selected by the same data: a
-statement is printed only when the measurement it cites is in the results.
+Measurements of the current run come from ``results.json``, which the collector
+wrote from the worker logs. Historical observations identify their source record.
 """
 
 from __future__ import annotations
@@ -17,7 +15,9 @@ import math
 from collections import Counter
 from pathlib import Path
 
-HIGH_RAIL_V = 3.63
+import clamp_bench as bench
+
+HIGH_RAIL_V = bench.HIGH_RAIL_V
 RAIL_FOLLOW_V = 0.1      # an ESD.6 failure this close to the rail the ramp holds is taken across that rail
 
 GROUPS = ("tb1", "tb3", "tb4", "esd9", "mc")
@@ -135,7 +135,7 @@ def missing_units(record_dir: Path, plan: dict, by_id: dict) -> dict:
                 "diagnostics": by_id[u.id].get("diagnostics"),
                 "missing_measurements": by_id[u.id].get("missing"),
                 "simulator_errors": by_id[u.id].get("simulator_errors")}
-               for u in units if u.id in by_id and unusable(by_id[u.id])]
+               for u in units if u.id in by_id and not bench.evaluated(by_id[u.id])]
         if absent or bad:
             out[group] = {"backend_error": backend_error(record_dir, group) if absent else None,
                           "absent": absent, "unusable": bad}
@@ -158,25 +158,20 @@ def over_limit_rows(results: list[dict]) -> list[str]:
     return rows
 
 
-def replay_cell(replays: list[dict]) -> str:
+def replay_cell(replays: list[dict], seed_base: int) -> str:
     """Whether the planned replays matched; missing replays are not a match."""
-    planned = len(__import__("clamp_bench").REPLAY_DRAWS)
+    planned = len(bench.REPLAY_DRAWS)
     if len(replays) != planned:
         return f"no result ({len(replays)} of {planned} replays)"
-    return str(all(r["identical"] for r in replays))
+    return str(bench.planned_replays_match(replays, seed_base))
 
 
 def check_table(results: list[dict], kinds: tuple[str, ...]) -> tuple[list[str], list[dict]]:
-    kinds_results = [r for r in results if r["kind"] in kinds]
-    names = []
-    for r in kinds_results:
-        for c in r.get("checks", []):
-            if c["check"] not in names:
-                names.append(c["check"])
+    kinds_results = [r for r in results if r["kind"] in kinds and r.get("checks")]
+    rules = {c["check"]: c["rule"] for r in kinds_results for c in r["checks"]}
     rows = []
     lines = ["| check | limit | worst | at | pass / total | failing points |", "|---|---|---|---|---|---|"]
-    for name in names:
-        rule = next(c["rule"] for r in kinds_results for c in r["checks"] if c["check"] == name)
+    for name, rule in rules.items():
         w = worst(kinds_results, name, rule)
         rows.append(dict(name=name, rule=rule, **w))
         unit = unit_of(name)
@@ -187,17 +182,10 @@ def check_table(results: list[dict], kinds: tuple[str, ...]) -> tuple[list[str],
     return lines, rows
 
 
-def unusable(r: dict) -> bool:
-    """A unit that is not an evaluated result of its committed deck: not a passing run, short of a
-    measurement, carrying a simulator error, or run from a deck whose digest is not the manifest's."""
-    return (r.get("missing") or r.get("simulator_errors") or r.get("status") != "pass"
-            or "deck_sha256_mismatch" in (r.get("diagnostics") or []))
-
-
 def group_summary(results: list[dict], kinds: tuple[str, ...]) -> dict:
     rows = [r for r in results if r["kind"] in kinds]
     return {"n": len(rows), "pass": sum(1 for r in rows if r["pass"]),
-            "incomplete": [r["id"] for r in rows if unusable(r)]}
+            "incomplete": [r["id"] for r in rows if not bench.evaluated(r)]}
 
 
 def value_of(results: list[dict], uid: str, key: str):
@@ -209,27 +197,32 @@ def value_of(results: list[dict], uid: str, key: str):
 
 def write_record(record_dir: Path) -> None:
     payload = json.loads((record_dir / "results.json").read_text())
-    manifest, results, mc = payload["manifest"], payload["results"], payload["monte_carlo"]
+    manifest, received_results = payload["manifest"], payload["results"]
+    seed_base = manifest["seed_base"]
+    mc = bench.monte_carlo(received_results, seed_base)
     env = payload.get("environment") or {}
     record_id = record_dir.name
-    healthy = {name: group_summary(results, (name,)) for name in ("tb1", "tb3", "tb4", "esd9")}
-    stretch = group_summary(results, ("tb4_stretch",))
-    mc_pass = all(block["pass"] for block in mc.values()) if mc else False
+    healthy = {name: group_summary(received_results, (name,)) for name in ("tb1", "tb3", "tb4", "esd9")}
     # The completeness gate covers every unit plan() emits, controls and
     # variants included: an absent one must never read as a clean one.
-    units = [u for group in __import__("clamp_bench").plan().values() for u in group]
+    plan = bench.plan()
+    units = [u for group in plan.values() for u in group]
     planned = Counter(u.kind for u in units)
+    received_by_id = {r["id"]: r for r in received_results}
+    received = Counter(r["kind"] for r in received_results)
+    absent = [u.id for u in units if u.id not in received_by_id]
+    rejected = [r for r in received_results if not bench.evaluated(r)]
+    results = [r for r in received_results if bench.evaluated(r)]
+    # Older collectors named this the in-ramp window, even for the 10 us ramp.
+    for r in results:
+        if r["kind"] in ("tb4", "tb4_stretch"):
+            for c in r.get("checks", []):
+                if c["check"] == "in-ramp " + bench.TB4_CHANNEL_CHECK:
+                    c["check"] = bench.TB4_CHANNEL_CHECK
     by_id = {r["id"]: r for r in results}
-    received = Counter(r["kind"] for r in results)
-    absent = [u.id for u in units if u.id not in by_id]
-    unusable = group_summary(results, tuple(planned))["incomplete"]
-    mc_units = [r for r in results if r["kind"].startswith("mc")]
-    complete = (not absent and not unusable and bool(mc)
-                and Counter(r["id"] for r in results) == Counter(u.id for u in units))
-    limited = {"tb1": [r for r in results if r["kind"] == "tb1" and not r["pass"]],
-               "tb3": [r for r in results if r["kind"] == "tb3" and not r["pass"]],
-               "tb4": [r for r in results if r["kind"] == "tb4" and not r["pass"]]}
-    over = {k: [r["id"] for r in v] for k, v in limited.items()}
+    stretch = group_summary(results, ("tb4_stretch",))
+    mc_units = [r for r in received_results if r["kind"].startswith("mc")]
+    complete = (not rejected and Counter(r["id"] for r in received_results) == Counter(u.id for u in units))
     out = []
     w = out.append
     w(f"# {record_id}: io_clamp_vddio exploratory benches (issue #41)")
@@ -252,12 +245,12 @@ def write_record(record_dir: Path) -> None:
     else:
         short = {k: f"{received[k]} of {n}" for k, n in planned.items() if not k.startswith("mc")}
         n_mc = sum(n for k, n in planned.items() if k.startswith("mc"))
-        shown = ", ".join(f"`{u}`" for u in unusable[:12]) or "none"
-        if len(unusable) > 12:
-            shown += f" and {len(unusable) - 12} more"
+        shown = ", ".join(f"`{r['id']}`" for r in rejected[:12]) or "none"
+        if len(rejected) > 12:
+            shown += f" and {len(rejected) - 12} more"
         w(f"**Completeness**: INCOMPLETE. Units received by kind: {json.dumps(short)}, Monte Carlo "
           f"{len(mc_units)} of {n_mc}. {len(absent)} planned unit(s) did not come back. Units that came "
-          f"back without a passing status, a measurement or a trace: {shown}. Per the issue, a missing "
+          f"back unusable (see the diagnostics in `missing.json`): {shown}. Per the issue, a missing "
           f"point, trace or control fails the milestone; the tables below hold what was measured.")
     w("")
     jobs = env.get("jobs") or []
@@ -275,16 +268,16 @@ def write_record(record_dir: Path) -> None:
       + "; ".join(submit_summaries(record_dir)) + ".")
     w("")
     if not complete:
-        missing = missing_units(record_dir, __import__("clamp_bench").plan(), by_id)
+        missing = missing_units(record_dir, plan, received_by_id)
         (record_dir / "missing.json").write_text(json.dumps(missing, indent=1) + "\n")
         w("Every missing or unusable unit is named, with its backend error, in `missing.json`.")
         w("")
-    w("| Bench | Units | Every check met | Over a proposed limit |")
+    w("| Bench | Units received | Every check met | Over a proposed limit |")
     w("|---|---|---|---|")
     for name, title, _ in BENCHES:
         if name == "mc":
-            n_mc = sum(1 for r in results if r["kind"].startswith("mc"))
-            n_pass = sum(1 for r in results if r["kind"].startswith("mc") and r["pass"])
+            n_mc = len(mc_units)
+            n_pass = sum(1 for r in mc_units if r["pass"])
             w(f"| {title} | {n_mc} | {n_pass} | {'see the Monte Carlo section' if n_mc else 'not run'} |")
             continue
         s = healthy[name]
@@ -299,11 +292,11 @@ def write_record(record_dir: Path) -> None:
       f"limits, passive-corner coverage, MC.5, the section 8 fixtures and limits and the section 8.1 "
       f"controls proposed).")
     w(f"- **DUT netlist**: `design/io_clamp_vddio.spice` sha256 `{manifest['dut_sha256']}`; every "
-      f"deck's sha256 is in `manifest.json`, and one deck per kind is under `decks/`.")
-    differ = [r["id"] for r in results if "deck_sha256_mismatch" in (r.get("diagnostics") or [])]
-    digested = sum(1 for r in results if r.get("deck_sha256") is not None)
+      f"deck's sha256 is in `manifest.json`. Representative decks are under `decks/`.")
+    differ = [r["id"] for r in received_results if "deck_sha256_mismatch" in (r.get("diagnostics") or [])]
+    digested = sum(1 for r in received_results if r.get("deck_sha256") is not None)
     w(f"- **Decks as run**: the fleet worker's per-unit deck digest equals `manifest.json` for "
-      f"{digested - len(differ)} unit(s); {len(results) - digested} carry no digest; {len(differ)} differ"
+      f"{digested - len(differ)} unit(s); {len(received_results) - digested} carry no digest; {len(differ)} differ"
       + (f" ({', '.join('`' + u + '`' for u in differ[:6])})" if differ else "") + ".")
     if env.get("engine_version"):
         w(f"- **Simulator**: ngspice {env.get('engine_version')} with `num_threads=1`, run through `klt sim` "
@@ -356,15 +349,16 @@ def write_record(record_dir: Path) -> None:
     w("sim/clamp-vddio/run.sh collect          # parses, evaluates, renders record.md")
     w("```")
     w("")
-    stretch_ramp = "in-ramp |discharge-channel current| 0-100 us"
     for name, title, points in BENCHES[:4]:
-        kinds = (name,) if name != "tb3" else ("tb3",)
-        lines, rows = check_table(results, kinds)
+        lines, _ = check_table(results, (name,))
         w(f"## {title}")
         w("")
         w(points)
         w("")
-        w(f"{healthy[name]['pass']} of {healthy[name]['n']} healthy units meet every check.")
+        summary = healthy[name]
+        n_evaluated = summary["n"] - len(summary["incomplete"])
+        w(f"{summary['pass']} of {n_evaluated} evaluated healthy units meet every check "
+          f"({summary['n']} received).")
         w("")
         w("\n".join(lines))
         w("")
@@ -375,19 +369,17 @@ def write_record(record_dir: Path) -> None:
               + ("" if stretch["n"] == 27 else " that came back")
               + ". No limit of its own is proposed for it; the 100 us limits are shown for scale.")
             w("")
-            tripped = [(r, next((c for c in r.get("checks", []) if c["check"] == stretch_ramp), None))
-                       for r in results if r["kind"] == "tb4_stretch"]
-            tripped = [(r, c) for r, c in tripped if c is not None and not c["pass"]]
-            if tripped:
-                worst_ramp, check = max(tripped, key=lambda rc: rc[1]["value"])
-                w(f"The discharge channel carries more than the 100 us limit of {eng(check['limit'], 'A')} "
-                  f"during the ramp in {len(tripped)} of {stretch['n']} points, up to {eng(check['value'], 'A')} "
-                  f"at `{worst_ramp['id']}`: the faster ramp false-triggers the clamp there.")
+            lines, checks = check_table(results, ("tb4_stretch",))
+            channel = next((c for c in checks if c["name"] == bench.TB4_CHANNEL_CHECK), None)
+            if channel and channel["failing"]:
+                w(f"The 0-100 us window includes the 10 us rise and 90 us at 3.63 V. The peak discharge-channel "
+                  f"current exceeds {eng(channel['limit'], 'A')} at {len(channel['failing'])} of {channel['n']} "
+                  f"points. The highest peak is {eng(channel['value'], 'A')} at `{channel['at']}`. "
+                  "The window maximum does not locate the crossing within the rise or the hold.")
                 w("")
-            lines, _ = check_table(results, ("tb4_stretch",))
             w("\n".join(lines[:2]))
             for line in lines[2:]:
-                if "in-ramp" in line or "late |supply" in line or "late " in line:
+                if "discharge-channel current" in line or "late " in line:
                     w(line)
             w("")
     if mc:
@@ -413,46 +405,42 @@ def write_record(record_dir: Path) -> None:
                 if not b["witness"] or not any(b["witness"].values()):
                     varying = "no result (0 draws)"
                 w(f"| res_{res} | {tag} | {b['n_ok']} | {b['n_pass']} | {text} | {varying} | "
-                  f"{replay_cell(b['replay'])} |")
+                  f"{replay_cell(b['replay'], seed_base)} |")
         w("")
-        w("| corner | NC.5 plain, every seed identical | mm witnesses all vary | replays identical | point |")
-        w("|---|---|---|---|---|")
+        w("| corner | NC.5 plain, every seed identical | mm witnesses all vary | mm replays identical | "
+          "plain replays identical | distinct replayed seeds for every witness | point |")
+        w("|---|---|---|---|---|---|---|")
         for res, block in mc.items():
             c = block["control"]
             planned_draws = block["mm"]["n_planned"]
             invariant = (c["plain_all_seeds_identical"] if c["plain_n_ok"] == planned_draws
                          else f"no result ({c['plain_n_ok']} of {planned_draws} draws)")
             varies = c["mm_all_witnesses_vary"] if block["mm"]["n_ok"] else "no result (0 draws)"
-            w(f"| res_{res} | {invariant} | {varies} | {replay_cell(block['mm']['replay'])} | "
+            w(f"| res_{res} | {invariant} | {varies} | {replay_cell(block['mm']['replay'], seed_base)} | "
+              f"{replay_cell(block['plain']['replay'], seed_base)} | {all(c['selected_witness_seeds'].values())} | "
               f"{'met' if block['pass'] else 'NOT met'} |")
         w("")
         digest_lines = [f"- res_{res} {name}: {eng(d['mean'], 'A')} / {eng(d['sigma'], 'A')} / "
                         f"{eng(d['min'], 'A')} / {eng(d['max'], 'A')}"
                         for res, block in mc.items() for name, d in block["mm"]["witness"].items() if d]
         if digest_lines:
-            w("Witness digests (mean / sigma / min / max over the draws that met the limit):")
+            w("Witness digests (mean / sigma / min / max over evaluated mismatch draws):")
             w("")
             w("\n".join(digest_lines))
             w("")
-        n_rep = len(__import__("clamp_bench").REPLAY_DRAWS)
-        replays = [r for r in results if r["kind"] == "mcr_mm" and "values" in r]
-        for res in mc:
-            reps = sorted((r for r in replays if r["point"]["res"] == res), key=lambda r: r["point"]["draw"])
-            if not reps:
-                continue
-            text = (f"- res_{res}: {len(reps)} of {n_rep} planned replays came back, draws "
-                    f"{', '.join(str(r['point']['draw']) for r in reps)}, with driver-NMOS witnesses "
-                    f"{', '.join(eng(r['values']['w_ndrv_a'], 'A') for r in reps)}")
-            distinct = []
-            for r in reps:
-                if all(r["values"]["w_ndrv_a"] != o["values"]["w_ndrv_a"] for o in distinct):
-                    distinct.append(r)
-            text += (f"; MC.7's two planned seeds with distinct values are draws "
-                     f"{' and '.join(str(r['point']['draw']) for r in distinct[:2])}."
-                     if len(distinct) >= 2 else
-                     "; two replays with distinct values did not come back, so MC.7's seeds cannot be named.")
-            w(text)
-        w("")
+        if any(block["mm"]["replay"] for block in mc.values()):
+            w("MC.7 requires two planned seeds with distinct, reproduced values for each witness. "
+              "The table gives their draw numbers relative to `SEED_BASE`.")
+            w("")
+            w("| corner | mismatch replay draws returned | " + " | ".join(bench.WITNESSES) + " |")
+            w("|---" * (2 + len(bench.WITNESSES)) + "|")
+            for res, block in mc.items():
+                draws = ", ".join(str(r["seed"] - seed_base) for r in block["mm"]["replay"])
+                selected = block["control"]["selected_witness_seeds"]
+                pairs = [", ".join(str(s - seed_base) for s in selected[name]) or "no qualifying pair"
+                         for name in bench.WITNESSES]
+                w(f"| res_{res} | {draws or 'none'} | " + " | ".join(pairs) + " |")
+            w("")
         w("Per-draw values, witnesses and the replays are in `results.json`.")
         w("")
     w("## Negative controls (section 8.1)")
@@ -492,13 +480,14 @@ def write_record(record_dir: Path) -> None:
             unit = "V" if "peak" in name else "A"
             healthy = "not run"
             if paired:
-                healthy = (f"{eng(paired['value'], unit)}, "
-                           f"{'met' if pair['pass'] else 'met, but the healthy run is over another proposed limit'}")
+                healthy = f"{eng(paired['value'], unit)}, {'met' if paired['pass'] else 'over limit'}"
+                if paired["pass"] and not pair["pass"]:
+                    healthy += ", but the healthy run is over another proposed limit"
             outcome = "fault detected" if not named["pass"] else "fault NOT detected"
             if paired is None:
                 outcome += " (no healthy pair result, so it is not accepted as evidence)"
             if pair is not None and not pair["pass"]:
-                outcome += " (the healthy pair is over another proposed limit, so it is not accepted as evidence)"
+                outcome += " (the healthy pair exceeds a proposed limit, so it is not accepted as evidence)"
             w(f"| {kind} `{r['id']}` | {fault} | {cell(name)} | {eng(named['value'], unit)} against "
               f"{eng(named['limit'], unit)} | {healthy} | {outcome} |")
         elif kind == "nc2_unpowered":
@@ -510,10 +499,10 @@ def write_record(record_dir: Path) -> None:
                        else "the timer does not set the hold time")
             w(f"| {kind} `{r['id']}` | {faults[kind]} | none: the gate at 6 us | {eng(gate, 'V')} | "
               f"{eng(healthy_gate, 'V')} in the healthy run | {outcome} |")
-    nc5_absent = [u.id for u in units if u.kind in ("mc_plain", "mcr_plain") and u.id not in by_id]
-    if nc5_absent:
-        w(f"| NC.5 | mismatch sections replaced by plain | every seed identical | no result for "
-          f"{len(nc5_absent)} planned unit(s) | - | INVALID |")
+    for res, block in mc.items():
+        w(f"| NC.5 | matching plain sections, res_{res} | plain invariance, distinct mismatch witnesses "
+          f"and matched replays (MC.7) | {block['plain']['n_ok']} evaluated plain draws | "
+          f"{block['mm']['n_ok']} evaluated mismatch draws | {'met' if block['control']['pass'] else 'INVALID'} |")
     w("")
     w("## Every value over a proposed limit")
     w("")
@@ -559,41 +548,42 @@ def write_record(record_dir: Path) -> None:
     tb4_bad = [r for r in results if r["kind"] == "tb4" and "checks" in r and not r["pass"]]
     tb4_all = [r for r in results if r["kind"] == "tb4" and "checks" in r]
 
-    def follows_rail(c: dict) -> bool:
-        """An ESD.6 failure within RAIL_FOLLOW_V of the rail the ramp holds."""
-        return "ESD.6" in c["check"] and max(abs(c["value"]), 1e-12) >= HIGH_RAIL_V - RAIL_FOLLOW_V
-
-    rail_follow, other = {}, {}
+    rail_follow, overshoot, other = {}, {}, {}
+    following_runs = set()
     for r in tb4_bad:
         for c in r["checks"]:
             if c["pass"]:
                 continue
             name = c["check"].replace("|", chr(92) + "|")
-            target = rail_follow if follows_rail(c) else other
+            target = other
+            if "ESD.6" in c["check"]:
+                if c["value"] > HIGH_RAIL_V * (1 + bench.TOLERANCE):
+                    target = overshoot
+                elif abs(c["value"] - HIGH_RAIL_V) <= RAIL_FOLLOW_V:
+                    target = rail_follow
+                    following_runs.add(r["id"])
             target.setdefault(name, []).append(c["value"])
     if rail_follow:
         w(f"- **TB.4, ESD.6 on a differential that follows the rail**: "
           + "; ".join(f"{name} up to {eng(max(values), 'V')}" for name, values in rail_follow.items())
-          + f", against 3.3 V, in {sum(1 for r in tb4_bad if any(follows_rail(c) for c in r['checks'] if not c['pass']))}"
-          f" of {len(tb4_all)} runs. The ramp holds the rail at the {HIGH_RAIL_V} V stimulus of SUP.2, so "
-          f"every gate differential taken across the rail exceeds 3.30 V by up to 0.33 V: the discharge NMOS "
-          f"gate-to-drain, the driver PMOS gate-to-drain and the driver NMOS gate-to-source. During the ramp "
-          f"the trigger node, which charges through its RC, sits just under the rail, so the differentials "
-          f"taken there peak a little below it. No rail clamp avoids it without a cascode in the discharge "
-          f"path. Proposed correction: exempt from ESD.6 a differential that equals the terminal voltage of "
-          f"the device's own supply rail, or cap the SUP.2 high rail at 3.30 V for the ramp.")
+          + f", against 3.3 V, in {len(following_runs)} of {len(tb4_all)} runs. These peaks are within "
+          f"{RAIL_FOLLOW_V} V of the {HIGH_RAIL_V} V rail. Proposed correction: review the ESD.6 limit "
+          "for a differential taken across the supply, or cap the SUP.2 high rail at 3.30 V for the ramp.")
+    for name, values in overshoot.items():
+        w(f"- **TB.4, ESD.6 overshoot above the {HIGH_RAIL_V} V rail**: {name} peaks at "
+          f"{eng(max(values), 'V')} ({eng(max(values) - HIGH_RAIL_V, 'V')} above the rail).")
     for name, values in other.items():
-        w(f"- **TB.4 {name}**: {eng(max(values), chr(65) if 'current' in name else chr(86))}.")
+        w(f"- **TB.4 {name}**: {eng(max(values), unit_of(name))}.")
     if findings:
         w("\n".join(findings))
     if out[-1] != "":
         w("")
-    nc2 = [r for r in results if r["kind"] == "nc2" and "checks" in r]
+    nc2 = [(r, c) for r in results if r["kind"] == "nc2"
+           for c in r.get("checks", []) if c["check"] == HEALTHY_CHECK]
     if nc2:
-        n_detected = sum(1 for r in nc2
-                         if not next(c for c in r["checks"] if c["check"] == HEALTHY_CHECK)["pass"])
-        rec = [next(c for c in r["checks"] if c["check"] == HEALTHY_CHECK)["value"] for r in nc2]
-        healthy_rec = [value_of(results, r["id"].replace("nc2_", "tb3_", 1), "recovery_leakage_a") for r in nc2]
+        n_detected = sum(1 for _, c in nc2 if not c["pass"])
+        rec = [c["value"] for _, c in nc2]
+        healthy_rec = [value_of(results, r["id"].replace("nc2_", "tb3_", 1), "recovery_leakage_a") for r, _ in nc2]
         healthy_rec = [h for h in healthy_rec if h is not None]
         w(f"- **NC.2, clamp hold-on, as the plan defines it** (trigger resistor x 100; TB.3, largest "
           f"|supply current| 5-6 us; the recovery-leakage check must fail): the check fails, the fault is "
@@ -601,8 +591,7 @@ def write_record(record_dir: Path) -> None:
           f"({planned['nc2']} planned). The 5-6 us supply current is at most {eng(max(rec), 'A')} in the "
           f"faulted runs, "
           f"against {eng(max(healthy_rec), 'A') if healthy_rec else 'n/a'} in the healthy pairs that came "
-          f"back. The first record, `20261224T154500Z`, held one NC.2 run (`nc2_tt_25C_typ_typ`) and TB.3 "
-          f"did not detect the fault there.")
+          f"back.")
         if n_detected < len(nc2):
             w("  Where it is not detected: on a powered rail the clamp releases when the rail returns to "
               "its standby voltage, whatever the timer; the driver's NMOS gate is the timer node, which "
@@ -616,7 +605,13 @@ def write_record(record_dir: Path) -> None:
         opened = value_of(results, "nc2open_tt_25C_typ_typ", "recovery_leakage_a")
         if opened is not None:
             w(f"  With the driver pulldown open (nc2open) the 5-6 us current is {eng(opened, 'A')}.")
-        w("")
+    else:
+        w(f"- **NC.2, clamp hold-on**: this record has 0 of {planned['nc2']} planned faulted runs "
+          "with a usable TB.3 recovery-leakage check. With the trigger resistor multiplied by 100, "
+          "the control tests whether the largest absolute supply current at 5-6 us exceeds 100 nA.")
+    w(f"  In the [first record](../{FIRST_RECORD}/record.md), TB.3 measured 37.28 pA at 5-6 us for "
+      "`nc2_tt_25C_typ_typ`, below the 100 nA limit. TB.3 did not detect the seeded timer fault there.")
+    w("")
     nocff = [(r, value_of(results, r["id"].replace("tb3_nocff_", "tb3_", 1), "rail_peak_v"))
              for r in results if r["kind"] == "tb3_nocff" and "values" in r]
     if nocff and any(h is not None for _, h in nocff):
@@ -630,11 +625,11 @@ def write_record(record_dir: Path) -> None:
     w("")
     w("- The `sg13_hv` models describe normal operation and forward conduction. They do not reproduce "
       "snapback, second breakdown or thermal failure, so nothing here is a failure current, an HBM or "
-      "CDM pass level, or latch-up immunity under a JESD78 test (ESD.10, LU.4). The benches show that "
-      "the clamp turns on, that the current takes the intended path, that the node voltages stay "
-      "inside the ceilings for one pulse, and that the clamp lets go afterwards.")
-    w("- The discharge NMOS carries 1.3 A in saturation at about 3 V for 110 ns. The model has no "
-      "transient safe-operating area; ESD.5 and the pulse allowance of ESD.6 are provisional budgets.")
+      "CDM pass level, or latch-up immunity under a JESD78 test (ESD.10, LU.4). TB.1 measures discharge "
+      "path charge and peak rail and device voltages during the applied pulse. TB.3 also measures "
+      "recovery leakage on the powered rail.")
+    w("- The ESD.4 stimulus peaks at 1.3 A over a 110 ns pulse window. The model has no transient "
+      "safe-operating area; ESD.5 and the pulse allowance of ESD.6 are provisional budgets.")
     w("- The models are skewed-mean corner sections; process and mismatch are never drawn together "
       "(`cornerMOShv.lib` header). The Monte Carlo here is local mismatch only.")
     w("- The ESD diodes have no corner and no mismatch model; the clamp has none, so no corner result "
@@ -648,7 +643,7 @@ def write_record(record_dir: Path) -> None:
     replayed = bool(mc) and all(b["control"][k] for b in mc.values()
                                 for k in ("replays_identical", "plain_replays_identical",
                                           "plain_all_seeds_identical"))
-    seeding = ("In this record every planned replay is bit-identical and the plain controls do not move."
+    seeding = ("Every planned replay reproduced the reported measurements, and the plain controls were invariant."
                if replayed else
                "This record does not show that for the full plan: see the Monte Carlo section for the "
                "replays and plain controls it holds.")
@@ -681,10 +676,19 @@ def write_record(record_dir: Path) -> None:
       "header, with the fleet's refusals as it printed them.")
     if jobs:
         w("- `klt/<group>.attach.txt`: the output of the `--attach` that collected the group.")
-    w("- `decks/`: one deck per kind and the DUT file as run.")
+    w("- `decks/`: representative bench decks and the DUT file.")
+    for example in bench.mc_examples(results):
+        uid = example["id"]
+        deck = f"decks/{uid}.spice"
+        log = f"logs/{uid}.stdout.txt"
+        deck_ref = f"[`{uid}.spice`]({deck})" if (record_dir / deck).is_file() else f"missing `{deck}`"
+        log_ref = (f"[simulator stdout]({log})" if (record_dir / log).is_file()
+                   else f"worker log `{uid}/stdout.bin` unavailable in this record")
+        w(f"- MC res_{example['point']['res']} (§7.1): {deck_ref}, {log_ref}.")
     if jobs:
         w("- `traces/`: the returned resampled trace of one representative unit per kind "
-          "(columns: time, then each vector's real and imaginary part).")
+          "(one time/value column pair per vector, in deck order). TB.4 writes five pairs for rail voltage, "
+          "clamp-gate voltage, timer-node voltage, discharge-channel current and supply current.")
     w("")
     (record_dir / "record.md").write_text("\n".join(out) + "\n")
     print(f"wrote {record_dir / 'record.md'} ({len(out)} lines)")

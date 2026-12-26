@@ -10,8 +10,10 @@ import copy
 import gzip
 import io
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -269,7 +271,7 @@ class TestChecks(unittest.TestCase):
 
     def test_tb4_each_fault_fails_its_own_check(self):
         self.assertEqual(failing("tb4", synthetic("tb4", iramp=2e-4)),
-                         ["in-ramp |discharge-channel current| 0-100 us"])
+                         [cb.TB4_CHANNEL_CHECK])
         self.assertEqual(failing("tb4", synthetic("tb4", ileak=2e-7)),
                          ["late |supply current| 120-130 us"])
 
@@ -297,7 +299,7 @@ def draw(kind, res, seed, isup=1.15e-10, w=2.28e-3, **rest):
     values.update(rest)
     measurements = {name: values[name] for name in ("standby_current_a", "w_ndrv_a", "w_clamp_a",
                                                        "w_pdrv_a", "w_rppd_a")}
-    return {"id": f"{kind}_{res}_{seed}", "kind": kind, "pass": True, "values": values,
+    return {"id": f"{kind}_{res}_{seed}", "kind": kind, "status": "pass", "pass": True, "values": values,
             "measurements": measurements, "point": {"res": res, "seed": seed}}
 
 
@@ -343,6 +345,51 @@ class TestMonteCarloControl(unittest.TestCase):
         self.assertFalse(blocks["typ"]["control"]["replays_identical"])
         self.assertTrue(blocks["bcs"]["pass"])
 
+    def test_matching_measurements_from_a_rejected_original_or_replay_do_not_count(self):
+        for kind in ("mc_mm", "mcr_mm", "mc_plain", "mcr_plain"):
+            with self.subTest(kind=kind):
+                results = monte_carlo_results()
+                seed = cb.SEED_BASE + cb.REPLAY_DRAWS[0]
+                rejected = next(r for r in results if r["kind"] == kind and
+                                r["point"] == {"res": "typ", "seed": seed})
+                rejected.update(diagnostics=["deck_sha256_mismatch"], **{"pass": False})
+                del rejected["values"]
+                block = cb.monte_carlo(results)["typ"]
+                tag = kind.split("_")[1]
+                replay = next(r for r in block[tag]["replay"] if r["seed"] == seed)
+                self.assertFalse(replay["identical"])
+                self.assertFalse(block["control"]["pass"])
+                self.assertFalse(block["pass"])
+
+    def test_each_witness_needs_a_pair_among_matched_replays(self):
+        results = monte_carlo_results()
+        seeds = [cb.SEED_BASE + i for i in cb.REPLAY_DRAWS]
+        for r in results:
+            if r["kind"] in ("mc_mm", "mcr_mm") and r["point"]["seed"] in seeds:
+                i = seeds.index(r["point"]["seed"])
+                for witness, sequence in (("w_rppd_a", (1, 1, 2)), ("w_ndrv_a", (2, 1, 1))):
+                    r["values"][witness] = r["measurements"][witness] = sequence[i]
+        block = cb.monte_carlo(results)["typ"]
+        self.assertTrue(block["pass"])
+        self.assertEqual(block["control"]["selected_witness_seeds"]["w_rppd"], [seeds[0], seeds[2]])
+        self.assertEqual(block["control"]["selected_witness_seeds"]["w_ndrv"], seeds[:2])
+        for r in results:
+            if r["kind"] in ("mc_mm", "mcr_mm") and r["point"]["seed"] == seeds[2]:
+                r["values"]["w_rppd_a"] = r["measurements"]["w_rppd_a"] = 1
+        block = cb.monte_carlo(results)["typ"]
+        self.assertTrue(block["control"]["mm_all_witnesses_vary"])
+        self.assertTrue(block["control"]["replays_identical"])
+        self.assertEqual(block["control"]["selected_witness_seeds"]["w_rppd"], [])
+        self.assertFalse(block["pass"])
+
+    def test_repeated_seed_cannot_replace_a_planned_draw_or_replay(self):
+        for kind in ("mc_mm", "mcr_mm", "mc_plain", "mcr_plain"):
+            with self.subTest(kind=kind):
+                results = monte_carlo_results()
+                first, second = [r for r in results if r["kind"] == kind and r["point"]["res"] == "typ"][:2]
+                second.update(first)
+                self.assertFalse(cb.monte_carlo(results)["typ"]["pass"])
+
     def test_a_constant_witness_invalidates(self):
         def mutate(results):
             for r in results:
@@ -369,11 +416,11 @@ class TestMonteCarloControl(unittest.TestCase):
 
 
 class TestTrace(unittest.TestCase):
-    def test_read_trace_takes_the_real_columns(self):
+    def test_read_trace_takes_one_time_value_pair_per_vector(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "trace.csv"
-            path.write_text(" 0.0e+00  1.0e+00  0.0e+00  2.0e+00  0.0e+00 \n"
-                            " 1.0e-09  3.0e+00  1.0e-21  4.0e+00  0.0e+00 \n")
+            path.write_text(" 0.0e+00  1.0e+00  0.0e+00  2.0e+00 \n"
+                            " 1.0e-09  3.0e+00  1.0e-09  4.0e+00 \n")
             times, columns = cb.read_trace(path)
             self.assertEqual(times, [0.0, 1e-9])
             self.assertEqual(columns, [[1.0, 3.0], [2.0, 4.0]])
@@ -385,7 +432,7 @@ class TestTrace(unittest.TestCase):
         times = [i * 0.25e-9 for i in range(4001)]
         current = [cb.PULSE.value_at(t) for t in times]
         rail = [c / 0.5 for c in current]
-        rows = [f" {t:.10e} " + " ".join(f"{v:.10e}  0.0e+00" for v in (r, g, n, c))
+        rows = [" ".join(f"{t:.10e}  {v:.10e}" for v in (r, g, n, c))
                 for t, r, g, n, c in zip(times, rail, rail, [0.0] * len(times), current)]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "trace.csv"
@@ -440,6 +487,112 @@ class TestEnvironment(unittest.TestCase):
             self.assertNotIn("checks", other)
             self.assertEqual([r["pass"] for r in results if r["id"] != other["id"]], [True, True])
             self.assertEqual(clamp_record.group_summary(results, ("esd9",))["incomplete"], [other["id"]])
+
+
+class TestRecordCollection(unittest.TestCase):
+    def test_rejected_first_ramp_is_named_and_excluded_from_tables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gen, out, record = (Path(tmp) / d for d in ("gen", "out", "record"))
+            manifest = cb.generate(gen, {"tb4"})
+            nominal = [u for u in manifest["groups"]["tb4"] if u["kind"] == "tb4"]
+            log = "".join(f"m_{k} = {v}\n" for k, v in synthetic("tb4").items())
+            report = []
+            for i, u in enumerate(nominal):
+                folder = out / u["id"]
+                (folder / "out").mkdir(parents=True)
+                (folder / "stdout.bin").write_text(log)
+                (folder / "out" / "trace.csv").write_text("".join(
+                    " ".join([f"{t} 0"] * 5) + "\n" for t in (0, 100e-6, 120e-6, 130e-6)))
+                report.append({"id": u["id"], "status": "pass",
+                               "deck_sha256": u["deck_sha256"] if i else "0" * 64})
+            report_path = out / "report.json"
+            report_path.write_text(json.dumps({"units": report}))
+            with contextlib.redirect_stdout(io.StringIO()):
+                cb.main(["bench", "collect", str(gen), str(record), f"{out}={report_path}"])
+                cb.main(["bench", "record", str(record)])
+            missing = json.loads((record / "missing.json").read_text())
+            self.assertEqual([(r["id"], r["diagnostics"]) for r in missing["tb4"]["unusable"]],
+                             [(nominal[0]["id"], ["deck_sha256_mismatch"])])
+            text = (record / "record.md").read_text()
+            self.assertIn("INCOMPLETE", text)
+            self.assertIn(f"1 differ (`{nominal[0]['id']}`)", text)
+            self.assertIn("26 of 26 evaluated healthy units meet every check (27 received)", text)
+            self.assertIn("| 26 / 26 |", text)
+            self.assertNotIn("| 26 / 27 |", text)
+
+    def test_archives_measured_mc_deck_and_worker_stdout_per_corner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gen, out, record = (Path(tmp) / d for d in ("gen", "out", "record"))
+            gen.mkdir()
+            units = []
+            report = []
+            for res in cb.RESISTORS:
+                for i in (4, 3, 2):
+                    uid = f"mc_mm_{res}_s{i:04}"
+                    deck = cb.deck_standby("tt", 25, res, True, cb.SEED_BASE + i)
+                    (gen / f"{uid}.spice").write_text(deck)
+                    folder = out / uid
+                    folder.mkdir(parents=True)
+                    log = f"worker preamble for {uid}\n" + "".join(
+                        f"m_{k} = {v}\n" for k, v in synthetic("mc_mm").items())
+                    (folder / "stdout.bin").write_text(log)
+                    point = dict(proc="tt", temp_c=25, res=res, cap="typ", mode="mm", draw=i, seed=cb.SEED_BASE+i)
+                    units.append(dict(id=uid, point=point, kind="mc_mm", deck_sha256=cb.sha256_text(deck)))
+                    report.append(dict(id=uid, status="pass", deck_sha256="wrong" if i == 2 else cb.sha256_text(deck)))
+            (gen / "manifest.json").write_text(json.dumps({"groups": {"mc": units}}))
+            report_path = out / "report.json"
+            report_path.write_text(json.dumps({"units": report}))
+            cb.collect(gen, [(out, report_path)], record)
+            self.assertEqual(len(list((record / "logs").iterdir())), 3)
+            for res in cb.RESISTORS:
+                uid = f"mc_mm_{res}_s0003"
+                self.assertEqual((record / "decks" / f"{uid}.spice").read_bytes(), (gen / f"{uid}.spice").read_bytes())
+                self.assertEqual((record / "logs" / f"{uid}.stdout.txt").read_bytes(),
+                                 (out / uid / "stdout.bin").read_bytes())
+
+
+class TestAttach(unittest.TestCase):
+    def test_only_final_receipt_can_attach_and_collection_errors_survive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            klt = root / "klt"
+            klt.write_text("""#!/bin/bash
+echo "$@" >> "$CLAMP_SCRATCH/invocations"
+echo 'worker collection diagnostics'
+while [[ "$1" != "--report-out" ]]; do shift; done
+if [[ "$WRITE_REPORT" == 1 ]]; then
+  echo '{"units":[]}' | gzip -c > "$2"
+fi
+exit "$KLT_EXIT"
+""")
+            klt.chmod(0o755)
+            logs = root / "record" / "klt"
+            logs.mkdir(parents=True)
+            receipt = logs / "mc.submit.txt"
+            success = "=== timestamp submit mc\nsubmitted: klt-sim-123456789abc  units: 7218\n"
+            refusal = "=== later submit mc\nupload klt-sim-ffffffffffff\nlaunch refused [batch_no_capacity]\n"
+            env = dict(os.environ, CLAMP_SCRATCH=tmp, CLAMP_RECORD=str(logs.parent),
+                       PATH=f"{root}:{os.environ['PATH']}", KLT_EXIT="17", WRITE_REPORT="1")
+            cmd = [str(SIM / "clamp-vddio" / "run.sh"), "attach", "mc"]
+            for history in (refusal, success + refusal):
+                receipt.write_text(history)
+                proc = subprocess.run(cmd, env=env, capture_output=True, text=True)
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn("No successful submission receipt", proc.stderr)
+                self.assertFalse((root / "invocations").exists())
+            receipt.write_text(refusal + success)
+            proc = subprocess.run(cmd, env=env, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 17)
+            self.assertIn("worker collection diagnostics", (logs / "mc.attach.txt").read_text())
+            self.assertIn("--attach klt-sim-123456789abc", (root / "invocations").read_text())
+            self.assertFalse((logs / "mc.report.json.gz").exists())
+            self.assertEqual(gzip.decompress((logs / "mc.attach-failed.json.gz").read_bytes()), b'{"units":[]}\n')
+            proc = subprocess.run(cmd, env=dict(env, KLT_EXIT="0", WRITE_REPORT="0"), capture_output=True)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertFalse((logs / "mc.report.json.gz").exists())
+            proc = subprocess.run(cmd, env=dict(env, KLT_EXIT="0"), capture_output=True)
+            self.assertEqual(proc.returncode, 0)
+            self.assertEqual(gzip.decompress((logs / "mc.report.json.gz").read_bytes()), b'{"units":[]}\n')
 
 
 class TestGenerate(unittest.TestCase):
@@ -534,7 +687,7 @@ class TestRecordCompleteness(unittest.TestCase):
         self.assertNotIn("Witness digests", text)
         self.assertNotIn("MC.7's two planned seeds", text)
 
-    def test_the_stretch_ramp_sits_under_tb4_and_names_a_false_trigger(self):
+    def test_the_stretch_ramp_reports_the_full_measurement_window(self):
         text = self.render(self.results)
         self.assertLess(text.index("## TB.4 pwr_ramp"), text.index("### TB.4 stretch"))
         self.assertLess(text.index("### TB.4 stretch"), text.index("## ESD.9 standby"))
@@ -544,11 +697,12 @@ class TestRecordCompleteness(unittest.TestCase):
         for r in tripped:
             if r["kind"] == "tb4_stretch" and r["point"]["res"] == "wcs":
                 r["checks"] = [dict(c) for c in r["checks"]]      # full_results() shares the list per kind
-                check = next(c for c in r["checks"] if c["check"].startswith("in-ramp"))
+                check = next(c for c in r["checks"] if c["check"] == cb.TB4_CHANNEL_CHECK)
                 check.update(value=3.1e-2, **{"pass": False})
         text = self.render(tripped)
-        self.assertRegex(text, r"during the ramp in 9 of 27 points, up to 31 mA at `tb4_\w+_wcs_\w+_10u`: "
-                                r"the faster ramp false-triggers the clamp there")
+        self.assertIn("0-100 us window includes the 10 us rise and 90 us at 3.63 V", text)
+        self.assertRegex(text, r"exceeds 100 uA at 9 of 27 points\. The highest peak is 31 mA at `tb4_\w+_wcs_\w+_10u`")
+        self.assertNotIn("during the ramp in", text)
 
     def test_absent_controls_are_incomplete_and_have_rows(self):
         kept = [r for r in self.results if r["kind"] not in CONTROL_KINDS]
@@ -559,6 +713,36 @@ class TestRecordCompleteness(unittest.TestCase):
             for unit in units:
                 if unit.kind in ("nc3", "nc2", "nc2open", "nc2_unpowered"):
                     self.assertRegex(text, rf"`{unit.id}` .*no result \| - \| INVALID")
+
+    def test_zero_pulse_results_distinguish_the_historical_nc2_measurement(self):
+        text = self.render([r for r in self.results if r["kind"] in ("tb4", "tb4_stretch")])
+        self.assertIn("0 of 9 planned faulted runs with a usable TB.3", text)
+        self.assertIn("../20261224T154500Z/record.md", text)
+        self.assertIn("37.28 pA at 5-6 us for `nc2_tt_25C_typ_typ`, below the 100 nA limit", text)
+        self.assertNotIn("The benches show that", text)
+        self.assertNotIn("The discharge NMOS carries", text)
+
+    def test_rail_following_is_bounded_on_both_sides(self):
+        points = [r for r in self.results if r["kind"] == "tb4"][:4]
+        rows = []
+        for r, peak in zip(points, (3.45, 3.60, 3.70, 4.80)):
+            evaluated = cb.evaluate("tb4", synthetic("tb4", clamp_vgd_r_max=peak))
+            rows.append(dict(r, **evaluated, **{"pass": False}))
+        findings = self.render(rows).split("## Measured failures", 1)[1]
+        follows = next(line for line in findings.splitlines() if "follows the rail" in line)
+        self.assertIn("up to 3.6 V", follows)
+        self.assertIn("1 of 4 runs", follows)
+        self.assertRegex(findings, r"overshoot above the 3\.63 V rail.*4\.8 V \(1\.17 V above the rail\)")
+        self.assertRegex(findings, r"\*\*TB\.4 ESD\.6 .*\*\*: 3\.45 V")
+
+    def test_rejected_plain_replay_invalidates_the_rendered_point(self):
+        rejected = next(r for r in self.results if r["kind"] == "mcr_plain")
+        bad = dict(rejected, diagnostics=["deck_sha256_mismatch"], **{"pass": False})
+        bad.pop("values")
+        text = self.render([bad if r is rejected else r for r in self.results])
+        self.assertIn("| res_typ | True | True | True | False | True | NOT met |", text)
+        self.assertIn("| res_bcs | True | True | True | True | True | met |", text)
+        self.assertRegex(text, r"\| NC\.5 \|.*INVALID")
 
     def test_one_absent_unit_of_any_kind_is_incomplete(self):
         for kind in sorted({r["kind"] for r in self.results}):
@@ -582,7 +766,7 @@ class TestRecordCompleteness(unittest.TestCase):
         self.assertRegex(text, r"\| NC\.5 \|.*INVALID")
         self.assertIn("no result (0 of 3 replays)", text)
         self.assertIn(f"no result (0 of {cb.N_DRAWS} draws)", text)
-        self.assertNotIn("replay is bit-identical", text)
+        self.assertNotIn("Every planned replay reproduced", text)
         self.assertNotRegex(text, r"\| res_typ \|.*\| met \|")
 
     NC2 = "NC.2, clamp hold-on, as the plan defines it"
@@ -593,8 +777,7 @@ class TestRecordCompleteness(unittest.TestCase):
         self.assertRegex(text, r"trigger resistor x 100; TB\.3, largest \|supply current\| 5-6 us; the "
                                 r"recovery-leakage check must fail")
         self.assertRegex(text, r"detected, in 0 of the 9 faulted runs that came back with the check \(9 planned\)")
-        self.assertIn(f"held one NC.2 run (`nc2_tt_25C_typ_typ`) and TB.3 did not detect the fault there",
-                      text)
+        self.assertIn("TB.3 measured 37.28 pA at 5-6 us for `nc2_tt_25C_typ_typ`, below the 100 nA limit", text)
         self.assertIn("Proposed correction: seed the hold-on as a release failure", text)
         self.assertNotIn("within 0.2 us", text)
 
@@ -602,13 +785,14 @@ class TestRecordCompleteness(unittest.TestCase):
         results = [dict(r) for r in self.results]
         for r in results:
             if r["kind"] == "nc2":
+                r["checks"] = [dict(c) for c in r["checks"]]
                 named = next(c for c in r["checks"] if c["check"] == clamp_record.HEALTHY_CHECK)
                 named.update(value=5e-3, **{"pass": False})
                 r["pass"] = False
         text = self.render(results)
         self.assertRegex(text, r"detected, in 9 of the 9 faulted runs that came back with the check \(9 planned\)")
         self.assertNotIn("Where it is not detected", text)
-        self.assertIn("TB.3 did not detect the fault there", text)
+        self.assertIn("TB.3 did not detect the seeded timer fault there", text)
 
 
 class TestRecordStatements(unittest.TestCase):
@@ -671,7 +855,7 @@ class TestCommittedRecord(unittest.TestCase):
             with self.subTest(record=name), tempfile.TemporaryDirectory() as tmp:
                 source = Path(cb.__file__).resolve().parent / "records" / name
                 copy = Path(tmp) / name
-                shutil.copytree(source, copy, ignore=shutil.ignore_patterns("record.md", "traces", "decks"))
+                shutil.copytree(source, copy, ignore=shutil.ignore_patterns("record.md", "traces"))
                 with contextlib.redirect_stdout(io.StringIO()):
                     clamp_record.write_record(copy)
                 self.assertEqual((copy / "record.md").read_text(), (source / "record.md").read_text())

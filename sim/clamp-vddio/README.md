@@ -70,15 +70,18 @@ sim/clamp-vddio/run.sh selftest       # hermetic tests: no PDK, no ngspice, no f
 `records/<UTC stamp>/`). The generated decks stay outside the repository:
 `gen` regenerates them byte for byte from the committed code and the DUT,
 and the record keeps every deck's SHA-256 in `manifest.json` and one deck per
-kind under `decks/`.
+deterministic bench kind under `decks/`. Collection also saves one measured Monte
+Carlo deck and its simulator stdout per point and resistor corner, preferring
+a mismatch draw.
 
 A single unit may be run locally (`run.sh probe`); a grid goes to the fleet.
 If the fleet refuses the launch, the error is reported with the record and
 the grid is not run locally. Run `submit` again until it exits 0: every
 attempt is appended to `RECORD/klt/<group>.submit.txt` under its own `===`
-header, and `attach` collects through the job id of the log's last attempt,
-so attach a group only after its last submit exited 0. Keep one submit
-waiting at a time: each launch evaluation briefly holds vCPU against the
+header. `attach` requires the final attempt's `submitted:` receipt and returns
+the collection exit status. Its diagnostics are in `RECORD/klt/<group>.attach.txt`.
+A failed attach that produced a report saves it as `<group>.attach-failed.json.gz`.
+Keep one submit waiting at a time: each launch evaluation briefly holds vCPU against the
 shared budget (2AMLogic/2am#10334), so a herd of retries refuses itself.
 
 The `tb1`, `tb3`, `tb4` and Monte Carlo requests state `batch.job_timeout_s`
@@ -110,8 +113,10 @@ Records are in `records/<id>/`, append-only.
   output.
 - **`missing.json`** (incomplete records only): every absent or unusable unit,
   with the backend error.
-- **`decks/`** and **`traces/`**: one deck per kind, and its returned trace
-  (the solver's steps resampled at 1 ns, 2 ns or 50 ns).
+- **`decks/`**, **`logs/`** and **`traces/`**: representative decks, per-corner
+  Monte Carlo simulator stdout, and returned transient traces (one time/value
+  column pair per vector, resampled at 1 ns, 2 ns or 50 ns). The record links
+  each Monte Carlo example and identifies any unavailable artifact.
 
 The in-deck `meas` reductions run on the solver's own steps and decide every
 check. The returned trace is put through `harness/extract_esd.py`
