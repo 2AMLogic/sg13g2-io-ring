@@ -46,6 +46,12 @@ BENCHES = [
 ]
 
 
+def listing(items: list[str]) -> str:
+    """``a, b and c`` in prose."""
+    items = list(items)
+    return " and ".join([", ".join(items[:-1]), items[-1]] if len(items) > 2 else items) if items else "none"
+
+
 def eng(value: float, unit: str = "") -> str:
     if value is None or (isinstance(value, float) and not math.isfinite(value)):
         return "n/a"
@@ -92,8 +98,13 @@ def request_batch_blocks(record_dir: Path) -> dict[str, dict]:
     return out
 
 
-def submit_summaries(record_dir: Path) -> list[str]:
-    """Per group, what the committed submit log and report show; nothing else is claimed."""
+def submit_summaries(record_dir: Path, carried: dict[str, str] | None = None) -> list[str]:
+    """Per group, what the committed submit log and report show; nothing else is claimed.
+
+    A group named in ``carried`` has the log and report of the record it
+    names, copied into this record byte for byte; its attempts are that record's.
+    """
+    carried = carried or {}
     out = []
     for group in GROUPS:
         log = record_dir / "klt" / f"{group}.submit.txt"
@@ -111,7 +122,13 @@ def submit_summaries(record_dir: Path) -> list[str]:
         unknown = sum(1 for l in lines if "launch outcome unknown" in l)
         if unknown:
             text += f", {unknown} log line(s) reporting a shard's launch outcome as unknown"
-        out.append(text + (", report collected" if collected else ", no report"))
+        aborted = sum(1 for l in lines if l.startswith("aborted:"))
+        if aborted:
+            text += f", {aborted} attempt(s) stopped by the builder before any launch (its `aborted:` line says why)"
+        text += ", report collected" if collected else ", no report"
+        if group in carried:
+            text += f"; the log is record `{carried[group]}`'s, carried byte for byte, and so are its attempts"
+        out.append(text)
     return out
 
 
@@ -195,12 +212,35 @@ def value_of(results: list[dict], uid: str, key: str):
     return None
 
 
+def tb3_waveform(record_dir: Path, by_id: dict) -> str:
+    """Report the sampled nominal pulse peak and the voltages at the window boundary."""
+    uid = "tb3_tt_25C_typ_typ"
+    trace = record_dir / "traces" / f"{uid}.csv.gz"
+    if uid not in by_id or not trace.is_file():
+        return ""
+    time, (rail, gate, timer, *_) = bench.read_trace(trace)
+    start, end = bench.STRESS
+    boundary = next((i for i, t in enumerate(time) if math.isclose(t, end, rel_tol=1e-9)), None)
+    if boundary is None:
+        return ""
+    peak = max((i for i, t in enumerate(time) if start <= t <= end), key=rail.__getitem__)
+    return (f" In the [nominal TB.3 trace](traces/{trace.name}), the rail peaks at "
+            f"{rail[peak]:.3f} V at {eng(time[peak], 's')}. At {eng(time[boundary], 's')} it has fallen "
+            f"to {rail[boundary]:.3f} V, the clamp gate is {gate[boundary]:.3f} V, and the timer node "
+            f"is {timer[boundary]:.3f} V. The clamp gate-to-drain magnitude is "
+            f"{abs(gate[boundary] - rail[boundary]):.3f} V. The timer node drives the driver's NMOS "
+            "gate and also remains above 3.30 V.")
+
+
 def write_record(record_dir: Path) -> None:
     payload = json.loads((record_dir / "results.json").read_text())
     manifest, received_results = payload["manifest"], payload["results"]
     seed_base = manifest["seed_base"]
     mc = bench.monte_carlo(received_results, seed_base)
     env = payload.get("environment") or {}
+    # An earlier record whose evaluated units this record holds, per group.
+    sources = payload.get("sources") or {}
+    carried = {g: name for name, block in sources.items() for g in block["groups"]}
     record_id = record_dir.name
     healthy = {name: group_summary(received_results, (name,)) for name in ("tb1", "tb3", "tb4", "esd9")}
     # The completeness gate covers every unit plan() emits, controls and
@@ -254,9 +294,20 @@ def write_record(record_dir: Path) -> None:
           f"point, trace or control fails the milestone; the tables below hold what was measured.")
     w("")
     jobs = env.get("jobs") or []
-    if jobs and complete:
+    source_names = sorted(set(carried.values()))
+    own = [g for g in GROUPS if g not in carried and any(g in (j.get("groups") or []) for j in jobs)]
+    if jobs and complete and carried:
+        w("**Evidence class**: batch-fleet grid. Every unit of this record ran in a fleet job: "
+          + listing(own) + " in this record's own jobs, and " + listing(g for g in GROUPS if g in carried)
+          + " in the jobs of record " + " and record ".join(f"`{n}`" for n in source_names)
+          + ", whose evaluated results are held here as committed there. The job ids are under Identification.")
+    elif jobs and complete:
         w("**Evidence class**: batch-fleet grid. Every unit of this record ran in a fleet job; the job ids "
           "are under Identification.")
+    elif jobs and carried:
+        w("**Evidence class**: PARTIAL batch-fleet grid. The units held here ran in the fleet jobs listed "
+          "under Identification (for " + listing(g for g in GROUPS if g in carried) + ", the jobs of record "
+          + " and record ".join(f"`{n}`" for n in source_names) + "); the plan is not complete.")
     elif jobs:
         w("**Evidence class**: PARTIAL batch-fleet grid. The units held here ran in the fleet jobs listed "
           "under Identification; the plan is not complete.")
@@ -265,7 +316,7 @@ def write_record(record_dir: Path) -> None:
     w("")
     w("**Fleet submits** (`klt sim --backend batch --submit-only --wait-for-capacity 600`; one attempt per "
       "`run.sh submit`, each waiting up to 600 s for capacity), counted from `klt/<group>.submit.txt`: "
-      + "; ".join(submit_summaries(record_dir)) + ".")
+      + "; ".join(submit_summaries(record_dir, carried)) + ".")
     w("")
     if not complete:
         missing = missing_units(record_dir, plan, received_by_id)
@@ -317,12 +368,14 @@ def write_record(record_dir: Path) -> None:
       f"{', '.join(Path(v).name for v in pin['model_libs'].values())}.{observed}")
     w("- **OSDI**: `psp103.osdi`, `psp103_nqs.osdi`, `r3_cmc.osdi`, `mosvar.osdi` of the pinned "
       "release, loaded by `pre_osdi` in every deck (the four files of the PDK's own `.spiceinit`).")
-    w("- **Fleet jobs**: " + ("; ".join(
-        f"`{j['job_id']}` (" + ", ".join(x for x in (
-            j.get("instance_type"), j.get("lifecycle"), j.get("state"),
-            f"{j['elapsed_s']} s" if j.get("elapsed_s") is not None else None,
-            f"runner klt {j['runner_klt_version']}" if j.get("runner_klt_version") else None) if x) + ")"
-        for j in jobs) if jobs else "none"))
+    def job_line(j: dict) -> str:
+        facts = [x for x in (j.get("instance_type"), j.get("lifecycle"), j.get("state"),
+                             f"{j['elapsed_s']} s" if j.get("elapsed_s") is not None else None,
+                             f"runner klt {j['runner_klt_version']}" if j.get("runner_klt_version") else None) if x]
+        groups = j.get("groups") or []
+        return f"`{j['job_id']}` (" + ", ".join(facts) + (f"; {' and '.join(groups)}" if groups else "") + ")"
+
+    w("- **Fleet jobs**: " + ("; ".join(job_line(j) for j in jobs) if jobs else "none"))
     blocks = request_batch_blocks(record_dir)
     if blocks:
         w("- **Job bound**, the `batch` block of each committed request: "
@@ -333,6 +386,28 @@ def write_record(record_dir: Path) -> None:
             "bound and reports its units `batch_job_timeout`. No deck is changed by it.")
     w(f"- **Seed base**: {manifest['seed_base']} (seed = SEED_BASE + draw index, MC.5); "
       f"{manifest['n_draws']} draws per resistor corner.")
+    for name, block in sources.items():
+        held = [g for g in GROUPS if g in block["groups"]]
+        source_env = block.get("environment") or {}
+        pdk = source_env.get("worker_pdk") or {}
+        comparison = bench.stamp_status(source_env)
+        same = ("equal to this record's own jobs'" if block.get("environment_identical")
+                else "not compared with this record's, which ran no job")
+        w(f"- **Sources**: {listing(own)} ran in this record's own jobs; "
+          f"{listing(held)} ({block['units']} unit(s)) are the evaluated results of record `{name}` "
+          f"([record.md](../{name}/record.md)), whose job(s) they ran in: "
+          + "; ".join(f"`{j['job_id']}` ({' and '.join(j['groups'])})" for j in block["jobs"]) + ". "
+          "Units it did not evaluate, so none of them reused: "
+          + (", ".join(f"`{u}`" for u in block["not_evaluated"][:12]) or "none")
+          + (f" and {len(block['not_evaluated']) - 12} more" if len(block["not_evaluated"]) > 12 else "") + ".")
+        w(f"- **Compatibility of record `{name}`**: it planned this plan (the same DUT and spec digests, seed "
+          "base and draw count; the same unit ids, kinds, points and deck digests in those groups; the same "
+          "request as submitted); every unit taken was evaluated there from a deck the worker digested as this "
+          "plan's, and cross-checked on its returned trace where its kind returns one; this code reproduces "
+          "every check and value of every unit from its stored measurements; its simulator (ngspice "
+          f"{source_env.get('engine_version')}, klt {source_env.get('klt_version')}) and worker PDK "
+          f"({pdk.get('variant')}, stamp `{pdk.get('stamp_text')}`, comparison {comparison}) are {same}. "
+          "Nothing of those groups was re-run or re-evaluated.")
     w("")
     w("## Commands")
     w("")
@@ -347,6 +422,12 @@ def write_record(record_dir: Path) -> None:
         w("#   klt sim <gen>/<group>.request.json --backend batch --attach <job id of the submit log> \\")
         w("#       -o <out>/<group> --report-out records/<id>/klt/<group>.report.json.gz")
     w("sim/clamp-vddio/run.sh collect          # parses, evaluates, renders record.md")
+    if carried:
+        w("#   with --reuse records/<source>=<group,...> for " + ", ".join(g for g in GROUPS if g in carried)
+          + ": the evaluated units of " + " and ".join(f"record `{n}`" for n in source_names)
+          + ", with the check that it planned this plan and ran on the same simulator and PDK;")
+        w("#       its klt/<group>.submit.txt, .attach.txt and .report.json.gz and the trace of each "
+          "representative deck of those groups are carried byte for byte")
     w("```")
     w("")
     for name, title, points in BENCHES[:4]:
@@ -495,9 +576,8 @@ def write_record(record_dir: Path) -> None:
             h = next((x for x in results if x["kind"] == "tb1long"), None)
             gate = v.get("gate_at_6us_v")
             healthy_gate = (h or {}).get("values", {}).get("gate_at_6us_v")
-            outcome = ("INVALID" if gate is None or healthy_gate is None
-                       else "the timer does not set the hold time")
-            w(f"| {kind} `{r['id']}` | {faults[kind]} | none: the gate at 6 us | {eng(gate, 'V')} | "
+            outcome = "INVALID" if gate is None or healthy_gate is None else "informational sample"
+            w(f"| {kind} `{r['id']}` | {faults[kind]} | gate voltage at 6 us | {eng(gate, 'V')} | "
               f"{eng(healthy_gate, 'V')} in the healthy run | {outcome} |")
     for res, block in mc.items():
         w(f"| NC.5 | matching plain sections, res_{res} | plain invariance, distinct mismatch witnesses "
@@ -530,21 +610,21 @@ def write_record(record_dir: Path) -> None:
                                     f"{eng(c['limit'], unit_of(c['check']))}.")
     tb3_bad = [r for r in results if r["kind"] == "tb3" and "checks" in r and not r["pass"]]
     tb3_post = {}
+    post_failures = set()
     for r in tb3_bad:
         for c in r["checks"]:
             if not c["pass"] and c["check"].endswith(" p") and "ESD.6" in c["check"]:
                 tb3_post.setdefault(c["check"], []).append(c["value"])
+                post_failures.add(r["id"])
     if tb3_post:
         runs = len([r for r in results if r["kind"] == "tb3" and "checks" in r])
         w(f"- **TB.3, ESD.6 after the pulse window**: "
           + "; ".join(f"{name.replace('|', chr(92) + '|')} up to {eng(max(values), 'V')}"
                       for name, values in tb3_post.items())
-          + f", against 3.3 V, in {sum(1 for r in tb3_bad if any(not c['pass'] and c['check'].endswith(' p') for c in r['checks']))}"
-          f" of {runs} runs. The window ends at 110 ns while the rail is still at its pulse peak and the "
-          f"timer node, charged through the timer resistor during the pulse, sits above standby for a few "
-          f"RC (about 1 us) afterwards; the driver's NMOS gate is that node. Proposed correction: let the "
-          f"ESD.6 pulse allowance cover the trigger network's recovery, a few RC after the pulse, or give "
-          f"the timer node a post-window limit of its own.")
+          + f", against 3.3 V, in {len(post_failures)} of {runs} runs."
+          + tb3_waveform(record_dir, by_id)
+          + " Proposed correction: extend the ESD.6 pulse allowance through trigger recovery or "
+          "specify a post-window limit for the timer node.")
     tb4_bad = [r for r in results if r["kind"] == "tb4" and "checks" in r and not r["pass"]]
     tb4_all = [r for r in results if r["kind"] == "tb4" and "checks" in r]
 
@@ -593,15 +673,13 @@ def write_record(record_dir: Path) -> None:
           f"against {eng(max(healthy_rec), 'A') if healthy_rec else 'n/a'} in the healthy pairs that came "
           f"back.")
         if n_detected < len(nc2):
-            w("  Where it is not detected: on a powered rail the clamp releases when the rail returns to "
-              "its standby voltage, whatever the timer; the driver's NMOS gate is the timer node, which "
-              "sits at that voltage. Proposed correction: seed the hold-on as a release failure, not a "
-              "timer failure.")
+            w("  The seeded timer fault stays below the powered recovery-current limit. "
+              "Proposed correction: seed the hold-on as a release failure in the driver.")
         gate = value_of(results, "tb1long_nc2_tt_25C_typ_typ", "gate_at_6us_v")
         healthy_gate = value_of(results, "tb1long_tt_25C_typ_typ", "gate_at_6us_v")
         if gate is not None and healthy_gate is not None:
-            w(f"  In the unpowered fixture the fault does not hold the clamp on either (tb1long_nc2: gate "
-              f"{eng(gate, 'V')} at 6 us, healthy {eng(healthy_gate, 'V')}).")
+            w(f"  At 6 us in the unpowered fixture, the clamp gate measures {eng(gate, 'V')} "
+              f"with the larger timer resistor and {eng(healthy_gate, 'V')} in the healthy run.")
         opened = value_of(results, "nc2open_tt_25C_typ_typ", "recovery_leakage_a")
         if opened is not None:
             w(f"  With the driver pulldown open (nc2open) the 5-6 us current is {eng(opened, 'A')}.")
@@ -676,6 +754,18 @@ def write_record(record_dir: Path) -> None:
       "header, with the fleet's refusals as it printed them.")
     if jobs:
         w("- `klt/<group>.attach.txt`: the output of the `--attach` that collected the group.")
+    if carried:
+        for name, block in sources.items():
+            held = [g for g in GROUPS if g in block["groups"]]
+            files = sorted(block["carried"])
+            w(f"- `klt/{'`, `klt/'.join(files)}`: byte-for-byte copies of record `{name}`'s, their sha256 "
+              f"under `sources` in `results.json`. The submit attempts counted above for "
+              f"{listing(held)} are that record's.")
+        carried_traces = sorted(t for block in sources.values() for t in block["traces"])
+        if carried_traces:
+            w(f"- `traces/{'`, `traces/'.join(carried_traces)}`: the traces record "
+              f"{' and record '.join(f'`{n}`' for n in source_names)} committed for its representative decks "
+              "of those groups, carried unchanged.")
     w("- `decks/`: representative bench decks and the DUT file.")
     for example in bench.mc_examples(results):
         uid = example["id"]

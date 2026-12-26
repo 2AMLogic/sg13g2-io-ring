@@ -1,0 +1,5 @@
+=== 2026-12-26T10:55:04Z submit esd9
+klt: batch job klt-sim-2bc92a7f970a submitting to s3://<bucket>/jobs/klt-sim-2bc92a7f970a
+submitted: klt-sim-2bc92a7f970a  units: 3
+job: s3://2am-batch-jobs-221082181346/jobs/klt-sim-2bc92a7f970a  launched_at: 2026-12-26T10:56:16Z
+poll with: klt sim <request> --job-status klt-sim-2bc92a7f970a

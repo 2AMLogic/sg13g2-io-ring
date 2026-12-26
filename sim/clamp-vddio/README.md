@@ -59,7 +59,7 @@ specified conditions.
 ```
 sim/clamp-vddio/run.sh gen            # decks and requests into /tmp/sg13g2-io-ring-clamp/gen
 sim/clamp-vddio/run.sh submit         # klt sim --submit-only, --wait-for-capacity 600, per group
-sim/clamp-vddio/run.sh attach GROUP   # collect one submitted group into RECORD/klt
+sim/clamp-vddio/run.sh attach GROUP [JOB]   # collect one submitted group into RECORD/klt
 sim/clamp-vddio/run.sh collect        # parse, evaluate, write RECORD/results.json
 python3 sim/clamp-vddio/clamp_bench.py record RECORD
 sim/clamp-vddio/run.sh probe UNIT     # one unit locally through klt sim (debug only, not evidence)
@@ -79,10 +79,35 @@ If the fleet refuses the launch, the error is reported with the record and
 the grid is not run locally. Run `submit` again until it exits 0: every
 attempt is appended to `RECORD/klt/<group>.submit.txt` under its own `===`
 header. `attach` requires the final attempt's `submitted:` receipt and returns
-the collection exit status. Its diagnostics are in `RECORD/klt/<group>.attach.txt`.
+the collection exit status; `attach GROUP JOB` instead takes a named job that
+holds exactly one receipt in that log, the job of an earlier attempt when a
+later one was stopped (a line starting `aborted:` says why) or refused. Its
+diagnostics are in `RECORD/klt/<group>.attach.txt`.
 A failed attach that produced a report saves it as `<group>.attach-failed.json.gz`.
 Keep one submit waiting at a time: each launch evaluation briefly holds vCPU against the
 shared budget (2AMLogic/2am#10334), so a herd of retries refuses itself.
+Do not edit `run.sh` while a `submit` runs: bash reads a script as it
+executes it, and a run edited mid-flight dies after its receipt.
+
+**Reusing a group from an earlier record.** `CLAMP_REUSE="<records>/<id>:<group,...>"`
+makes `collect` take the evaluated units of those groups from that record
+instead of this run's. The collector checks the DUT and specification
+digests, seed base, draw count and the full ordered plan for every selected
+group. Each reused group must have submitted the same request and have a
+worker report tied to its own submission receipt. The collector checks each
+result against its planned unit and worker status and deck digest. Fresh and
+reused units both need all required measurements and a harness cross-check
+for trace-producing kinds. Reused checks and values must reproduce from the
+stored measurements. Every contributing job or shard must report the same
+simulator and pinned PDK, including its stamp and install digest.
+
+Accepted results carry a `source` field in `results.json`. The `sources` block
+records the source jobs and digests of the carried submit logs, attach output
+and reports. Unusable units keep their diagnostics in `missing.json` and leave
+the record INCOMPLETE. Collection accepts byte-identical copies on retry and
+refuses conflicting evidence already in the destination. Fresh traces come
+from their collected report's scratch directory. Reused traces come from
+their source record.
 
 The `tb1`, `tb3`, `tb4` and Monte Carlo requests state `batch.job_timeout_s`
 (3480 s: the fleet's whole-job ceiling less its startup slack). Their serial
@@ -97,20 +122,27 @@ Records are in `records/<id>/`, append-only.
 
 - **`record.md`**: completeness and evidence class, identification (spec
   revision, DUT hash, the worker's per-unit deck digests against
-  `manifest.json`, simulator, PDK and OSDI, fleet jobs, the job bound each
-  request states, seed base), commands, the submit record counted from the
-  committed logs, one table per bench
-  with each check's worst value and failing points, the Monte Carlo digests
-  and NC.5, the controls, every measured failure with a proposed correction,
-  the model limitations of section 6.1, and the tool findings.
+  `manifest.json`, simulator, PDK and OSDI, fleet jobs with the group each
+  ran, the job bound each request states, seed base, and per reused group
+  its source record, that record's jobs and what was checked of it),
+  commands, the submit record counted from the committed logs, one table per
+  bench with each check's worst value and failing points, the Monte Carlo
+  digests and NC.5, the controls, every measured failure with a proposed
+  correction, the model limitations of section 6.1, and the tool findings.
 - **`results.json`**: every unit's point, status, measurements, per-check
   outcome, and the harness extractor values computed from its returned
   trace; the Monte Carlo digests; the manifest's header fields and sha256
-  (the per-deck list stays in `manifest.json` only).
+  (the per-deck list stays in `manifest.json` only). A reused unit carries a
+  `source` field naming its record, and the `sources` block holds, per
+  record, the groups and units taken, their jobs, what was carried and the
+  sha256 of each carried file, the units not evaluated there, and that
+  record's environment. Every planned unit appears exactly once, in the
+  plan's order.
 - **`klt/`**: the requests as submitted, the `klt sim` envelopes, and per
   group the submit log (one `=== <UTC time> submit <group>` header per
   attempt, with the fleet's refusals as it printed them) and the `--attach`
-  output.
+  output. For a reused group these are byte-for-byte copies of the source
+  record's files, and the attempts they count are that record's.
 - **`missing.json`** (incomplete records only): every absent or unusable unit,
   with the backend error.
 - **`decks/`**, **`logs/`** and **`traces/`**: representative decks, per-corner
@@ -129,4 +161,8 @@ check. The returned trace is put through `harness/extract_esd.py`
 synthetic traces, and `clamp_bench.py` without a PDK: the plan and its
 counts, every deck's text against the convention, the parser, each check
 against synthetic measurements that pass and that fail one at a time, the
-Monte Carlo control against synthetic draws, and the trace reader.
+Monte Carlo control against synthetic draws, the trace reader, and the
+record: what `collect --reuse` takes and carries, every difference that
+refuses a source, and what the writer states of a complete, an incomplete
+and a reused record. A committed `record.md` is what the writer renders from
+its own `results.json` and `klt/` (`TestCommittedRecord`).

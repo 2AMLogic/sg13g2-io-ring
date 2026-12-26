@@ -1,0 +1,9 @@
+mode: decks
+status: pass
+units: 3  passed: 3  errored: 0  timed_out: 0
+engine: ngspice 47
+outdir: /tmp/sg13g2-io-ring-clamp-41/out/esd9
+remote: aws-batch-fleet m6i.4xlarge
+  esd9_tt_25C_typ [pass] exit=0 duration=0.354s  esd9_tt_25C_typ/stdout.bin
+  esd9_tt_25C_bcs [pass] exit=0 duration=0.352s  esd9_tt_25C_bcs/stdout.bin
+  esd9_tt_25C_wcs [pass] exit=0 duration=0.352s  esd9_tt_25C_wcs/stdout.bin
