@@ -1,6 +1,11 @@
 """Hermetic tests of the TB.2 bench (sim/gpio-esd): no PDK, no ngspice, no fleet."""
 
+import gzip
+import json
+import os
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,6 +14,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gpio-esd"))
 import esd_bench as eb  # noqa: E402
 
 DEVS = eb.devices()
+RECOVERY_MESSAGES = (
+    'Warning: singular matrix: check node vddio\n'
+    'Note: Starting dynamic gmin stepping\n'
+    'Trying gmin = 1.0000E-03 Note: One successful gmin step\n'
+    'Trying gmin = 1.0000E-04 Note: One successful gmin step\n'
+    'Note: Dynamic gmin stepping completed\n'
+)
 
 
 def healthy(pol: str) -> dict:
@@ -59,6 +71,14 @@ class Plan(unittest.TestCase):
         for unit in groups["nc3"]:
             self.assertIn("wc=400u", unit.deck)
 
+    def test_request_states_its_own_job_bound(self):
+        units = [u for group in eb.plan().values() for u in group]
+        request = eb.request_for(units)
+        waves = -(-len(units) // request["options"]["max_workers"])
+        self.assertEqual({u.timeout_s for u in units}, {eb.UNIT_TIMEOUT_S})
+        self.assertEqual(request["batch"], {"job_timeout_s": eb.JOB_TIMEOUT_S})
+        self.assertGreaterEqual(eb.JOB_TIMEOUT_S, waves * eb.UNIT_TIMEOUT_S)   # every wave at its bound fits
+
 
 class Grading(unittest.TestCase):
     def test_healthy_passes_both_polarities(self):
@@ -97,6 +117,82 @@ class Grading(unittest.TestCase):
         self.assertFalse(entry["pass"])
         self.assertNotIn("checks", entry)
         self.assertIn("q_dpu", entry["window_only"])
+        self.assertEqual(entry["reason"], "`timestep too small` at 136.0 ns")
+
+    def test_abort_reason_comes_from_stderr_and_names_the_node(self):
+        # ngspice-47 prints the aborted analysis on stderr; the control block
+        # still runs, so the measurements and `m_tlast` are in stdout.
+        m = healthy("pos")
+        m["tlast"] = 1.3610157028e-07
+        stderr = ('doAnalyses: TRAN:  Timestep too small; time = 1.36102e-07, timestep = 6.25e-23:'
+                  ' trouble with node "vssio#branch"\n\ntran simulation(s) aborted\n')
+        entry = eb.grade("pass", text_of(m), "pos", DEVS, stderr=RECOVERY_MESSAGES + stderr)
+        self.assertFalse(entry["complete"])
+        self.assertNotIn("checks", entry)
+        self.assertEqual(entry["reason"], "`timestep too small` at 136.1 ns on `vssio#branch`")
+        self.assertTrue(any("Timestep too small" in line for line in entry["errors"]))
+
+        # A display cap on earlier errors must not hide the detailed abort reason.
+        stdout = text_of(m) + "Error: earlier measurement failed\n" * 5
+        capped = eb.grade("pass", stdout, "pos", DEVS, stderr=stderr)
+        self.assertEqual(len(capped["errors"]), 4)
+        self.assertEqual(capped["reason"], entry["reason"])
+
+    def test_recovery_messages_keep_electrical_failures(self):
+        m = healthy("pos")
+        m.update(q_dpu=1e-9, q_clamp=1e-9, vrail_w_max=4.2, vpad_w_max=5.2)
+        text = text_of(m)
+        expected = failed(eb.grade("pass", text, "pos", DEVS))
+        self.assertEqual(len(expected), 4)
+        entry = eb.grade("pass", text, "pos", DEVS, stderr=RECOVERY_MESSAGES)
+        self.assertTrue(entry["complete"])
+        self.assertEqual(entry["errors"], [])
+        self.assertEqual(failed(entry), expected)
+
+    def test_late_fatal_diagnostics_in_either_stream(self):
+        text = text_of(healthy("pos"))
+        for diagnostic in ("Error: measure m_tlast failed", "meas tran m_tlast failed!",
+                           "tran simulation(s) aborted"):
+            for stream in ("stdout", "stderr"):
+                with self.subTest(diagnostic=diagnostic, stream=stream):
+                    log = RECOVERY_MESSAGES + diagnostic + "\n"
+                    stdout, stderr = (text + log, "") if stream == "stdout" else (text, log)
+                    entry = eb.grade("pass", stdout, "pos", DEVS, stderr=stderr)
+                    self.assertFalse(entry["complete"])
+                    self.assertNotIn("checks", entry)
+                    self.assertEqual(entry["reason"], diagnostic)
+
+    def test_timed_out_unit_fails_and_says_so(self):
+        entry = eb.grade("timeout", "", "pos", DEVS, timed_out=True)
+        self.assertFalse(entry["complete"])
+        self.assertFalse(entry["pass"])
+        self.assertEqual(entry["reason"], f"killed at the {eb.UNIT_TIMEOUT_S} s unit timeout")
+
+    def test_a_run_with_no_reason_is_not_called_complete(self):
+        entry = eb.grade("error", text_of(healthy("pos")), "pos", DEVS)
+        self.assertFalse(entry["complete"])
+        self.assertEqual(entry["reason"], "status `error`, no reason reported")
+
+
+class Record(unittest.TestCase):
+    """The record names where an incomplete run stopped and why, and a unit that
+    did not come back as not run."""
+
+    POINT = {"proc": "tt", "temp_c": 25, "pol": "pos", "res": "typ", "cap": "typ"}
+
+    def entry(self, **fields) -> dict:
+        base = {"id": "tb2_pos_tt_25C_typ_typ", "group": "tb2", "point": self.POINT, "status": "error",
+                "complete": False, "pass": False, "tlast_s": None, "window_only": {}}
+        base.update(fields)
+        return base
+
+    def test_path_table_separates_aborted_timed_out_and_not_run(self):
+        import esd_record as er
+        rows = er.path_rows([self.entry(tlast_s=136.1e-9, reason="`timestep too small` at 136.1 ns"),
+                             self.entry(timed_out=True, reason="killed at the 300 s unit timeout"),
+                             self.entry(status=None, reason="no result returned")])
+        self.assertEqual([row[-1] for row in rows],
+                         ["no, stops at 136 ns", "no, killed at the 300 s unit timeout", "not run"])
 
     def test_missing_measurement_is_not_a_pass(self):
         m = healthy("neg")
@@ -104,6 +200,88 @@ class Grading(unittest.TestCase):
         entry = eb.grade("pass", text_of(m), "neg", DEVS)
         self.assertFalse(entry["complete"])
         self.assertFalse(entry["pass"])
+
+    def test_run_sh_collect_archives_generated_decks_and_writes_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = Path(tmp) / "scratch"
+            record = Path(tmp) / "record"
+            env = {**os.environ, "GPIO_ESD_SCRATCH": str(scratch), "GPIO_ESD_RECORD": str(record)}
+            script = eb.HERE / "run.sh"
+            subprocess.run([script, "gen"], env=env, check=True, capture_output=True, text=True)
+
+            uid = "tb2_pos_tt_25C_typ_typ"
+            out = scratch / "out"
+            unit_dir = out / "all" / uid
+            unit_dir.mkdir(parents=True)
+            m = healthy("pos")
+            m["vpad_w_max"] = 5.2
+            (unit_dir / "stdout.bin").write_text(text_of(m))
+            (unit_dir / "stderr.bin").write_text(RECOVERY_MESSAGES)
+            (out / "all.log").write_text("fixture report\n")
+            with gzip.open(out / "all.report.json.gz", "wt") as report:
+                json.dump({"units": [{"id": uid, "status": "pass"}]}, report)
+
+            result = subprocess.run([script, "collect"], env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            decks = {deck.name: deck.read_bytes() for deck in (record / "decks").glob("*.spice")}
+            self.assertEqual(set(decks), {"tb2_pos_tt_25C_typ_typ.spice", "tb2_neg_tt_25C_typ_typ.spice",
+                                          "nc3_pos_tt_25C_typ_typ.spice", "diag_rs0_pos_tt_25C.spice",
+                                          "diag_tt1p_pos_tt_25C.spice"})
+            for name, data in decks.items():
+                self.assertEqual(data, (scratch / "gen" / name).read_bytes(), name)
+            results = json.loads((record / "results.json").read_text())["results"]
+            self.assertEqual(len(results), 72)
+            entry = next(r for r in results if r["id"] == uid)
+            self.assertTrue(entry["complete"])
+            self.assertEqual(failed(entry), ["ESD.11 PAD maximum 0-110 ns"])
+            with gzip.open(record / "measurements.json.gz", "rt") as archive:
+                self.assertEqual(json.load(archive), {uid: m})
+            self.assertIn("**Status**: FAIL", (record / "record.md").read_text())
+
+    def collect_one(self, unit: dict, streams: dict) -> tuple[dict, str]:
+        """Collect a one-unit report; the unit's entry and the rendered record."""
+        with tempfile.TemporaryDirectory() as tmp:
+            gen, out, record = (Path(tmp) / name for name in ("gen", "out", "record"))
+            eb.generate(gen)
+            uid = "tb2_pos_tt_25C_typ_typ"
+            (out / uid).mkdir(parents=True)
+            for name, data in streams.items():
+                (out / uid / name).write_text(data)
+            report = Path(tmp) / "report.json"
+            report.write_text(json.dumps({"units": [{"id": uid, **unit}]}))
+            eb.main(["esd_bench.py", "collect", str(gen), str(record), f"{out}={report}"])
+            results = json.loads((record / "results.json").read_text())["results"]
+            return next(r for r in results if r["id"] == uid), (record / "record.md").read_text()
+
+    def test_absent_stream_is_incomplete_and_named_but_an_empty_one_passes(self):
+        streams = {"stdout.bin": text_of(healthy("pos")), "stderr.bin": ""}
+        entry, _ = self.collect_one({"status": "pass"}, streams)
+        self.assertTrue(entry["complete"])
+        self.assertTrue(entry["pass"])
+        for name in streams:
+            with self.subTest(absent=name):
+                entry, record = self.collect_one({"status": "pass"},
+                                                 {k: v for k, v in streams.items() if k != name})
+                self.assertFalse(entry["complete"])
+                self.assertFalse(entry["pass"])
+                self.assertNotIn("checks", entry)
+                self.assertEqual(entry["reason"], f"missing `{name}`")
+                self.assertIn(f"(missing `{name}`)", record)
+
+    def test_whole_job_timeout_is_stated_and_not_called_a_unit_timeout(self):
+        diagnostic = {"severity": "error", "code": "batch_job_timeout",
+                      "message": "batch job klt-sim-0 finished 'timeout' (exit 124)"}
+        unit = {"status": "error", "timed_out": False, "diagnostics": [diagnostic]}
+        cause = "`batch_job_timeout`: batch job klt-sim-0 finished 'timeout' (exit 124)"
+        entry, record = self.collect_one(unit, {"stdout.bin": "", "stderr.bin": ""})
+        self.assertEqual(entry["reason"], cause)
+        self.assertIn(cause, record)
+        self.assertNotIn("unit timeout", entry["reason"])
+        entry, _ = self.collect_one(unit, {})
+        self.assertEqual(entry["reason"], f"{cause}; missing `stdout.bin`, `stderr.bin`")
+        # A cause in the unit's own streams comes before the report's diagnostic.
+        entry, _ = self.collect_one(unit, {"stdout.bin": "", "stderr.bin": "tran simulation(s) aborted\n"})
+        self.assertEqual(entry["reason"], "tran simulation(s) aborted")
 
 
 if __name__ == "__main__":

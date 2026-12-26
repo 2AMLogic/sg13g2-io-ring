@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -35,8 +37,15 @@ DUT_FILES = (GPIO_FILE, cb.DUT_FILE)
 POINTS = (("tt", 25), ("ss", 125), ("ff", -40))
 POLARITIES = ("pos", "neg")
 STOP_S = 1e-6
-#: a run takes about 20 s; all 72 units at this bound stay under the fleet's 3600 s job ceiling.
-UNIT_TIMEOUT_S = 48
+#: About 20 s on an idle core for the whole 1 us, and 5.2 s for its first 136 ns
+#: at `ss` 125 °C; one unit hit the former 48 s bound on a loaded worker (issue
+#: #7). 300 s leaves room for sixteen concurrent units on one fleet worker.
+UNIT_TIMEOUT_S = 300
+#: Whole-job wall bound (`batch.job_timeout_s`). A job runs its units concurrently,
+#: so the serial bound (72 x UNIT_TIMEOUT_S + 120 s) would say nothing about the
+#: job; this covers five waves of sixteen units at the unit bound, and the
+#: start-up and collection around them.
+JOB_TIMEOUT_S = 2400
 STRESS = cb.STRESS
 LIMITS = cb.LIMITS
 ESD11_MAX_V, ESD11_MIN_V = 5.0, -2.0          # ESD.11, provisional
@@ -157,7 +166,7 @@ def request_for(units: list) -> dict:
         entry["inputs"] = list(DUT_FILES)
         entries.append(entry)
     return {"backend": "batch", "models": {"pdk": cb.PDK_VARIANT}, "decks": entries,
-            "options": {"max_workers": 16}}
+            "options": {"max_workers": 16}, "batch": {"job_timeout_s": JOB_TIMEOUT_S}}
 
 
 def generate(outdir: Path) -> dict:
@@ -249,16 +258,53 @@ def evaluate(m: dict, pol: str, devs: list[dict]) -> dict:
     return {"values": values, "checks": checks}
 
 
-def grade(unit_status: str, text: str, pol: str, devs: list[dict]) -> dict:
-    """One unit: complete only if every trace ran to 1 us; an incomplete run fails."""
+_TRANSIENT_ERROR_RE = re.compile(
+    r"Timestep too small|simulation\(s\) aborted|is not available or has zero length"
+    r"|^\s*meas(?:ure)?\s+.*\bfailed!", re.I)
+_STOP_RE = re.compile(r"Timestep too small;\s*time\s*=\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)"
+                      r"(?:.*?trouble with node\s*\"?([^\s\";]+)\"?)?", re.I)
+
+
+def stop_reason(status: str | None, timed_out: bool, errors: list[str], diagnostics: list[dict]) -> str:
+    """Why an incomplete run stopped, as the record states it. What the unit's
+    own streams say comes first, then the report's error diagnostic."""
+    if timed_out:
+        return f"killed at the {UNIT_TIMEOUT_S} s unit timeout"
+    for line in errors:
+        found = _STOP_RE.search(line)
+        if found:
+            node = f" on `{found.group(2)}`" if found.group(2) else ""
+            return f"`timestep too small` at {float(found.group(1)) * 1e9:.1f} ns{node}"
+    if errors:
+        return errors[0]
+    for d in diagnostics:
+        if d.get("severity") != "warning":
+            # `batch_job_timeout` is the whole job's bound, not this unit's timeout.
+            return f"`{d.get('code')}`: " + " ".join(str(d.get("message") or "no message").split())
+    return "no result returned" if status is None else f"status `{status}`, no reason reported"
+
+
+def grade(unit_status: str | None, text: str, pol: str, devs: list[dict],
+          stderr: str = "", timed_out: bool = False, diagnostics: list[dict] = (),
+          absent: list[str] = ()) -> dict:
+    """One unit: complete only if every trace ran to 1 us and every expected
+    stream (none of them ``absent``) was there to be scanned; an incomplete run fails."""
     m = cb.parse_measurements(text)
-    errors = [line.strip() for line in cb._ERROR_RE.findall(text)][:4]
-    if "Timestep too small" in text:
-        errors.append("Timestep too small")
+    # ngspice also writes recoverable convergence messages to stderr.
+    errors = [" ".join(line.split()) for stream in (text, stderr) for line in stream.splitlines()
+              if cb._ERROR_RE.match(line) or _TRANSIENT_ERROR_RE.search(line)]
     missing = sorted(name for name in required(len(devs)) if name not in m)
-    complete = (unit_status == "pass" and not errors and not missing
+    complete = (unit_status == "pass" and not timed_out and not errors and not missing and not absent
                 and m.get("tlast", 0.0) >= STOP_S * (1 - 1e-9))
-    entry = {"complete": complete, "tlast_s": m.get("tlast"), "errors": errors, "n_missing": len(missing)}
+    entry = {"complete": complete, "tlast_s": m.get("tlast"), "errors": errors[:4], "n_missing": len(missing),
+             "reason": ""}
+    if not complete:
+        reason = stop_reason(unit_status, timed_out, errors, diagnostics)
+        if absent:
+            files = "missing " + ", ".join(f"`{name}`" for name in absent)
+            explained = timed_out or errors or any(d.get("severity") != "warning" for d in diagnostics)
+            reason = f"{reason}; {files}" if explained else files
+        entry["reason"] = reason
     if complete:
         entry.update(evaluate(m, pol, devs))
         entry["pass"] = all(c["pass"] for c in entry["checks"])
@@ -276,7 +322,7 @@ def collect(gen_dir: Path, pairs: list) -> dict:
     manifest = json.loads((gen_dir / "manifest.json").read_text())
     meta = {u["id"]: (group, u["point"]) for group, units in manifest["groups"].items() for u in units}
     devs = devices()
-    results, reports = {}, []
+    results, reports, measurements = {}, [], {}
     for outdir, report_path in pairs:
         opener = gzip.open if report_path.suffix == ".gz" else open
         with opener(report_path, "rt") as handle:
@@ -284,19 +330,40 @@ def collect(gen_dir: Path, pairs: list) -> dict:
         reports.append(report)
         for unit in report.get("units", []):
             group, point = meta[unit["id"]]
-            stdout = outdir / unit["id"] / "stdout.bin"
-            text = stdout.read_text(errors="replace") if stdout.exists() else ""
-            results[unit["id"]] = {"id": unit["id"], "group": group, "point": point,
-                                   "status": unit.get("status"),
-                                   **grade(unit.get("status"), text, point["pol"], devs)}
+            base = outdir / unit["id"]
+            # An empty stream is evidence; an absent one leaves the run unchecked.
+            streams = {name: (base / name).read_text(errors="replace")
+                       for name in ("stdout.bin", "stderr.bin") if (base / name).exists()}
+            text = streams.get("stdout.bin", "")
+            diagnostics = unit.get("diagnostics") or []
+            timed_out = bool(unit.get("timed_out"))
+            measurements[unit["id"]] = cb.parse_measurements(text)
+            results[unit["id"]] = {
+                "id": unit["id"], "group": group, "point": point, "status": unit.get("status"),
+                "exit_code": unit.get("exit_code"), "timed_out": timed_out, "duration_s": unit.get("duration_s"),
+                "diagnostics": [d.get("code") for d in diagnostics],
+                **grade(unit.get("status"), text, point["pol"], devs, stderr=streams.get("stderr.bin", ""),
+                        timed_out=timed_out, diagnostics=diagnostics,
+                        absent=[name for name in ("stdout.bin", "stderr.bin") if name not in streams])}
     for uid, (group, point) in meta.items():          # a unit no report returned is "not run"
         results.setdefault(uid, {"id": uid, "group": group, "point": point, "status": None,
                                  "complete": False, "pass": False, "tlast_s": None, "errors": [],
-                                 "window_only": {}})
+                                 "reason": "no result returned", "window_only": {}})
     header = {k: val for k, val in manifest.items() if k not in ("groups", "devices")}
     header["manifest_sha256"] = cb.sha256_file(gen_dir / "manifest.json")
     return {"manifest": header, "environment": cb.environment(reports),
-            "results": [results[uid] for uid in meta]}
+            "results": [results[uid] for uid in meta], "measurements": measurements}
+
+
+def archive_representative_decks(gen_dir: Path, decks_dir: Path, results: list[dict]) -> None:
+    """Archive nominal decks using the manifest IDs carried by the planned results."""
+    decks_dir.mkdir(parents=True, exist_ok=True)
+    for run in results:
+        point = run["point"]
+        nominal = (point["proc"], point["temp_c"], point["res"], point["cap"]) == ("tt", 25, "typ", "typ")
+        if nominal and (run["group"] == "tb2" or point["pol"] == "pos"):
+            deck_path = gen_dir / f"{run['id']}.spice"
+            shutil.copyfile(deck_path, decks_dir / deck_path.name)
 
 
 def main(argv: list[str]) -> int:
@@ -305,10 +372,14 @@ def main(argv: list[str]) -> int:
         print({k: len(val) for k, val in manifest["groups"].items()})
         return 0
     if len(argv) >= 4 and argv[1] == "collect":
-        record_dir = Path(argv[3])
+        gen_dir, record_dir = Path(argv[2]), Path(argv[3])
         pairs = [(Path(a), Path(b)) for a, b in (item.split("=", 1) for item in argv[4:])]
-        payload = collect(Path(argv[2]), pairs)
-        record_dir.mkdir(parents=True, exist_ok=True)
+        payload = collect(gen_dir, pairs)
+        archive_representative_decks(gen_dir, record_dir / "decks", payload["results"])
+        # Every measurement of every unit, the per-device terminal extrema among
+        # them; `results.json` keeps each run's checks and what they were graded on.
+        with gzip.open(record_dir / "measurements.json.gz", "wt") as handle:
+            json.dump(payload.pop("measurements"), handle, sort_keys=True)
         (record_dir / "results.json").write_text(json.dumps(payload, indent=1) + "\n")
         from esd_record import write_record
         write_record(record_dir)

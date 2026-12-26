@@ -30,15 +30,14 @@ case "${1:-}" in
     tail -n 3 "$OUT/all.log"
     ;;
   collect)
-    mkdir -p "$RECORD/klt" "$RECORD/decks"
     if [ ! -s "$OUT/all.report.json.gz" ]; then
       echo "gpio-esd: no report in $OUT: nothing to collect" >&2
       exit 1
     fi
+    mkdir -p "$RECORD/klt"
     gzip -9 -c "$GEN/all.request.json" > "$RECORD/klt/all.request.json.gz"
     cp "$OUT/all.report.json.gz" "$OUT/all.log" "$RECORD/klt/"
     cp "$GEN/manifest.json" "$RECORD/manifest.json"
-    for id in tb2_pos_tt_25C_typ_typ tb2_neg_tt_25C_typ_typ; do cp "$GEN/$id.spice" "$RECORD/decks/"; done
     python3 "$HERE/esd_bench.py" collect "$GEN" "$RECORD" "$OUT/all=$RECORD/klt/all.report.json.gz"
     echo "record: $RECORD"
     ;;

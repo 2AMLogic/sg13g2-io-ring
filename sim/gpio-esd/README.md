@@ -37,8 +37,16 @@ python3 -m unittest discover -s sim/tests -p 'test_gpio_esd.py'
 ```
 
 Records are in `records/<id>/`, append-only: `record.md`, `results.json`,
-`manifest.json` (every deck's SHA-256), `klt/` (requests and reports) and two
-representative decks.
+`manifest.json` (every deck's SHA-256), `measurements.json.gz` (every `m_` value
+of every run, the terminal extrema of each device among them), `klt/` (requests
+and reports) and nominal decks for both TB.2 polarities, the positive NC.3
+control and both positive diagnostic alterations.
+
+A unit's engine timeout is 300 s and the request states a whole-job wall bound
+of 2400 s (`batch.job_timeout_s`): the units of a job run concurrently, so the
+serial sum of unit timeouts says nothing about the job. A run that stops before
+1 µs is recorded with where it stopped and why (`timestep too small` on a node,
+the unit timeout, or no result).
 
 ## State: no record yet
 
@@ -46,6 +54,18 @@ The grid has **not run**. The shared batch fleet refused every launch on
 2026-12-25 (`batch_no_capacity`, shared vCPU budget) from 10:25 to 12:47 UTC, over several
 capacity waits, the last of 2400 s. The grid is not run locally. TB.2 and NC.3 therefore stay
 "not run".
+
+It refused every launch again on 2026-12-26, with the fix for 2AMLogic/2am#10334 in
+place: two 2400 s waits, 07:55 to 08:36 UTC (job `klt-sim-b7e99230a2ed`, 10 launch
+attempts) and 08:39 to 09:20 UTC (job `klt-sim-853781f6a738`, 9 attempts), and one of
+1200 s, 09:21 to 09:42 UTC (job `klt-sim-ad0f07fe4b62`, 7 attempts). At every
+attempt the 224 vCPU budget was full or over-committed: 48 to 96 vCPU running, 128 to
+288 vCPU in flight and up to 576 vCPU held by other launches with unconfirmed
+admission, 64 vCPU of the in-flight figure under two finished jobs' durable requests;
+between 0 and 608 vCPU over. Holds of that last kind are 2AMLogic/2am#10366, open and
+waiting on a hand reconciliation. `klt sim` retries with a backoff that grows to
+10 min (2AMLogic/klayout-tools#11274), which is why a 2400 s wait makes about ten
+attempts.
 
 ### Single-corner probes (not a record)
 
