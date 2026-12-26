@@ -6,10 +6,10 @@ docstring is its contract.
 
 | Module | What it extracts |
 |---|---|
-| `extract_pad.py` | pad DC, switching and AC-capacitance values |
+| `extract_pad.py` | pad AC capacitance |
 | `extract_esd.py` | TLP/HBM pulse voltage and leakage |
 | `extract_clamp.py` | clamp path charge and window peak |
-| `_waveform.py` | the trace validation and windowing all three share |
+| `_waveform.py` | the trace validation and windowing the trace extractors share |
 
 Their tests are `../tests/test_extract_*.py` and `test_waveform.py`.
 

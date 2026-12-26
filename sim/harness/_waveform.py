@@ -7,8 +7,8 @@ verified on synthetic data alone. Time is in seconds throughout.
 
 :mod:`extract_esd` and :mod:`extract_pad` both import these helpers, so each
 rule below is written once: a correction lands in one place and both
-extractors keep the same contract. Nothing here is public. The extractors
-re-export :data:`Window` as part of their own interfaces.
+extractors keep the same contract. Nothing here is public. :mod:`extract_esd`
+re-exports :data:`Window` as part of its own interface.
 
 Rules
 -----
@@ -25,10 +25,8 @@ Rules
 Anything else raises ``ValueError`` naming the offending sample, column or
 window, so malformed input can never read as a passing result.
 
-Which samples a window selects is **not** shared: each extractor keeps its own
-``_in_window``, because the two sample differently. The ESD extractor uses the
-exact closed interval ``start <= t <= end``; the pad extractor tolerates one
-adjacent float at each end, for a boundary that unit conversion rounded.
+Which samples a window selects is **not** shared: :mod:`extract_esd` keeps its
+own ``_in_window`` and uses the exact closed interval ``start <= t <= end``.
 """
 
 from __future__ import annotations
