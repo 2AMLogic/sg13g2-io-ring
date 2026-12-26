@@ -12,30 +12,13 @@
 # requests (`ctl4_hl`, `nc4_hl`) are one corner each and run locally.
 # Reports are kept gzip-compressed (a 45-corner report is several MB of JSON);
 # collect.py reads either form.
+#
+# The sequence itself is ../batch_launch.sh, shared with sim/gpio-tran: every
+# generated request but the two single-point ones goes to the fleet, in the
+# generator's order.
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SIM="$(dirname "$HERE")"
-export PDK_ROOT="${PDK_ROOT:-$HOME/share/pdk}" PDK="${PDK:-ihp-sg13g2}" KLT_SIM_BACKEND=batch
-ID="$(date -u +%Y%m%d-%H%M%S)-$(git -C "$SIM/.." rev-parse --short HEAD)"
-OUT="$HERE/corners/$ID"
-mkdir -p "$OUT/klt" || exit 1
-python3 "$HERE/gen_requests.py" "$OUT" > "$OUT/requests.list" || exit 1
-
-SETRC=0
-mapfile -t MULTI < <(grep -v -x -e ctl4_hl -e nc4_hl "$OUT/requests.list")
-if [ "${#MULTI[@]}" -gt 0 ]; then
-  ARGS=(); for n in "${MULTI[@]}"; do ARGS+=("$OUT/$n.json"); done
-  klt sim --batch-set "${ARGS[@]}" --max-in-flight "${GPIO_DC_MAX_IN_FLIGHT:-4}" --wait-for-capacity 600 \
-    -o "$OUT/klt" --format json > "$OUT/klt/set-report.json" 2> "$OUT/klt/klt-sim.stderr"
-  SETRC=$?
-  [ "$SETRC" -ne 0 ] && echo "gpio-dc: batch set exited $SETRC (see $OUT/klt/klt-sim.stderr); not falling back to local" >&2
-fi
-for n in ctl4_hl nc4_hl; do
-  mkdir -p "$OUT/klt/$n"
-  klt sim "$OUT/$n.json" --backend local -o "$OUT/klt/$n/art" --format json \
-    --report-out "$OUT/klt/$n/report.json.gz" > "$OUT/klt/$n/stdout" 2> "$OUT/klt/$n/stderr" || true
-done
-for r in "$OUT"/klt/*/report.json; do [ -f "$r" ] && gzip -f "$r"; done
-python3 "$HERE/collect.py" "$OUT" "$OUT/klt" "$@" > /dev/null || { echo "gpio-dc: collect failed" >&2; exit 1; }
-echo "record: $HERE/records/$ID.md"
-[ "$SETRC" -eq 0 ] || exit 1
+source "$HERE/../batch_launch.sh"
+LOCAL=(ctl4_hl nc4_hl)
+MAX_IN_FLIGHT="${GPIO_DC_MAX_IN_FLIGHT:-4}"
+launch_bench "$@"
