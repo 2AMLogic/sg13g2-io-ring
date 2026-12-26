@@ -1,0 +1,91 @@
+* mc mismatch: io_clamp_vddio, tt 25C, res_bcs, cap_typ, seed 20261224
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib" mos_tt_mismatch
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib" mos_tt_mismatch
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib" res_bcs_mismatch
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib" cap_typ
+.temp 25
+.include io_clamp_vddio.spice
+Vssio VSSIO 0 0
+Vret VSSIO VSSR 0
+Vsup VDDIO 0 3.3
+Xdut VDDIO VSSR VDD VSS io_clamp_vddio wc=4000u nfc=80 wdp=400u ndp=8 wdn=5u rt_l=48u rt_b=7 ct=82u cff=58u
+Vwnd wnd 0 3.30
+Vwng wng 0 3.30
+XWn wnd wng 0 0 sg13_hv_nmos w=5u l=0.6u ng=1 m=1
+Vwcd wcd 0 3.30
+Vwcg wcg 0 3.30
+XWc wcd wcg 0 0 sg13_hv_nmos w=4000u l=0.6u ng=80 m=1
+Vwps wps 0 3.30
+Vwpg wpg 0 0
+XWp 0 wpg wps wps sg13_hv_pmos w=400u l=0.5u ng=8 m=1
+Vwra wra 0 1.0
+XWr wra 0 0 rppd w=1u l=48u b=7 m=1
+.save all @n.xdut.xclamp.nsg13_hv_nmos[ids] @n.xdut.xclamp.nsg13_hv_nmos[idedge] @n.xdut.xpdrv.nsg13_hv_pmos[ids] @n.xdut.xndrv.nsg13_hv_nmos[ids] vsup#branch vwra#branch
+.control
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi'
+set num_threads=1
+set numdgt=10
+setseed 20261224
+reset
+set num_threads=1
+set numdgt=10
+tran 10u 100u
+let isup = -i(vsup)
+let iabs = abs(isup)
+meas tran m_isup FIND iabs AT=100u
+meas tran m_isup_90u FIND iabs AT=90u
+meas tran m_isup_0u FIND iabs AT=1u
+meas tran m_vgcl FIND v(xdut.gcl) AT=100u
+meas tran m_vntri FIND v(xdut.ntri) AT=100u
+meas tran m_vrail FIND v(vddio) AT=100u
+print m_isup
+print m_isup_90u
+print m_isup_0u
+print m_vgcl
+print m_vntri
+print m_vrail
+setseed 20261224
+reset
+set num_threads=1
+set numdgt=10
+op
+let m_w_ndrv = @n.xwn.nsg13_hv_nmos[ids]
+let m_w_clamp = @n.xwc.nsg13_hv_nmos[ids]
+let m_w_pdrv = abs(@n.xwp.nsg13_hv_pmos[ids])
+let m_w_rppd = -i(vwra)
+let clamp_vgs = v(xdut.gcl) - v(vssr)
+let clamp_vgd = v(xdut.gcl) - v(vddio)
+let clamp_vds = v(vddio) - v(vssr)
+let pdrv_vgs = v(xdut.ntri) - v(vddio)
+let pdrv_vgd = v(xdut.ntri) - v(xdut.gcl)
+let pdrv_vds = v(xdut.gcl) - v(vddio)
+let ndrv_vgs = v(xdut.ntri) - v(vssr)
+let ndrv_vgd = v(xdut.ntri) - v(xdut.gcl)
+let ndrv_vds = v(xdut.gcl) - v(vssr)
+let m_clamp_vgs = clamp_vgs[0]
+let m_clamp_vgd = clamp_vgd[0]
+let m_clamp_vds = clamp_vds[0]
+let m_pdrv_vgs = pdrv_vgs[0]
+let m_pdrv_vgd = pdrv_vgd[0]
+let m_pdrv_vds = pdrv_vds[0]
+let m_ndrv_vgs = ndrv_vgs[0]
+let m_ndrv_vgd = ndrv_vgd[0]
+let m_ndrv_vds = ndrv_vds[0]
+print m_w_ndrv
+print m_w_clamp
+print m_w_pdrv
+print m_w_rppd
+print m_clamp_vgs
+print m_clamp_vgd
+print m_clamp_vds
+print m_pdrv_vgs
+print m_pdrv_vgd
+print m_pdrv_vds
+print m_ndrv_vgs
+print m_ndrv_vgd
+print m_ndrv_vds
+.endc
+.end

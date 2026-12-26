@@ -1,7 +1,7 @@
 # clamp-vddio
 
 Exploratory schematic-simulation evidence for `design/io_clamp_vddio.spice`
-(issue #8): the benches TB.1, TB.3 and TB.4, the standby row ESD.9, the ESD.9
+(benches of #8, fleet runs of #41): the benches TB.1, TB.3 and TB.4, the standby row ESD.9, the ESD.9
 mismatch Monte Carlo of section 7.1, and the controls NC.2, NC.3 and NC.5 of
 [`spec/io-ring.md`](../../spec/io-ring.md). Pre-silicon simulation only: **no
 cell here is ESD-rated or qualified** and no HBM level is claimed (ESD.10).
@@ -70,22 +70,36 @@ sim/clamp-vddio/run.sh selftest       # hermetic tests: no PDK, no ngspice, no f
 `records/<UTC stamp>/`). The generated decks stay outside the repository:
 `gen` regenerates them byte for byte from the committed code and the DUT,
 and the record keeps every deck's SHA-256 in `manifest.json` and one deck per
-kind under `decks/`.
+deterministic bench kind under `decks/`. Collection also saves one measured Monte
+Carlo deck and its simulator stdout per point and resistor corner, preferring
+a mismatch draw.
 
 A single unit may be run locally (`run.sh probe`); a grid goes to the fleet.
 If the fleet refuses the launch, the error is reported with the record and
-the grid is not run locally.
+the grid is not run locally. Run `submit` again until it exits 0: every
+attempt is appended to `RECORD/klt/<group>.submit.txt` under its own `===`
+header. `attach` requires the final attempt's `submitted:` receipt and returns
+the collection exit status. Its diagnostics are in `RECORD/klt/<group>.attach.txt`.
+A failed attach that produced a report saves it as `<group>.attach-failed.json.gz`.
+Keep one submit waiting at a time: each launch evaluation briefly holds vCPU against the
+shared budget (2AMLogic/2am#10334), so a herd of retries refuses itself.
 
-The Monte Carlo request states `batch.job_timeout_s`: the client refuses a
-deck slice whose serial bound (the sum of its unit timeouts) passes the job
-ceiling, and a job runs its units concurrently. The decks are unchanged.
+The `tb1`, `tb3`, `tb4` and Monte Carlo requests state `batch.job_timeout_s`
+(3480 s: the fleet's whole-job ceiling less its startup slack). Their serial
+bound, the sum of the unit timeouts, passes that ceiling although a job runs
+its units concurrently and every bench solves in seconds. With it every group
+is one fleet job, so a job that lands carries its whole group: on the shared
+budget an instance admission is the scarce resource. The decks are unchanged.
 
 ## Reading a record
 
 Records are in `records/<id>/`, append-only.
 
-- **`record.md`**: completeness, identification (spec revision, DUT hash,
-  simulator, PDK and OSDI, jobs, seed base), commands, one table per bench
+- **`record.md`**: completeness and evidence class, identification (spec
+  revision, DUT hash, the worker's per-unit deck digests against
+  `manifest.json`, simulator, PDK and OSDI, fleet jobs, the job bound each
+  request states, seed base), commands, the submit record counted from the
+  committed logs, one table per bench
   with each check's worst value and failing points, the Monte Carlo digests
   and NC.5, the controls, every measured failure with a proposed correction,
   the model limitations of section 6.1, and the tool findings.
@@ -93,11 +107,16 @@ Records are in `records/<id>/`, append-only.
   outcome, and the harness extractor values computed from its returned
   trace; the Monte Carlo digests; the manifest's header fields and sha256
   (the per-deck list stays in `manifest.json` only).
-- **`klt/`**: the requests as submitted and the `klt sim` envelopes.
+- **`klt/`**: the requests as submitted, the `klt sim` envelopes, and per
+  group the submit log (one `=== <UTC time> submit <group>` header per
+  attempt, with the fleet's refusals as it printed them) and the `--attach`
+  output.
 - **`missing.json`** (incomplete records only): every absent or unusable unit,
   with the backend error.
-- **`decks/`** and **`traces/`**: one deck per kind, and its returned trace
-  (the solver's steps resampled at 1 ns, 2 ns or 50 ns).
+- **`decks/`**, **`logs/`** and **`traces/`**: representative decks, per-corner
+  Monte Carlo simulator stdout, and returned transient traces (one time/value
+  column pair per vector, resampled at 1 ns, 2 ns or 50 ns). The record links
+  each Monte Carlo example and identifies any unavailable artifact.
 
 The in-deck `meas` reductions run on the solver's own steps and decide every
 check. The returned trace is put through `harness/extract_esd.py`

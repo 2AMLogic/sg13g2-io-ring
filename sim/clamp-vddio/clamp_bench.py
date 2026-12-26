@@ -40,6 +40,7 @@ import hashlib
 import json
 import math
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -428,10 +429,21 @@ def request_for(units: list[Unit], max_workers: int = 16) -> dict:
             "options": {"max_workers": max_workers}}
 
 
-# The backend's pre-submit check refuses a deck slice whose serial bound (sum of
-# unit timeouts) passes the job ceiling. A job runs its units concurrently, so
-# the Monte Carlo states the whole-job wall bound instead; no deck changes.
-JOB_TIMEOUT_S = {"mc": 3480}
+# The backend's pre-submit check compares a deck list's serial bound (the sum
+# of its unit timeouts plus the startup slack) with the fleet's whole-job
+# ceiling. A job runs its units concurrently and every bench here solves in
+# seconds, so a group whose serial bound passes the ceiling states the
+# whole-job wall bound instead of being split into more fleet jobs: on the
+# shared budget an instance admission is the scarce resource. No deck changes.
+JOB_USABLE_S = 3480                           # the 3600 s ceiling less 120 s of startup
+STARTUP_S = 120
+
+
+def batch_block(units: list[Unit]) -> dict:
+    """The request's ``batch`` block: the wall bound when the serial bound passes the ceiling, else empty."""
+    if sum(u.timeout_s for u in units) + STARTUP_S > JOB_USABLE_S:
+        return {"job_timeout_s": JOB_USABLE_S}
+    return {}
 
 
 def generate(outdir: Path, only: set[str] | None = None) -> dict:
@@ -446,8 +458,8 @@ def generate(outdir: Path, only: set[str] | None = None) -> dict:
         for unit in units:
             (outdir / f"{unit.id}.spice").write_text(unit.deck)
         request = request_for(units)
-        if name in JOB_TIMEOUT_S:
-            request["batch"] = {"job_timeout_s": JOB_TIMEOUT_S[name]}
+        if batch := batch_block(units):
+            request["batch"] = batch
         (outdir / f"{name}.request.json").write_text(json.dumps(request, indent=1) + "\n")
         manifest["groups"][name] = [{"id": u.id, "kind": u.kind, "point": u.point,
                                      "deck_sha256": sha256_text(u.deck)} for u in units]
@@ -529,8 +541,11 @@ def evaluate_pulse(m: dict[str, float], kind: str) -> dict:
     return {"values": values, "checks": checks}
 
 
+TB4_CHANNEL_CHECK = "|discharge-channel current| 0-100 us"
+
+
 def evaluate_tb4(m: dict[str, float]) -> dict:
-    checks = [check("in-ramp |discharge-channel current| 0-100 us", m["iramp"], LIMITS["ramp_channel_max_a"]),
+    checks = [check(TB4_CHANNEL_CHECK, m["iramp"], LIMITS["ramp_channel_max_a"]),
               check("late |supply current| 120-130 us", m["ileak"], LIMITS["leakage_max_a"])]
     checks += terminal_checks(m, {"r": LIMITS["hv_gate_max_v"], "h": LIMITS["hv_gate_max_v"]})
     values = {"in_ramp_channel_a": m["iramp"], "post_ramp_channel_a": m["iramp_post"],
@@ -618,7 +633,12 @@ def cross_check(kind: str, trace: Path) -> dict:
 
 
 def environment(reports: list[dict]) -> dict:
-    """What the run identifies itself by: engine, klt, worker and job facts."""
+    """What the run identifies itself by: engine, klt, worker and job facts.
+
+    An unsharded report holds one remote block; a split deck report holds one
+    entry per shard under ``remote.shards``, each carrying its own remote
+    block (instance type, runner version, worker environment) under ``remote``.
+    """
     seen, env = set(), {"engine_version": None, "klt_version": None, "max_workers": None,
                         "jobs": [], "worker_pdk": None, "pdk_stamp_comparison": None}
     for report in reports:
@@ -628,25 +648,49 @@ def environment(reports: list[dict]) -> dict:
                 env[key] = e[key]
         remote = e.get("remote") or {}
         fleet = remote.get("fleet") or remote.get("shards") or [remote]
-        for block in fleet:
+        for entry in fleet:
+            block = {**entry, **entry["remote"]} if entry.get("remote") else entry
             job = block.get("job_id")
             if job and job not in seen:
                 seen.add(job)
                 env["jobs"].append({"job_id": job, "instance_type": block.get("instance_type"),
-                                    "state": block.get("state"),
+                                    "state": block.get("state"), "elapsed_s": block.get("elapsed_seconds"),
+                                    "lifecycle": block.get("lifecycle"),
                                     "runner_klt_version": block.get("runner_klt_version")})
             worker = block.get("worker_environment") or {}
             if worker.get("pdk") is not None:
                 env["worker_pdk"] = worker["pdk"]
-                env["pdk_stamp_comparison"] = block.get("pdk_stamp_comparison")
+                env["pdk_stamp_comparison"] = (worker.get("pdk_stamp_comparison")
+                                               or block.get("pdk_stamp_comparison"))
     return env
 
 
-def collect(gen_dir: Path, pairs: list[tuple[Path, Path]]) -> dict:
+def evaluated(r: dict) -> bool:
+    """The collector evaluated the committed deck and received its required outputs."""
+    return ("values" in r and r.get("status") == "pass" and not r.get("missing")
+            and not r.get("simulator_errors") and "deck_sha256_mismatch" not in (r.get("diagnostics") or []))
+
+
+def mc_examples(results: list[dict]) -> list[dict]:
+    """One evaluated standby draw per measured MC corner, preferring mismatch."""
+    examples = {}
+    for r in results:
+        if not r["kind"].startswith("mc") or not evaluated(r):
+            continue
+        p = r["point"]
+        corner = (p["proc"], p["temp_c"], p["res"], p["cap"])
+        priority = (p["mode"] != "mm", p.get("replay", False), p["draw"])
+        if corner not in examples or priority < examples[corner][0]:
+            examples[corner] = (priority, r)
+    return [r for _, r in examples.values()]
+
+
+def collect(gen_dir: Path, pairs: list[tuple[Path, Path]], record_dir: Path | None = None) -> dict:
     """``pairs`` are (artifacts dir, report) per request; returns per-unit results."""
     manifest = json.loads((gen_dir / "manifest.json").read_text())
     meta = {u["id"]: u for group in manifest["groups"].values() for u in group}
     results, reports = [], []
+    stdout_paths = {}
     NO_TRACE = ("esd9", "mc_mm", "mc_plain", "mcr_mm", "mcr_plain")
     for outdir, report_path in pairs:
         opener = gzip.open if report_path.suffix == ".gz" else open
@@ -658,19 +702,26 @@ def collect(gen_dir: Path, pairs: list[tuple[Path, Path]]) -> dict:
             point = meta[uid]["point"]
             kind = meta[uid]["kind"]
             stdout = outdir / uid / "stdout.bin"
+            stdout_paths[uid] = stdout
             text = stdout.read_text(errors="replace") if stdout.exists() else ""
             m = parse_measurements(text)
             errors = [e.strip() for e in _ERROR_RE.findall(text)][:4]
             missing = sorted(name for name in required_measurements(kind) if name not in m)
+            # The worker digests the deck it ran; a digest that is not the
+            # manifest's means the unit is not evidence of the committed deck.
+            ran = unit.get("deck_sha256")
+            deck_mismatch = ran is not None and ran != meta[uid]["deck_sha256"]
             entry = {"id": uid, "kind": kind, "point": point, "status": unit.get("status"),
                      "exit_code": unit.get("exit_code"), "timed_out": unit.get("timed_out"),
                      "duration_s": unit.get("duration_s"),
                      "diagnostics": [d.get("code") for d in (unit.get("diagnostics") or [])],
-                     "missing": missing, "simulator_errors": errors}
+                     "deck_sha256": ran, "missing": missing, "simulator_errors": errors}
+            if deck_mismatch:
+                entry["diagnostics"].append("deck_sha256_mismatch")
             trace = outdir / uid / "out" / "trace.csv"
             if kind not in NO_TRACE:
                 entry["trace"] = str(trace) if trace.exists() else None
-            if entry["status"] == "pass" and not missing and not errors:
+            if entry["status"] == "pass" and not missing and not errors and not deck_mismatch:
                 entry.update(evaluate(kind, m))
                 entry["pass"] = all(c["pass"] for c in entry["checks"])
                 if kind not in NO_TRACE:
@@ -683,13 +734,23 @@ def collect(gen_dir: Path, pairs: list[tuple[Path, Path]]) -> dict:
                 entry["pass"] = False
             entry["measurements"] = m
             results.append(entry)
+    if record_dir is not None:
+        for example in mc_examples(results):
+            uid = example["id"]
+            deck = gen_dir / f"{uid}.spice"
+            if sha256_file(deck) != meta[uid]["deck_sha256"]:
+                raise ValueError(f"{deck} differs from the manifest")
+            (record_dir / "decks").mkdir(parents=True, exist_ok=True)
+            (record_dir / "logs").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(deck, record_dir / "decks" / deck.name)
+            shutil.copyfile(stdout_paths[uid], record_dir / "logs" / f"{uid}.stdout.txt")
     return {"results": results, "environment": environment(reports)}
 
 
 # ----------------------------------------------------------------- trace
 
 def read_trace(path: Path) -> tuple[list[float], list[list[float]]]:
-    """A ``wrdata`` file: the time scale, then each vector's real and (zero) imaginary column."""
+    """A transient ``wrdata`` file contains a (time, value) pair for each vector."""
     rows = []
     with path.open() as handle:
         for row in csv.reader(handle, delimiter=" ", skipinitialspace=True):
@@ -711,51 +772,74 @@ def digest(values: list[float]) -> dict | None:
     return {"n": n, "mean": mean, "sigma": math.sqrt(var), "min": min(values), "max": max(values)}
 
 
-def monte_carlo(results: list[dict]) -> dict:
+def planned_replays_match(replays: list[dict], seed_base: int) -> bool:
+    seeds = sorted(r["seed"] for r in replays)
+    return seeds == [seed_base + i for i in REPLAY_DRAWS] and all(r["identical"] for r in replays)
+
+
+def monte_carlo(results: list[dict], seed_base: int = SEED_BASE) -> dict:
     """MC.4-MC.7 and NC.5 on the Monte Carlo units of one resistor corner."""
     out = {}
+    planned_seeds = set(range(seed_base, seed_base + N_DRAWS))
+    replay_seeds = {seed_base + i for i in REPLAY_DRAWS}
     for res in RESISTORS:
         block = {}
+        matched_mm = {}
         for tag in ("mm", "plain"):
             draws = [r for r in results if r["kind"] == f"mc_{tag}" and r["point"]["res"] == res]
             replays = [r for r in results if r["kind"] == f"mcr_{tag}" and r["point"]["res"] == res]
             by_seed = {r["point"]["seed"]: r for r in draws}
-            ok = [r for r in draws if r["pass"]]
+            ok = [r for r in draws if evaluated(r)]
             current = [r["values"]["standby_current_a"] for r in ok]
             block[tag] = {
-                "n_planned": N_DRAWS, "n_ok": len(ok), "n_pass": len(ok),
+                "n_planned": N_DRAWS, "n_ok": len(ok), "n_pass": sum(r["pass"] for r in ok),
                 "seeds_unique": len(by_seed) == len(draws),
+                "seeds_as_planned": len(draws) == N_DRAWS and by_seed.keys() == planned_seeds,
                 "standby_current_a": digest(current) if current else None,
                 "witness": {name: digest([r["values"][f"{name}_a"] for r in ok])
                             for name in WITNESSES},
                 "replay": [],
             }
             for rep in replays:
-                first = by_seed.get(rep["point"]["seed"])
-                same = first is not None and first["measurements"] == rep["measurements"]
-                block[tag]["replay"].append({"seed": rep["point"]["seed"], "identical": same,
+                seed = rep["point"]["seed"]
+                first = by_seed.get(seed)
+                same = (first is not None and first["pass"] and rep["pass"]
+                        and evaluated(first) and evaluated(rep)
+                        and first["measurements"] == rep["measurements"])
+                block[tag]["replay"].append({"seed": seed, "identical": same,
                                              "first_pass": bool(first and first["pass"]),
                                              "replay_pass": rep["pass"]})
+                if tag == "mm" and same and seed in replay_seeds:
+                    matched_mm[seed] = rep["values"]
         mm, plain = block["mm"], block["plain"]
-        plain_ok = [r for r in results if r["kind"] == "mc_plain" and r["point"]["res"] == res and r["pass"]]
+        plain_ok = [r for r in results if r["kind"] == "mc_plain" and r["point"]["res"] == res and evaluated(r)]
         plain_first = plain_ok[0]["measurements"] if plain_ok else {}
-        invariant = len(plain_ok) == N_DRAWS and all(r["measurements"] == plain_first for r in plain_ok)
+        invariant = (plain["seeds_as_planned"] and len(plain_ok) == N_DRAWS
+                     and all(r["measurements"] == plain_first for r in plain_ok))
         distinct = {name: bool(mm["witness"][name]) and mm["witness"][name]["min"] != mm["witness"][name]["max"]
                     for name in WITNESSES}
+        # MC.7 allows each witness its own pair of distinct, reproduced seeds.
+        selected = {}
+        for name in WITNESSES:
+            seeds_by_value = {}
+            for seed in sorted(matched_mm):
+                seeds_by_value.setdefault(matched_mm[seed][f"{name}_a"], seed)
+            seeds = list(seeds_by_value.values())
+            selected[name] = seeds[:2] if len(seeds) >= 2 else []
         block["control"] = {
             "plain_all_seeds_identical": invariant,
             "plain_n_ok": len(plain_ok),
             "mm_witness_distinct": distinct,
-            "mm_all_witnesses_vary": all(distinct.values()) and len(distinct) == 4,
-            "replays_identical": (len(mm["replay"]) == len(REPLAY_DRAWS)
-                                  and all(r["identical"] for r in mm["replay"])),
-            "plain_replays_identical": (len(plain["replay"]) == len(REPLAY_DRAWS)
-                                        and all(r["identical"] for r in plain["replay"])),
+            "mm_all_witnesses_vary": all(distinct.values()),
+            "selected_witness_seeds": selected,
+            "replays_identical": planned_replays_match(mm["replay"], seed_base),
+            "plain_replays_identical": planned_replays_match(plain["replay"], seed_base),
         }
         ctrl = block["control"]
-        ctrl["pass"] = (ctrl["plain_all_seeds_identical"] and ctrl["mm_all_witnesses_vary"]
-                        and ctrl["replays_identical"] and ctrl["plain_replays_identical"])
-        block["pass"] = (mm["n_pass"] == N_DRAWS and mm["seeds_unique"] and ctrl["pass"])
+        ctrl["pass"] = (mm["seeds_as_planned"] and mm["n_ok"] == N_DRAWS
+                        and ctrl["plain_all_seeds_identical"] and ctrl["mm_all_witnesses_vary"]
+                        and all(selected.values()) and ctrl["replays_identical"] and ctrl["plain_replays_identical"])
+        block["pass"] = ctrl["pass"] and mm["n_pass"] == plain["n_pass"] == N_DRAWS
         out[res] = block
     return out
 
@@ -809,9 +893,10 @@ def main(argv: list[str]) -> int:
         for item in argv[4:]:
             outdir, _, report = item.partition("=")
             pairs.append((Path(outdir), Path(report)))
-        collected = collect(gen_dir, pairs)
-        mc = monte_carlo(collected["results"])
-        payload = {"manifest": manifest_header(gen_dir / "manifest.json"),
+        collected = collect(gen_dir, pairs, record_dir)
+        header = manifest_header(gen_dir / "manifest.json")
+        mc = monte_carlo(collected["results"], header["seed_base"])
+        payload = {"manifest": header,
                    "environment": collected["environment"],
                    "results": collected["results"], "monte_carlo": mc}
         record_dir.mkdir(parents=True, exist_ok=True)
