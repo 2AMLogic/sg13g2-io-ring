@@ -59,6 +59,14 @@ class Plan(unittest.TestCase):
         for unit in groups["nc3"]:
             self.assertIn("wc=400u", unit.deck)
 
+    def test_request_states_its_own_job_bound(self):
+        units = [u for group in eb.plan().values() for u in group]
+        request = eb.request_for(units)
+        waves = -(-len(units) // request["options"]["max_workers"])
+        self.assertEqual({u.timeout_s for u in units}, {eb.UNIT_TIMEOUT_S})
+        self.assertEqual(request["batch"], {"job_timeout_s": eb.JOB_TIMEOUT_S})
+        self.assertGreaterEqual(eb.JOB_TIMEOUT_S, waves * eb.UNIT_TIMEOUT_S)   # every wave at its bound fits
+
 
 class Grading(unittest.TestCase):
     def test_healthy_passes_both_polarities(self):
@@ -97,6 +105,51 @@ class Grading(unittest.TestCase):
         self.assertFalse(entry["pass"])
         self.assertNotIn("checks", entry)
         self.assertIn("q_dpu", entry["window_only"])
+        self.assertEqual(entry["reason"], "`timestep too small` at 136.0 ns")
+
+    def test_abort_reason_comes_from_stderr_and_names_the_node(self):
+        # ngspice-47 prints the aborted analysis on stderr; the control block
+        # still runs, so the measurements and `m_tlast` are in stdout.
+        m = healthy("pos")
+        m["tlast"] = 1.3610157028e-07
+        stderr = ('doAnalyses: TRAN:  Timestep too small; time = 1.36102e-07, timestep = 6.25e-23:'
+                  ' trouble with node "vssio#branch"\n\ntran simulation(s) aborted\n')
+        entry = eb.grade("error", text_of(m), "pos", DEVS, stderr=stderr)
+        self.assertFalse(entry["complete"])
+        self.assertEqual(entry["reason"], "`timestep too small` at 136.1 ns on `vssio#branch`")
+        self.assertTrue(any("Timestep too small" in line for line in entry["errors"]))
+
+    def test_timed_out_unit_fails_and_says_so(self):
+        entry = eb.grade("timeout", "", "pos", DEVS, timed_out=True)
+        self.assertFalse(entry["complete"])
+        self.assertFalse(entry["pass"])
+        self.assertEqual(entry["reason"], f"killed at the {eb.UNIT_TIMEOUT_S} s unit timeout")
+
+    def test_a_run_with_no_reason_is_not_called_complete(self):
+        entry = eb.grade("error", text_of(healthy("pos")), "pos", DEVS)
+        self.assertFalse(entry["complete"])
+        self.assertEqual(entry["reason"], "status `error`, no reason reported")
+
+
+class Record(unittest.TestCase):
+    """The record names where an incomplete run stopped and why, and a unit that
+    did not come back as not run."""
+
+    POINT = {"proc": "tt", "temp_c": 25, "pol": "pos", "res": "typ", "cap": "typ"}
+
+    def entry(self, **fields) -> dict:
+        base = {"id": "tb2_pos_tt_25C_typ_typ", "group": "tb2", "point": self.POINT, "status": "error",
+                "complete": False, "pass": False, "tlast_s": None, "window_only": {}}
+        base.update(fields)
+        return base
+
+    def test_path_table_separates_aborted_timed_out_and_not_run(self):
+        import esd_record as er
+        rows = er.path_rows([self.entry(tlast_s=136.1e-9, reason="`timestep too small` at 136.1 ns"),
+                             self.entry(timed_out=True, reason="killed at the 300 s unit timeout"),
+                             self.entry(status=None, reason="no result returned")])
+        self.assertEqual([row[-1] for row in rows],
+                         ["no, stops at 136 ns", "no, killed at the 300 s unit timeout", "not run"])
 
     def test_missing_measurement_is_not_a_pass(self):
         m = healthy("neg")

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -35,8 +36,15 @@ DUT_FILES = (GPIO_FILE, cb.DUT_FILE)
 POINTS = (("tt", 25), ("ss", 125), ("ff", -40))
 POLARITIES = ("pos", "neg")
 STOP_S = 1e-6
-#: a run takes about 20 s; all 72 units at this bound stay under the fleet's 3600 s job ceiling.
-UNIT_TIMEOUT_S = 48
+#: About 20 s on an idle core for the whole 1 us, and 5.2 s for its first 136 ns
+#: at `ss` 125 °C; one unit hit the former 48 s bound on a loaded worker (issue
+#: #7). 300 s leaves room for sixteen concurrent units on one fleet worker.
+UNIT_TIMEOUT_S = 300
+#: Whole-job wall bound (`batch.job_timeout_s`). A job runs its units concurrently,
+#: so the serial bound (72 x UNIT_TIMEOUT_S + 120 s) would say nothing about the
+#: job; this covers five waves of sixteen units at the unit bound, and the
+#: start-up and collection around them.
+JOB_TIMEOUT_S = 2400
 STRESS = cb.STRESS
 LIMITS = cb.LIMITS
 ESD11_MAX_V, ESD11_MIN_V = 5.0, -2.0          # ESD.11, provisional
@@ -157,7 +165,7 @@ def request_for(units: list) -> dict:
         entry["inputs"] = list(DUT_FILES)
         entries.append(entry)
     return {"backend": "batch", "models": {"pdk": cb.PDK_VARIANT}, "decks": entries,
-            "options": {"max_workers": 16}}
+            "options": {"max_workers": 16}, "batch": {"job_timeout_s": JOB_TIMEOUT_S}}
 
 
 def generate(outdir: Path) -> dict:
@@ -249,16 +257,33 @@ def evaluate(m: dict, pol: str, devs: list[dict]) -> dict:
     return {"values": values, "checks": checks}
 
 
-def grade(unit_status: str, text: str, pol: str, devs: list[dict]) -> dict:
+_STOP_RE = re.compile(r"Timestep too small;\s*time\s*=\s*([-+\d.eE]+)"
+                      r"(?:.*?trouble with node\s*\"?([^\s\";]+)\"?)?")
+
+
+def stop_reason(status, timed_out: bool, errors: list[str]) -> str:
+    """Why an incomplete run stopped, as the record states it."""
+    if timed_out:
+        return f"killed at the {UNIT_TIMEOUT_S} s unit timeout"
+    for line in errors:
+        found = _STOP_RE.search(line)
+        if found:
+            node = f" on `{found.group(2)}`" if found.group(2) else ""
+            return f"`timestep too small` at {float(found.group(1)) * 1e9:.1f} ns{node}"
+    return errors[0] if errors else "no result returned" if status is None else f"status `{status}`, no reason reported"
+
+
+def grade(unit_status: str, text: str, pol: str, devs: list[dict],
+          stderr: str = "", timed_out: bool = False) -> dict:
     """One unit: complete only if every trace ran to 1 us; an incomplete run fails."""
     m = cb.parse_measurements(text)
-    errors = [line.strip() for line in cb._ERROR_RE.findall(text)][:4]
-    if "Timestep too small" in text:
-        errors.append("Timestep too small")
+    errors = [" ".join(line.split()) for line in text.splitlines() if cb._ERROR_RE.match(line)][:4]
+    errors += [" ".join(line.split()) for line in stderr.splitlines() if line.strip()][:4]
     missing = sorted(name for name in required(len(devs)) if name not in m)
-    complete = (unit_status == "pass" and not errors and not missing
+    complete = (unit_status == "pass" and not timed_out and not errors and not missing
                 and m.get("tlast", 0.0) >= STOP_S * (1 - 1e-9))
-    entry = {"complete": complete, "tlast_s": m.get("tlast"), "errors": errors, "n_missing": len(missing)}
+    entry = {"complete": complete, "tlast_s": m.get("tlast"), "errors": errors, "n_missing": len(missing),
+             "reason": "" if complete else stop_reason(unit_status, timed_out, errors)}
     if complete:
         entry.update(evaluate(m, pol, devs))
         entry["pass"] = all(c["pass"] for c in entry["checks"])
@@ -272,11 +297,15 @@ def grade(unit_status: str, text: str, pol: str, devs: list[dict]) -> dict:
     return entry
 
 
+def read(path: Path) -> str:
+    return path.read_text(errors="replace") if path.exists() else ""
+
+
 def collect(gen_dir: Path, pairs: list) -> dict:
     manifest = json.loads((gen_dir / "manifest.json").read_text())
     meta = {u["id"]: (group, u["point"]) for group, units in manifest["groups"].items() for u in units}
     devs = devices()
-    results, reports = {}, []
+    results, reports, measurements = {}, [], {}
     for outdir, report_path in pairs:
         opener = gzip.open if report_path.suffix == ".gz" else open
         with opener(report_path, "rt") as handle:
@@ -284,19 +313,24 @@ def collect(gen_dir: Path, pairs: list) -> dict:
         reports.append(report)
         for unit in report.get("units", []):
             group, point = meta[unit["id"]]
-            stdout = outdir / unit["id"] / "stdout.bin"
-            text = stdout.read_text(errors="replace") if stdout.exists() else ""
-            results[unit["id"]] = {"id": unit["id"], "group": group, "point": point,
-                                   "status": unit.get("status"),
-                                   **grade(unit.get("status"), text, point["pol"], devs)}
+            base = outdir / unit["id"]
+            text = read(base / "stdout.bin")
+            stderr = read(base / "stderr.bin")
+            timed_out = bool(unit.get("timed_out"))
+            measurements[unit["id"]] = cb.parse_measurements(text)
+            results[unit["id"]] = {
+                "id": unit["id"], "group": group, "point": point, "status": unit.get("status"),
+                "exit_code": unit.get("exit_code"), "timed_out": timed_out, "duration_s": unit.get("duration_s"),
+                "diagnostics": [d.get("code") for d in (unit.get("diagnostics") or [])],
+                **grade(unit.get("status"), text, point["pol"], devs, stderr=stderr, timed_out=timed_out)}
     for uid, (group, point) in meta.items():          # a unit no report returned is "not run"
         results.setdefault(uid, {"id": uid, "group": group, "point": point, "status": None,
                                  "complete": False, "pass": False, "tlast_s": None, "errors": [],
-                                 "window_only": {}})
+                                 "reason": "no result returned", "window_only": {}})
     header = {k: val for k, val in manifest.items() if k not in ("groups", "devices")}
     header["manifest_sha256"] = cb.sha256_file(gen_dir / "manifest.json")
     return {"manifest": header, "environment": cb.environment(reports),
-            "results": [results[uid] for uid in meta]}
+            "results": [results[uid] for uid in meta], "measurements": measurements}
 
 
 def main(argv: list[str]) -> int:
@@ -309,6 +343,10 @@ def main(argv: list[str]) -> int:
         pairs = [(Path(a), Path(b)) for a, b in (item.split("=", 1) for item in argv[4:])]
         payload = collect(Path(argv[2]), pairs)
         record_dir.mkdir(parents=True, exist_ok=True)
+        # Every measurement of every unit, the per-device terminal extrema among
+        # them; `results.json` keeps each run's checks and what they were graded on.
+        with gzip.open(record_dir / "measurements.json.gz", "wt") as handle:
+            json.dump(payload.pop("measurements"), handle, sort_keys=True)
         (record_dir / "results.json").write_text(json.dumps(payload, indent=1) + "\n")
         from esd_record import write_record
         write_record(record_dir)

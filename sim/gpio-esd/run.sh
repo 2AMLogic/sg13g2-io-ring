@@ -38,7 +38,10 @@ case "${1:-}" in
     gzip -9 -c "$GEN/all.request.json" > "$RECORD/klt/all.request.json.gz"
     cp "$OUT/all.report.json.gz" "$OUT/all.log" "$RECORD/klt/"
     cp "$GEN/manifest.json" "$RECORD/manifest.json"
-    for id in tb2_pos_tt_25C_typ_typ tb2_neg_tt_25C_typ_typ; do cp "$GEN/$id.spice" "$RECORD/decks/"; done
+    for id in tb2_pos_tt_25C_typ_typ tb2_neg_tt_25C_typ_typ nc3_pos_tt_25C_typ_typ \
+              diag_rs0_pos_tt_25C_typ_typ diag_tt1p_pos_tt_25C_typ_typ; do
+      cp "$GEN/$id.spice" "$RECORD/decks/"
+    done
     python3 "$HERE/esd_bench.py" collect "$GEN" "$RECORD" "$OUT/all=$RECORD/klt/all.report.json.gz"
     echo "record: $RECORD"
     ;;

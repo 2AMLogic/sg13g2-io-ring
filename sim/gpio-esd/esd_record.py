@@ -79,10 +79,18 @@ def path_rows(results: list[dict]) -> list[list]:
         v = r.get("values") or r.get("window_only") or {}
         cell = lambda k, s=1e9: f"{v[k] * s:.3g}" if k in v else "—"
         peak = cell("vpad_w_max" if r["point"]["pol"] == "pos" else "vpad_w_min", 1.0)
+        if r["complete"]:
+            ran = "yes"
+        elif r["status"] is None:
+            ran = "not run"
+        elif r["tlast_s"]:
+            ran = f"no, stops at {r['tlast_s'] * 1e9:.0f} ns"
+        else:
+            ran = f"no, {r['reason']}"
         rows.append(head + [cell("q_dpu" if r["point"]["pol"] == "pos" else "q_dpl"), cell("q_clamp"),
                             cell("q_driver_p" if r["point"]["pol"] == "pos" else "q_driver_n"),
                             cell("q_junction_p" if r["point"]["pol"] == "pos" else "q_junction_n"),
-                            peak, "yes" if r["complete"] else f"no, stops at {(r['tlast_s'] or 0) * 1e9:.0f} ns"])
+                            peak, ran])
     return rows
 
 
@@ -112,7 +120,8 @@ def write_record(record: Path) -> None:
     failed = [f"{POL[pol]}: {row[0]}" for pol, rows in tables.items() for row in rows if row[6] == "FAIL"]
     status = "FAIL" if failed else "INCOMPLETE" if incomplete else "pass"
     prov = gc.provenance({})
-    jobs = ", ".join(f"`{j['job_id']}`" for j in env["jobs"]) or "not recorded"
+    jobs = "; ".join(f"`{j['job_id']}` ({j['instance_type']}, {j['state']}, runner klt `{j['runner_klt_version']}`)"
+                     for j in env["jobs"]) or "not recorded"
     dut = "; ".join(f"`design/{k}` sha256 `{v}`" for k, v in manifest["dut_sha256"].items())
     started = record.name[:15]
 
@@ -135,13 +144,17 @@ def write_record(record: Path) -> None:
            "",
            "Corners: (`tt`, 25 °C), (`ss`, 125 °C), (`ff`, −40 °C), each at the nine `res_*` × `cap_*` pairs, "
            "both polarities (54 runs); diodes `dio_tt` (PVT.5). Representative decks are under `decks/`, every "
-           "deck's SHA-256 is in `manifest.json`, and `results.json` holds each run's checks.",
+           "deck's SHA-256 is in `manifest.json`, `results.json` holds each run's checks and "
+           "`measurements.json.gz` every `m_` value of every run, the terminal extrema of each device among them.",
            "",
-           f"Runs complete to 1 µs: {len(tb2) - len(incomplete)} of {len(tb2)}."]
+           f"Runs complete to 1 µs: {len(tb2) - len(incomplete)} of {len(tb2)}.",
+           "",
+           f"Each unit's engine timeout is {eb.UNIT_TIMEOUT_S} s and the job's stated wall bound is "
+           f"{eb.JOB_TIMEOUT_S} s (`batch.job_timeout_s`); the units of a job run concurrently, sixteen at a time."]
     if incomplete:
-        out += ["An incomplete transient fails the bench. Its stress-window values grade nothing:", ""]
-        out += [f"- `{r['id']}`: stops at {(r['tlast_s'] or 0) * 1e9:.1f} ns "
-                f"({r['errors'][0] if r['errors'] else 'no result returned'})" for r in incomplete]
+        out += ["", "An incomplete transient fails the bench. Its stress-window values grade nothing:", ""]
+        out += [f"- `{r['id']}`: " + (f"stops at {r['tlast_s'] * 1e9:.1f} ns " if r["tlast_s"] else "did not finish ")
+                + f"({r['reason']})" for r in incomplete]
     for pol in eb.POLARITIES:
         out += ["", f"## {POL[pol].capitalize()} stress", "",
                 gc.table(["Check", "Worst", "Limit", "Margin", "Worst at", "Failing runs", "Verdict"], tables[pol])]
