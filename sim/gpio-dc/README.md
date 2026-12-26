@@ -1,7 +1,8 @@
 # gpio-dc: TB.5 `gpio_dc`, levels and leakage
 
 The DC bench of `design/io_gpio.spice` ([`gen_requests.py`](gen_requests.py) writes
-the requests, [run.sh](run.sh) runs them, [`collect.py`](collect.py) grades the
+the requests, [run.sh](run.sh) runs them through the launch sequence of
+[`../batch_launch.sh`](../batch_launch.sh), [`collect.py`](collect.py) grades the
 reports). It is a set of `klt sim` requests. The model sections, the OSDI list
 and the release pin come from [`../pdk.json`](../pdk.json) and
 [`../toolchain.json`](../toolchain.json) through [`../gpio_common.py`](../gpio_common.py).

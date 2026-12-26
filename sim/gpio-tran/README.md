@@ -1,7 +1,8 @@
 # gpio-tran: TB.6 `gpio_tran`, receiver thresholds and toggle
 
 The transient bench of `design/io_gpio.spice` ([`gen_requests.py`](gen_requests.py)
-writes the requests, [run.sh](run.sh) runs them, [`collect.py`](collect.py)
+writes the requests, [run.sh](run.sh) runs them through the launch sequence of
+[`../batch_launch.sh`](../batch_launch.sh), [`collect.py`](collect.py)
 grades the reports and applies the GE.5 rule). Like [`../gpio-dc`](../gpio-dc/README.md)
 it is a set of `klt sim` requests: the grid goes to the
 batch fleet, and the single points run on the launching host. The limits, the
