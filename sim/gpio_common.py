@@ -319,12 +319,12 @@ def margin(mode, value, limit):
     return limit - value if mode == "max" else value - limit
 
 
-def row(label, points, key, mode, limit, unit="V", scale=1.0, fmt="{:.4g}"):
+def row(label, points, key, mode, limit):
     p, v = worst(points, key, mode)
     if v is None:
-        return [label, "—", fmt.format(limit * scale) if limit is not None else "—", "—", "—", "not run"]
+        return [label, "—", f"{limit:.4g}", "—", "—", "not run"]
     m = margin(mode, v, limit)
-    return [label, fmt.format(v * scale), fmt.format(limit * scale), fmt.format(m * scale),
+    return [label, f"{v:.4g}", f"{limit:.4g}", f"{m:.4g}",
             f"`{p.name}`", "pass" if m >= 0 else "FAIL"]
 
 
