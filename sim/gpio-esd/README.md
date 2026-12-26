@@ -56,12 +56,15 @@ capacity waits, the last of 2400 s. The grid is not run locally. TB.2 and NC.3 t
 
 It refused every launch again on 2026-12-26, with the fix for 2AMLogic/2am#10334 in
 place: two 2400 s waits, 07:55 to 08:36 UTC (job `klt-sim-b7e99230a2ed`, 10 launch
-attempts) and 08:39 to 09:20 UTC (job `klt-sim-853781f6a738`, 9 attempts). At every
-attempt the 224 vCPU budget was over-committed: 48 to 96 vCPU running, 128 to 288 vCPU
-in flight and 32 to 576 vCPU held by other launches with unconfirmed admission,
-64 vCPU of it under two finished jobs' durable requests, so 0 to 608 vCPU were over.
-`klt sim` retries with a backoff that grows to 10 min (2AMLogic/klayout-tools#11274),
-which is why a 2400 s wait makes about ten attempts.
+attempts) and 08:39 to 09:20 UTC (job `klt-sim-853781f6a738`, 9 attempts), and one of
+1200 s, 09:21 to 09:42 UTC (job `klt-sim-ad0f07fe4b62`, 7 attempts). At every
+attempt the 224 vCPU budget was full or over-committed: 48 to 96 vCPU running, 128 to
+288 vCPU in flight and up to 576 vCPU held by other launches with unconfirmed
+admission, 64 vCPU of the in-flight figure under two finished jobs' durable requests;
+between 0 and 608 vCPU over. Holds of that last kind are 2AMLogic/2am#10366, open and
+waiting on a hand reconciliation. `klt sim` retries with a backoff that grows to
+10 min (2AMLogic/klayout-tools#11274), which is why a 2400 s wait makes about ten
+attempts.
 
 ### Single-corner probes (not a record)
 
