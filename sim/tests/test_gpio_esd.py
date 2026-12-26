@@ -238,6 +238,51 @@ class Record(unittest.TestCase):
                 self.assertEqual(json.load(archive), {uid: m})
             self.assertIn("**Status**: FAIL", (record / "record.md").read_text())
 
+    def collect_one(self, unit: dict, streams: dict) -> tuple[dict, str]:
+        """Collect a one-unit report; the unit's entry and the rendered record."""
+        with tempfile.TemporaryDirectory() as tmp:
+            gen, out, record = (Path(tmp) / name for name in ("gen", "out", "record"))
+            eb.generate(gen)
+            uid = "tb2_pos_tt_25C_typ_typ"
+            (out / uid).mkdir(parents=True)
+            for name, data in streams.items():
+                (out / uid / name).write_text(data)
+            report = Path(tmp) / "report.json"
+            report.write_text(json.dumps({"units": [{"id": uid, **unit}]}))
+            eb.main(["esd_bench.py", "collect", str(gen), str(record), f"{out}={report}"])
+            results = json.loads((record / "results.json").read_text())["results"]
+            return next(r for r in results if r["id"] == uid), (record / "record.md").read_text()
+
+    def test_absent_stream_is_incomplete_and_named_but_an_empty_one_passes(self):
+        streams = {"stdout.bin": text_of(healthy("pos")), "stderr.bin": ""}
+        entry, _ = self.collect_one({"status": "pass"}, streams)
+        self.assertTrue(entry["complete"])
+        self.assertTrue(entry["pass"])
+        for name in streams:
+            with self.subTest(absent=name):
+                entry, record = self.collect_one({"status": "pass"},
+                                                 {k: v for k, v in streams.items() if k != name})
+                self.assertFalse(entry["complete"])
+                self.assertFalse(entry["pass"])
+                self.assertNotIn("checks", entry)
+                self.assertEqual(entry["reason"], f"missing `{name}`")
+                self.assertIn(f"(missing `{name}`)", record)
+
+    def test_whole_job_timeout_is_stated_and_not_called_a_unit_timeout(self):
+        diagnostic = {"severity": "error", "code": "batch_job_timeout",
+                      "message": "batch job klt-sim-0 finished 'timeout' (exit 124)"}
+        unit = {"status": "error", "timed_out": False, "diagnostics": [diagnostic]}
+        cause = "`batch_job_timeout`: batch job klt-sim-0 finished 'timeout' (exit 124)"
+        entry, record = self.collect_one(unit, {"stdout.bin": "", "stderr.bin": ""})
+        self.assertEqual(entry["reason"], cause)
+        self.assertIn(cause, record)
+        self.assertNotIn("unit timeout", entry["reason"])
+        entry, _ = self.collect_one(unit, {})
+        self.assertEqual(entry["reason"], f"{cause}; missing `stdout.bin`, `stderr.bin`")
+        # A cause in the unit's own streams comes before the report's diagnostic.
+        entry, _ = self.collect_one(unit, {"stdout.bin": "", "stderr.bin": "tran simulation(s) aborted\n"})
+        self.assertEqual(entry["reason"], "tran simulation(s) aborted")
+
 
 if __name__ == "__main__":
     unittest.main()

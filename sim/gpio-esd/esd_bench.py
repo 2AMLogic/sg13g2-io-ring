@@ -265,8 +265,9 @@ _STOP_RE = re.compile(r"Timestep too small;\s*time\s*=\s*([-+]?(?:\d+(?:\.\d*)?|
                       r"(?:.*?trouble with node\s*\"?([^\s\";]+)\"?)?", re.I)
 
 
-def stop_reason(status: str | None, timed_out: bool, errors: list[str]) -> str:
-    """Why an incomplete run stopped, as the record states it."""
+def stop_reason(status: str | None, timed_out: bool, errors: list[str], diagnostics: list[dict]) -> str:
+    """Why an incomplete run stopped, as the record states it. What the unit's
+    own streams say comes first, then the report's error diagnostic."""
     if timed_out:
         return f"killed at the {UNIT_TIMEOUT_S} s unit timeout"
     for line in errors:
@@ -274,21 +275,36 @@ def stop_reason(status: str | None, timed_out: bool, errors: list[str]) -> str:
         if found:
             node = f" on `{found.group(2)}`" if found.group(2) else ""
             return f"`timestep too small` at {float(found.group(1)) * 1e9:.1f} ns{node}"
-    return errors[0] if errors else "no result returned" if status is None else f"status `{status}`, no reason reported"
+    if errors:
+        return errors[0]
+    for d in diagnostics:
+        if d.get("severity") != "warning":
+            # `batch_job_timeout` is the whole job's bound, not this unit's timeout.
+            return f"`{d.get('code')}`: " + " ".join(str(d.get("message") or "no message").split())
+    return "no result returned" if status is None else f"status `{status}`, no reason reported"
 
 
 def grade(unit_status: str | None, text: str, pol: str, devs: list[dict],
-          stderr: str = "", timed_out: bool = False) -> dict:
-    """One unit: complete only if every trace ran to 1 us; an incomplete run fails."""
+          stderr: str = "", timed_out: bool = False, diagnostics: list[dict] = (),
+          absent: list[str] = ()) -> dict:
+    """One unit: complete only if every trace ran to 1 us and every expected
+    stream (none of them ``absent``) was there to be scanned; an incomplete run fails."""
     m = cb.parse_measurements(text)
     # ngspice also writes recoverable convergence messages to stderr.
     errors = [" ".join(line.split()) for stream in (text, stderr) for line in stream.splitlines()
               if cb._ERROR_RE.match(line) or _TRANSIENT_ERROR_RE.search(line)]
     missing = sorted(name for name in required(len(devs)) if name not in m)
-    complete = (unit_status == "pass" and not timed_out and not errors and not missing
+    complete = (unit_status == "pass" and not timed_out and not errors and not missing and not absent
                 and m.get("tlast", 0.0) >= STOP_S * (1 - 1e-9))
     entry = {"complete": complete, "tlast_s": m.get("tlast"), "errors": errors[:4], "n_missing": len(missing),
-             "reason": "" if complete else stop_reason(unit_status, timed_out, errors)}
+             "reason": ""}
+    if not complete:
+        reason = stop_reason(unit_status, timed_out, errors, diagnostics)
+        if absent:
+            files = "missing " + ", ".join(f"`{name}`" for name in absent)
+            explained = timed_out or errors or any(d.get("severity") != "warning" for d in diagnostics)
+            reason = f"{reason}; {files}" if explained else files
+        entry["reason"] = reason
     if complete:
         entry.update(evaluate(m, pol, devs))
         entry["pass"] = all(c["pass"] for c in entry["checks"])
@@ -300,10 +316,6 @@ def grade(unit_status: str | None, text: str, pol: str, devs: list[dict],
                                                    "vrail_w_max") if k in m} if past else {})
         entry["pass"] = False
     return entry
-
-
-def read(path: Path) -> str:
-    return path.read_text(errors="replace") if path.exists() else ""
 
 
 def collect(gen_dir: Path, pairs: list) -> dict:
@@ -319,15 +331,20 @@ def collect(gen_dir: Path, pairs: list) -> dict:
         for unit in report.get("units", []):
             group, point = meta[unit["id"]]
             base = outdir / unit["id"]
-            text = read(base / "stdout.bin")
-            stderr = read(base / "stderr.bin")
+            # An empty stream is evidence; an absent one leaves the run unchecked.
+            streams = {name: (base / name).read_text(errors="replace")
+                       for name in ("stdout.bin", "stderr.bin") if (base / name).exists()}
+            text = streams.get("stdout.bin", "")
+            diagnostics = unit.get("diagnostics") or []
             timed_out = bool(unit.get("timed_out"))
             measurements[unit["id"]] = cb.parse_measurements(text)
             results[unit["id"]] = {
                 "id": unit["id"], "group": group, "point": point, "status": unit.get("status"),
                 "exit_code": unit.get("exit_code"), "timed_out": timed_out, "duration_s": unit.get("duration_s"),
-                "diagnostics": [d.get("code") for d in (unit.get("diagnostics") or [])],
-                **grade(unit.get("status"), text, point["pol"], devs, stderr=stderr, timed_out=timed_out)}
+                "diagnostics": [d.get("code") for d in diagnostics],
+                **grade(unit.get("status"), text, point["pol"], devs, stderr=streams.get("stderr.bin", ""),
+                        timed_out=timed_out, diagnostics=diagnostics,
+                        absent=[name for name in ("stdout.bin", "stderr.bin") if name not in streams])}
     for uid, (group, point) in meta.items():          # a unit no report returned is "not run"
         results.setdefault(uid, {"id": uid, "group": group, "point": point, "status": None,
                                  "complete": False, "pass": False, "tlast_s": None, "errors": [],
