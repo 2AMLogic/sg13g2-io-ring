@@ -155,14 +155,8 @@ def main() -> int:
     record_dir, klt_out = Path(args.record_dir).resolve(), Path(args.klt_outdir)
     record_id = record_dir.name
 
-    names = sorted(gen.REQUESTS)
-    reports, missing, stale = g.load_reports(klt_out, names)
-    short = []
-    for name, report in reports.items():
-        request = record_dir / f"{name}.json"
-        ran = sum(c.get("status") in g.RAN for c in report.get("corners", []))
-        if request.is_file() and ran < g.expected_points(json.loads(request.read_text(encoding="utf-8"))):
-            short.append(name)
+    reports, missing, stale = g.load_reports(klt_out, sorted(gen.REQUESTS))
+    short = g.short_reports(reports, record_dir)
 
     points, unrecognised = {}, []          # request name -> its points, in report order
     for name, report in reports.items():

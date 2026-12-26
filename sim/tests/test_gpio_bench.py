@@ -189,10 +189,75 @@ class Stress(unittest.TestCase):
         self.assertEqual(collect.claim([("ESD.6", verdicts)]), "not established (no or partial data): ESD.6.")
 
 
+class Intake(unittest.TestCase):
+    """The report intake both GPIO collectors share: `load_reports` and `short_reports`."""
+
+    def setUp(self):
+        import tempfile
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.record = Path(tmp.name) / "corners" / "20260101-000000-abc"
+        (self.record / "klt").mkdir(parents=True)
+
+    def report(self, name, statuses, digest="design", gz=False):
+        """A report of `name` with one corner of each status, run against `digest`
+        (`design`, `other` or `none`: the report omits the closure)."""
+        import json
+        sha = {"design": g.design_sha256(), "other": "0" * 64, "none": None}[digest]
+        closure = [] if sha is None else [{"path": "design/io_gpio.spice", "scope": "repo", "sha256": sha}]
+        text = json.dumps({"corners": [{"status": s} for s in statuses], "environment": {"netlist_closure": closure}})
+        (self.record / "klt" / name).mkdir(exist_ok=True)
+        path = self.record / "klt" / name / ("report.json.gz" if gz else "report.json")
+        if gz:
+            path.write_bytes(gzip_compress(text))
+        else:
+            path.write_text(text)
+
+    def request(self, name, points):
+        """The request file of `name`, asking for `points` corners."""
+        import json
+        (self.record / f"{name}.json").write_text(json.dumps(
+            {"corners": {"process": ["tt"] * points, "temperature_c": [25.0], "supply_v": {"vvdd": [1.2]}}}))
+
+    def intake(self, *names):
+        reports, missing, stale = g.load_reports(self.record / "klt", list(names))
+        return reports, missing, stale, g.short_reports(reports, self.record)
+
+    def test_reports_follow_the_order_of_the_names_and_the_gzip_form_is_read_first(self):
+        self.report("drive_nn", ["pass"])
+        self.report("drive_ll", ["pass", "pass"], gz=True)
+        self.report("drive_ll", ["pass"], digest="other")
+        reports, missing, stale, short = self.intake("drive_nn", "drive_ll")
+        self.assertEqual((list(reports), missing, stale, short), (["drive_nn", "drive_ll"], [], [], []))
+
+    def test_a_missing_a_stale_and_a_closure_less_report_are_not_usable(self):
+        self.report("force_nn", ["pass"], digest="other")
+        self.report("ge9_nn", ["pass"], digest="none")
+        reports, missing, stale, short = self.intake("drive_nn", "force_nn", "ge9_nn")
+        self.assertEqual((list(reports), missing, stale, short), ([], ["drive_nn"], ["force_nn", "ge9_nn"], []))
+
+    def test_a_partial_report_is_short_in_name_order_and_still_supplies_its_points(self):
+        self.report("force_nn", ["pass", "error"])
+        self.request("force_nn", 2)
+        self.report("drive_ll", [])
+        self.request("drive_ll", 1)
+        reports, missing, stale, short = self.intake("drive_ll", "force_nn")
+        self.assertEqual((list(reports), missing, stale, short), (["drive_ll", "force_nn"], [], [], ["drive_ll", "force_nn"]))
+
+    def test_a_corner_whose_own_limit_failed_still_ran(self):
+        self.report("force_nn", ["pass", "fail"])
+        self.request("force_nn", 2)
+        self.assertEqual(self.intake("force_nn")[3], [])
+
+    def test_a_request_without_a_request_file_is_not_compared(self):
+        self.report("force_nn", ["pass"])
+        self.assertEqual(self.intake("force_nn")[3], [])
+
+
 class Collector(unittest.TestCase):
     """The whole collector on a synthetic force report."""
 
-    def collect_record(self, extra_reports=None, closure=True) -> str:
+    def collect_record(self, extra_reports=None, closure=True, requests=None) -> str:
         import json
         import tempfile
         from unittest import mock
@@ -204,6 +269,10 @@ class Collector(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             sim = Path(tmp)
             record = sim / "corners" / "20260101-000000-abc"
+            record.mkdir(parents=True)
+            for name, points in (requests or {}).items():
+                (record / f"{name}.json").write_text(json.dumps(
+                    {"corners": {"process": ["tt"] * points, "temperature_c": [25.0], "supply_v": {"vvdd": [1.2]}}}))
             (record / "klt" / "force_nn").mkdir(parents=True)
             (record / "klt" / "force_nn" / "report.json.gz").write_bytes(gzip_compress(json.dumps(
                 {"corners": [corner], "environment": environment})))
@@ -300,19 +369,28 @@ class Collector(unittest.TestCase):
         self.assertIn("**Status**: INCOMPLETE", text)
         self.assertNotIn("2e-09 A", text)
 
+    def test_a_partial_report_is_named_and_still_supplies_its_points(self):
+        """One `force_nn` corner of the two its request asks for: the record names
+        the shortfall, so the point cannot stand for the whole."""
+        text = self.collect_record(requests={"force_nn": 2})
+        self.assertIn("Fewer points ran than requested: `force_nn`.", text)
+        self.assertIn("2e-09 A", text)
+        self.assertIn("**Status**: INCOMPLETE", text)
+        self.assertNotIn("Every request has a complete report", text)
+
     def test_report_path_prefers_the_gzip_form(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            self.assertIsNone(collect.report_path(root, "drive_nn"))
+            self.assertIsNone(g.report_path(root, "drive_nn"))
             (root / "drive_nn").mkdir()
             (root / "drive_nn" / "report.json").write_text("{}")
             (root / "drive_nn" / "report.json.gz").write_bytes(gzip_compress("{}"))
-            self.assertEqual(collect.report_path(root, "drive_nn").name, "report.json.gz")
-            self.assertTrue(collect.stale_design({"environment": {"netlist_closure": []}}))
-            self.assertTrue(collect.stale_design({"environment": {"netlist_closure": [
+            self.assertEqual(g.report_path(root, "drive_nn").name, "report.json.gz")
+            self.assertTrue(g.stale_design({"environment": {"netlist_closure": []}}))
+            self.assertTrue(g.stale_design({"environment": {"netlist_closure": [
                 {"path": "design/io_gpio.spice", "scope": "repo", "sha256": "0" * 64}]}}))
-            self.assertFalse(collect.stale_design({"environment": {"netlist_closure": [
+            self.assertFalse(g.stale_design({"environment": {"netlist_closure": [
                 {"path": None, "scope": "external", "sha256": g.design_sha256()}]}}))
 
 
@@ -350,7 +428,7 @@ class Requests(unittest.TestCase):
         for code in g.PAIRED:
             req, _ = gen.drive(code, "x", False)
             corners = req["corners"]
-            points += collect.expected_points(req)
+            points += g.expected_points(req)
             for step in req["analysis_steps"]:
                 for vdd in corners["supply_v"]["vvdd"]:
                     for source in ("VDOUT", "VOE", "VDRV"):

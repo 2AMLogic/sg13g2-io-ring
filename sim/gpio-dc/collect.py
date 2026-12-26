@@ -27,8 +27,8 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent.parent))
 import gpio_common as g  # noqa: E402
 import gen_requests as gen  # noqa: E402
-from gpio_common import (RAN, Point, claim, expected_points, margin, need_points, not_launched,  # noqa: E402,F401
-                         record_status, report_path, row, stale_design, stress_findings, stress_table, worst)
+from gpio_common import (RAN, Point, claim, margin, need_points, not_launched,  # noqa: E402,F401
+                         record_status, row, stress_findings, stress_table, worst)
 
 
 def base_name(name: str) -> str:
@@ -93,20 +93,8 @@ def main() -> int:
     record_dir, klt_out = Path(args.record_dir).resolve(), Path(args.klt_outdir)
     record_id = record_dir.name
 
-    reports, missing, stale, short = {}, [], [], []
-    for name in sorted(gen.REQUESTS):
-        path = report_path(klt_out, name)
-        report = g.load_report(path) if path else None
-        if report is None:
-            missing.append(name)
-        elif stale_design(report):
-            stale.append(name)
-        else:
-            reports[name] = report
-            request = record_dir / f"{name}.json"
-            ran = sum(c.get("status") in RAN for c in report.get("corners", []))
-            if request.is_file() and ran < expected_points(json.loads(request.read_text(encoding="utf-8"))):
-                short.append(name)
+    reports, missing, stale = g.load_reports(klt_out, sorted(gen.REQUESTS))
+    short = g.short_reports(reports, record_dir)
 
     unrecognised = []
 
