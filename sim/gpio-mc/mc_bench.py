@@ -488,10 +488,6 @@ def draws_tsv(results: list[dict]) -> str:
 
 # ----------------------------------------------------------------- record
 
-def _fmt(value, digits=4) -> str:
-    return g.fmt(value, digits)
-
-
 def _cell(d: dict | None, key: str, scale=1.0, fmt="{:.4g}") -> str:
     return "—" if d is None else fmt.format(d[key] * scale)
 
