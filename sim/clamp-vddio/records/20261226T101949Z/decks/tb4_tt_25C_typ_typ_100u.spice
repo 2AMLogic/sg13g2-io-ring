@@ -1,0 +1,99 @@
+* tb4: io_clamp_vddio, tt 25C, res_typ, cap_typ, VDDIO ramped 0 to 3.63 V in 100u and held to 130u
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib" mos_tt
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib" mos_tt
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib" res_typ
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib" cap_typ
+.temp 25
+.include io_clamp_vddio.spice
+Vssio VSSIO 0 0
+Vret VSSIO VSSR 0
+Vrail VDDIO 0 pwl(0 0 100u 3.63 130u 3.63)
+Xdut VDDIO VSSR VDD VSS io_clamp_vddio wc=4000u nfc=80 wdp=400u ndp=8 wdn=5u rt_l=48u rt_b=7 ct=82u cff=58u
+.save all @n.xdut.xclamp.nsg13_hv_nmos[ids] @n.xdut.xclamp.nsg13_hv_nmos[idedge] @n.xdut.xpdrv.nsg13_hv_pmos[ids] @n.xdut.xndrv.nsg13_hv_nmos[ids] vrail#branch
+.control
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi'
+set num_threads=1
+set numdgt=10
+tran 50n 130u 0 1n
+let vrail = v(vddio) - v(vssio)
+let ids = @n.xdut.xclamp.nsg13_hv_nmos[ids] + @n.xdut.xclamp.nsg13_hv_nmos[idedge]
+let ich = abs(ids)
+let isup = -i(vrail)
+let iabs = abs(isup)
+let clamp_vgs = v(xdut.gcl) - v(vssr)
+let clamp_vgd = v(xdut.gcl) - v(vddio)
+let clamp_vds = v(vddio) - v(vssr)
+let pdrv_vgs = v(xdut.ntri) - v(vddio)
+let pdrv_vgd = v(xdut.ntri) - v(xdut.gcl)
+let pdrv_vds = v(xdut.gcl) - v(vddio)
+let ndrv_vgs = v(xdut.ntri) - v(vssr)
+let ndrv_vgd = v(xdut.ntri) - v(xdut.gcl)
+let ndrv_vds = v(xdut.gcl) - v(vssr)
+meas tran m_iramp MAX ich FROM=0 TO=100u
+meas tran m_iramp_post MAX ich FROM=100u TO=130u
+meas tran m_ileak MAX iabs FROM=120u TO=130u
+meas tran m_ileak_last FIND iabs AT=130u
+meas tran m_ileak_mean AVG iabs FROM=120u TO=130u
+meas tran m_isup_1u FIND isup AT=1u
+meas tran m_isup_10u FIND isup AT=10u
+meas tran m_isup_25u FIND isup AT=25u
+meas tran m_isup_50u FIND isup AT=50u
+meas tran m_isup_75u FIND isup AT=75u
+meas tran m_isup_90u FIND isup AT=90u
+meas tran m_isup_100u FIND isup AT=100u
+meas tran m_isup_110u FIND isup AT=110u
+meas tran m_gcl_5u FIND v(xdut.gcl) AT=5u
+meas tran m_gcl_10u FIND v(xdut.gcl) AT=10u
+meas tran m_gcl_20u FIND v(xdut.gcl) AT=20u
+meas tran m_gcl_50u FIND v(xdut.gcl) AT=50u
+meas tran m_gcl_100u FIND v(xdut.gcl) AT=100u
+meas tran m_gcl_130u FIND v(xdut.gcl) AT=130u
+meas tran m_vrail_end FIND vrail AT=130u
+meas tran m_ntri_end FIND v(xdut.ntri) AT=130u
+meas tran m_vrail_r_max MAX vrail FROM=0 TO=100u
+meas tran m_vrail_r_min MIN vrail FROM=0 TO=100u
+meas tran m_clamp_vgs_r_max MAX clamp_vgs FROM=0 TO=100u
+meas tran m_clamp_vgs_r_min MIN clamp_vgs FROM=0 TO=100u
+meas tran m_clamp_vgd_r_max MAX clamp_vgd FROM=0 TO=100u
+meas tran m_clamp_vgd_r_min MIN clamp_vgd FROM=0 TO=100u
+meas tran m_clamp_vds_r_max MAX clamp_vds FROM=0 TO=100u
+meas tran m_clamp_vds_r_min MIN clamp_vds FROM=0 TO=100u
+meas tran m_pdrv_vgs_r_max MAX pdrv_vgs FROM=0 TO=100u
+meas tran m_pdrv_vgs_r_min MIN pdrv_vgs FROM=0 TO=100u
+meas tran m_pdrv_vgd_r_max MAX pdrv_vgd FROM=0 TO=100u
+meas tran m_pdrv_vgd_r_min MIN pdrv_vgd FROM=0 TO=100u
+meas tran m_pdrv_vds_r_max MAX pdrv_vds FROM=0 TO=100u
+meas tran m_pdrv_vds_r_min MIN pdrv_vds FROM=0 TO=100u
+meas tran m_ndrv_vgs_r_max MAX ndrv_vgs FROM=0 TO=100u
+meas tran m_ndrv_vgs_r_min MIN ndrv_vgs FROM=0 TO=100u
+meas tran m_ndrv_vgd_r_max MAX ndrv_vgd FROM=0 TO=100u
+meas tran m_ndrv_vgd_r_min MIN ndrv_vgd FROM=0 TO=100u
+meas tran m_ndrv_vds_r_max MAX ndrv_vds FROM=0 TO=100u
+meas tran m_ndrv_vds_r_min MIN ndrv_vds FROM=0 TO=100u
+meas tran m_vrail_h_max MAX vrail FROM=100u TO=130u
+meas tran m_vrail_h_min MIN vrail FROM=100u TO=130u
+meas tran m_clamp_vgs_h_max MAX clamp_vgs FROM=100u TO=130u
+meas tran m_clamp_vgs_h_min MIN clamp_vgs FROM=100u TO=130u
+meas tran m_clamp_vgd_h_max MAX clamp_vgd FROM=100u TO=130u
+meas tran m_clamp_vgd_h_min MIN clamp_vgd FROM=100u TO=130u
+meas tran m_clamp_vds_h_max MAX clamp_vds FROM=100u TO=130u
+meas tran m_clamp_vds_h_min MIN clamp_vds FROM=100u TO=130u
+meas tran m_pdrv_vgs_h_max MAX pdrv_vgs FROM=100u TO=130u
+meas tran m_pdrv_vgs_h_min MIN pdrv_vgs FROM=100u TO=130u
+meas tran m_pdrv_vgd_h_max MAX pdrv_vgd FROM=100u TO=130u
+meas tran m_pdrv_vgd_h_min MIN pdrv_vgd FROM=100u TO=130u
+meas tran m_pdrv_vds_h_max MAX pdrv_vds FROM=100u TO=130u
+meas tran m_pdrv_vds_h_min MIN pdrv_vds FROM=100u TO=130u
+meas tran m_ndrv_vgs_h_max MAX ndrv_vgs FROM=100u TO=130u
+meas tran m_ndrv_vgs_h_min MIN ndrv_vgs FROM=100u TO=130u
+meas tran m_ndrv_vgd_h_max MAX ndrv_vgd FROM=100u TO=130u
+meas tran m_ndrv_vgd_h_min MIN ndrv_vgd FROM=100u TO=130u
+meas tran m_ndrv_vds_h_max MAX ndrv_vds FROM=100u TO=130u
+meas tran m_ndrv_vds_h_min MIN ndrv_vds FROM=100u TO=130u
+linearize vrail v(xdut.gcl) v(xdut.ntri) ids isup
+wrdata out/trace.csv vrail v(xdut.gcl) v(xdut.ntri) ids isup
+.endc
+.end

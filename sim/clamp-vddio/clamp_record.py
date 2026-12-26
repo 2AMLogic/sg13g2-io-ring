@@ -46,6 +46,12 @@ BENCHES = [
 ]
 
 
+def listing(items: list[str]) -> str:
+    """``a, b and c`` in prose."""
+    items = list(items)
+    return " and ".join([", ".join(items[:-1]), items[-1]] if len(items) > 2 else items) if items else "none"
+
+
 def eng(value: float, unit: str = "") -> str:
     if value is None or (isinstance(value, float) and not math.isfinite(value)):
         return "n/a"
@@ -92,8 +98,13 @@ def request_batch_blocks(record_dir: Path) -> dict[str, dict]:
     return out
 
 
-def submit_summaries(record_dir: Path) -> list[str]:
-    """Per group, what the committed submit log and report show; nothing else is claimed."""
+def submit_summaries(record_dir: Path, carried: dict[str, str] | None = None) -> list[str]:
+    """Per group, what the committed submit log and report show; nothing else is claimed.
+
+    A group named in ``carried`` has the log and report of the record it
+    names, copied into this record byte for byte; its attempts are that record's.
+    """
+    carried = carried or {}
     out = []
     for group in GROUPS:
         log = record_dir / "klt" / f"{group}.submit.txt"
@@ -111,7 +122,13 @@ def submit_summaries(record_dir: Path) -> list[str]:
         unknown = sum(1 for l in lines if "launch outcome unknown" in l)
         if unknown:
             text += f", {unknown} log line(s) reporting a shard's launch outcome as unknown"
-        out.append(text + (", report collected" if collected else ", no report"))
+        aborted = sum(1 for l in lines if l.startswith("aborted:"))
+        if aborted:
+            text += f", {aborted} attempt(s) stopped by the builder before any launch (its `aborted:` line says why)"
+        text += ", report collected" if collected else ", no report"
+        if group in carried:
+            text += f"; the log is record `{carried[group]}`'s, carried byte for byte, and so are its attempts"
+        out.append(text)
     return out
 
 
@@ -201,6 +218,9 @@ def write_record(record_dir: Path) -> None:
     seed_base = manifest["seed_base"]
     mc = bench.monte_carlo(received_results, seed_base)
     env = payload.get("environment") or {}
+    # An earlier record whose evaluated units this record holds, per group.
+    sources = payload.get("sources") or {}
+    carried = {g: name for name, block in sources.items() for g in block["groups"]}
     record_id = record_dir.name
     healthy = {name: group_summary(received_results, (name,)) for name in ("tb1", "tb3", "tb4", "esd9")}
     # The completeness gate covers every unit plan() emits, controls and
@@ -254,9 +274,20 @@ def write_record(record_dir: Path) -> None:
           f"point, trace or control fails the milestone; the tables below hold what was measured.")
     w("")
     jobs = env.get("jobs") or []
-    if jobs and complete:
+    source_names = sorted(set(carried.values()))
+    own = [g for g in GROUPS if g not in carried and any(g in (j.get("groups") or []) for j in jobs)]
+    if jobs and complete and carried:
+        w("**Evidence class**: batch-fleet grid. Every unit of this record ran in a fleet job: "
+          + listing(own) + " in this record's own jobs, and " + listing(g for g in GROUPS if g in carried)
+          + " in the jobs of record " + " and record ".join(f"`{n}`" for n in source_names)
+          + ", whose evaluated results are held here as committed there. The job ids are under Identification.")
+    elif jobs and complete:
         w("**Evidence class**: batch-fleet grid. Every unit of this record ran in a fleet job; the job ids "
           "are under Identification.")
+    elif jobs and carried:
+        w("**Evidence class**: PARTIAL batch-fleet grid. The units held here ran in the fleet jobs listed "
+          "under Identification (for " + listing(g for g in GROUPS if g in carried) + ", the jobs of record "
+          + " and record ".join(f"`{n}`" for n in source_names) + "); the plan is not complete.")
     elif jobs:
         w("**Evidence class**: PARTIAL batch-fleet grid. The units held here ran in the fleet jobs listed "
           "under Identification; the plan is not complete.")
@@ -265,7 +296,7 @@ def write_record(record_dir: Path) -> None:
     w("")
     w("**Fleet submits** (`klt sim --backend batch --submit-only --wait-for-capacity 600`; one attempt per "
       "`run.sh submit`, each waiting up to 600 s for capacity), counted from `klt/<group>.submit.txt`: "
-      + "; ".join(submit_summaries(record_dir)) + ".")
+      + "; ".join(submit_summaries(record_dir, carried)) + ".")
     w("")
     if not complete:
         missing = missing_units(record_dir, plan, received_by_id)
@@ -317,12 +348,14 @@ def write_record(record_dir: Path) -> None:
       f"{', '.join(Path(v).name for v in pin['model_libs'].values())}.{observed}")
     w("- **OSDI**: `psp103.osdi`, `psp103_nqs.osdi`, `r3_cmc.osdi`, `mosvar.osdi` of the pinned "
       "release, loaded by `pre_osdi` in every deck (the four files of the PDK's own `.spiceinit`).")
-    w("- **Fleet jobs**: " + ("; ".join(
-        f"`{j['job_id']}` (" + ", ".join(x for x in (
-            j.get("instance_type"), j.get("lifecycle"), j.get("state"),
-            f"{j['elapsed_s']} s" if j.get("elapsed_s") is not None else None,
-            f"runner klt {j['runner_klt_version']}" if j.get("runner_klt_version") else None) if x) + ")"
-        for j in jobs) if jobs else "none"))
+    def job_line(j: dict) -> str:
+        facts = [x for x in (j.get("instance_type"), j.get("lifecycle"), j.get("state"),
+                             f"{j['elapsed_s']} s" if j.get("elapsed_s") is not None else None,
+                             f"runner klt {j['runner_klt_version']}" if j.get("runner_klt_version") else None) if x]
+        groups = j.get("groups") or []
+        return f"`{j['job_id']}` (" + ", ".join(facts) + (f"; {' and '.join(groups)}" if groups else "") + ")"
+
+    w("- **Fleet jobs**: " + ("; ".join(job_line(j) for j in jobs) if jobs else "none"))
     blocks = request_batch_blocks(record_dir)
     if blocks:
         w("- **Job bound**, the `batch` block of each committed request: "
@@ -333,6 +366,28 @@ def write_record(record_dir: Path) -> None:
             "bound and reports its units `batch_job_timeout`. No deck is changed by it.")
     w(f"- **Seed base**: {manifest['seed_base']} (seed = SEED_BASE + draw index, MC.5); "
       f"{manifest['n_draws']} draws per resistor corner.")
+    for name, block in sources.items():
+        held = [g for g in GROUPS if g in block["groups"]]
+        source_env = block.get("environment") or {}
+        pdk = source_env.get("worker_pdk") or {}
+        comparison = bench.stamp_status(source_env)
+        same = ("equal to this record's own jobs'" if block.get("environment_identical")
+                else "not compared with this record's, which ran no job")
+        w(f"- **Sources**: {listing(own)} ran in this record's own jobs; "
+          f"{listing(held)} ({block['units']} unit(s)) are the evaluated results of record `{name}` "
+          f"([record.md](../{name}/record.md)), whose job(s) they ran in: "
+          + "; ".join(f"`{j['job_id']}` ({' and '.join(j['groups'])})" for j in block["jobs"]) + ". "
+          "Units it did not evaluate, so none of them reused: "
+          + (", ".join(f"`{u}`" for u in block["not_evaluated"][:12]) or "none")
+          + (f" and {len(block['not_evaluated']) - 12} more" if len(block["not_evaluated"]) > 12 else "") + ".")
+        w(f"- **Compatibility of record `{name}`**: it planned this plan (the same DUT and spec digests, seed "
+          "base and draw count; the same unit ids, kinds, points and deck digests in those groups; the same "
+          "request as submitted); every unit taken was evaluated there from a deck the worker digested as this "
+          "plan's, and cross-checked on its returned trace where its kind returns one; this code reproduces "
+          "every check and value of every unit from its stored measurements; its simulator (ngspice "
+          f"{source_env.get('engine_version')}, klt {source_env.get('klt_version')}) and worker PDK "
+          f"({pdk.get('variant')}, stamp `{pdk.get('stamp_text')}`, comparison {comparison}) are {same}. "
+          "Nothing of those groups was re-run or re-evaluated.")
     w("")
     w("## Commands")
     w("")
@@ -347,6 +402,12 @@ def write_record(record_dir: Path) -> None:
         w("#   klt sim <gen>/<group>.request.json --backend batch --attach <job id of the submit log> \\")
         w("#       -o <out>/<group> --report-out records/<id>/klt/<group>.report.json.gz")
     w("sim/clamp-vddio/run.sh collect          # parses, evaluates, renders record.md")
+    if carried:
+        w("#   with --reuse records/<source>=<group,...> for " + ", ".join(g for g in GROUPS if g in carried)
+          + ": the evaluated units of " + " and ".join(f"record `{n}`" for n in source_names)
+          + ", with the check that it planned this plan and ran on the same simulator and PDK;")
+        w("#       its klt/<group>.submit.txt, .attach.txt and .report.json.gz and the trace of each "
+          "representative deck of those groups are carried byte for byte")
     w("```")
     w("")
     for name, title, points in BENCHES[:4]:
@@ -495,8 +556,12 @@ def write_record(record_dir: Path) -> None:
             h = next((x for x in results if x["kind"] == "tb1long"), None)
             gate = v.get("gate_at_6us_v")
             healthy_gate = (h or {}).get("values", {}).get("gate_at_6us_v")
-            outcome = ("INVALID" if gate is None or healthy_gate is None
-                       else "the timer does not set the hold time")
+            if gate is None or healthy_gate is None:
+                outcome = "INVALID"
+            elif gate > 2 * healthy_gate:
+                outcome = "the gate at 6 us is more than twice the healthy run's: the timer sets the hold time"
+            else:
+                outcome = "the gate at 6 us is not above twice the healthy run's: the timer does not set the hold time"
             w(f"| {kind} `{r['id']}` | {faults[kind]} | none: the gate at 6 us | {eng(gate, 'V')} | "
               f"{eng(healthy_gate, 'V')} in the healthy run | {outcome} |")
     for res, block in mc.items():
@@ -676,6 +741,18 @@ def write_record(record_dir: Path) -> None:
       "header, with the fleet's refusals as it printed them.")
     if jobs:
         w("- `klt/<group>.attach.txt`: the output of the `--attach` that collected the group.")
+    if carried:
+        for name, block in sources.items():
+            held = [g for g in GROUPS if g in block["groups"]]
+            files = sorted(block["carried"])
+            w(f"- `klt/{'`, `klt/'.join(files)}`: byte-for-byte copies of record `{name}`'s, their sha256 "
+              f"under `sources` in `results.json`. The submit attempts counted above for "
+              f"{listing(held)} are that record's.")
+        carried_traces = sorted(t for block in sources.values() for t in block["traces"])
+        if carried_traces:
+            w(f"- `traces/{'`, `traces/'.join(carried_traces)}`: the traces record "
+              f"{' and record '.join(f'`{n}`' for n in source_names)} committed for its representative decks "
+              "of those groups, carried unchanged.")
     w("- `decks/`: representative bench decks and the DUT file.")
     for example in bench.mc_examples(results):
         uid = example["id"]

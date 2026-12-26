@@ -1,0 +1,60 @@
+mode: decks
+status: pass
+units: 54  passed: 54  errored: 0  timed_out: 0
+engine: ngspice 47
+outdir: /tmp/sg13g2-io-ring-clamp-41/out/tb4
+remote: aws-batch-fleet m6i.4xlarge
+  tb4_tt_25C_typ_typ_100u [pass] exit=0 duration=6.48s  tb4_tt_25C_typ_typ_100u/stdout.bin
+  tb4_tt_25C_typ_typ_10u [pass] exit=0 duration=6.437s  tb4_tt_25C_typ_typ_10u/stdout.bin
+  tb4_tt_25C_typ_bcs_100u [pass] exit=0 duration=6.456s  tb4_tt_25C_typ_bcs_100u/stdout.bin
+  tb4_tt_25C_typ_bcs_10u [pass] exit=0 duration=6.406s  tb4_tt_25C_typ_bcs_10u/stdout.bin
+  tb4_tt_25C_typ_wcs_100u [pass] exit=0 duration=6.453s  tb4_tt_25C_typ_wcs_100u/stdout.bin
+  tb4_tt_25C_typ_wcs_10u [pass] exit=0 duration=6.478s  tb4_tt_25C_typ_wcs_10u/stdout.bin
+  tb4_tt_25C_bcs_typ_100u [pass] exit=0 duration=6.422s  tb4_tt_25C_bcs_typ_100u/stdout.bin
+  tb4_tt_25C_bcs_typ_10u [pass] exit=0 duration=6.43s  tb4_tt_25C_bcs_typ_10u/stdout.bin
+  tb4_tt_25C_bcs_bcs_100u [pass] exit=0 duration=6.39s  tb4_tt_25C_bcs_bcs_100u/stdout.bin
+  tb4_tt_25C_bcs_bcs_10u [pass] exit=0 duration=6.444s  tb4_tt_25C_bcs_bcs_10u/stdout.bin
+  tb4_tt_25C_bcs_wcs_100u [pass] exit=0 duration=6.429s  tb4_tt_25C_bcs_wcs_100u/stdout.bin
+  tb4_tt_25C_bcs_wcs_10u [pass] exit=0 duration=6.436s  tb4_tt_25C_bcs_wcs_10u/stdout.bin
+  tb4_tt_25C_wcs_typ_100u [pass] exit=0 duration=6.438s  tb4_tt_25C_wcs_typ_100u/stdout.bin
+  tb4_tt_25C_wcs_typ_10u [pass] exit=0 duration=6.41s  tb4_tt_25C_wcs_typ_10u/stdout.bin
+  tb4_tt_25C_wcs_bcs_100u [pass] exit=0 duration=6.454s  tb4_tt_25C_wcs_bcs_100u/stdout.bin
+  tb4_tt_25C_wcs_bcs_10u [pass] exit=0 duration=6.406s  tb4_tt_25C_wcs_bcs_10u/stdout.bin
+  tb4_tt_25C_wcs_wcs_100u [pass] exit=0 duration=6.15s  tb4_tt_25C_wcs_wcs_100u/stdout.bin
+  tb4_tt_25C_wcs_wcs_10u [pass] exit=0 duration=6.153s  tb4_tt_25C_wcs_wcs_10u/stdout.bin
+  tb4_ff_m40C_typ_typ_100u [pass] exit=0 duration=6.135s  tb4_ff_m40C_typ_typ_100u/stdout.bin
+  tb4_ff_m40C_typ_typ_10u [pass] exit=0 duration=6.177s  tb4_ff_m40C_typ_typ_10u/stdout.bin
+  tb4_ff_m40C_typ_bcs_100u [pass] exit=0 duration=6.173s  tb4_ff_m40C_typ_bcs_100u/stdout.bin
+  tb4_ff_m40C_typ_bcs_10u [pass] exit=0 duration=6.197s  tb4_ff_m40C_typ_bcs_10u/stdout.bin
+  tb4_ff_m40C_typ_wcs_100u [pass] exit=0 duration=6.125s  tb4_ff_m40C_typ_wcs_100u/stdout.bin
+  tb4_ff_m40C_typ_wcs_10u [pass] exit=0 duration=6.214s  tb4_ff_m40C_typ_wcs_10u/stdout.bin
+  tb4_ff_m40C_bcs_typ_100u [pass] exit=0 duration=6.137s  tb4_ff_m40C_bcs_typ_100u/stdout.bin
+  tb4_ff_m40C_bcs_typ_10u [pass] exit=0 duration=6.136s  tb4_ff_m40C_bcs_typ_10u/stdout.bin
+  tb4_ff_m40C_bcs_bcs_100u [pass] exit=0 duration=6.177s  tb4_ff_m40C_bcs_bcs_100u/stdout.bin
+  tb4_ff_m40C_bcs_bcs_10u [pass] exit=0 duration=6.173s  tb4_ff_m40C_bcs_bcs_10u/stdout.bin
+  tb4_ff_m40C_bcs_wcs_100u [pass] exit=0 duration=6.139s  tb4_ff_m40C_bcs_wcs_100u/stdout.bin
+  tb4_ff_m40C_bcs_wcs_10u [pass] exit=0 duration=6.182s  tb4_ff_m40C_bcs_wcs_10u/stdout.bin
+  tb4_ff_m40C_wcs_typ_100u [pass] exit=0 duration=6.158s  tb4_ff_m40C_wcs_typ_100u/stdout.bin
+  tb4_ff_m40C_wcs_typ_10u [pass] exit=0 duration=6.147s  tb4_ff_m40C_wcs_typ_10u/stdout.bin
+  tb4_ff_m40C_wcs_bcs_100u [pass] exit=0 duration=6.136s  tb4_ff_m40C_wcs_bcs_100u/stdout.bin
+  tb4_ff_m40C_wcs_bcs_10u [pass] exit=0 duration=6.156s  tb4_ff_m40C_wcs_bcs_10u/stdout.bin
+  tb4_ff_m40C_wcs_wcs_100u [pass] exit=0 duration=6.131s  tb4_ff_m40C_wcs_wcs_100u/stdout.bin
+  tb4_ff_m40C_wcs_wcs_10u [pass] exit=0 duration=6.128s  tb4_ff_m40C_wcs_wcs_10u/stdout.bin
+  tb4_ss_125C_typ_typ_100u [pass] exit=0 duration=6.142s  tb4_ss_125C_typ_typ_100u/stdout.bin
+  tb4_ss_125C_typ_typ_10u [pass] exit=0 duration=6.107s  tb4_ss_125C_typ_typ_10u/stdout.bin
+  tb4_ss_125C_typ_bcs_100u [pass] exit=0 duration=6.126s  tb4_ss_125C_typ_bcs_100u/stdout.bin
+  tb4_ss_125C_typ_bcs_10u [pass] exit=0 duration=6.114s  tb4_ss_125C_typ_bcs_10u/stdout.bin
+  tb4_ss_125C_typ_wcs_100u [pass] exit=0 duration=6.148s  tb4_ss_125C_typ_wcs_100u/stdout.bin
+  tb4_ss_125C_typ_wcs_10u [pass] exit=0 duration=6.123s  tb4_ss_125C_typ_wcs_10u/stdout.bin
+  tb4_ss_125C_bcs_typ_100u [pass] exit=0 duration=6.113s  tb4_ss_125C_bcs_typ_100u/stdout.bin
+  tb4_ss_125C_bcs_typ_10u [pass] exit=0 duration=6.176s  tb4_ss_125C_bcs_typ_10u/stdout.bin
+  tb4_ss_125C_bcs_bcs_100u [pass] exit=0 duration=6.179s  tb4_ss_125C_bcs_bcs_100u/stdout.bin
+  tb4_ss_125C_bcs_bcs_10u [pass] exit=0 duration=6.161s  tb4_ss_125C_bcs_bcs_10u/stdout.bin
+  tb4_ss_125C_bcs_wcs_100u [pass] exit=0 duration=6.11s  tb4_ss_125C_bcs_wcs_100u/stdout.bin
+  tb4_ss_125C_bcs_wcs_10u [pass] exit=0 duration=6.12s  tb4_ss_125C_bcs_wcs_10u/stdout.bin
+  tb4_ss_125C_wcs_typ_100u [pass] exit=0 duration=3.957s  tb4_ss_125C_wcs_typ_100u/stdout.bin
+  tb4_ss_125C_wcs_typ_10u [pass] exit=0 duration=3.921s  tb4_ss_125C_wcs_typ_10u/stdout.bin
+  tb4_ss_125C_wcs_bcs_100u [pass] exit=0 duration=3.977s  tb4_ss_125C_wcs_bcs_100u/stdout.bin
+  tb4_ss_125C_wcs_bcs_10u [pass] exit=0 duration=3.976s  tb4_ss_125C_wcs_bcs_10u/stdout.bin
+  tb4_ss_125C_wcs_wcs_100u [pass] exit=0 duration=3.947s  tb4_ss_125C_wcs_wcs_100u/stdout.bin
+  tb4_ss_125C_wcs_wcs_10u [pass] exit=0 duration=3.968s  tb4_ss_125C_wcs_wcs_10u/stdout.bin

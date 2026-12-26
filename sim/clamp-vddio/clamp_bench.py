@@ -43,6 +43,7 @@ import re
 import shutil
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -632,16 +633,20 @@ def cross_check(kind: str, trace: Path) -> dict:
     return out
 
 
-def environment(reports: list[dict]) -> dict:
+def environment(reports: list[dict], groups: list[str | None] | None = None) -> dict:
     """What the run identifies itself by: engine, klt, worker and job facts.
 
     An unsharded report holds one remote block; a split deck report holds one
     entry per shard under ``remote.shards``, each carrying its own remote
     block (instance type, runner version, worker environment) under ``remote``.
+    ``groups`` names the request group of each report in order; a job then
+    lists the group(s) whose units it ran.
     """
-    seen, env = set(), {"engine_version": None, "klt_version": None, "max_workers": None,
-                        "jobs": [], "worker_pdk": None, "pdk_stamp_comparison": None}
-    for report in reports:
+    by_job: dict[str, dict] = {}
+    env = {"engine_version": None, "klt_version": None, "max_workers": None,
+           "jobs": [], "worker_pdk": None, "pdk_stamp_comparison": None}
+    for index, report in enumerate(reports):
+        label = groups[index] if groups else None
         e = report.get("environment", {})
         for key in ("engine_version", "klt_version", "max_workers"):
             if e.get(key) is not None:
@@ -651,12 +656,18 @@ def environment(reports: list[dict]) -> dict:
         for entry in fleet:
             block = {**entry, **entry["remote"]} if entry.get("remote") else entry
             job = block.get("job_id")
-            if job and job not in seen:
-                seen.add(job)
-                env["jobs"].append({"job_id": job, "instance_type": block.get("instance_type"),
-                                    "state": block.get("state"), "elapsed_s": block.get("elapsed_seconds"),
-                                    "lifecycle": block.get("lifecycle"),
-                                    "runner_klt_version": block.get("runner_klt_version")})
+            if not job:
+                continue
+            if job in by_job:
+                if label and label not in by_job[job]["groups"]:
+                    by_job[job]["groups"].append(label)
+                continue
+            by_job[job] = {"job_id": job, "instance_type": block.get("instance_type"),
+                           "state": block.get("state"), "elapsed_s": block.get("elapsed_seconds"),
+                           "lifecycle": block.get("lifecycle"),
+                           "runner_klt_version": block.get("runner_klt_version"),
+                           "groups": [label] if label else []}
+            env["jobs"].append(by_job[job])
             worker = block.get("worker_environment") or {}
             if worker.get("pdk") is not None:
                 env["worker_pdk"] = worker["pdk"]
@@ -685,19 +696,24 @@ def mc_examples(results: list[dict]) -> list[dict]:
     return [r for _, r in examples.values()]
 
 
+NO_TRACE_KINDS = ("esd9", "mc_mm", "mc_plain", "mcr_mm", "mcr_plain")
+
+
 def collect(gen_dir: Path, pairs: list[tuple[Path, Path]], record_dir: Path | None = None) -> dict:
     """``pairs`` are (artifacts dir, report) per request; returns per-unit results."""
     manifest = json.loads((gen_dir / "manifest.json").read_text())
     meta = {u["id"]: u for group in manifest["groups"].values() for u in group}
-    results, reports = [], []
+    group_of = {u["id"]: name for name, group in manifest["groups"].items() for u in group}
+    results, reports, labels = [], [], []
     stdout_paths = {}
-    NO_TRACE = ("esd9", "mc_mm", "mc_plain", "mcr_mm", "mcr_plain")
     for outdir, report_path in pairs:
         opener = gzip.open if report_path.suffix == ".gz" else open
         with opener(report_path, "rt") as handle:
             report = json.load(handle)
         reports.append(report)
-        for unit in report.get("units", []):
+        units = report.get("units", [])
+        labels.append(group_of[units[0]["id"]] if units else None)
+        for unit in units:
             uid = unit["id"]
             point = meta[uid]["point"]
             kind = meta[uid]["kind"]
@@ -719,12 +735,12 @@ def collect(gen_dir: Path, pairs: list[tuple[Path, Path]], record_dir: Path | No
             if deck_mismatch:
                 entry["diagnostics"].append("deck_sha256_mismatch")
             trace = outdir / uid / "out" / "trace.csv"
-            if kind not in NO_TRACE:
+            if kind not in NO_TRACE_KINDS:
                 entry["trace"] = str(trace) if trace.exists() else None
             if entry["status"] == "pass" and not missing and not errors and not deck_mismatch:
                 entry.update(evaluate(kind, m))
                 entry["pass"] = all(c["pass"] for c in entry["checks"])
-                if kind not in NO_TRACE:
+                if kind not in NO_TRACE_KINDS:
                     if trace.exists():
                         entry["harness"] = cross_check(kind, trace)
                     else:
@@ -744,7 +760,172 @@ def collect(gen_dir: Path, pairs: list[tuple[Path, Path]], record_dir: Path | No
             (record_dir / "logs").mkdir(parents=True, exist_ok=True)
             shutil.copyfile(deck, record_dir / "decks" / deck.name)
             shutil.copyfile(stdout_paths[uid], record_dir / "logs" / f"{uid}.stdout.txt")
-    return {"results": results, "environment": environment(reports)}
+    return {"results": results, "environment": environment(reports, labels)}
+
+
+# ----------------------------------------------------------------- reuse
+
+CARRIED_FILES = ("submit.txt", "attach.txt", "report.json.gz")
+
+
+def verify_manifest(manifest: dict) -> None:
+    """The manifest is this checkout's plan before anything is collected against it.
+
+    Its DUT and spec digests are the files'; every group it lists is what
+    ``plan()`` renders now, deck for deck, so the decks name the model and
+    OSDI files of ``sim/pdk.json`` and the DUT they include by path is the
+    committed one.
+    """
+    if manifest["dut_sha256"] != sha256_file(REPO / "design" / DUT_FILE):
+        raise ValueError("the manifest's DUT digest is not design/io_clamp_vddio.spice")
+    if manifest["spec_sha256"] != sha256_file(REPO / SPEC_FILE):
+        raise ValueError("the manifest's spec digest is not spec/io-ring.md")
+    rendered = {u.id: u for units in plan(set(manifest["groups"])).values() for u in units}
+    for name, units in manifest["groups"].items():
+        ids = {u["id"] for u in units}
+        if [u["id"] for u in units] != [uid for uid in rendered if uid in ids]:
+            raise ValueError(f"group {name} of the manifest is not the plan")
+        for entry in units:
+            unit = rendered[entry["id"]]
+            if (entry["deck_sha256"] != sha256_text(unit.deck) or entry["kind"] != unit.kind
+                    or entry["point"] != unit.point):
+                raise ValueError(f"deck {entry['id']} of the manifest is not what the code renders")
+
+
+def read_json(path: Path) -> dict:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt") as handle:
+        return json.load(handle)
+
+
+def stamp_status(env: dict) -> str | None:
+    """The worker's PDK stamp comparison as it reports it: a status word, or an object holding one."""
+    comparison = env.get("pdk_stamp_comparison")
+    return comparison.get("status") if isinstance(comparison, dict) else comparison
+
+
+def environments_differ(*envs: dict) -> list[str]:
+    """Why the runs behind these environment blocks are not comparable; empty when they are.
+
+    The simulator version and the PDK the worker observed (variant, stamp,
+    install) must be the same, and every worker must have found its PDK
+    equal to the pinned release. The klt version is reported, not compared.
+    """
+    out = []
+    for env in envs:
+        if stamp_status(env) != "match":
+            out.append(f"PDK stamp comparison {json.dumps(env.get('pdk_stamp_comparison'))} is not a match")
+    picks = [("simulator version", lambda env: env.get("engine_version")),
+             ("PDK variant", lambda env: (env.get("worker_pdk") or {}).get("variant")),
+             ("PDK stamp", lambda env: (env.get("worker_pdk") or {}).get("stamp_sha256")),
+             ("PDK install", lambda env: ((env.get("worker_pdk") or {}).get("install") or {}).get("sha256"))]
+    for name, pick in picks:
+        values = [pick(env) for env in envs]
+        if len(set(json.dumps(v) for v in values)) > 1:
+            out.append(f"{name} differs: {values}")
+    return out
+
+
+def unit_shape(units: list[dict]) -> list[tuple]:
+    """What makes a planned unit the same unit in two manifests."""
+    return [(u["id"], u["kind"], u["deck_sha256"], json.dumps(u["point"], sort_keys=True)) for u in units]
+
+
+def reuse(source_dir: Path, groups: list[str], manifest: dict, gen_dir: Path, record_dir: Path,
+          against: dict | None = None) -> tuple[list[dict], dict]:
+    """The evaluated units of ``groups`` as an earlier record holds them, when that record ran this plan.
+
+    Compatibility comes first, and a difference in the plan refuses the
+    whole source: the source manifest's DUT and spec digests, seed base and
+    draw count equal this plan's; group for group, the source planned the
+    same units with the same decks, kinds and points and submitted the same
+    request. Then, unit by unit, a result is taken only if it was evaluated
+    there from the deck the worker digested as this plan's, this code
+    reproduces its checks and values from its stored measurements, and a
+    kind that returns a trace was cross-checked on it there. Nothing is
+    re-run or re-evaluated: the results are copied as they stand, each
+    tagged with its source. Against ``against``, this run's environment, the
+    simulator and the worker PDK must be the same when it holds a job; with
+    no job of its own nothing is compared and nothing is claimed. Only once
+    every check has passed is anything written: the source's submit log,
+    attach output and report of each group, the trace of each representative
+    deck and the Monte Carlo example decks and logs are carried into
+    ``record_dir`` byte for byte, and the source itself is not touched. A
+    unit the source did not evaluate is not reused, and named.
+    """
+    source_dir, record_dir = Path(source_dir), Path(record_dir)
+    source_id = source_dir.name
+    source_manifest = json.loads((source_dir / "manifest.json").read_text())
+    for key in ("dut_sha256", "spec_sha256", "seed_base", "n_draws"):
+        if source_manifest[key] != manifest[key]:
+            raise ValueError(f"record {source_id} planned another {key}: {source_manifest[key]}")
+    payload = json.loads((source_dir / "results.json").read_text())
+    held = {r["id"]: r for r in payload["results"]}
+    block = {"record": source_id, "groups": list(groups), "units": 0, "jobs": [], "carried": {},
+             "traces": [], "examples": [], "not_evaluated": [], "environment": payload.get("environment") or {}}
+    block["environment_identical"] = None
+    if (against or {}).get("jobs"):
+        differences = environments_differ(against, block["environment"])
+        if differences:
+            raise ValueError(f"record {source_id} ran under another environment: " + "; ".join(differences))
+        block["environment_identical"] = True
+    committed = {j["job_id"] for j in block["environment"].get("jobs") or []}
+    carry: list[tuple[Path, Path]] = []
+    results, kinds_seen = [], set()
+    for group in groups:
+        planned, source_planned = manifest["groups"][group], source_manifest["groups"].get(group)
+        if source_planned is None or unit_shape(source_planned) != unit_shape(planned):
+            raise ValueError(f"record {source_id} planned another {group} group")
+        committed_request = next((source_dir / "klt").glob(f"{group}.request.json*"), None)
+        if committed_request is None:
+            raise ValueError(f"record {source_id} keeps no {group} request")
+        if read_json(committed_request) != read_json(gen_dir / f"{group}.request.json"):
+            raise ValueError(f"record {source_id} submitted another {group} request")
+        for suffix in CARRIED_FILES:
+            path = source_dir / "klt" / f"{group}.{suffix}"
+            if path.is_file():
+                carry.append((path, record_dir / "klt" / path.name))
+                block["carried"][path.name] = sha256_file(path)
+        report_path = source_dir / "klt" / f"{group}.report.json.gz"
+        if report_path.is_file():
+            block["jobs"] += environment([read_json(report_path)], [group])["jobs"]
+        for entry in planned:
+            r = held.get(entry["id"])
+            if r is None or not evaluated(r) or r.get("deck_sha256") != entry["deck_sha256"]:
+                block["not_evaluated"].append(entry["id"])
+                continue
+            fresh = evaluate(r["kind"], r["measurements"])
+            if fresh["checks"] != r["checks"] or fresh["values"] != r["values"]:
+                raise ValueError(f"record {source_id}: {r['id']} was evaluated under other checks")
+            if r["kind"] not in NO_TRACE_KINDS and "harness" not in r:
+                raise ValueError(f"record {source_id}: {r['id']} was not cross-checked on its trace")
+            results.append(dict(r, source=source_id))
+            if r["kind"] not in kinds_seen and r["kind"] not in NO_TRACE_KINDS:
+                kinds_seen.add(r["kind"])
+                trace = source_dir / "traces" / f"{r['id']}.csv.gz"
+                if trace.is_file():
+                    carry.append((trace, record_dir / "traces" / trace.name))
+                    block["traces"].append(trace.name)
+    unknown = [j["job_id"] for j in block["jobs"] if j["job_id"] not in committed]
+    if unknown:
+        raise ValueError(f"record {source_id}: report job(s) {unknown} are not among its committed jobs")
+    # The Monte Carlo example decks and worker logs the collector would have
+    # archived had those units run here, from the source where it kept them.
+    for example in mc_examples(results):
+        uid = example["id"]
+        deck = next(p for p in (source_dir / "decks" / f"{uid}.spice", gen_dir / f"{uid}.spice") if p.is_file())
+        if sha256_file(deck) != example["deck_sha256"]:
+            raise ValueError(f"record {source_id}: example deck {uid} is not the deck that ran")
+        carry.append((deck, record_dir / "decks" / deck.name))
+        log = source_dir / "logs" / f"{uid}.stdout.txt"
+        if log.is_file():
+            carry.append((log, record_dir / "logs" / log.name))
+        block["examples"].append(uid)
+    for source, destination in carry:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
+    block["units"] = len(results)
+    return results, block
 
 
 # ----------------------------------------------------------------- trace
@@ -889,21 +1070,49 @@ def main(argv: list[str]) -> int:
         return subprocess.run(cmd).returncode
     if len(argv) >= 4 and argv[1] == "collect":
         gen_dir, record_dir = Path(argv[2]), Path(argv[3])
-        pairs = []
-        for item in argv[4:]:
-            outdir, _, report = item.partition("=")
+        manifest = json.loads((gen_dir / "manifest.json").read_text())
+        verify_manifest(manifest)
+        pairs, reused = [], []
+        rest = argv[4:]
+        while rest:
+            if rest[0] == "--reuse":          # --reuse <record-dir>=<group,group...>
+                source, _, names = rest[1].partition("=")
+                reused.append((Path(source), names.split(",")))
+                rest = rest[2:]
+                continue
+            outdir, _, report = rest[0].partition("=")
             pairs.append((Path(outdir), Path(report)))
+            rest = rest[1:]
+        record_dir.mkdir(parents=True, exist_ok=True)
+        (record_dir / "klt").mkdir(exist_ok=True)
         collected = collect(gen_dir, pairs, record_dir)
+        env = collected["environment"]
+        results, sources = collected["results"], {}
+        for source_dir, names in reused:
+            taken, block = reuse(source_dir, names, manifest, gen_dir, record_dir, against=env)
+            sources[source_dir.name] = block
+            results += taken
+        # Exactly one result per unit, in the plan's order whatever order the
+        # reports and the reused records listed theirs in.
+        order = {u["id"]: i for i, u in enumerate(u for units in manifest["groups"].values() for u in units)}
+        seen = Counter(r["id"] for r in results)
+        doubled = sorted(uid for uid, n in seen.items() if n > 1)
+        if doubled:
+            raise ValueError(f"units with more than one result: {doubled[:6]}")
+        results.sort(key=lambda r: order[r["id"]])
         header = manifest_header(gen_dir / "manifest.json")
-        mc = monte_carlo(collected["results"], header["seed_base"])
+        mc = monte_carlo(results, header["seed_base"])
         payload = {"manifest": header,
-                   "environment": collected["environment"],
-                   "results": collected["results"], "monte_carlo": mc}
+                   "environment": env,
+                   "results": results, "monte_carlo": mc}
+        if sources:
+            payload["sources"] = sources
         record_dir.mkdir(parents=True, exist_ok=True)
         (record_dir / "results.json").write_text(json.dumps(payload, indent=1) + "\n")
-        print(json.dumps({"units": len(collected["results"]),
-                          "passed": sum(1 for r in collected["results"] if r["pass"]),
-                          "failed": sum(1 for r in collected["results"] if not r["pass"]),
+        print(json.dumps({"units": len(results),
+                          "passed": sum(1 for r in results if r["pass"]),
+                          "failed": sum(1 for r in results if not r["pass"]),
+                          "reused": {name: b["units"] for name, b in sources.items()},
                           "mc": {res: {"pass": b["pass"], "mm_pass": b["mm"]["n_pass"]}
                                  for res, b in mc.items()}}, indent=1))
         return 0
