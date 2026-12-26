@@ -389,8 +389,10 @@ def stale_design(report: dict) -> bool:
 
 
 def load_reports(klt_out, names: list[str]) -> tuple[dict[str, dict], list[str], list[str]]:
-    """(reports by request name, requests with no report, requests that did not
-    run this design netlist)."""
+    """The report intake of both GPIO benches' collectors, in the order of
+    `names`: (reports by request name, requests with no report, requests that
+    did not run this design netlist). The provenance is read from the first
+    report, and the gzip form of a report is read before the plain one."""
     reports, missing, stale = {}, [], []
     for name in names:
         path = report_path(klt_out, name)
@@ -402,6 +404,21 @@ def load_reports(klt_out, names: list[str]) -> tuple[dict[str, dict], list[str],
         else:
             reports[name] = report
     return reports, missing, stale
+
+
+def short_reports(reports: dict[str, dict], record_dir) -> list[str]:
+    """The requests, in the order of `reports`, whose report ran fewer points
+    than their request file in `record_dir` asks for. A corner ran whether its
+    own klt limit passed or failed; a request with no request file there is not
+    compared. A short report stays in `reports`: its points are graded, and the
+    record names it so they cannot stand for the whole."""
+    short = []
+    for name, report in reports.items():
+        request = Path(record_dir) / f"{name}.json"
+        ran = sum(c.get("status") in RAN for c in report.get("corners", []))
+        if request.is_file() and ran < expected_points(json.loads(request.read_text(encoding="utf-8"))):
+            short.append(name)
+    return short
 
 
 def pvt_name(corner: dict) -> str | None:

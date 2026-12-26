@@ -13,7 +13,7 @@ deleting one.
 | [`pdk-smoke/`](pdk-smoke/) | The model-loading smoke test, the host check and their records ([README](pdk-smoke/README.md)). |
 | [`clamp-vddio/`](clamp-vddio/) | The `io_clamp_vddio` benches: TB.1, TB.3, TB.4, ESD.9, its mismatch Monte Carlo and the NC.2, NC.3 and NC.5 controls, run as `klt sim` deck lists on the batch fleet, with their records ([README](clamp-vddio/README.md)). |
 | [`measurements.py`](measurements.py) | The one parser of the `m_<name> = <value>` line every deck's control block prints, bare or annotated. `clamp-vddio`, `gpio-esd` and `gpio-mc` collect through it. |
-| [`gpio_common.py`](gpio_common.py) | What the GPIO benches share: the PVT axes, the proposed limits of `spec/io-ring.md` named by row, the netlist flattening, the grading helpers and the record header. |
+| [`gpio_common.py`](gpio_common.py) | What the GPIO benches share: the PVT axes, the proposed limits of `spec/io-ring.md` named by row, the netlist flattening, the report intake of the DC and transient collectors, the grading helpers and the record header. |
 | [`gpio-dc/`](gpio-dc/) | TB.5 `gpio_dc` as `klt sim` requests: GE.1, GE.2, GE.6, GE.7, GE.9 and NC.4, with per-device DC stress; its append-only records ([README](gpio-dc/README.md)). |
 | [`gpio-tran/`](gpio-tran/) | TB.6 `gpio_tran`: GE.3, GE.4 over the 45 corners and GE.5 at its two points with the switching extrema; its records ([README](gpio-tran/README.md)). |
 | [`gpio-mc/`](gpio-mc/) | The mismatch Monte Carlo of §7.1 for GE.3, GE.4, GE.6 and GE.7: 1200 seeded draws per point and resistor corner as `klt sim` deck lists on the batch fleet, with the MC.7 witnesses in every deck and the NC.5 replay and plain control; its append-only records ([README](gpio-mc/README.md)). |
