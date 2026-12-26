@@ -36,6 +36,11 @@ def text_of(m: dict) -> str:
     return "".join(f"m_{k} = {v:.10e}\n" for k, v in m.items())
 
 
+def grade(status: str, stdout: str, pol: str = "pos", **streams) -> dict:
+    """``eb.grade`` as ``collect`` feeds it: the parsed stdout, and the stream itself."""
+    return eb.grade(status, eb.parse_measurements(stdout), pol, DEVS, stdout=stdout, **streams)
+
+
 def failed(entry: dict) -> list[str]:
     return [c["check"] for c in entry["checks"] if not c["pass"]]
 
@@ -83,7 +88,7 @@ class Plan(unittest.TestCase):
 class Grading(unittest.TestCase):
     def test_healthy_passes_both_polarities(self):
         for pol in eb.POLARITIES:
-            entry = eb.grade("pass", text_of(healthy(pol)), pol, DEVS)
+            entry = grade("pass", text_of(healthy(pol)), pol)
             self.assertTrue(entry["complete"])
             self.assertEqual(failed(entry), [])
 
@@ -97,22 +102,22 @@ class Grading(unittest.TestCase):
                 ("neg", "vpad_w_min", -2.2, "ESD.11 PAD minimum 0-110 ns")):
             m = healthy(pol)
             m[key] = value
-            self.assertEqual(failed(eb.grade("pass", text_of(m), pol, DEVS)), [check])
+            self.assertEqual(failed(grade("pass", text_of(m), pol)), [check])
 
     def test_gate_ceiling_depends_on_the_window(self):
         i = next(n for n, d in enumerate(DEVS) if d["model"].startswith("sg13_hv"))
         m = healthy("pos")
         m[f"d{i}_vgs_w_max"] = 3.8                       # inside the 4.0 V pulse allowance
-        self.assertEqual(failed(eb.grade("pass", text_of(m), "pos", DEVS)), [])
+        self.assertEqual(failed(grade("pass", text_of(m))), [])
         m[f"d{i}_vgs_p_min"] = -3.4                      # outside the window the ceiling is 3.30 V
-        self.assertEqual(failed(eb.grade("pass", text_of(m), "pos", DEVS)),
+        self.assertEqual(failed(grade("pass", text_of(m))),
                          ["ESD.6 sg13_hv gate, 110 ns-1 us"])
 
     def test_incomplete_transient_fails_and_grades_nothing(self):
         m = healthy("pos")
         m["tlast"] = 136e-9
         text = text_of(m) + "doAnalyses: TRAN:  Timestep too small; time = 1.36e-07\n"
-        entry = eb.grade("pass", text, "pos", DEVS)
+        entry = grade("pass", text)
         self.assertFalse(entry["complete"])
         self.assertFalse(entry["pass"])
         self.assertNotIn("checks", entry)
@@ -126,7 +131,7 @@ class Grading(unittest.TestCase):
         m["tlast"] = 1.3610157028e-07
         stderr = ('doAnalyses: TRAN:  Timestep too small; time = 1.36102e-07, timestep = 6.25e-23:'
                   ' trouble with node "vssio#branch"\n\ntran simulation(s) aborted\n')
-        entry = eb.grade("pass", text_of(m), "pos", DEVS, stderr=RECOVERY_MESSAGES + stderr)
+        entry = grade("pass", text_of(m), stderr=RECOVERY_MESSAGES + stderr)
         self.assertFalse(entry["complete"])
         self.assertNotIn("checks", entry)
         self.assertEqual(entry["reason"], "`timestep too small` at 136.1 ns on `vssio#branch`")
@@ -134,7 +139,7 @@ class Grading(unittest.TestCase):
 
         # A display cap on earlier errors must not hide the detailed abort reason.
         stdout = text_of(m) + "Error: earlier measurement failed\n" * 5
-        capped = eb.grade("pass", stdout, "pos", DEVS, stderr=stderr)
+        capped = grade("pass", stdout, stderr=stderr)
         self.assertEqual(len(capped["errors"]), 4)
         self.assertEqual(capped["reason"], entry["reason"])
 
@@ -142,9 +147,9 @@ class Grading(unittest.TestCase):
         m = healthy("pos")
         m.update(q_dpu=1e-9, q_clamp=1e-9, vrail_w_max=4.2, vpad_w_max=5.2)
         text = text_of(m)
-        expected = failed(eb.grade("pass", text, "pos", DEVS))
+        expected = failed(grade("pass", text))
         self.assertEqual(len(expected), 4)
-        entry = eb.grade("pass", text, "pos", DEVS, stderr=RECOVERY_MESSAGES)
+        entry = grade("pass", text, stderr=RECOVERY_MESSAGES)
         self.assertTrue(entry["complete"])
         self.assertEqual(entry["errors"], [])
         self.assertEqual(failed(entry), expected)
@@ -157,19 +162,19 @@ class Grading(unittest.TestCase):
                 with self.subTest(diagnostic=diagnostic, stream=stream):
                     log = RECOVERY_MESSAGES + diagnostic + "\n"
                     stdout, stderr = (text + log, "") if stream == "stdout" else (text, log)
-                    entry = eb.grade("pass", stdout, "pos", DEVS, stderr=stderr)
+                    entry = grade("pass", stdout, stderr=stderr)
                     self.assertFalse(entry["complete"])
                     self.assertNotIn("checks", entry)
                     self.assertEqual(entry["reason"], diagnostic)
 
     def test_timed_out_unit_fails_and_says_so(self):
-        entry = eb.grade("timeout", "", "pos", DEVS, timed_out=True)
+        entry = grade("timeout", "", timed_out=True)
         self.assertFalse(entry["complete"])
         self.assertFalse(entry["pass"])
         self.assertEqual(entry["reason"], f"killed at the {eb.UNIT_TIMEOUT_S} s unit timeout")
 
     def test_a_run_with_no_reason_is_not_called_complete(self):
-        entry = eb.grade("error", text_of(healthy("pos")), "pos", DEVS)
+        entry = grade("error", text_of(healthy("pos")))
         self.assertFalse(entry["complete"])
         self.assertEqual(entry["reason"], "status `error`, no reason reported")
 
@@ -197,7 +202,7 @@ class Record(unittest.TestCase):
     def test_missing_measurement_is_not_a_pass(self):
         m = healthy("neg")
         del m["q_dpl"]
-        entry = eb.grade("pass", text_of(m), "neg", DEVS)
+        entry = grade("pass", text_of(m), "neg")
         self.assertFalse(entry["complete"])
         self.assertFalse(entry["pass"])
 
