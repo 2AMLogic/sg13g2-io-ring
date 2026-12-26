@@ -44,7 +44,6 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
-import math
 import re
 import subprocess
 import sys
@@ -54,7 +53,7 @@ HERE = Path(__file__).resolve().parent
 SIM = HERE.parent
 sys.path.insert(0, str(SIM))
 import gpio_common as g  # noqa: E402
-from measurements import parse_measurements  # noqa: E402
+from measurements import digest, parse_measurements  # noqa: E402
 
 DUT_FILE = "io_gpio.spice"
 PDK_JSON = g.model_libs()
@@ -327,15 +326,6 @@ def _check(name: str, value: float, limit: float, rule: str) -> dict:
     tol = 1e-9 * abs(limit)
     return {"check": name, "value": value, "limit": limit, "rule": rule,
             "pass": (value >= limit - tol) if rule == "min" else (value <= limit + tol)}
-
-
-def digest(values: list[float]) -> dict | None:
-    n = len(values)
-    if n == 0:
-        return None
-    mean = math.fsum(values) / n
-    var = math.fsum((v - mean) ** 2 for v in values) / (n - 1) if n > 1 else 0.0
-    return {"n": n, "mean": mean, "sigma": math.sqrt(var), "min": min(values), "max": max(values)}
 
 
 def environment(reports: list[dict]) -> dict:
