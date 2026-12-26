@@ -464,8 +464,12 @@ class TestEnvironment(unittest.TestCase):
                          ["klt-sim-000000000001", "klt-sim-000000000002"])
         self.assertEqual((env["jobs"][1]["instance_type"], env["jobs"][1]["state"]),
                          ("c7i.4xlarge", "done"))
-        self.assertEqual((env["engine_version"], env["klt_version"], env["max_workers"]), ("47", "k", 16))
-        self.assertEqual((env["worker_pdk"], env["pdk_stamp_comparison"]), ({"stamp": "s2"}, "match"))
+        self.assertIsNone(env["engine_version"])
+        self.assertIsNone(env["worker_pdk"])
+        self.assertEqual([w["job_id"] for w in env["workers"]],
+                         ["klt-sim-000000000001", "klt-sim-000000000002", "klt-sim-000000000002"])
+        self.assertEqual([w["worker_pdk"] for w in env["workers"]],
+                         [{"stamp": "s"}, {"stamp": "s2"}, None])
 
     def test_a_unit_run_from_another_deck_is_not_evidence(self):
         """The worker digests the deck it ran; the collector compares it with the manifest."""
@@ -478,7 +482,7 @@ class TestEnvironment(unittest.TestCase):
                 text = "".join(f"m_{name} = {value}\n" for name, value in synthetic("esd9").items())
                 (out / entry["id"] / "stdout.bin").write_text(text)
                 units.append({"id": entry["id"], "status": "pass", "exit_code": 0, "timed_out": False,
-                              "duration_s": 0.1, "deck_sha256": "0" * 64 if i == 1 else entry["deck_sha256"]})
+                              "duration_s": 0.1, "deck_sha256": (entry["deck_sha256"], "0" * 64, None)[i]})
             report_path.write_text(json.dumps({"status": "pass", "units": units, "environment": {}}))
             results = cb.collect(gen, [(out, report_path)])["results"]
             other = next(r for r in results if r["id"] == manifest["groups"]["esd9"][1]["id"])
@@ -486,8 +490,11 @@ class TestEnvironment(unittest.TestCase):
             self.assertIn("deck_sha256_mismatch", other["diagnostics"])
             self.assertFalse(other["pass"])
             self.assertNotIn("checks", other)
-            self.assertEqual([r["pass"] for r in results if r["id"] != other["id"]], [True, True])
-            self.assertEqual(clamp_record.group_summary(results, ("esd9",))["incomplete"], [other["id"]])
+            self.assertTrue(results[0]["pass"])
+            self.assertFalse(results[2]["pass"])
+            self.assertEqual(results[2]["diagnostics"], ["deck_sha256_missing"])
+            self.assertEqual(clamp_record.group_summary(results, ("esd9",))["incomplete"],
+                             [other["id"], results[2]["id"]])
 
 
 class TestRecordCollection(unittest.TestCase):
@@ -543,7 +550,8 @@ class TestRecordCollection(unittest.TestCase):
             (gen / "manifest.json").write_text(json.dumps({"groups": {"mc": units}}))
             report_path = out / "report.json"
             report_path.write_text(json.dumps({"units": report}))
-            cb.collect(gen, [(out, report_path)], record)
+            collected = cb.collect(gen, [(out, report_path)])
+            cb.archive_evidence(cb.fresh_artifacts(gen, record, collected))
             self.assertEqual(len(list((record / "logs").iterdir())), 3)
             for res in cb.RESISTORS:
                 uid = f"mc_mm_{res}_s0003"
@@ -863,9 +871,10 @@ class TestReuse(unittest.TestCase):
         manifest = cb.generate(gen, set(groups))
         record.mkdir(parents=True, exist_ok=True)
         (record / "manifest.json").write_bytes((gen / "manifest.json").read_bytes())   # as run.sh gen does
-        for group, entries in manifest["groups"].items():
-            if group not in ran:
-                continue
+        for index, (group, entries) in enumerate(
+                ((g, entries) for g, entries in manifest["groups"].items() if g in ran), 1):
+            worker_env = copy.deepcopy(env)
+            worker_env["remote"]["job_id"] = job = f"klt-sim-{index:012x}"
             units = []
             for i, u in enumerate(entries):
                 folder = out / group / u["id"]
@@ -880,10 +889,10 @@ class TestReuse(unittest.TestCase):
             (record / "klt").mkdir(parents=True, exist_ok=True)
             report = record / "klt" / f"{group}.report.json.gz"
             report.write_bytes(gzip.compress(json.dumps(
-                {"status": "pass", "units": units, "environment": env}).encode()))
+                {"status": "pass", "units": units, "environment": worker_env}).encode()))
             (record / "klt" / f"{group}.submit.txt").write_text(
                 f"=== 2026-01-01T00:00:00Z submit {group}\nlaunch refused [batch_no_capacity]\n"
-                f"submitted: klt-sim-000000000001  units: {len(units)}\n")
+                f"submitted: {job}  units: {len(units)}\n")
             (record / "klt" / f"{group}.request.json.gz").write_bytes(
                 gzip.compress((gen / f"{group}.request.json").read_bytes()))
             (record / "klt" / f"{group}.attach.txt").write_text("worker collection diagnostics\n")
@@ -893,8 +902,10 @@ class TestReuse(unittest.TestCase):
             cb.main(["bench", "record", str(record)])
         (record / "traces").mkdir(exist_ok=True)
         seen = set()
-        for entries in manifest["groups"].values():          # one deck per kind, as run.sh gen keeps
-            for u in entries:
+        for group, entries in manifest["groups"].items():
+            if group not in ran:
+                continue
+            for u in entries:                                 # one trace per kind
                 if u["kind"] not in seen and u["kind"] not in cb.NO_TRACE_KINDS:
                     seen.add(u["kind"])
                     (record / "traces" / f"{u['id']}.csv.gz").write_bytes(gzip.compress(b"trace"))
@@ -905,7 +916,7 @@ class TestReuse(unittest.TestCase):
         before = {p.relative_to(record): p.read_bytes() for p in record.rglob("*") if p.is_file()}
         return gen, record, before
 
-    def collect(self, gen, record, pairs, source, env=None, names="tb4"):
+    def collect(self, gen, record, pairs, source, names="tb4"):
         with contextlib.redirect_stdout(io.StringIO()):
             cb.main(["bench", "collect", str(gen), str(record), *pairs, "--reuse", f"{source}={names}"])
             cb.main(["bench", "record", str(record)])
@@ -953,13 +964,19 @@ class TestReuse(unittest.TestCase):
             (source / "manifest.json").write_text(json.dumps(source_manifest))
             (source / "results.json").write_text(json.dumps(
                 {"results": [evaluated], "environment": self.ENV, "manifest": {}, "monte_carlo": {}}))
-            (source / "klt" / "mc.submit.txt").write_text("=== 2026-01-01T00:00:00Z submit mc\n")
+            count = len(manifest["groups"]["mc"])
+            (source / "klt" / "mc.submit.txt").write_text(
+                f"=== 2026-01-01T00:00:00Z submit mc\nsubmitted: klt-sim-000000000001  units: {count}\n")
+            (source / "klt" / "mc.report.json.gz").write_bytes(gzip.compress(json.dumps(
+                {"units": [{"id": uid, "status": "pass", "deck_sha256": entry["deck_sha256"]}],
+                 "environment": self.ENV}).encode()))
             (source / "klt" / "mc.request.json.gz").write_bytes(gzip.compress((gen / "mc.request.json").read_bytes()))
             (source / "decks").mkdir()
             (source / "decks" / f"{uid}.spice").write_bytes((gen / f"{uid}.spice").read_bytes())
             (source / "logs").mkdir()
             (source / "logs" / f"{uid}.stdout.txt").write_text("worker log\n")
-            results, block = cb.reuse(source, ["mc"], manifest, gen, record)
+            results, block, files = cb.reuse(source, ["mc"], manifest, gen, record)
+            cb.archive_evidence(files)
             self.assertEqual([r["id"] for r in results], [uid])
             self.assertEqual(block["examples"], [uid])
             self.assertEqual(len(block["not_evaluated"]), len(manifest["groups"]["mc"]) - 1)
@@ -1076,14 +1093,17 @@ class TestReuse(unittest.TestCase):
             block = payload["sources"]["record"]
             self.assertEqual(block["units"], 53)
             self.assertEqual(block["not_evaluated"], ["tb4_tt_25C_typ_typ_100u"])
-            self.assertEqual(len(payload["results"]), 56)
+            self.assertEqual(len(payload["results"]), 57)
             self.assertTrue(all("values" not in r for r in json.loads((source / "results.json").read_text())["results"]
                                 if r["id"] == "tb4_tt_25C_typ_typ_100u"))
             text = (record / "record.md").read_text()
             self.assertIn("INCOMPLETE", text)
             self.assertIn("Units it did not evaluate, so none of them reused: `tb4_tt_25C_typ_typ_100u`.", text)
             missing = json.loads((record / "missing.json").read_text())
-            self.assertEqual(missing["tb4"]["absent"], ["tb4_tt_25C_typ_typ_100u"])
+            self.assertEqual(missing["tb4"]["absent"], [])
+            self.assertIsNone(missing["tb4"]["backend_error"])
+            self.assertEqual(missing["tb4"]["unusable"][0]["diagnostics"],
+                             ["deck_sha256_mismatch"])
 
     def test_another_plan_in_the_source_refuses_the_whole_group(self):
         for field, value in (("dut_sha256", "0" * 64), ("spec_sha256", "0" * 64), ("seed_base", 1)):
@@ -1147,6 +1167,99 @@ class TestReuse(unittest.TestCase):
             self.assertIn("are not compared with this record's, which ran no job", (record / "record.md").read_text())
             self.assertIn("**Evidence class**: no fleet job is part of this record", (record / "record.md").read_text())
 
+    def test_reports_are_bound_to_their_group_receipt_and_units(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, source, _ = self.source(root / "source")
+            gen, _, record, pairs = self.fleet(root / "new", {"tb4", "esd9"}, self.ENV, ran=("esd9",))
+            tb4 = source / "klt" / "tb4.report.json.gz"
+            esd9 = source / "klt" / "esd9.report.json.gz"
+            original = tb4.read_bytes()
+            tb4.write_bytes(esd9.read_bytes())
+            with self.assertRaisesRegex(ValueError, "tb4 report job.*submission receipts"):
+                self.collect(gen, record, pairs, source)
+
+            report = cb.read_json(esd9)
+            report["environment"]["remote"]["job_id"] = "klt-sim-000000000001"
+            tb4.write_bytes(gzip.compress(json.dumps(report).encode()))
+            with self.assertRaisesRegex(ValueError, "tb4 report has an unexpected or duplicate unit"):
+                self.collect(gen, record, pairs, source)
+
+            tb4.write_bytes(original)
+            tb4.rename(root / "saved-report.json.gz")
+            with self.assertRaisesRegex(ValueError, "requires a tb4 worker report"):
+                self.collect(gen, record, pairs, source)
+            self.assertFalse((record / "klt" / "tb4.submit.txt").exists())
+
+    def test_missing_measurement_and_worker_disagreement_are_unusable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, source, _ = self.source(root / "source")
+            gen, _, record, pairs = self.fleet(root / "new", {"tb4", "esd9"}, self.ENV, ran=("esd9",))
+            results_path = source / "results.json"
+            payload = cb.read_json(results_path)
+            original = next(r for r in payload["results"] if r["kind"] == "tb4")
+            del original["measurements"]["ileak_mean"]
+            del payload["results"][3]["harness"]
+            results_path.write_text(json.dumps(payload))
+
+            report_path = source / "klt" / "tb4.report.json.gz"
+            report = cb.read_json(report_path)
+            report["units"][1]["status"] = "error"
+            report["units"][1]["diagnostics"] = [{"code": "worker_failed"}]
+            report["units"][2]["deck_sha256"] = None
+            report_path.write_bytes(gzip.compress(json.dumps(report).encode()))
+
+            reused = self.collect(gen, record, pairs, source)
+            self.assertEqual(reused["sources"]["record"]["units"], 50)
+            missing = cb.read_json(record / "missing.json")["tb4"]
+            self.assertEqual(missing["absent"], [])
+            missing_measurement, bad_status, bad_digest, no_cross_check = missing["unusable"]
+            self.assertEqual(missing_measurement["missing_measurements"], ["ileak_mean"])
+            self.assertEqual(bad_status["diagnostics"], ["worker_failed", "worker_status_mismatch"])
+            self.assertEqual(bad_digest["diagnostics"], ["deck_sha256_missing", "worker_deck_sha256_mismatch"])
+            self.assertEqual(no_cross_check["diagnostics"], ["missing_trace_cross_check"])
+
+    def test_a_later_fresh_report_cannot_mask_an_incompatible_worker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, source, _ = self.source(root / "source")
+            gen, _, record, pairs = self.fleet(root / "new", {"tb4", "tb3", "esd9"}, self.ENV, ran=("tb3", "esd9"))
+            first = record / "klt" / "tb3.report.json.gz"
+            report = cb.read_json(first)
+            report["environment"]["engine_version"] = "48"
+            report["environment"]["remote"]["pdk_stamp_comparison"] = "mismatch"
+            first.write_bytes(gzip.compress(json.dumps(report).encode()))
+            with self.assertRaisesRegex(ValueError, "tb3 job .* is not a match.*simulator version differs"):
+                self.collect(gen, record, pairs, source)
+            self.assertFalse((record / "klt" / "tb4.report.json.gz").exists())
+
+    def test_each_shard_needs_its_own_compatible_worker_environment(self):
+        first = dict(copy.deepcopy(self.ENV["remote"]), index=0, engine_version="47")
+        second = dict(copy.deepcopy(first), index=1)
+        second["worker_environment"]["pdk"]["install"]["version"] = "0.4.0"
+        split = {"environment": {"engine_version": "47", "remote": {"shards": [first, second]}}}
+        env = cb.environment([split], ["tb4"])
+        self.assertEqual(len(env["jobs"]), 1)
+        self.assertEqual(len(env["workers"]), 2)
+        self.assertTrue(any("shard 1" in e and "pinned PDK release" in e for e in cb.environments_differ(env)))
+
+    def test_manifest_groups_must_match_the_generated_plan_exactly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = cb.generate(Path(tmp), {"tb1", "tb3", "esd9"})
+            for mutation, error in (
+                (lambda m: m["groups"]["esd9"].pop(), "group esd9"),
+                (lambda m: m["groups"]["tb3"].insert(0, m["groups"]["tb1"].pop()), "group tb1"),
+                (lambda m: m["groups"]["tb3"].reverse(), "group tb3"),
+                (lambda m: m.update(n_draws=17), "draw count"),
+                (lambda m: m.update(seed_base=17), "seed base"),
+            ):
+                altered = copy.deepcopy(manifest)
+                mutation(altered)
+                with self.assertRaisesRegex(ValueError, error):
+                    cb.verify_manifest(altered)
+            cb.verify_manifest(manifest)
+
     def test_a_manifest_that_is_not_this_checkout_is_refused_before_collection(self):
         with tempfile.TemporaryDirectory() as tmp:
             gen, _, record, pairs = self.fleet(Path(tmp), {"esd9"}, self.ENV)
@@ -1172,14 +1285,37 @@ class TestReuse(unittest.TestCase):
             root = Path(tmp)
             _, source, _ = self.source(root / "source")
             gen, out, record, _ = self.fleet(root / "new", {"tb4", "esd9"}, self.ENV, ran=("esd9",))
-            for stale in ("tb4.report.json.gz",):
-                shutil.copyfile(source / "klt" / stale, record / "klt" / stale)
-            (gen / "manifest.json").rename(root / "keep-manifest.json")
-            shutil.copyfile(source / "manifest.json", gen / "manifest.json")
+            report = "tb4.report.json.gz"
+            shutil.copyfile(source / "klt" / report, record / "klt" / report)
+            uid = "tb4_tt_25C_typ_typ_100u"
+            (record / "decks").mkdir()
+            shutil.copyfile(gen / f"{uid}.spice", record / "decks" / f"{uid}.spice")
+            stale_trace = out / "tb4" / uid / "out" / "trace.csv"
+            stale_trace.parent.mkdir(parents=True)
+            stale_trace.write_text("stale scratch trace")
+            original_trace = (source / "traces" / f"{uid}.csv.gz").read_bytes()
+            submit = record / "klt" / "tb4.submit.txt"
+            refusal = "=== 2026-01-01T00:00:00Z submit tb4\nlaunch refused [batch_no_capacity]\n"
+            submit.write_text(refusal)
             env = dict(os.environ, CLAMP_SCRATCH=str(root / "new"), CLAMP_RECORD=str(record),
                        CLAMP_REUSE=f"{source}:tb4")
-            proc = subprocess.run([str(SIM / "clamp-vddio" / "run.sh"), "collect"], env=env, capture_output=True, text=True)
-            self.assertEqual(proc.returncode, 0, proc.stderr)
+            def retry():
+                return subprocess.run([str(SIM / "clamp-vddio" / "run.sh"), "collect"],
+                                      env=env, capture_output=True, text=True)
+
+            before = (record / "results.json").read_bytes()
+            proc = retry()
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("conflicting evidence", proc.stderr)
+            self.assertEqual(submit.read_text(), refusal)
+            self.assertEqual((record / "results.json").read_bytes(), before)
+            self.assertFalse((record / "traces" / f"{uid}.csv.gz").exists())
+
+            submit.rename(root / "saved-attempt.txt")
+            for _ in range(2):
+                proc = retry()
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertEqual((record / "traces" / f"{uid}.csv.gz").read_bytes(), original_trace)
             payload = json.loads((record / "results.json").read_text())
             self.assertEqual(sorted(payload["sources"]), ["record"])
             self.assertEqual(payload["sources"]["record"]["units"], 54)
@@ -1201,7 +1337,7 @@ class TestCommittedRecord(unittest.TestCase):
             with self.subTest(record=name), tempfile.TemporaryDirectory() as tmp:
                 source = Path(cb.__file__).resolve().parent / "records" / name
                 copy = Path(tmp) / name
-                shutil.copytree(source, copy, ignore=shutil.ignore_patterns("record.md", "traces"))
+                shutil.copytree(source, copy, ignore=shutil.ignore_patterns("record.md"))
                 with contextlib.redirect_stdout(io.StringIO()):
                     clamp_record.write_record(copy)
                 self.assertEqual((copy / "record.md").read_text(), (source / "record.md").read_text())
@@ -1224,6 +1360,13 @@ class TestCommittedRecord(unittest.TestCase):
                 self.assertEqual(Counter(r["source"] for r in reused),
                                  Counter({source: block["units"] for source, block in payload["sources"].items()}))
                 self.assertTrue(all(r["source"] in payload["sources"] for r in reused))
+
+    def test_tb3_explanation_cites_the_archived_waveform_and_measured_gate_samples(self):
+        record = Path(cb.__file__).resolve().parent / "records" / "20261226T101949Z"
+        text = (record / "record.md").read_text()
+        self.assertIn("rail peaks at 4.598 V at 2 ns. At 110 ns it has fallen to 3.401 V", text)
+        self.assertIn("clamp gate is -0.049 V, and the timer node is 3.407 V", text)
+        self.assertIn("284.1 mV | 304.1 mV in the healthy run | informational sample", text)
 
     def test_results_point_at_the_manifest_beside_them(self):
         for name in self.PINNED:

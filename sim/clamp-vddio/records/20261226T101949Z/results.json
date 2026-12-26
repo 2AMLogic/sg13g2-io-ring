@@ -8,6 +8,25 @@
   "manifest_sha256": "73117fb52335c03584b560fc508d66bb66ed8d02e627267f332598bc10e4bde4"
  },
  "environment": {
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "stamp_scope": "image",
+   "install": {
+    "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "pdk_stamp_comparison": {
+   "status": "match"
+  },
   "engine_version": "47",
   "klt_version": "0.10.0",
   "max_workers": 16,
@@ -46,25 +65,95 @@
     ]
    }
   ],
-  "worker_pdk": {
-   "variant": "ihp-sg13g2",
-   "root": "/opt/pdk",
-   "stamp_scheme": "store-version-sha256",
-   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
-   "stamp_text": "store:0.3.0",
-   "models_staged": false,
-   "stamp_scope": "image",
-   "install": {
-    "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
-    "version": "0.3.0",
-    "via": null,
-    "synced": null
+  "workers": [
+   {
+    "job_id": "klt-sim-9c3b737ce0b2",
+    "group": "tb1",
+    "shard": null,
+    "engine_version": "47",
+    "report_engine_version": "47",
+    "unit_engine_versions": [
+     "47"
+    ],
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "image",
+     "install": {
+      "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "pdk_stamp_comparison": {
+     "status": "match"
+    }
    },
-   "store_layout": "flat"
-  },
-  "pdk_stamp_comparison": {
-   "status": "match"
-  }
+   {
+    "job_id": "klt-sim-f844e03c691b",
+    "group": "tb3",
+    "shard": null,
+    "engine_version": "47",
+    "report_engine_version": "47",
+    "unit_engine_versions": [
+     "47"
+    ],
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "image",
+     "install": {
+      "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "pdk_stamp_comparison": {
+     "status": "match"
+    }
+   },
+   {
+    "job_id": "klt-sim-2bc92a7f970a",
+    "group": "esd9",
+    "shard": null,
+    "engine_version": "47",
+    "report_engine_version": "47",
+    "unit_engine_versions": [
+     "47"
+    ],
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "image",
+     "install": {
+      "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "pdk_stamp_comparison": {
+     "status": "match"
+    }
+   }
+  ]
  },
  "results": [
   {
@@ -1035946,27 +1036035,6 @@
    ],
    "not_evaluated": [],
    "environment": {
-    "engine_version": "47",
-    "klt_version": "0.10.0",
-    "max_workers": 16,
-    "jobs": [
-     {
-      "job_id": "klt-sim-b69454244c83",
-      "instance_type": "m6i.4xlarge",
-      "state": "done",
-      "elapsed_s": 36,
-      "lifecycle": "spot",
-      "runner_klt_version": "0.10.0"
-     },
-     {
-      "job_id": "klt-sim-be59cf05faab",
-      "instance_type": "c7i.4xlarge",
-      "state": "done",
-      "elapsed_s": 270,
-      "lifecycle": "spot",
-      "runner_klt_version": "0.10.0"
-     }
-    ],
     "worker_pdk": {
      "variant": "ihp-sg13g2",
      "root": "/opt/pdk",
@@ -1035985,7 +1036053,94 @@
     },
     "pdk_stamp_comparison": {
      "status": "match"
-    }
+    },
+    "engine_version": "47",
+    "klt_version": "0.10.0",
+    "max_workers": 16,
+    "jobs": [
+     {
+      "job_id": "klt-sim-b69454244c83",
+      "instance_type": "m6i.4xlarge",
+      "state": "done",
+      "elapsed_s": 36,
+      "lifecycle": "spot",
+      "runner_klt_version": "0.10.0",
+      "groups": [
+       "tb4"
+      ]
+     },
+     {
+      "job_id": "klt-sim-be59cf05faab",
+      "instance_type": "c7i.4xlarge",
+      "state": "done",
+      "elapsed_s": 270,
+      "lifecycle": "spot",
+      "runner_klt_version": "0.10.0",
+      "groups": [
+       "mc"
+      ]
+     }
+    ],
+    "workers": [
+     {
+      "job_id": "klt-sim-b69454244c83",
+      "group": "tb4",
+      "shard": null,
+      "engine_version": "47",
+      "report_engine_version": "47",
+      "unit_engine_versions": [
+       "47"
+      ],
+      "worker_pdk": {
+       "variant": "ihp-sg13g2",
+       "root": "/opt/pdk",
+       "stamp_scheme": "store-version-sha256",
+       "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+       "stamp_text": "store:0.3.0",
+       "models_staged": false,
+       "stamp_scope": "image",
+       "install": {
+        "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+        "version": "0.3.0",
+        "via": null,
+        "synced": null
+       },
+       "store_layout": "flat"
+      },
+      "pdk_stamp_comparison": {
+       "status": "match"
+      }
+     },
+     {
+      "job_id": "klt-sim-be59cf05faab",
+      "group": "mc",
+      "shard": null,
+      "engine_version": "47",
+      "report_engine_version": "47",
+      "unit_engine_versions": [
+       "47"
+      ],
+      "worker_pdk": {
+       "variant": "ihp-sg13g2",
+       "root": "/opt/pdk",
+       "stamp_scheme": "store-version-sha256",
+       "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+       "stamp_text": "store:0.3.0",
+       "models_staged": false,
+       "stamp_scope": "image",
+       "install": {
+        "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+        "version": "0.3.0",
+        "via": null,
+        "synced": null
+       },
+       "store_layout": "flat"
+      },
+      "pdk_stamp_comparison": {
+       "status": "match"
+      }
+     }
+    ]
    },
    "environment_identical": true
   }

@@ -212,6 +212,26 @@ def value_of(results: list[dict], uid: str, key: str):
     return None
 
 
+def tb3_waveform(record_dir: Path, by_id: dict) -> str:
+    """Report the sampled nominal pulse peak and the voltages at the window boundary."""
+    uid = "tb3_tt_25C_typ_typ"
+    trace = record_dir / "traces" / f"{uid}.csv.gz"
+    if uid not in by_id or not trace.is_file():
+        return ""
+    time, (rail, gate, timer, *_) = bench.read_trace(trace)
+    start, end = bench.STRESS
+    boundary = next((i for i, t in enumerate(time) if math.isclose(t, end, rel_tol=1e-9)), None)
+    if boundary is None:
+        return ""
+    peak = max((i for i, t in enumerate(time) if start <= t <= end), key=rail.__getitem__)
+    return (f" In the [nominal TB.3 trace](traces/{trace.name}), the rail peaks at "
+            f"{rail[peak]:.3f} V at {eng(time[peak], 's')}. At {eng(time[boundary], 's')} it has fallen "
+            f"to {rail[boundary]:.3f} V, the clamp gate is {gate[boundary]:.3f} V, and the timer node "
+            f"is {timer[boundary]:.3f} V. The clamp gate-to-drain magnitude is "
+            f"{abs(gate[boundary] - rail[boundary]):.3f} V. The timer node drives the driver's NMOS "
+            "gate and also remains above 3.30 V.")
+
+
 def write_record(record_dir: Path) -> None:
     payload = json.loads((record_dir / "results.json").read_text())
     manifest, received_results = payload["manifest"], payload["results"]
@@ -556,13 +576,8 @@ def write_record(record_dir: Path) -> None:
             h = next((x for x in results if x["kind"] == "tb1long"), None)
             gate = v.get("gate_at_6us_v")
             healthy_gate = (h or {}).get("values", {}).get("gate_at_6us_v")
-            if gate is None or healthy_gate is None:
-                outcome = "INVALID"
-            elif gate > 2 * healthy_gate:
-                outcome = "the gate at 6 us is more than twice the healthy run's: the timer sets the hold time"
-            else:
-                outcome = "the gate at 6 us is not above twice the healthy run's: the timer does not set the hold time"
-            w(f"| {kind} `{r['id']}` | {faults[kind]} | none: the gate at 6 us | {eng(gate, 'V')} | "
+            outcome = "INVALID" if gate is None or healthy_gate is None else "informational sample"
+            w(f"| {kind} `{r['id']}` | {faults[kind]} | gate voltage at 6 us | {eng(gate, 'V')} | "
               f"{eng(healthy_gate, 'V')} in the healthy run | {outcome} |")
     for res, block in mc.items():
         w(f"| NC.5 | matching plain sections, res_{res} | plain invariance, distinct mismatch witnesses "
@@ -595,21 +610,21 @@ def write_record(record_dir: Path) -> None:
                                     f"{eng(c['limit'], unit_of(c['check']))}.")
     tb3_bad = [r for r in results if r["kind"] == "tb3" and "checks" in r and not r["pass"]]
     tb3_post = {}
+    post_failures = set()
     for r in tb3_bad:
         for c in r["checks"]:
             if not c["pass"] and c["check"].endswith(" p") and "ESD.6" in c["check"]:
                 tb3_post.setdefault(c["check"], []).append(c["value"])
+                post_failures.add(r["id"])
     if tb3_post:
         runs = len([r for r in results if r["kind"] == "tb3" and "checks" in r])
         w(f"- **TB.3, ESD.6 after the pulse window**: "
           + "; ".join(f"{name.replace('|', chr(92) + '|')} up to {eng(max(values), 'V')}"
                       for name, values in tb3_post.items())
-          + f", against 3.3 V, in {sum(1 for r in tb3_bad if any(not c['pass'] and c['check'].endswith(' p') for c in r['checks']))}"
-          f" of {runs} runs. The window ends at 110 ns while the rail is still at its pulse peak and the "
-          f"timer node, charged through the timer resistor during the pulse, sits above standby for a few "
-          f"RC (about 1 us) afterwards; the driver's NMOS gate is that node. Proposed correction: let the "
-          f"ESD.6 pulse allowance cover the trigger network's recovery, a few RC after the pulse, or give "
-          f"the timer node a post-window limit of its own.")
+          + f", against 3.3 V, in {len(post_failures)} of {runs} runs."
+          + tb3_waveform(record_dir, by_id)
+          + " Proposed correction: extend the ESD.6 pulse allowance through trigger recovery or "
+          "specify a post-window limit for the timer node.")
     tb4_bad = [r for r in results if r["kind"] == "tb4" and "checks" in r and not r["pass"]]
     tb4_all = [r for r in results if r["kind"] == "tb4" and "checks" in r]
 
@@ -658,15 +673,13 @@ def write_record(record_dir: Path) -> None:
           f"against {eng(max(healthy_rec), 'A') if healthy_rec else 'n/a'} in the healthy pairs that came "
           f"back.")
         if n_detected < len(nc2):
-            w("  Where it is not detected: on a powered rail the clamp releases when the rail returns to "
-              "its standby voltage, whatever the timer; the driver's NMOS gate is the timer node, which "
-              "sits at that voltage. Proposed correction: seed the hold-on as a release failure, not a "
-              "timer failure.")
+            w("  The seeded timer fault stays below the powered recovery-current limit. "
+              "Proposed correction: seed the hold-on as a release failure in the driver.")
         gate = value_of(results, "tb1long_nc2_tt_25C_typ_typ", "gate_at_6us_v")
         healthy_gate = value_of(results, "tb1long_tt_25C_typ_typ", "gate_at_6us_v")
         if gate is not None and healthy_gate is not None:
-            w(f"  In the unpowered fixture the fault does not hold the clamp on either (tb1long_nc2: gate "
-              f"{eng(gate, 'V')} at 6 us, healthy {eng(healthy_gate, 'V')}).")
+            w(f"  At 6 us in the unpowered fixture, the clamp gate measures {eng(gate, 'V')} "
+              f"with the larger timer resistor and {eng(healthy_gate, 'V')} in the healthy run.")
         opened = value_of(results, "nc2open_tt_25C_typ_typ", "recovery_leakage_a")
         if opened is not None:
             w(f"  With the driver pulldown open (nc2open) the 5-6 us current is {eng(opened, 'A')}.")

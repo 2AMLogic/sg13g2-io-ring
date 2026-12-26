@@ -133,13 +133,6 @@ EOF
     [ -n "$reuse_dir" ] && reuse=(--reuse "$reuse_dir=$reuse_groups")
     python3 "$HERE/clamp_bench.py" collect "$GEN" "$RECORD" "${pairs[@]}" "${reuse[@]}"
     python3 "$HERE/clamp_bench.py" record "$RECORD"
-    mkdir -p "$RECORD/traces"
-    for deck in "$RECORD"/decks/*.spice; do
-      id="$(basename "$deck" .spice)"
-      for g in $(groups); do
-        if [ -f "$OUT/$g/$id/out/trace.csv" ]; then gzip -9 -c "$OUT/$g/$id/out/trace.csv" > "$RECORD/traces/$id.csv.gz"; fi
-      done
-    done
     ;;
   record)
     python3 "$HERE/clamp_bench.py" record "${2:-$RECORD}"
