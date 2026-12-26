@@ -6,6 +6,8 @@ synthetic per-draw results, and a trace is a synthetic ``wrdata`` file.
 """
 
 import contextlib
+import copy
+import gzip
 import io
 import json
 import re
@@ -396,6 +398,50 @@ class TestTrace(unittest.TestCase):
                 cb.cross_check("tb3", path)        # a tb1 trace has no supply current column
 
 
+class TestEnvironment(unittest.TestCase):
+    def test_every_job_is_listed_in_either_report_shape(self):
+        plain = {"environment": {"engine_version": "47", "max_workers": 16, "remote": {
+            "job_id": "klt-sim-000000000001", "state": "done", "instance_type": "m6i.4xlarge",
+            "runner_klt_version": "k", "pdk_stamp_comparison": "match",
+            "worker_environment": {"pdk": {"stamp": "s"}}}}}
+        split = {"environment": {"klt_version": "k", "remote": {"split": True, "shards": [
+            {"index": 0, "job_id": "klt-sim-000000000002", "state": "done",
+             "remote": {"instance_type": "c7i.4xlarge", "runner_klt_version": "k",
+                        "worker_environment": {"pdk": {"stamp": "s2"}}},
+             "pdk_stamp_comparison": "match"},
+            {"index": 1, "job_id": "klt-sim-000000000002", "state": "done", "remote": None},
+        ]}}}
+        env = cb.environment([plain, split])
+        self.assertEqual([j["job_id"] for j in env["jobs"]],
+                         ["klt-sim-000000000001", "klt-sim-000000000002"])
+        self.assertEqual((env["jobs"][1]["instance_type"], env["jobs"][1]["state"]),
+                         ("c7i.4xlarge", "done"))
+        self.assertEqual((env["engine_version"], env["klt_version"], env["max_workers"]), ("47", "k", 16))
+        self.assertEqual((env["worker_pdk"], env["pdk_stamp_comparison"]), ({"stamp": "s2"}, "match"))
+
+    def test_a_unit_run_from_another_deck_is_not_evidence(self):
+        """The worker digests the deck it ran; the collector compares it with the manifest."""
+        with tempfile.TemporaryDirectory() as tmp:
+            gen, out, report_path = Path(tmp) / "gen", Path(tmp) / "out", Path(tmp) / "report.json"
+            manifest = cb.generate(gen, {"esd9"})
+            units = []
+            for i, entry in enumerate(manifest["groups"]["esd9"]):
+                (out / entry["id"]).mkdir(parents=True)
+                text = "".join(f"m_{name} = {value}\n" for name, value in synthetic("esd9").items())
+                (out / entry["id"] / "stdout.bin").write_text(text)
+                units.append({"id": entry["id"], "status": "pass", "exit_code": 0, "timed_out": False,
+                              "duration_s": 0.1, "deck_sha256": "0" * 64 if i == 1 else entry["deck_sha256"]})
+            report_path.write_text(json.dumps({"status": "pass", "units": units, "environment": {}}))
+            results = cb.collect(gen, [(out, report_path)])["results"]
+            other = next(r for r in results if r["id"] == manifest["groups"]["esd9"][1]["id"])
+            self.assertEqual(other["status"], "pass")
+            self.assertIn("deck_sha256_mismatch", other["diagnostics"])
+            self.assertFalse(other["pass"])
+            self.assertNotIn("checks", other)
+            self.assertEqual([r["pass"] for r in results if r["id"] != other["id"]], [True, True])
+            self.assertEqual(clamp_record.group_summary(results, ("esd9",))["incomplete"], [other["id"]])
+
+
 class TestGenerate(unittest.TestCase):
     def test_gen_writes_requests_and_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -410,6 +456,21 @@ class TestGenerate(unittest.TestCase):
             for deck in request["decks"]:
                 self.assertEqual(cb.sha256_text((out / deck["deck"]).read_text()),
                                  next(u["deck_sha256"] for u in manifest["groups"]["esd9"] if u["id"] == deck["id"]))
+
+    def test_gen_states_the_wall_bound_where_the_serial_bound_passes_the_ceiling(self):
+        plan = cb.plan()
+        self.assertEqual(cb.batch_block(plan["esd9"]), {})
+        for group in ("tb1", "tb3", "tb4"):
+            serial = sum(u.timeout_s for u in plan[group]) + cb.STARTUP_S
+            self.assertGreater(serial, cb.JOB_USABLE_S)
+            self.assertEqual(cb.batch_block(plan[group]), {"job_timeout_s": cb.JOB_USABLE_S})
+        self.assertEqual(cb.batch_block(plan["mc"]), {"job_timeout_s": cb.JOB_USABLE_S})
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            cb.generate(out, {"tb3", "esd9"})
+            self.assertEqual(json.loads((out / "tb3.request.json").read_text())["batch"],
+                             {"job_timeout_s": cb.JOB_USABLE_S})
+            self.assertNotIn("batch", json.loads((out / "esd9.request.json").read_text()))
 
 
 CONTROL_KINDS = ("nc3", "nc2", "nc2open", "nc2_unpowered", "tb3_nocff", "tb1long")
@@ -458,6 +519,37 @@ class TestRecordCompleteness(unittest.TestCase):
         self.assertIn(self.COMPLETE, text)
         self.assertNotIn("INVALID", text)
 
+    def test_the_complete_line_counts_every_planned_unit(self):
+        text = self.render(self.results)
+        planned = sum(len(units) for units in cb.plan().values())
+        self.assertIn(f"all {planned} planned units", text)
+        self.assertRegex(text, rf"TB\.1 135, TB\.3 9, TB\.4 27 plus 27 stretch, ESD\.9 3, Monte "
+                                r"Carlo 3600 with its replays and plain controls 3618, and the TB\.1 and "
+                                r"TB\.3 controls and variants 24")
+        self.assertEqual(135 + 9 + 27 + 27 + 3 + 3600 + 3618 + 24, planned)
+
+    def test_no_monte_carlo_unit_is_not_run_not_an_empty_digest(self):
+        text = self.render([r for r in self.results if not r["kind"].startswith("mc")])
+        self.assertIn("| ESD.9 mismatch Monte Carlo | 0 | 0 | not run |", text)
+        self.assertNotIn("Witness digests", text)
+        self.assertNotIn("MC.7's two planned seeds", text)
+
+    def test_the_stretch_ramp_sits_under_tb4_and_names_a_false_trigger(self):
+        text = self.render(self.results)
+        self.assertLess(text.index("## TB.4 pwr_ramp"), text.index("### TB.4 stretch"))
+        self.assertLess(text.index("### TB.4 stretch"), text.index("## ESD.9 standby"))
+        self.assertIn("The same 27 of 27 points with the ramp compressed to 10 us.", text)
+        self.assertNotIn("false-triggers", text)
+        tripped = copy.deepcopy(self.results)
+        for r in tripped:
+            if r["kind"] == "tb4_stretch" and r["point"]["res"] == "wcs":
+                r["checks"] = [dict(c) for c in r["checks"]]      # full_results() shares the list per kind
+                check = next(c for c in r["checks"] if c["check"].startswith("in-ramp"))
+                check.update(value=3.1e-2, **{"pass": False})
+        text = self.render(tripped)
+        self.assertRegex(text, r"during the ramp in 9 of 27 points, up to 31 mA at `tb4_\w+_wcs_\w+_10u`: "
+                                r"the faster ramp false-triggers the clamp there")
+
     def test_absent_controls_are_incomplete_and_have_rows(self):
         kept = [r for r in self.results if r["kind"] not in CONTROL_KINDS]
         text = self.render(kept)
@@ -493,6 +585,31 @@ class TestRecordCompleteness(unittest.TestCase):
         self.assertNotIn("replay is bit-identical", text)
         self.assertNotRegex(text, r"\| res_typ \|.*\| met \|")
 
+    NC2 = "NC.2, clamp hold-on, as the plan defines it"
+
+    def test_nc2_is_reported_as_the_plan_defines_it_when_tb3_does_not_detect_it(self):
+        text = self.render(self.results)
+        self.assertIn(self.NC2, text)
+        self.assertRegex(text, r"trigger resistor x 100; TB\.3, largest \|supply current\| 5-6 us; the "
+                                r"recovery-leakage check must fail")
+        self.assertRegex(text, r"detected, in 0 of the 9 faulted runs that came back with the check \(9 planned\)")
+        self.assertIn(f"held one NC.2 run (`nc2_tt_25C_typ_typ`) and TB.3 did not detect the fault there",
+                      text)
+        self.assertIn("Proposed correction: seed the hold-on as a release failure", text)
+        self.assertNotIn("within 0.2 us", text)
+
+    def test_nc2_reports_detection_when_the_check_fails(self):
+        results = [dict(r) for r in self.results]
+        for r in results:
+            if r["kind"] == "nc2":
+                named = next(c for c in r["checks"] if c["check"] == clamp_record.HEALTHY_CHECK)
+                named.update(value=5e-3, **{"pass": False})
+                r["pass"] = False
+        text = self.render(results)
+        self.assertRegex(text, r"detected, in 9 of the 9 faulted runs that came back with the check \(9 planned\)")
+        self.assertNotIn("Where it is not detected", text)
+        self.assertIn("TB.3 did not detect the fault there", text)
+
 
 class TestRecordStatements(unittest.TestCase):
     def test_submit_summaries_count_only_what_the_log_holds(self):
@@ -514,6 +631,31 @@ class TestRecordStatements(unittest.TestCase):
         self.assertEqual(len(rows), 9)
         self.assertIn("| `u8` | tb1 | tt | 25 | typ | typ |", rows[8])
 
+    def test_the_job_bound_line_is_read_from_the_committed_requests(self):
+        payload = {"manifest": {"spec_sha256": "s", "git_head": "h", "dut_sha256": "d",
+                                "seed_base": cb.SEED_BASE, "n_draws": cb.N_DRAWS},
+                   "environment": {}, "results": [], "monte_carlo": {}}
+        with tempfile.TemporaryDirectory() as tmp:
+            record = Path(tmp)
+            (record / "klt").mkdir()
+            (record / "results.json").write_text(json.dumps(payload))
+            with contextlib.redirect_stdout(io.StringIO()):
+                clamp_record.write_record(record)
+            self.assertNotIn("**Job bound**", (record / "record.md").read_text())
+            (record / "klt" / "tb1.request.json").write_text(json.dumps({"batch": {"job_timeout_s": 3480}}))
+            (record / "klt" / "mc.request.json.gz").write_bytes(gzip.compress(
+                json.dumps({"batch": {"job_timeout_s": 3480, "max_units_per_job": 1805}}).encode()))
+            (record / "klt" / "esd9.request.json").write_text(json.dumps({"decks": []}))
+            self.assertEqual(clamp_record.request_batch_blocks(record),
+                             {"tb1": {"job_timeout_s": 3480}, "esd9": {},
+                              "mc": {"job_timeout_s": 3480, "max_units_per_job": 1805}})
+            with contextlib.redirect_stdout(io.StringIO()):
+                clamp_record.write_record(record)
+            text = (record / "record.md").read_text()
+            self.assertIn("- **Job bound**, the `batch` block of each committed request: `tb1` "
+                          "`job_timeout_s` 3480; `esd9` none; `mc` `job_timeout_s` 3480, "
+                          "`max_units_per_job` 1805. A group whose serial bound", text)
+
 
 class TestCommittedRecord(unittest.TestCase):
     """A committed ``record.md`` is what the writer renders from its own ``results.json``.
@@ -522,7 +664,7 @@ class TestCommittedRecord(unittest.TestCase):
     remove that record from ``PINNED`` instead of rewriting it.
     """
 
-    PINNED = ("20261225T080656Z",)
+    PINNED = ("20261226T061128Z",)
 
     def test_record_md_is_reproducible(self):
         for name in self.PINNED:

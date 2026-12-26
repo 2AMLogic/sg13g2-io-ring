@@ -428,10 +428,21 @@ def request_for(units: list[Unit], max_workers: int = 16) -> dict:
             "options": {"max_workers": max_workers}}
 
 
-# The backend's pre-submit check refuses a deck slice whose serial bound (sum of
-# unit timeouts) passes the job ceiling. A job runs its units concurrently, so
-# the Monte Carlo states the whole-job wall bound instead; no deck changes.
-JOB_TIMEOUT_S = {"mc": 3480}
+# The backend's pre-submit check compares a deck list's serial bound (the sum
+# of its unit timeouts plus the startup slack) with the fleet's whole-job
+# ceiling. A job runs its units concurrently and every bench here solves in
+# seconds, so a group whose serial bound passes the ceiling states the
+# whole-job wall bound instead of being split into more fleet jobs: on the
+# shared budget an instance admission is the scarce resource. No deck changes.
+JOB_USABLE_S = 3480                           # the 3600 s ceiling less 120 s of startup
+STARTUP_S = 120
+
+
+def batch_block(units: list[Unit]) -> dict:
+    """The request's ``batch`` block: the wall bound when the serial bound passes the ceiling, else empty."""
+    if sum(u.timeout_s for u in units) + STARTUP_S > JOB_USABLE_S:
+        return {"job_timeout_s": JOB_USABLE_S}
+    return {}
 
 
 def generate(outdir: Path, only: set[str] | None = None) -> dict:
@@ -446,8 +457,8 @@ def generate(outdir: Path, only: set[str] | None = None) -> dict:
         for unit in units:
             (outdir / f"{unit.id}.spice").write_text(unit.deck)
         request = request_for(units)
-        if name in JOB_TIMEOUT_S:
-            request["batch"] = {"job_timeout_s": JOB_TIMEOUT_S[name]}
+        if batch := batch_block(units):
+            request["batch"] = batch
         (outdir / f"{name}.request.json").write_text(json.dumps(request, indent=1) + "\n")
         manifest["groups"][name] = [{"id": u.id, "kind": u.kind, "point": u.point,
                                      "deck_sha256": sha256_text(u.deck)} for u in units]
@@ -618,7 +629,12 @@ def cross_check(kind: str, trace: Path) -> dict:
 
 
 def environment(reports: list[dict]) -> dict:
-    """What the run identifies itself by: engine, klt, worker and job facts."""
+    """What the run identifies itself by: engine, klt, worker and job facts.
+
+    An unsharded report holds one remote block; a split deck report holds one
+    entry per shard under ``remote.shards``, each carrying its own remote
+    block (instance type, runner version, worker environment) under ``remote``.
+    """
     seen, env = set(), {"engine_version": None, "klt_version": None, "max_workers": None,
                         "jobs": [], "worker_pdk": None, "pdk_stamp_comparison": None}
     for report in reports:
@@ -628,17 +644,20 @@ def environment(reports: list[dict]) -> dict:
                 env[key] = e[key]
         remote = e.get("remote") or {}
         fleet = remote.get("fleet") or remote.get("shards") or [remote]
-        for block in fleet:
+        for entry in fleet:
+            block = {**entry, **entry["remote"]} if entry.get("remote") else entry
             job = block.get("job_id")
             if job and job not in seen:
                 seen.add(job)
                 env["jobs"].append({"job_id": job, "instance_type": block.get("instance_type"),
-                                    "state": block.get("state"),
+                                    "state": block.get("state"), "elapsed_s": block.get("elapsed_seconds"),
+                                    "lifecycle": block.get("lifecycle"),
                                     "runner_klt_version": block.get("runner_klt_version")})
             worker = block.get("worker_environment") or {}
             if worker.get("pdk") is not None:
                 env["worker_pdk"] = worker["pdk"]
-                env["pdk_stamp_comparison"] = block.get("pdk_stamp_comparison")
+                env["pdk_stamp_comparison"] = (worker.get("pdk_stamp_comparison")
+                                               or block.get("pdk_stamp_comparison"))
     return env
 
 
@@ -662,15 +681,21 @@ def collect(gen_dir: Path, pairs: list[tuple[Path, Path]]) -> dict:
             m = parse_measurements(text)
             errors = [e.strip() for e in _ERROR_RE.findall(text)][:4]
             missing = sorted(name for name in required_measurements(kind) if name not in m)
+            # The worker digests the deck it ran; a digest that is not the
+            # manifest's means the unit is not evidence of the committed deck.
+            ran = unit.get("deck_sha256")
+            deck_mismatch = ran is not None and ran != meta[uid]["deck_sha256"]
             entry = {"id": uid, "kind": kind, "point": point, "status": unit.get("status"),
                      "exit_code": unit.get("exit_code"), "timed_out": unit.get("timed_out"),
                      "duration_s": unit.get("duration_s"),
                      "diagnostics": [d.get("code") for d in (unit.get("diagnostics") or [])],
-                     "missing": missing, "simulator_errors": errors}
+                     "deck_sha256": ran, "missing": missing, "simulator_errors": errors}
+            if deck_mismatch:
+                entry["diagnostics"].append("deck_sha256_mismatch")
             trace = outdir / uid / "out" / "trace.csv"
             if kind not in NO_TRACE:
                 entry["trace"] = str(trace) if trace.exists() else None
-            if entry["status"] == "pass" and not missing and not errors:
+            if entry["status"] == "pass" and not missing and not errors and not deck_mismatch:
                 entry.update(evaluate(kind, m))
                 entry["pass"] = all(c["pass"] for c in entry["checks"])
                 if kind not in NO_TRACE:
