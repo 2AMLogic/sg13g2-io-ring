@@ -20,6 +20,7 @@ sys.path.insert(0, str(SIM / "gpio-mc"))
 
 import gpio_common as g  # noqa: E402
 import mc_bench as mb  # noqa: E402
+import measurements as shared  # noqa: E402
 
 mb.N_DRAWS, mb.REPLAY_DRAWS = 24, (1, 7)
 N = mb.N_DRAWS
@@ -281,9 +282,11 @@ class Checks(unittest.TestCase):
 
     def test_digest(self):
         d = mb.digest([1.0, 2.0, 3.0])
+        self.assertEqual(list(d), ["n", "mean", "sigma", "min", "max"])
         self.assertEqual((d["n"], d["mean"], d["sigma"], d["min"], d["max"]), (3, 2.0, 1.0, 1.0, 3.0))
         self.assertEqual(mb.digest([2.0])["sigma"], 0.0)
         self.assertIsNone(mb.digest([]))
+        self.assertIs(mb.digest, shared.digest)
 
 
 class MonteCarlo(unittest.TestCase):

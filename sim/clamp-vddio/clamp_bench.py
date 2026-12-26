@@ -54,7 +54,7 @@ REPO = SIM.parent
 sys.path.insert(0, str(SIM))
 
 from harness import extract_clamp, extract_esd  # noqa: E402
-from measurements import parse_measurements  # noqa: E402
+from measurements import digest, parse_measurements  # noqa: E402
 
 DUT_FILE = "io_clamp_vddio.spice"
 PDK_JSON = json.loads((SIM / "pdk.json").read_text())
@@ -1050,16 +1050,6 @@ def read_trace(path: Path) -> tuple[list[float], list[list[float]]]:
     return [r[0] for r in rows], [[r[c] for r in rows] for c in range(1, len(rows[0]), 2)]
 
 
-def digest(values: list[float]) -> dict | None:
-    """N, mean, sample sigma, minimum and maximum; ``None`` for no values."""
-    n = len(values)
-    if n == 0:
-        return None
-    mean = math.fsum(values) / n
-    var = math.fsum((v - mean) ** 2 for v in values) / (n - 1) if n > 1 else 0.0
-    return {"n": n, "mean": mean, "sigma": math.sqrt(var), "min": min(values), "max": max(values)}
-
-
 def planned_replays_match(replays: list[dict], seed_base: int) -> bool:
     seeds = sorted(r["seed"] for r in replays)
     return seeds == [seed_base + i for i in REPLAY_DRAWS] and all(r["identical"] for r in replays)
@@ -1083,7 +1073,7 @@ def monte_carlo(results: list[dict], seed_base: int = SEED_BASE) -> dict:
                 "n_planned": N_DRAWS, "n_ok": len(ok), "n_pass": sum(r["pass"] for r in ok),
                 "seeds_unique": len(by_seed) == len(draws),
                 "seeds_as_planned": len(draws) == N_DRAWS and by_seed.keys() == planned_seeds,
-                "standby_current_a": digest(current) if current else None,
+                "standby_current_a": digest(current),
                 "witness": {name: digest([r["values"][f"{name}_a"] for r in ok])
                             for name in WITNESSES},
                 "replay": [],

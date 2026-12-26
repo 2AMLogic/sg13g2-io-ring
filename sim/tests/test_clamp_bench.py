@@ -26,6 +26,7 @@ sys.path.insert(0, str(SIM / "clamp-vddio"))
 
 import clamp_bench as cb  # noqa: E402
 import clamp_record  # noqa: E402
+import measurements  # noqa: E402
 
 
 def synthetic(kind, **overrides):
@@ -239,6 +240,14 @@ class TestParser(unittest.TestCase):
         self.assertEqual(cb._ERROR_RE.findall("x = 1\nError: no such vector q.\n"), ["Error"])
         self.assertEqual(cb._ERROR_RE.findall("m_q = 1\n"), [])
 
+    def test_digest_is_the_shared_sample_summary(self):
+        d = cb.digest([1.0, 2.0, 3.0])
+        self.assertEqual(list(d), ["n", "mean", "sigma", "min", "max"])
+        self.assertEqual((d["n"], d["mean"], d["sigma"], d["min"], d["max"]), (3, 2.0, 1.0, 1.0, 3.0))
+        self.assertEqual(cb.digest([2.0])["sigma"], 0.0)
+        self.assertIsNone(cb.digest([]))
+        self.assertIs(cb.digest, measurements.digest)
+
 
 class TestChecks(unittest.TestCase):
     def test_synthetic_pass_everywhere(self):
@@ -413,6 +422,7 @@ class TestMonteCarloControl(unittest.TestCase):
             r["pass"] = False
         blocks = cb.monte_carlo(monte_carlo_results(mutate))
         self.assertEqual(blocks["typ"]["mm"]["n_pass"], cb.N_DRAWS - 1)
+        self.assertEqual(blocks["typ"]["mm"]["standby_current_a"]["n"], cb.N_DRAWS)
         self.assertFalse(blocks["typ"]["pass"])
 
 
