@@ -54,6 +54,7 @@ REPO = SIM.parent
 sys.path.insert(0, str(SIM))
 
 from harness import extract_clamp, extract_esd  # noqa: E402
+from measurements import parse_measurements  # noqa: E402
 
 DUT_FILE = "io_clamp_vddio.spice"
 PDK_JSON = json.loads((SIM / "pdk.json").read_text())
@@ -128,8 +129,6 @@ SAVED = [f"{CHANNEL}[ids]", f"{CHANNEL}[idedge]",
          "@n.xdut.xpdrv.nsg13_hv_pmos[ids]", "@n.xdut.xndrv.nsg13_hv_nmos[ids]"]
 TRACE_VECTORS = ["vrail", "v(xdut.gcl)", "v(xdut.ntri)", "ids"]
 
-_MEAS_RE = re.compile(
-    r"^\s*m_(\w+)\s*=\s*([-+]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)(?:\s+at=\s*\S+|\s+from=\s*\S+\s+to=\s*\S+)?\s*$", re.M)
 _ERROR_RE = re.compile(
     r"^\s*(?:Error|ERROR|Fatal|fatal error|doAnalyses:|.*: no such command available)", re.M)
 
@@ -482,10 +481,6 @@ def manifest_header(path: Path) -> dict:
 
 
 # ----------------------------------------------------------------- evaluate
-
-def parse_measurements(text: str) -> dict[str, float]:
-    return {m.group(1): float(m.group(2)) for m in _MEAS_RE.finditer(text)}
-
 
 def peak(m: dict[str, float], stem: str) -> float:
     """The larger magnitude of a signed vector's window maximum and minimum."""

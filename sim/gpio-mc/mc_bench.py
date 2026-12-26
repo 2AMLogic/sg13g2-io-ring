@@ -54,6 +54,7 @@ HERE = Path(__file__).resolve().parent
 SIM = HERE.parent
 sys.path.insert(0, str(SIM))
 import gpio_common as g  # noqa: E402
+from measurements import parse_measurements  # noqa: E402
 
 DUT_FILE = "io_gpio.spice"
 PDK_JSON = g.model_libs()
@@ -100,8 +101,6 @@ WITNESS_RPPD = ("rp", "io_gpio_pulldown", "wr", "lr")
 WITNESSES = tuple(w[0] for w in WITNESS_SPEC) + (WITNESS_RPPD[0],)
 WITNESS_NAMES = [f"w_{n}" for n in WITNESSES]
 
-_MEAS_RE = re.compile(
-    r"^\s*m_(\w+)\s*=\s*([-+]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?)(?:\s+at=\s*\S+|\s+from=\s*\S+\s+to=\s*\S+)?\s*$", re.M)
 #: a line of either engine stream that means the unit produced no complete result
 _ERROR_RE = re.compile(
     r"^.*(?:Error\b|ERROR|Fatal|fatal error|doAnalyses:|simulation\(s\) aborted|: no such command available"
@@ -302,10 +301,6 @@ def generate(outdir: Path, only: set[str] | None = None) -> dict:
 
 
 # ----------------------------------------------------------------- evaluate
-
-def parse_measurements(text: str) -> dict[str, float]:
-    return {m.group(1): float(m.group(2)) for m in _MEAS_RE.finditer(text)}
-
 
 def leak_limit(corner: str) -> float:
     return g.LEAK_LIMITS[corner]

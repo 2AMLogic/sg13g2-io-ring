@@ -31,6 +31,7 @@ sys.path.insert(0, str(SIM / "clamp-vddio"))
 
 import clamp_bench as cb  # noqa: E402
 import gpio_common as gc  # noqa: E402
+from measurements import parse_measurements  # noqa: E402
 
 GPIO_FILE = "io_gpio.spice"
 DUT_FILES = (GPIO_FILE, cb.DUT_FILE)
@@ -284,14 +285,15 @@ def stop_reason(status: str | None, timed_out: bool, errors: list[str], diagnost
     return "no result returned" if status is None else f"status `{status}`, no reason reported"
 
 
-def grade(unit_status: str | None, text: str, pol: str, devs: list[dict],
-          stderr: str = "", timed_out: bool = False, diagnostics: list[dict] = (),
+def grade(unit_status: str | None, m: dict[str, float], pol: str, devs: list[dict],
+          stdout: str = "", stderr: str = "", timed_out: bool = False, diagnostics: list[dict] = (),
           absent: list[str] = ()) -> dict:
-    """One unit: complete only if every trace ran to 1 us and every expected
-    stream (none of them ``absent``) was there to be scanned; an incomplete run fails."""
-    m = cb.parse_measurements(text)
+    """One unit, graded on the ``m`` its stdout parsed into; both streams are
+    scanned for error lines. Complete only if every trace ran to 1 us and every
+    expected stream (none of them ``absent``) was there to be scanned; an
+    incomplete run fails."""
     # ngspice also writes recoverable convergence messages to stderr.
-    errors = [" ".join(line.split()) for stream in (text, stderr) for line in stream.splitlines()
+    errors = [" ".join(line.split()) for stream in (stdout, stderr) for line in stream.splitlines()
               if cb._ERROR_RE.match(line) or _TRANSIENT_ERROR_RE.search(line)]
     missing = sorted(name for name in required(len(devs)) if name not in m)
     complete = (unit_status == "pass" and not timed_out and not errors and not missing and not absent
@@ -337,13 +339,14 @@ def collect(gen_dir: Path, pairs: list) -> dict:
             text = streams.get("stdout.bin", "")
             diagnostics = unit.get("diagnostics") or []
             timed_out = bool(unit.get("timed_out"))
-            measurements[unit["id"]] = cb.parse_measurements(text)
+            m = parse_measurements(text)
+            measurements[unit["id"]] = m
             results[unit["id"]] = {
                 "id": unit["id"], "group": group, "point": point, "status": unit.get("status"),
                 "exit_code": unit.get("exit_code"), "timed_out": timed_out, "duration_s": unit.get("duration_s"),
                 "diagnostics": [d.get("code") for d in diagnostics],
-                **grade(unit.get("status"), text, point["pol"], devs, stderr=streams.get("stderr.bin", ""),
-                        timed_out=timed_out, diagnostics=diagnostics,
+                **grade(unit.get("status"), m, point["pol"], devs, stdout=text,
+                        stderr=streams.get("stderr.bin", ""), timed_out=timed_out, diagnostics=diagnostics,
                         absent=[name for name in ("stdout.bin", "stderr.bin") if name not in streams])}
     for uid, (group, point) in meta.items():          # a unit no report returned is "not run"
         results.setdefault(uid, {"id": uid, "group": group, "point": point, "status": None,
