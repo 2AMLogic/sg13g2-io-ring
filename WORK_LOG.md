@@ -6,6 +6,10 @@ Merged pull requests and closed issues.
 
 ### 2026-12-26
 
+- **PR #68**: sim: share the TB.5 and TB.6 batch launch sequence
+- **PR #67**: sim: drop the uncalled threshold, output-level and switching extractors from extract_pad.py
+- **Issue #65** (closed): Share the TB.5 and TB.6 batch launch sequence
+- **Issue #51** (closed): Remove the uncalled threshold, output-level and switching extractors from extract_pad.py
 - **PR #63**: sim: share one sample sigma calculation for the MC.6 and MC.7 digests
 - **PR #64**: sim: drop the unused formatting parameters of gpio_common.row and the uncalled mc_bench._fmt
 - **PR #61**: sim: share the GPIO DC and transient report intake
