@@ -1,0 +1,142 @@
+{
+ "dut_sha256": {
+  "io_ana.spice": "6b1a3bbb555f21b76957fcf900105c3635633c041a4633872fa271d0b03696de",
+  "io_ana_lc.spice": "dc982a246f8d822f25df0ba8fb343c45abab1d6ab5cb025dd37d297f65a254f6"
+ },
+ "spec_sha256": "dfd8bc98dd7c0f5303f23f57abc4a5fe379941a7d188724d0164835793398ca0",
+ "git_head": "70fe5c80f12451685307cbe5835698fb161f87af",
+ "units": [
+  {
+   "id": "tt_25C_nn_res_typ",
+   "kind": "cap",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "code": "nn",
+    "res": "typ"
+   },
+   "deck_sha256": "532919bfad3a977bebe8414262e6a495e9c275382dc0346a8679f9405ffd5566"
+  },
+  {
+   "id": "tt_25C_nn_res_bcs",
+   "kind": "cap",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "code": "nn",
+    "res": "bcs"
+   },
+   "deck_sha256": "3e8d7a469588fae310c9f5ad3c29c9cfa5480b299a239644ad36530af2d090c1"
+  },
+  {
+   "id": "tt_25C_nn_res_wcs",
+   "kind": "cap",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "code": "nn",
+    "res": "wcs"
+   },
+   "deck_sha256": "1624988e1a72e35069d9777fd3e5dc91a1a4c98cf6fb63b8dc1763cd390ce300"
+  },
+  {
+   "id": "tt_m40C_ll_res_typ",
+   "kind": "cap",
+   "point": {
+    "proc": "tt",
+    "temp_c": -40,
+    "code": "ll",
+    "res": "typ"
+   },
+   "deck_sha256": "0e1e623504ae98e549468f71d3ba4e4cedf8cd807d918b6fa0f93e0185aa9bde"
+  },
+  {
+   "id": "tt_m40C_hh_res_typ",
+   "kind": "cap",
+   "point": {
+    "proc": "tt",
+    "temp_c": -40,
+    "code": "hh",
+    "res": "typ"
+   },
+   "deck_sha256": "d52032b7be0835a9332adcaa123ca42fdcd0cc2d89eea6dc41df8a45aaa2e266"
+  },
+  {
+   "id": "tt_125C_ll_res_typ",
+   "kind": "cap",
+   "point": {
+    "proc": "tt",
+    "temp_c": 125,
+    "code": "ll",
+    "res": "typ"
+   },
+   "deck_sha256": "519c1b4132387d81ef30a0b5a85bb26c74d938cb8f221b7c6f7d21719b9500bf"
+  },
+  {
+   "id": "tt_125C_nn_res_typ",
+   "kind": "cap",
+   "point": {
+    "proc": "tt",
+    "temp_c": 125,
+    "code": "nn",
+    "res": "typ"
+   },
+   "deck_sha256": "3c80bb14f1e702898beb5e48a79e6d3db15bdd520a57a829a7efc661987f8dd6"
+  },
+  {
+   "id": "tt_125C_hh_res_typ",
+   "kind": "cap",
+   "point": {
+    "proc": "tt",
+    "temp_c": 125,
+    "code": "hh",
+    "res": "typ"
+   },
+   "deck_sha256": "8a29cbc680f7fc80ad997c4c46a77435e96c0d6260cae347a0454623ad85562e"
+  },
+  {
+   "id": "ff_m40C_hh_res_bcs",
+   "kind": "cap",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "code": "hh",
+    "res": "bcs"
+   },
+   "deck_sha256": "aa55ae07f78c8f72be75664ae40e15695c0e5971db475065cefb594f2a7d9443"
+  },
+  {
+   "id": "ff_125C_hh_res_bcs",
+   "kind": "cap",
+   "point": {
+    "proc": "ff",
+    "temp_c": 125,
+    "code": "hh",
+    "res": "bcs"
+   },
+   "deck_sha256": "a2405a4662fdd59eda63f624744020cc962df04e6b9775ffdb45c8381cf31c44"
+  },
+  {
+   "id": "ss_m40C_ll_res_wcs",
+   "kind": "cap",
+   "point": {
+    "proc": "ss",
+    "temp_c": -40,
+    "code": "ll",
+    "res": "wcs"
+   },
+   "deck_sha256": "7ad18db0b7cbfe7c48cbeaad07b45923c9ad9e483ca1bf5859a870b6e69f628a"
+  },
+  {
+   "id": "ss_125C_ll_res_wcs",
+   "kind": "cap",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "code": "ll",
+    "res": "wcs"
+   },
+   "deck_sha256": "bca3faf5138dd759f27af0131b2798f4ac9c7edbf6e9a5a27315efaff330a4dd"
+  }
+ ]
+}

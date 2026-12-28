@@ -1,0 +1,18 @@
+* io_ana_lc: lower-capacitance analog pass-through pad.
+*
+* Pins:  PAD A VDD VSS VDDIO VSSIO, as io_ana.
+*
+* Same connectivity as io_ana (spec/io-ring.md section 1, ESD.1).
+*
+* Sizing (design/README.md): one 1.26 um x 27.78 um finger per primary diode
+* (35 um^2), half of io_ana, to leave room under the 150 fF of GE.8. Resistor
+* and secondary diodes are those of io_ana. ESD adequacy is unverified (TB.2
+* has not been run for either analog pad).
+.subckt io_ana_lc pad a vdd vss vddio vssio
++ wpri=1.26u lpri=27.78u
+XDPU pad vddio dpantenna l={lpri} w={wpri}
+XDPL vssio pad dantenna l={lpri} w={wpri}
+XRS pad a vssio rppd w=1u l=2u
+XDSU a vddio dpantenna l=4.98u w=0.64u
+XDSL vssio a dantenna l=3.1u w=0.64u
+.ends io_ana_lc

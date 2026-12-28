@@ -1,0 +1,25 @@
+* io_ana: analog pass-through pad for the IHP SG13G2 1.2 V / 3.3 V I/O ring.
+*
+* Pins:  PAD        bond pad
+*        A          protected core-side pin
+*        VDD VSS    core rails (passed through, no connection inside the cell)
+*        VDDIO VSSIO  I/O rails
+*
+* spec/io-ring.md section 1 and ESD.1: a series rppd from PAD to A, a
+* dpantenna (PAD to VDDIO) / dantenna (VSSIO to PAD) pair at PAD and a second
+* pair at A. No on-cell MOS clamp; the rail clamp is io_clamp_vddio.
+*
+* Sizing (design/README.md): the primary and secondary diodes and the resistor
+* geometry of the PDK's own sg13g2_IOPadAnalog (sg13g2_DCNDiode, sg13g2_DCPDiode,
+* sg13g2_SecondaryProtection in libs.ref/sg13g2_io/cdl/sg13g2_io.cdl). Each
+* primary diode is two 1.26 um x 27.78 um fingers (70 um^2 in all).
+.subckt io_ana pad a vdd vss vddio vssio
++ wpri=1.26u lpri=27.78u
+XDPU1 pad vddio dpantenna l={lpri} w={wpri}
+XDPU2 pad vddio dpantenna l={lpri} w={wpri}
+XDPL1 vssio pad dantenna l={lpri} w={wpri}
+XDPL2 vssio pad dantenna l={lpri} w={wpri}
+XRS pad a vssio rppd w=1u l=2u
+XDSU a vddio dpantenna l=4.98u w=0.64u
+XDSL vssio a dantenna l=3.1u w=0.64u
+.ends io_ana
