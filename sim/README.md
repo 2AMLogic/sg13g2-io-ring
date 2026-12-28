@@ -19,9 +19,10 @@ deleting one.
 | [`gpio-tran/`](gpio-tran/) | TB.6 `gpio_tran`: GE.3, GE.4 over the 45 corners and GE.5 at its two points with the switching extrema; its records ([README](gpio-tran/README.md)). |
 | [`gpio-mc/`](gpio-mc/) | The mismatch Monte Carlo of §7.1 for GE.3, GE.4, GE.6 and GE.7: 1200 seeded draws per point and resistor corner as `klt sim` deck lists on the batch fleet, with the MC.7 witnesses in every deck and the NC.5 replay and plain control; its append-only records ([README](gpio-mc/README.md)). |
 | [`gpio-esd/`](gpio-esd/) | TB.2 `esd_pad` for `io_gpio` with the rail clamp, both polarities, and NC.3, as one `klt sim` deck list; bench only, **no record yet** ([README](gpio-esd/README.md)). |
+| [`analog-cap/`](analog-cap/) | Schematic, pre-layout capacitance at `PAD` (TB.7 biases) and 125 °C pad leakage of `io_ana` and `io_ana_lc`, with an added-capacitor control, as one `klt sim` deck list; its records ([README](analog-cap/README.md)). |
 | [`gpio-tran/repro/`](gpio-tran/repro/) | The reproducer of the TB.6 stall at 125 °C: the smallest deck that stops ngspice-47 with the pinned models, and the model parameters whose change clears it ([README](gpio-tran/repro/README.md)). |
 | [`harness/`](harness/) | The measurement extractors ([README](harness/README.md)). |
-| [`tests/`](tests/) | Hermetic tests of the extractors, of `pdk-smoke`'s runner, of the `clamp-vddio` decks, checks and Monte Carlo control, of the two GPIO benches and the TB.2 bench, of the GPIO mismatch Monte Carlo, of the TB.6 stall reproducer and of the shared launch sequence against a stub `klt`. They need no PDK and no ngspice; CI runs them. |
+| [`tests/`](tests/) | Hermetic tests of the extractors, of `pdk-smoke`'s runner, of the `clamp-vddio` decks, checks and Monte Carlo control, of the two GPIO benches and the TB.2 bench, of the analog pad netlists and capacitance bench, of the GPIO mismatch Monte Carlo, of the TB.6 stall reproducer and of the shared launch sequence against a stub `klt`. They need no PDK and no ngspice; CI runs them. |
 
 ## What is pinned
 

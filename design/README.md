@@ -8,6 +8,8 @@ Simulation evidence is under [`sim/`](../sim/README.md).
 |---|---|---|
 | [`io_clamp_vddio.spice`](io_clamp_vddio.spice) | `io_clamp_vddio`, the self-triggered RC rail clamp between `VDDIO` and `VSSIO` ([`spec/io-ring.md`](../spec/io-ring.md) ESD.2) | Transistor-level netlist, schematic simulation only ([`sim/clamp-vddio/`](../sim/clamp-vddio/README.md)). No schematic drawn, no layout, nothing ratified. |
 | [`io_gpio.spice`](io_gpio.spice) | `io_gpio`, the GPIO pad cell ([`spec/io-ring.md`](../spec/io-ring.md) §1, §3) | Transistor-level netlist, schematic simulation only ([`sim/gpio-dc/`](../sim/gpio-dc/README.md), [`sim/gpio-tran/`](../sim/gpio-tran/README.md)). |
+| [`io_ana.spice`](io_ana.spice) | `io_ana`, the analog pass-through pad ([`spec/io-ring.md`](../spec/io-ring.md) §1, ESD.1) | Netlist, schematic simulation only ([`sim/analog-cap/`](../sim/analog-cap/README.md)). No layout; TB.2 not run. |
+| [`io_ana_lc.spice`](io_ana_lc.spice) | `io_ana_lc`, the lower-capacitance variant | As `io_ana`. |
 
 ## `io_clamp_vddio`: topology and sizing
 
@@ -215,3 +217,23 @@ the two runs that completed they pass, and because the two 125 °C runs did not 
   `cae604e`. The receiver did not change and the same point ran in the superseded record
   `a09b59e`; the abort is a numerical event of the hysteretic stage's regenerative switching at
   that corner and is not diagnosed.
+
+## `io_ana` and `io_ana_lc`: connectivity and sizing
+
+Pins `PAD A VDD VSS VDDIO VSSIO`. `PAD` -`rppd`- `A`; `dpantenna` to `VDDIO` and `dantenna` from
+`VSSIO` at both `PAD` and `A` (ESD.1). No MOS device; `VDD` and `VSS` pass through. The `rppd` bulk is
+`VSSIO`.
+
+| Device | `io_ana` | `io_ana_lc` | Basis |
+|---|---|---|---|
+| Primary `dpantenna`, `dantenna` | 2 × 1.26 × 27.78 µm each (70 µm²) | 1 × 1.26 × 27.78 µm each (35 µm²) | The PDK's `sg13g2_IOPadAnalog` uses two such fingers (`sg13g2_DCNDiode`, `sg13g2_DCPDiode` in `sg13g2_io.cdl`). `io_ana_lc` keeps one, for GE.8's 150 fF. |
+| Series `rppd` | 1 × 2 µm | same | `sg13g2_SecondaryProtection` (the CDL states 586.9 Ω; the model's value is in the record) |
+| Secondary `dpantenna` | 0.64 × 4.98 µm | same | `sg13g2_SecondaryProtection` |
+| Secondary `dantenna` | 0.64 × 3.1 µm | same | `sg13g2_SecondaryProtection` |
+
+The PDK cell also has MOS clamps on the pad; ESD.1 does not, so they are not copied, and the PDK
+cell is a precedent for the diode sizes, not evidence that this smaller circuit survives a strike.
+
+**Trade-off.** Halving the primary diodes is what buys `io_ana_lc` its capacitance. **ESD adequacy
+is unverified for both cells**: TB.2 has not been run for them, and the pinned diode models are not
+validated in forward conduction ([`sim/gpio-esd`](../sim/gpio-esd/README.md)).
