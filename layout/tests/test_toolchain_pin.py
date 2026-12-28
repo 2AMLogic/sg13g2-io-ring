@@ -67,6 +67,8 @@ KLT_COMMANDS = (
         ("report the running build's identity (release vs post-tag build)",),
     ),
     ("sim", ("run a headless SPICE PVT corner matrix (ngspice)",)),
+    ("inspect", ("list the shapes and labels of a stream",)),
+    ("diff", ("compare two layout streams",)),
 )
 KLT_NAMES = tuple(name for name, _ in KLT_COMMANDS)
 

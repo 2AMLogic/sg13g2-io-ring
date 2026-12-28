@@ -39,6 +39,8 @@ COMMANDS = {
     "version": "report the running build's identity (release vs post-tag build)",
     "draw": "write a primitive GDSII/OASIS stream from a JSON shape description",
     "sim": "run a headless SPICE PVT corner matrix (ngspice)",
+    "inspect": "list the shapes and text labels of a stream",
+    "diff": "compare two GDSII/OASIS streams",
 }
 
 
@@ -56,8 +58,9 @@ def klt_help(*names):
     return "\n".join(lines) + "\n"
 
 
-#: Every command the committed pin lists, plus `extract`, which it does not.
-KLT_HELP = klt_help("drc", "extract", "lvs", "deck", "version", "draw", "sim")
+#: Every command the committed pin lists.
+KLT_HELP = klt_help("drc", "extract", "lvs", "deck", "version", "draw", "sim",
+                    "inspect", "diff")
 KLT_HELP_WITHOUT_LVS = klt_help("drc", "extract")
 
 #: Records argv and stdin, then replays the step named by argv[0].

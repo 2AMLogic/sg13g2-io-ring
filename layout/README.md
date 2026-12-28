@@ -3,7 +3,8 @@
 Physical verification (DRC/LVS) and its tooling. Where the artifacts land is
 decided by the flow this repo adopts. What is fixed today is the toolchain
 pin, the one check that enforces it, the template every later runner calls,
-and the runner for the PDK's own DRC decks.
+the runner for the PDK's own DRC decks, and the first cells: the four supply
+pads.
 
 | File | What it is |
 |---|---|
@@ -12,6 +13,10 @@ and the runner for the PDK's own DRC decks.
 | [`check_mini_ring.py`](check_mini_ring.py) | Template: rail continuity for one cell or for the 4-corner abutted mini-ring, through `klt drc` and `klt lvs` on deck `sg13g2`. |
 | [`run_native_drc.py`](run_native_drc.py) | The PDK's own DRC decks, run on a layout, reporting each of the 230 rules the curated deck does not model as clean, violations or not checked. |
 | [`native_drc/`](native_drc/) | What that runner is pinned to and what it recorded: the PDK, KLayout and deck pin, the rule table, the deck listing, the negative controls and their records. |
+| [`rails.py`](rails.py) | The one definition of the four rails (CELL.7 to CELL.9), for every cell generator to draw. |
+| [`supply_pads.py`](supply_pads.py) | Generator for the four supply pad cells. **Exploratory.** |
+| [`check_supply_pads.py`](check_supply_pads.py) | Geometry, EM arithmetic, rail identity and cell-to-cell comparison for those cells. |
+| [`supply_pads/`](supply_pads/) | The four GDSII streams and their append-only records. **Exploratory.** |
 | [`tests/`](tests/) | Hermetic tests for everything above. They need no klt, no KLayout, no PDK and no layout. |
 
 ## The pin is a capability list
@@ -19,8 +24,10 @@ and the runner for the PDK's own DRC decks.
 `klt --version` reports klayout-tools' own static version, which can lag
 behind what commands an install actually has. So the pin that matters is
 `klt_required_commands`: the `klt` commands this repo's layout work invokes.
-It currently lists `drc`, `lvs`, `deck`, `version` and `draw`: the first two
-are the template's, the rest are the native-deck runner's. A command that is
+It currently lists `drc`, `lvs`, `deck`, `version`, `draw`, `sim`, `extract`,
+`inspect` and `diff`: the first two are the template's, the next three the
+native-deck runner's, `sim` the simulation benches' and the last three the
+supply pad checker's. A command that is
 pinned is a command that is enforced -- nothing under `layout/` runs klt
 before `toolchain_pin.py` has looked each pinned name up in the subcommand
 list of `klt --help`.
@@ -83,8 +90,9 @@ Exit status: 0 when the pin is valid and every pinned command is listed,
 `check_mini_ring.py` is the entry point for the target specification's ring
 row: clean `klt drc` / `klt lvs` on single cells and on an abutted 4-side
 mini-ring, with `VDD`, `VSS`, `VDDIO` and `VSSIO` continuous. **It is a
-template.** No cell layout exists yet, so it has never run on this repo's
-geometry. Its tests exercise it against a fake klt, and one probe against
+template.** No record of it running on this repo's geometry exists. On a
+device-free cell its LVS `match` does not show rail identity or isolation
+(2AMLogic/klayout-tools#11759). Its tests exercise it against a fake klt, and one probe against
 the real pinned build (an empty cell, 2026-12-19) confirmed only that klt
 accepts the commands it builds.
 
@@ -375,9 +383,76 @@ passes all four: `LU.a` (a p+ diffusion in an NWell with no n+ tie), `Pad.a1`
 passivation shape). Each fault is flagged once; each twin has zero findings
 for the rule and is proved `clean`, not merely unflagged.
 
-Nothing here has run on a cell: no cell layout exists. When one does,
-`check --layout CELL.gds` is the command, and its `not checked` list is what
-SIGN.3 still owes.
+The four [supply pads](#supply-pad-cells-exploratory) are the first cells it
+has run on. For any cell, `check --layout CELL.gds` is the command, and its
+`not checked` list is what SIGN.3 still owes.
+
+## Supply pad cells (exploratory)
+
+`io_pad_vdd`, `io_pad_vss`, `io_pad_vddio` and `io_pad_vssio`, in
+[`supply_pads/cells/`](supply_pads/cells/). **Exploratory: the CELL rows they
+draw are proposed, this ratifies none of them, and nothing here is signoff.**
+
+Each is 80 x 250 µm (outline on `prBoundary`, 189/4) and holds **no devices
+and no pad-protection diodes** (spec §1; ESD.1 does not apply), so no ESD
+device is missing from it. The bond pad is a 60 µm `Passiv` opening in a 66 µm
+`TopMetal2` plate with `dfpad`, centred at (40, 47.5). A 30 µm `TopMetal2`
+strap runs from the plate over the rails, with no via on the way, and drops
+through `TopVia2` onto the rail the cell is named for. Only the strap length
+and the via array differ between cells.
+
+| Path stage (limit) | `vdd`, `vss` (need 150 mA) | `vddio`, `vssio` (need 450 mA) |
+|---|---|---|
+| Pad plate, `TopMetal2` (16 mA/µm) | 66 µm = 1056 mA | 66 µm = 1056 mA |
+| Strap, `TopMetal2` (16 mA/µm) | 30 µm = 480 mA | 30 µm = 480 mA |
+| `TopVia2` (10 mA per cut) | 56 cuts = 560 mA | 196 cuts = 1960 mA |
+| Rail, `TopMetal1` (15 mA/µm) | 10 µm = 150 mA | 30 µm = 450 mA |
+
+This is width or cut count times the DC electromigration limit. It assumes the
+cuts share current evenly, and says nothing about voltage drop (RAIL.1) or ESD
+pulse current. The specification sets no pad current limit.
+
+### Rerunning
+
+`<klt_install>` is the entry in `toolchain.json`; the PDK and KLayout are the
+ones under [Obtaining the pinned PDK and KLayout](#obtaining-the-pinned-pdk-and-klayout).
+
+```
+K="uvx --from <klt_install> klt"
+S=$(date -u +%Y%m%dT%H%M%SZ); R=layout/supply_pads/records
+python3 layout/supply_pads.py --klt "$K"
+python3 layout/check_supply_pads.py --klt "$K" -o $R/$S-supply-pads.json
+for c in vdd vss vddio vssio; do
+  python3 layout/run_native_drc.py check --klt "$K" --pdk-dir <pdk>/ihp-sg13g2 \
+      --layout layout/supply_pads/cells/io_pad_$c.gds -o $R/$S-native-drc-io_pad_$c.json
+done
+```
+
+The native runs exit 3 on these cells, for the findings below.
+
+### What the records show
+
+[`supply_pads/records/`](supply_pads/records/), taken 2026-12-28. They name
+the input hashes, the klt commit, the deck hashes and the PDK commit (SIGN.4).
+
+- `*-supply-pads.json`: curated `klt drc --deck sg13g2` is `clean` on all four.
+  `klt extract` shows four nets per cell, `PAD` merged with the intended rail
+  only. A wrong-rail variant, a second-via short and a `VDD`-`VSS` bridge each
+  fail that check. LVS status is deliberately not used as evidence here.
+- `*-native-drc-*.json`: the PDK's decks report **`violations`** on every cell,
+  so the cells are **not** native-DRC clean. Of the 230 table rules, 227 are
+  clean, 2 are violations and 1 is not checked:
+
+| Finding | What it is |
+|---|---|
+| `AFil.g`, `GFil.g` | Global minimum `Activ` and `GatPoly` density. The cells draw neither: they have no devices, and filler is not drawn. Left to chip-level fill. |
+| `M1.j` to `M5.j` (outside the table) | Global minimum density of `Metal1` to `Metal5`, which these cells do not draw. Left to chip-level fill. |
+| `Seal.l` | **Not checked**: the cell draws no seal ring. |
+
+No local geometry rule fired. The `Pad.*` and `Pas.*` rows are clean in the
+sense defined under [How a pass is proved](#how-a-pass-is-proved): the deck
+opened them on the cell and found nothing. That is not the SIGN.3 written
+procedure. Extracted pad capacitance and abutment (TB.8) are not covered.
 
 ## Tests
 
@@ -405,6 +480,8 @@ python3 -m unittest discover -s layout/tests
 - `test_native_drc_record.py` -- the committed controls records: complete,
   partitioning the table on every layout, and the latest one passing every
   control on the pinned tools.
+- `test_supply_pads.py` -- the supply pad geometry, EM and net judgements, each
+  broken one way at a time, and the latest record against the committed streams.
 - `test_reuse_check.py` -- the hygiene check below, over throwaway trees and
   over this repository.
 
