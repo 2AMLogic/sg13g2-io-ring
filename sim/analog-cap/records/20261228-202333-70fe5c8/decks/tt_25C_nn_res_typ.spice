@@ -1,0 +1,233 @@
+* analog-cap: io_ana, io_ana_lc, tt_25C_nn_res_typ
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib" mos_tt
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib" mos_tt
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib" res_typ
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib" cap_typ
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerDIO.lib" dio_tt
+.temp 25
+.include io_ana.spice
+.include io_ana_lc.spice
+Vvdd vdd 0 1.2
+Vvddio vddio 0 3.3
+Vvss vss 0 0
+Vvssio vssio 0 0
+Vrw rw 0 0.1
+Xrw rw 0 0 rppd w=1u l=2u
+Vana_zero_dut p_ana_zero_dut 0 dc 0 ac 0.01
+Xana_zero_dut p_ana_zero_dut a_ana_zero_dut vdd vss vddio vssio io_ana
+Vana_zero_ctl p_ana_zero_ctl 0 dc 0 ac 0.01
+Xana_zero_ctl p_ana_zero_ctl a_ana_zero_ctl vdd vss vddio vssio io_ana
+Cana_zero_ctl p_ana_zero_ctl 0 1e-13
+Vana_half_dut p_ana_half_dut 0 dc 1.65 ac 0.01
+Xana_half_dut p_ana_half_dut a_ana_half_dut vdd vss vddio vssio io_ana
+Vana_half_ctl p_ana_half_ctl 0 dc 1.65 ac 0.01
+Xana_half_ctl p_ana_half_ctl a_ana_half_ctl vdd vss vddio vssio io_ana
+Cana_half_ctl p_ana_half_ctl 0 1e-13
+Vana_full_dut p_ana_full_dut 0 dc 3.3 ac 0.01
+Xana_full_dut p_ana_full_dut a_ana_full_dut vdd vss vddio vssio io_ana
+Vana_full_ctl p_ana_full_ctl 0 dc 3.3 ac 0.01
+Xana_full_ctl p_ana_full_ctl a_ana_full_ctl vdd vss vddio vssio io_ana
+Cana_full_ctl p_ana_full_ctl 0 1e-13
+Vlc_zero_dut p_lc_zero_dut 0 dc 0 ac 0.01
+Xlc_zero_dut p_lc_zero_dut a_lc_zero_dut vdd vss vddio vssio io_ana_lc
+Vlc_zero_ctl p_lc_zero_ctl 0 dc 0 ac 0.01
+Xlc_zero_ctl p_lc_zero_ctl a_lc_zero_ctl vdd vss vddio vssio io_ana_lc
+Clc_zero_ctl p_lc_zero_ctl 0 1e-13
+Vlc_half_dut p_lc_half_dut 0 dc 1.65 ac 0.01
+Xlc_half_dut p_lc_half_dut a_lc_half_dut vdd vss vddio vssio io_ana_lc
+Vlc_half_ctl p_lc_half_ctl 0 dc 1.65 ac 0.01
+Xlc_half_ctl p_lc_half_ctl a_lc_half_ctl vdd vss vddio vssio io_ana_lc
+Clc_half_ctl p_lc_half_ctl 0 1e-13
+Vlc_full_dut p_lc_full_dut 0 dc 3.3 ac 0.01
+Xlc_full_dut p_lc_full_dut a_lc_full_dut vdd vss vddio vssio io_ana_lc
+Vlc_full_ctl p_lc_full_ctl 0 dc 3.3 ac 0.01
+Xlc_full_ctl p_lc_full_ctl a_lc_full_ctl vdd vss vddio vssio io_ana_lc
+Clc_full_ctl p_lc_full_ctl 0 1e-13
+.control
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi'
+set num_threads=1
+set numdgt=10
+option gmin=1e-12 abstol=1e-18 reltol=1e-6
+op
+let m_leak_gmin1em12_ana_zero_dut = -i(vana_zero_dut)
+print m_leak_gmin1em12_ana_zero_dut
+let m_leak_gmin1em12_ana_half_dut = -i(vana_half_dut)
+print m_leak_gmin1em12_ana_half_dut
+let m_leak_gmin1em12_ana_full_dut = -i(vana_full_dut)
+print m_leak_gmin1em12_ana_full_dut
+let m_leak_gmin1em12_lc_zero_dut = -i(vlc_zero_dut)
+print m_leak_gmin1em12_lc_zero_dut
+let m_leak_gmin1em12_lc_half_dut = -i(vlc_half_dut)
+print m_leak_gmin1em12_lc_half_dut
+let m_leak_gmin1em12_lc_full_dut = -i(vlc_full_dut)
+print m_leak_gmin1em12_lc_full_dut
+let m_r_ohm_gmin1em12 = 0.1 / (-i(vrw))
+print m_r_ohm_gmin1em12
+option gmin=1e-15 abstol=1e-18 reltol=1e-6
+op
+let m_leak_gmin1em15_ana_zero_dut = -i(vana_zero_dut)
+print m_leak_gmin1em15_ana_zero_dut
+let m_leak_gmin1em15_ana_half_dut = -i(vana_half_dut)
+print m_leak_gmin1em15_ana_half_dut
+let m_leak_gmin1em15_ana_full_dut = -i(vana_full_dut)
+print m_leak_gmin1em15_ana_full_dut
+let m_leak_gmin1em15_lc_zero_dut = -i(vlc_zero_dut)
+print m_leak_gmin1em15_lc_zero_dut
+let m_leak_gmin1em15_lc_half_dut = -i(vlc_half_dut)
+print m_leak_gmin1em15_lc_half_dut
+let m_leak_gmin1em15_lc_full_dut = -i(vlc_full_dut)
+print m_leak_gmin1em15_lc_full_dut
+let m_r_ohm_gmin1em15 = 0.1 / (-i(vrw))
+print m_r_ohm_gmin1em15
+ac lin 1 1e+06 1e+06
+let m_re_1meg_ana_zero_dut = real(-i(vana_zero_dut))
+print m_re_1meg_ana_zero_dut
+let m_im_1meg_ana_zero_dut = imag(-i(vana_zero_dut))
+print m_im_1meg_ana_zero_dut
+let m_re_1meg_ana_zero_ctl = real(-i(vana_zero_ctl))
+print m_re_1meg_ana_zero_ctl
+let m_im_1meg_ana_zero_ctl = imag(-i(vana_zero_ctl))
+print m_im_1meg_ana_zero_ctl
+let m_re_1meg_ana_half_dut = real(-i(vana_half_dut))
+print m_re_1meg_ana_half_dut
+let m_im_1meg_ana_half_dut = imag(-i(vana_half_dut))
+print m_im_1meg_ana_half_dut
+let m_re_1meg_ana_half_ctl = real(-i(vana_half_ctl))
+print m_re_1meg_ana_half_ctl
+let m_im_1meg_ana_half_ctl = imag(-i(vana_half_ctl))
+print m_im_1meg_ana_half_ctl
+let m_re_1meg_ana_full_dut = real(-i(vana_full_dut))
+print m_re_1meg_ana_full_dut
+let m_im_1meg_ana_full_dut = imag(-i(vana_full_dut))
+print m_im_1meg_ana_full_dut
+let m_re_1meg_ana_full_ctl = real(-i(vana_full_ctl))
+print m_re_1meg_ana_full_ctl
+let m_im_1meg_ana_full_ctl = imag(-i(vana_full_ctl))
+print m_im_1meg_ana_full_ctl
+let m_re_1meg_lc_zero_dut = real(-i(vlc_zero_dut))
+print m_re_1meg_lc_zero_dut
+let m_im_1meg_lc_zero_dut = imag(-i(vlc_zero_dut))
+print m_im_1meg_lc_zero_dut
+let m_re_1meg_lc_zero_ctl = real(-i(vlc_zero_ctl))
+print m_re_1meg_lc_zero_ctl
+let m_im_1meg_lc_zero_ctl = imag(-i(vlc_zero_ctl))
+print m_im_1meg_lc_zero_ctl
+let m_re_1meg_lc_half_dut = real(-i(vlc_half_dut))
+print m_re_1meg_lc_half_dut
+let m_im_1meg_lc_half_dut = imag(-i(vlc_half_dut))
+print m_im_1meg_lc_half_dut
+let m_re_1meg_lc_half_ctl = real(-i(vlc_half_ctl))
+print m_re_1meg_lc_half_ctl
+let m_im_1meg_lc_half_ctl = imag(-i(vlc_half_ctl))
+print m_im_1meg_lc_half_ctl
+let m_re_1meg_lc_full_dut = real(-i(vlc_full_dut))
+print m_re_1meg_lc_full_dut
+let m_im_1meg_lc_full_dut = imag(-i(vlc_full_dut))
+print m_im_1meg_lc_full_dut
+let m_re_1meg_lc_full_ctl = real(-i(vlc_full_ctl))
+print m_re_1meg_lc_full_ctl
+let m_im_1meg_lc_full_ctl = imag(-i(vlc_full_ctl))
+print m_im_1meg_lc_full_ctl
+ac lin 1 1e+08 1e+08
+let m_re_100meg_ana_zero_dut = real(-i(vana_zero_dut))
+print m_re_100meg_ana_zero_dut
+let m_im_100meg_ana_zero_dut = imag(-i(vana_zero_dut))
+print m_im_100meg_ana_zero_dut
+let m_re_100meg_ana_zero_ctl = real(-i(vana_zero_ctl))
+print m_re_100meg_ana_zero_ctl
+let m_im_100meg_ana_zero_ctl = imag(-i(vana_zero_ctl))
+print m_im_100meg_ana_zero_ctl
+let m_re_100meg_ana_half_dut = real(-i(vana_half_dut))
+print m_re_100meg_ana_half_dut
+let m_im_100meg_ana_half_dut = imag(-i(vana_half_dut))
+print m_im_100meg_ana_half_dut
+let m_re_100meg_ana_half_ctl = real(-i(vana_half_ctl))
+print m_re_100meg_ana_half_ctl
+let m_im_100meg_ana_half_ctl = imag(-i(vana_half_ctl))
+print m_im_100meg_ana_half_ctl
+let m_re_100meg_ana_full_dut = real(-i(vana_full_dut))
+print m_re_100meg_ana_full_dut
+let m_im_100meg_ana_full_dut = imag(-i(vana_full_dut))
+print m_im_100meg_ana_full_dut
+let m_re_100meg_ana_full_ctl = real(-i(vana_full_ctl))
+print m_re_100meg_ana_full_ctl
+let m_im_100meg_ana_full_ctl = imag(-i(vana_full_ctl))
+print m_im_100meg_ana_full_ctl
+let m_re_100meg_lc_zero_dut = real(-i(vlc_zero_dut))
+print m_re_100meg_lc_zero_dut
+let m_im_100meg_lc_zero_dut = imag(-i(vlc_zero_dut))
+print m_im_100meg_lc_zero_dut
+let m_re_100meg_lc_zero_ctl = real(-i(vlc_zero_ctl))
+print m_re_100meg_lc_zero_ctl
+let m_im_100meg_lc_zero_ctl = imag(-i(vlc_zero_ctl))
+print m_im_100meg_lc_zero_ctl
+let m_re_100meg_lc_half_dut = real(-i(vlc_half_dut))
+print m_re_100meg_lc_half_dut
+let m_im_100meg_lc_half_dut = imag(-i(vlc_half_dut))
+print m_im_100meg_lc_half_dut
+let m_re_100meg_lc_half_ctl = real(-i(vlc_half_ctl))
+print m_re_100meg_lc_half_ctl
+let m_im_100meg_lc_half_ctl = imag(-i(vlc_half_ctl))
+print m_im_100meg_lc_half_ctl
+let m_re_100meg_lc_full_dut = real(-i(vlc_full_dut))
+print m_re_100meg_lc_full_dut
+let m_im_100meg_lc_full_dut = imag(-i(vlc_full_dut))
+print m_im_100meg_lc_full_dut
+let m_re_100meg_lc_full_ctl = real(-i(vlc_full_ctl))
+print m_re_100meg_lc_full_ctl
+let m_im_100meg_lc_full_ctl = imag(-i(vlc_full_ctl))
+print m_im_100meg_lc_full_ctl
+ac lin 1 1e+09 1e+09
+let m_re_1g_ana_zero_dut = real(-i(vana_zero_dut))
+print m_re_1g_ana_zero_dut
+let m_im_1g_ana_zero_dut = imag(-i(vana_zero_dut))
+print m_im_1g_ana_zero_dut
+let m_re_1g_ana_zero_ctl = real(-i(vana_zero_ctl))
+print m_re_1g_ana_zero_ctl
+let m_im_1g_ana_zero_ctl = imag(-i(vana_zero_ctl))
+print m_im_1g_ana_zero_ctl
+let m_re_1g_ana_half_dut = real(-i(vana_half_dut))
+print m_re_1g_ana_half_dut
+let m_im_1g_ana_half_dut = imag(-i(vana_half_dut))
+print m_im_1g_ana_half_dut
+let m_re_1g_ana_half_ctl = real(-i(vana_half_ctl))
+print m_re_1g_ana_half_ctl
+let m_im_1g_ana_half_ctl = imag(-i(vana_half_ctl))
+print m_im_1g_ana_half_ctl
+let m_re_1g_ana_full_dut = real(-i(vana_full_dut))
+print m_re_1g_ana_full_dut
+let m_im_1g_ana_full_dut = imag(-i(vana_full_dut))
+print m_im_1g_ana_full_dut
+let m_re_1g_ana_full_ctl = real(-i(vana_full_ctl))
+print m_re_1g_ana_full_ctl
+let m_im_1g_ana_full_ctl = imag(-i(vana_full_ctl))
+print m_im_1g_ana_full_ctl
+let m_re_1g_lc_zero_dut = real(-i(vlc_zero_dut))
+print m_re_1g_lc_zero_dut
+let m_im_1g_lc_zero_dut = imag(-i(vlc_zero_dut))
+print m_im_1g_lc_zero_dut
+let m_re_1g_lc_zero_ctl = real(-i(vlc_zero_ctl))
+print m_re_1g_lc_zero_ctl
+let m_im_1g_lc_zero_ctl = imag(-i(vlc_zero_ctl))
+print m_im_1g_lc_zero_ctl
+let m_re_1g_lc_half_dut = real(-i(vlc_half_dut))
+print m_re_1g_lc_half_dut
+let m_im_1g_lc_half_dut = imag(-i(vlc_half_dut))
+print m_im_1g_lc_half_dut
+let m_re_1g_lc_half_ctl = real(-i(vlc_half_ctl))
+print m_re_1g_lc_half_ctl
+let m_im_1g_lc_half_ctl = imag(-i(vlc_half_ctl))
+print m_im_1g_lc_half_ctl
+let m_re_1g_lc_full_dut = real(-i(vlc_full_dut))
+print m_re_1g_lc_full_dut
+let m_im_1g_lc_full_dut = imag(-i(vlc_full_dut))
+print m_im_1g_lc_full_dut
+let m_re_1g_lc_full_ctl = real(-i(vlc_full_ctl))
+print m_re_1g_lc_full_ctl
+let m_im_1g_lc_full_ctl = imag(-i(vlc_full_ctl))
+print m_im_1g_lc_full_ctl
+.endc
+.end

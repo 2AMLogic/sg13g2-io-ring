@@ -1,0 +1,119 @@
+{
+ "backend": "batch",
+ "models": {
+  "pdk": "ihp-sg13g2"
+ },
+ "decks": [
+  {
+   "id": "tt_25C_nn_res_typ",
+   "deck": "tt_25C_nn_res_typ.spice",
+   "inputs": [
+    "io_ana.spice",
+    "io_ana_lc.spice"
+   ],
+   "timeout_s": 120
+  },
+  {
+   "id": "tt_25C_nn_res_bcs",
+   "deck": "tt_25C_nn_res_bcs.spice",
+   "inputs": [
+    "io_ana.spice",
+    "io_ana_lc.spice"
+   ],
+   "timeout_s": 120
+  },
+  {
+   "id": "tt_25C_nn_res_wcs",
+   "deck": "tt_25C_nn_res_wcs.spice",
+   "inputs": [
+    "io_ana.spice",
+    "io_ana_lc.spice"
+   ],
+   "timeout_s": 120
+  },
+  {
+   "id": "tt_m40C_ll_res_typ",
+   "deck": "tt_m40C_ll_res_typ.spice",
+   "inputs": [
+    "io_ana.spice",
+    "io_ana_lc.spice"
+   ],
+   "timeout_s": 120
+  },
+  {
+   "id": "tt_m40C_hh_res_typ",
+   "deck": "tt_m40C_hh_res_typ.spice",
+   "inputs": [
+    "io_ana.spice",
+    "io_ana_lc.spice"
+   ],
+   "timeout_s": 120
+  },
+  {
+   "id": "tt_125C_ll_res_typ",
+   "deck": "tt_125C_ll_res_typ.spice",
+   "inputs": [
+    "io_ana.spice",
+    "io_ana_lc.spice"
+   ],
+   "timeout_s": 120
+  },
+  {
+   "id": "tt_125C_nn_res_typ",
+   "deck": "tt_125C_nn_res_typ.spice",
+   "inputs": [
+    "io_ana.spice",
+    "io_ana_lc.spice"
+   ],
+   "timeout_s": 120
+  },
+  {
+   "id": "tt_125C_hh_res_typ",
+   "deck": "tt_125C_hh_res_typ.spice",
+   "inputs": [
+    "io_ana.spice",
+    "io_ana_lc.spice"
+   ],
+   "timeout_s": 120
+  },
+  {
+   "id": "ff_m40C_hh_res_bcs",
+   "deck": "ff_m40C_hh_res_bcs.spice",
+   "inputs": [
+    "io_ana.spice",
+    "io_ana_lc.spice"
+   ],
+   "timeout_s": 120
+  },
+  {
+   "id": "ff_125C_hh_res_bcs",
+   "deck": "ff_125C_hh_res_bcs.spice",
+   "inputs": [
+    "io_ana.spice",
+    "io_ana_lc.spice"
+   ],
+   "timeout_s": 120
+  },
+  {
+   "id": "ss_m40C_ll_res_wcs",
+   "deck": "ss_m40C_ll_res_wcs.spice",
+   "inputs": [
+    "io_ana.spice",
+    "io_ana_lc.spice"
+   ],
+   "timeout_s": 120
+  },
+  {
+   "id": "ss_125C_ll_res_wcs",
+   "deck": "ss_125C_ll_res_wcs.spice",
+   "inputs": [
+    "io_ana.spice",
+    "io_ana_lc.spice"
+   ],
+   "timeout_s": 120
+  }
+ ],
+ "options": {
+  "max_workers": 8
+ }
+}
