@@ -112,7 +112,13 @@
     "check, runs `klt sim` and calls the same shared capability check.",
     "Verified at 14ac9485: that build's subcommand list contains `sim`, and",
     "`klt sim --backend local` ran the pdk-smoke requests, refusing another",
-    "PDK release with `pdk_version_unmet`."
+    "PDK release with `pdk_version_unmet`.",
+    "",
+    "COMMAND LIST (issue #72, 2026-12-28; klt_install UNCHANGED). The supply",
+    "pad checker (layout/check_supply_pads.py) reads rail identity from",
+    "`klt extract`, geometry back with `klt inspect` and compares cells with",
+    "`klt diff`, so the three are added to klt_required_commands. Observed: all",
+    "three are listed and run at 14ac9485."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@14ac9485f78e7515be806b39154ee676270d2691",
   "klt_required_commands": [
@@ -121,7 +127,10 @@
     "deck",
     "version",
     "draw",
-    "sim"
+    "sim",
+    "extract",
+    "inspect",
+    "diff"
   ],
   "klt_last_verified_commit": "14ac9485f78e7515be806b39154ee676270d2691",
   "klayout_package_min": "klayout>=0.30"
