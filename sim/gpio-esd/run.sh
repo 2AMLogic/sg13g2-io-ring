@@ -30,17 +30,35 @@ if [[ ${1:-} = gen || ${1:-} = run ]] && [ -e "$OUT/all.log" ]; then
   exit 1
 fi
 
+# The scratch directory must hold the selected pad's fixture, wherever it came from.
+require_cell() {
+  local found
+  found="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get("cell", "io_gpio"))' \
+    "$GEN/manifest.json")" || { echo "gpio-esd: no readable manifest in $GEN" >&2; exit 1; }
+  if [ "$found" != "$CELL" ]; then
+    echo "gpio-esd: $GEN holds $found, but ESD_CELL selects $CELL" >&2
+    exit 1
+  fi
+}
+
 case "${1:-}" in
   gen)
     mkdir -p "$GEN"
     python3 "$HERE/esd_bench.py" gen "$GEN" "$CELL"
     ;;
   run)
+    require_cell
     mkdir -p "$OUT"
+    # noclobber creates the log atomically: only one launch can claim the attempt.
+    if ! (set -C; : > "$OUT/all.log") 2>/dev/null; then
+      echo "Cannot claim the batch attempt in $OUT (another launch holds it?). Choose a fresh GPIO_ESD_SCRATCH." >&2
+      exit 1
+    fi
     klt sim "$GEN/all.request.json" --backend batch --wait-for-capacity "${2:-600}" \
       -o "$OUT/all" --report-out "$OUT/all.report.json.gz" 2>&1 | tee "$OUT/all.log"
     ;;
   collect)
+    require_cell
     if [ ! -s "$OUT/all.report.json.gz" ]; then
       echo "gpio-esd: no report in $OUT: nothing to collect" >&2
       exit 1

@@ -87,7 +87,9 @@ class AnalogPads(unittest.TestCase):
                     (path / "stdout.bin").write_text("".join(f"m_{k} = {v:.10e}\n" for k, v in m.items()))
                     (path / "stderr.bin").write_text("timestep too small; time = 1.36e-07\n"
                                                      if m["tlast"] < eb.STOP_S else "")
-                    txn["units"].append({"id": r["id"], "status": "pass"})
+                    (path / "out").mkdir()
+                    (path / "out" / "trace.csv").write_text("0 0\n")
+                    txn["units"].append({"id": r["id"], "status": "pass", "deck_sha256": r["deck_sha256"]})
             with gzip.open(out / "all.report.json.gz", "wt") as stream:
                 json.dump(txn, stream)
             (out / "all.log").write_text("fixture\n")
@@ -113,6 +115,86 @@ class AnalogPads(unittest.TestCase):
                 self.assertEqual(json.load(handle), request)
             second = subprocess.run([script, "collect"], env=env, capture_output=True)
             self.assertNotEqual(second.returncode, 0)
+
+    def test_invalid_control_evidence_invalidates_its_pair(self):
+        """A control that ran another deck, or returned no trace, detects nothing."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            gen = root / "gen"
+            manifest = eb.generate(gen, "io_ana")
+            healthy, control = (manifest["groups"][g][0] for g in ("tb2", "nc3"))
+            uid = control["id"]
+            for case in ("good", "partner digest", "no digest", "no trace", "empty trace", "listed missing"):
+                with self.subTest(case=case):
+                    out = root / case
+                    units = []
+                    for planned, rail in ((healthy, 0.0), (control, 4.2)):
+                        m = {key: 0.0 for key in eb.required(3, "io_ana")}
+                        m.update(tlast=eb.STOP_S, q_dpu=65e-9, q_dpl=50e-9, q_clamp=69e-9, vrail_w_max=rail)
+                        path = out / planned["id"]
+                        (path / "out").mkdir(parents=True)
+                        (path / "stdout.bin").write_text("".join(f"m_{k} = {v:.10e}\n" for k, v in m.items()))
+                        (path / "stderr.bin").write_text("")
+                        (path / "out" / "trace.csv").write_text("0 0\n")
+                        units.append({"id": planned["id"], "status": "pass", "deck_sha256": planned["deck_sha256"]})
+                    trace = out / uid / "out" / "trace.csv"
+                    if case == "partner digest":
+                        units[1]["deck_sha256"] = healthy["deck_sha256"]
+                    elif case == "no digest":
+                        del units[1]["deck_sha256"]
+                    elif case == "no trace":
+                        trace.unlink()
+                    elif case == "empty trace":
+                        trace.write_text("")
+                    elif case == "listed missing":
+                        units[1]["missing_outputs"] = [eb.TRACE]
+                    report = root / f"{case}.json"
+                    report.write_text(json.dumps({"units": units}))
+                    record = root / f"record {case}"
+                    eb.publish_record(gen, record, [(out, report)])
+                    results = json.loads((record / "results.json").read_text())["results"]
+                    entry = next(r for r in results if r["id"] == uid)
+                    outcome = er.control_rows(results)[0][-1]
+                    if case == "good":
+                        self.assertTrue(entry["complete"])
+                        self.assertEqual(outcome, "detected")
+                        continue
+                    self.assertFalse(entry["complete"])
+                    self.assertNotIn("checks", entry)
+                    self.assertEqual(outcome, "incomplete pair")
+                    cause = f"deck_sha256 mismatch on `{uid}`" if "digest" in case else f"missing `{eb.TRACE}`"
+                    self.assertIn(cause, entry["reason"])
+                    self.assertIn(f"- `{uid}`: is not accepted ({entry['reason']})",
+                                  (record / "record.md").read_text())
+
+    def test_run_sh_rejects_another_pads_fixture_and_a_second_launch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scratch, calls = root / "scratch", root / "calls"
+            stub = root / "bin" / "klt"
+            stub.parent.mkdir()
+            stub.write_text(f'#!/bin/sh\necho submit >> "{calls}"\nsleep 1\n')
+            stub.chmod(0o755)
+            env = dict(os.environ, ESD_CELL="io_ana", GPIO_ESD_SCRATCH=str(scratch),
+                       GPIO_ESD_RECORD=str(root / "record"), PATH=f"{stub.parent}{os.pathsep}{os.environ['PATH']}")
+            script = eb.HERE / "run.sh"
+            subprocess.run([script, "gen"], env=env, check=True, capture_output=True)
+            other = dict(env, ESD_CELL="io_ana_lc")
+            wrong = subprocess.run([script, "run"], env=other, capture_output=True, text=True)
+            self.assertNotEqual(wrong.returncode, 0)
+            self.assertIn("holds io_ana,", wrong.stderr)
+            self.assertFalse(calls.exists())
+
+            launches = [subprocess.Popen([script, "run"], env=env, stdout=subprocess.DEVNULL,
+                                         stderr=subprocess.DEVNULL) for _ in range(2)]
+            self.assertEqual(sorted(p.wait() != 0 for p in launches), [False, True])
+            self.assertEqual(calls.read_text().splitlines(), ["submit"])
+
+            (scratch / "out" / "all.report.json.gz").write_bytes(b"x")
+            wrong = subprocess.run([script, "collect"], env=other, capture_output=True, text=True)
+            self.assertNotEqual(wrong.returncode, 0)
+            self.assertIn("holds io_ana,", wrong.stderr)
+            self.assertFalse((root / "record").exists())
 
 
 if __name__ == "__main__":

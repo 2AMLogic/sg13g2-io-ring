@@ -179,6 +179,16 @@ class Grading(unittest.TestCase):
         self.assertEqual(entry["reason"], "status `error`, no reason reported")
 
 
+def deck_digest(gen: Path, uid: str) -> str:
+    groups = json.loads((gen / "manifest.json").read_text())["groups"]
+    return next(u["deck_sha256"] for units in groups.values() for u in units if u["id"] == uid)
+
+
+def write_trace(unit_dir: Path) -> None:
+    (unit_dir / "out").mkdir()
+    (unit_dir / "out" / "trace.csv").write_text("0 0\n")
+
+
 class Record(unittest.TestCase):
     """The record names where an incomplete run stopped and why, and a unit that
     did not come back as not run."""
@@ -210,7 +220,7 @@ class Record(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             scratch = Path(tmp) / "scratch"
             record = Path(tmp) / "record"
-            env = {**os.environ, "GPIO_ESD_SCRATCH": str(scratch), "GPIO_ESD_RECORD": str(record)}
+            env = {**os.environ, "ESD_CELL": "io_gpio", "GPIO_ESD_SCRATCH": str(scratch), "GPIO_ESD_RECORD": str(record)}
             script = eb.HERE / "run.sh"
             subprocess.run([script, "gen"], env=env, check=True, capture_output=True, text=True)
 
@@ -222,9 +232,11 @@ class Record(unittest.TestCase):
             m["vpad_w_max"] = 5.2
             (unit_dir / "stdout.bin").write_text(text_of(m))
             (unit_dir / "stderr.bin").write_text(RECOVERY_MESSAGES)
+            write_trace(unit_dir)
             (out / "all.log").write_text("fixture report\n")
             with gzip.open(out / "all.report.json.gz", "wt") as report:
-                json.dump({"units": [{"id": uid, "status": "pass"}]}, report)
+                json.dump({"units": [{"id": uid, "status": "pass",
+                                      "deck_sha256": deck_digest(scratch / "gen", uid)}]}, report)
 
             result = subprocess.run([script, "collect"], env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -252,8 +264,9 @@ class Record(unittest.TestCase):
             (out / uid).mkdir(parents=True)
             for name, data in streams.items():
                 (out / uid / name).write_text(data)
+            write_trace(out / uid)
             report = Path(tmp) / "report.json"
-            report.write_text(json.dumps({"units": [{"id": uid, **unit}]}))
+            report.write_text(json.dumps({"units": [{"id": uid, "deck_sha256": deck_digest(gen, uid), **unit}]}))
             eb.main(["esd_bench.py", "collect", str(gen), str(record), f"{out}={report}"])
             results = json.loads((record / "results.json").read_text())["results"]
             return next(r for r in results if r["id"] == uid), (record / "record.md").read_text()

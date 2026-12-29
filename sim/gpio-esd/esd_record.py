@@ -94,7 +94,7 @@ def path_rows(results: list[dict]) -> list[list]:
             ran = "yes"
         elif r["status"] is None:
             ran = "not run"
-        elif r["tlast_s"]:
+        elif r["tlast_s"] and r["tlast_s"] < eb.STOP_S * (1 - 1e-9):
             ran = f"no, stops at {r['tlast_s'] * 1e9:.0f} ns"
         else:
             ran = f"no, {r['reason']}"
@@ -173,8 +173,11 @@ def write_record(record: Path) -> None:
     unfinished = [r for r in results if not r["complete"] and r["group"] in ("tb2", "nc3")]
     if unfinished:
         out += ["", "An incomplete transient fails the bench. Its stress-window values grade nothing:", ""]
-        out += [f"- `{r['id']}`: " + (f"stops at {r['tlast_s'] * 1e9:.1f} ns " if r["tlast_s"] else "did not finish ")
-                + f"({r['reason']})" for r in unfinished]
+        for r in unfinished:
+            tlast = r["tlast_s"]
+            how = ("did not finish " if not tlast else f"stops at {tlast * 1e9:.1f} ns "
+                   if tlast < eb.STOP_S * (1 - 1e-9) else "is not accepted ")
+            out.append(f"- `{r['id']}`: {how}({r['reason']})")
     for pol in eb.POLARITIES:
         out += ["", f"## {POL[pol].capitalize()} stress", "",
                 gc.table(["Check", "Worst", "Limit", "Margin", "Worst at", "Failing runs", "Verdict"], tables[pol])]

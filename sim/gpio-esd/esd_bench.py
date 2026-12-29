@@ -43,6 +43,8 @@ STOP_S = 1e-6
 #: at `ss` 125 °C; one unit hit the former 48 s bound on a loaded worker (issue
 #: #7). 300 s leaves room for sixteen concurrent units on one fleet worker.
 UNIT_TIMEOUT_S = 300
+#: the output every unit declares (`cb.Unit.request_entry`, `cb.trace_lines`).
+TRACE = "out/trace.csv"
 #: Whole-job wall bound (`batch.job_timeout_s`). A job runs its units concurrently,
 #: covering five GPIO waves or seven analog waves of sixteen units at the
 #: unit bound, with time for start-up and collection.
@@ -322,16 +324,17 @@ def stop_reason(status: str | None, timed_out: bool, errors: list[str], diagnost
 
 def grade(unit_status: str | None, m: dict[str, float], pol: str, devs: list[dict],
           stdout: str = "", stderr: str = "", timed_out: bool = False, diagnostics: list[dict] = (),
-          absent: list[str] = (), cell: str = GPIO) -> dict:
+          absent: list[str] = (), cell: str = GPIO, rejected: str = "") -> dict:
     """One unit, graded on the ``m`` its stdout parsed into; both streams are
     scanned for error lines. Complete only if every trace ran to 1 us and every
-    expected stream (none of them ``absent``) was there to be scanned; an
-    incomplete run fails."""
+    expected stream and the declared trace (none of them ``absent``) came back.
+    A ``rejected`` unit did not run the planned deck, so nothing it measured is
+    kept. An incomplete run fails."""
     # ngspice also writes recoverable convergence messages to stderr.
     errors = [" ".join(line.split()) for stream in (stdout, stderr) for line in stream.splitlines()
               if cb._ERROR_RE.match(line) or _TRANSIENT_ERROR_RE.search(line)]
     missing = sorted(name for name in required(len(devs), cell) if name not in m)
-    complete = (unit_status == "pass" and not timed_out and not errors and not missing and not absent
+    complete = (unit_status == "pass" and not rejected and not timed_out and not errors and not missing and not absent
                 and m.get("tlast", 0.0) >= STOP_S * (1 - 1e-9))
     entry = {"complete": complete, "tlast_s": m.get("tlast"), "errors": errors[:4], "n_missing": len(missing),
              "reason": ""}
@@ -346,7 +349,7 @@ def grade(unit_status: str | None, m: dict[str, float], pol: str, devs: list[dic
             files = "missing " + ", ".join(f"`{name}`" for name in absent)
             explained = timed_out or errors or any(d.get("severity") != "warning" for d in diagnostics)
             reason = f"{reason}; {files}" if explained else files
-        entry["reason"] = reason
+        entry["reason"] = f"{rejected}; {reason}" if rejected and (absent or unit_status != "pass") else rejected or reason
     if complete:
         entry.update(evaluate(m, pol, devs, cell))
         entry["pass"] = all(c["pass"] for c in entry["checks"])
@@ -355,14 +358,23 @@ def grade(unit_status: str | None, m: dict[str, float], pol: str, devs: list[dic
         # measured there is kept for information and grades nothing.
         past = m.get("tlast", 0.0) > STRESS[1]
         entry["window_only"] = ({k: m[k] for k in ("q_dpu", "q_dpl", "q_clamp", "vpad_w_max", "vpad_w_min",
-                                                   "vrail_w_max", "vprot_w_min", "vprot_w_max") if k in m} if past else {})
+                                                   "vrail_w_max", "vprot_w_min", "vprot_w_max") if k in m} if past and not rejected else {})
         entry["pass"] = False
     return entry
+
+
+def deck_rejection(uid: str, planned: str, returned: str | None) -> str:
+    """Why the worker's deck digest does not show it ran the planned deck."""
+    if returned == planned:
+        return ""
+    got = f"returned {returned}" if returned else "returned no digest"
+    return f"deck_sha256 mismatch on `{uid}`: planned {planned}, {got}"
 
 
 def collect(gen_dir: Path, pairs: list) -> dict:
     manifest = json.loads((gen_dir / "manifest.json").read_text())
     meta = {u["id"]: (group, u["point"]) for group, units in manifest["groups"].items() for u in units}
+    digests = {u["id"]: u["deck_sha256"] for units in manifest["groups"].values() for u in units}
     cell = manifest.get("cell", GPIO)
     devs = manifest["devices"]
     results, reports, measurements = {}, [], {}
@@ -382,13 +394,18 @@ def collect(gen_dir: Path, pairs: list) -> dict:
             timed_out = bool(unit.get("timed_out"))
             m = parse_measurements(text)
             measurements[unit["id"]] = m
+            absent = [name for name in ("stdout.bin", "stderr.bin") if name not in streams]
+            trace = base / TRACE
+            if TRACE in (unit.get("missing_outputs") or []) or not (trace.is_file() and trace.stat().st_size):
+                absent.append(TRACE)
             results[unit["id"]] = {
                 "id": unit["id"], "group": group, "point": point, "status": unit.get("status"),
                 "exit_code": unit.get("exit_code"), "timed_out": timed_out, "duration_s": unit.get("duration_s"),
                 "diagnostics": [d.get("code") for d in diagnostics],
                 **grade(unit.get("status"), m, point["pol"], devs, stdout=text,
                         stderr=streams.get("stderr.bin", ""), timed_out=timed_out, diagnostics=diagnostics, cell=cell,
-                        absent=[name for name in ("stdout.bin", "stderr.bin") if name not in streams])}
+                        absent=absent,
+                        rejected=deck_rejection(unit["id"], digests[unit["id"]], unit.get("deck_sha256")))}
     for uid, (group, point) in meta.items():          # a unit no report returned is "not run"
         results.setdefault(uid, {"id": uid, "group": group, "point": point, "status": None,
                                  "complete": False, "pass": False, "tlast_s": None, "errors": [],

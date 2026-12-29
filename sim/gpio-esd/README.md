@@ -40,6 +40,10 @@ currents are PSP103 `ids` plus `idedge`; the drivers' pad-side junction current
 (`ijs` plus `ijd`) is recorded separately. Every `sg13` MOS of both cells has
 |VGS|, |VGD| and |VDS| taken in the 0–110 ns window and from 110 ns to 1 µs.
 A run that does not reach 1 µs fails, whatever it measured before stopping.
+So does a unit that returns no `out/trace.csv`, or whose `deck_sha256` differs
+from the manifest's (nothing it measured is kept). Neither counts toward NC.3.
+`run` and `collect` refuse a scratch directory generated for another pad, and
+only one `run` can claim a scratch directory.
 
 ## Run
 
