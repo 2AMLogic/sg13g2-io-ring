@@ -478,13 +478,23 @@ rail and a `prBoundary` outline: no pad, no device, no tie. In the corner the
 die edges are x = 0 and y = 0; each rail enters on the face x = 250 and leaves
 on the face y = 250 at the same band offsets, through a 45-degree mitre. The
 diagonal edge at offset d lies on x + y = 146 + d·√2 µm, snapped to the 5 nm
-grid towards the rail's centre, so on the diagonal a rail is at most 10 nm
-**narrower** than on its legs (a 30 µm rail is about 29.99 µm there, under the
-CELL.7 target by that much) and a gap is no less than 5 µm. It cannot be
-exact on the grid, and rounding the other way fails `Slt.c.TM1`, the 30 µm
-slit-free limit: the first draft did, as
-`records/20261228T234416Z-native-drc-io_corner.json` shows. The constant 146 is
-a choice of this generator, not of the specification.
+grid towards the rail's centre, and its span is capped at 2 nm (in x + y)
+under nominal before snapping. So every rail is **narrower** on the diagonal
+than on its legs, by less than 10 nm, and a gap is no less than 5 µm:
+
+| Rail | CELL.7 width | On the diagonal | Shortfall |
+|---|---|---|---|
+| `VSSIO` | 30 µm | 29.9955 µm | 4.5 nm |
+| `VDDIO` | 30 µm | 29.9955 µm | 4.5 nm |
+| `VSS` | 10 µm | 9.9950 µm | 5.0 nm |
+| `VDD` | 10 µm | 9.9950 µm | 5.0 nm |
+
+It cannot be exact on the grid, and rounding the other way fails `Slt.c.TM1`,
+the 30 µm slit-free limit: the first draft did, as
+`records/20261228T234416Z-native-drc-io_corner.json` shows. Rounding inwards
+alone is not enough either: a 29.999 µm `VDDIO` diagonal passed unturned and
+failed on turned, abutted corners (#79). The constant 146 and the 2 nm are
+choices of this generator, not of the specification.
 
 **Fixtures** ([`ring_cells/fixtures/`](ring_cells/fixtures/)):
 `fix_corner_fill_05` to `_50` each hold the corner with one filler of that
@@ -522,7 +532,8 @@ The native runs exit 3 on these layouts, for the findings below.
 
 ### What the records show
 
-[`ring_cells/records/`](ring_cells/records/), taken 2026-12-28 and -29. They name the
+[`ring_cells/records/`](ring_cells/records/), taken 2026-12-28 and -29; the latest of
+each name is the one that matches the committed streams. They name the
 spec revision, input hashes, klt commit, deck hashes and PDK commit (SIGN.4).
 
 - `*-ring-cells.json`: all five cells and four fixtures have curated DRC
@@ -548,18 +559,18 @@ spec revision, input hashes, klt commit, deck hashes and PDK commit (SIGN.4).
 | `M1.j` to `M5.j` (outside the table) | per record | Global minimum density of `Metal1` to `Metal5`, not drawn. Left to chip-level fill. |
 | `Seal.l` | all nine | **Not checked**: no cell draws a seal ring. It is a die-level structure. |
 
-  The one local error found on the way, `Slt.c.TM1` on the two 30 µm rails of
-  the corner's first draft, is fixed (see above).
-  `20261228T234416Z-native-drc-io_corner.json` is that draft's record and does
-  not match the committed `io_corner.gds`; the later
-  `20261229T000323Z-native-drc-io_corner.json` supersedes it.
+  Two local errors were found on the way, both `Slt.c.TM1` on the corner's
+  30 µm rails and both fixed: the first draft's
+  (`20261228T234416Z-native-drc-io_corner.json`), and one on `VDDIO` that only
+  showed on turned corners ([passive ring](#passive-ring-exploratory)). The
+  records of those earlier streams are kept and are superseded by the later
+  ones.
 
 Not covered: voltage drop and current capacity of the rails (RAIL.1), the
 mitre under ESD current, the full TB.8 ring and NC.1, abutment against signal
 and clamp cells, extracted capacitance and SIGN.3's written procedure. The
 other corner rotations and abutment against supply pads are exercised by the
-[passive ring](#passive-ring-exploratory), which also shows that the corner's
-native DRC result above does **not** carry over to a turned corner.
+[passive ring](#passive-ring-exploratory).
 
 ## Passive ring (exploratory)
 
@@ -605,33 +616,30 @@ The last cell is the tool limit of 2AMLogic/klayout-tools#11759: `klt lvs`
 returns `match` on a shorted device-free layout. Isolation rests on the
 component and extraction checks.
 
-**Native DRC of the ring: `violations`.** 224 table rules clean, 5 violations,
-1 not checked. Every finding:
+**Native DRC of the ring: `violations`, chip-level density only.** 225 table
+rules clean, 4 violations, 1 not checked. No local geometry rule fires. Every
+finding:
 
 | Finding (count) | Kind | Disposition |
 |---|---|---|
-| `Slt.c.TM1` (3) | **Local geometry** | Open. See below. |
 | `AFil.g` (1), `GFil.g` (1) | Chip-level density minimum | The cells draw no `Activ` or `GatPoly`. Left to chip-level fill. |
 | `TM1.c` (1), `TM2.c` (1) | Chip-level density minimum | Global `TopMetal1` and `TopMetal2` density. Left to chip-level fill. |
 | `M1.j` to `M5.j` (1 each, outside the table) | Chip-level density minimum | `Metal1` to `Metal5` are not drawn. Left to chip-level fill. |
 | `Seal.l` | **Not checked** | No seal ring is drawn. |
 
-**`Slt.c.TM1`.** The three markers lie on the `VDDIO` 45-degree edges of the
-corners turned 90, 180 and 270 degrees; none is on the unturned corner
-(positions read from the deck's `klt drc` report; the records keep counts only). So the
-ring is **not** native-DRC clean, and the cause is in the committed corner, not
-in the assembly. The diagnostics narrow it down:
+The diagnostics in
+[`passive_ring/diagnostics/`](passive_ring/diagnostics/) (the corner turned,
+alone and with a 20 µm filler on each face) report the same, with no
+`Slt.c.TM1`.
 
-| Layout ([`passive_ring/diagnostics/`](passive_ring/diagnostics/)) | `Slt.c.TM1` |
-|---|---|
-| `diag_corner_r0` to `_r270`: the corner alone, turned | 0 in all four |
-| `diag_corner_fill_20_r90`, `_r180`, `_r270`: with a 20 µm filler on each face | 1 each |
-| `ring_cells/fixtures/fix_corner_fill_20` (unturned, existing record) | 0 |
-
-The drawn `VDDIO` diagonal is 29.999 µm wide, 1 nm under the 30 µm limit. The
-likely cause is rounding in the deck's width test on a turned 45-degree edge;
-that is an inference, not something these records show. `io_corner` is left
-unchanged here; the fix is issue #79.
+**History of `Slt.c.TM1` (#79).** The first ring records
+(`20261229T02*`, kept) have three `Slt.c.TM1` markers on the ring and one on
+each of `diag_corner_fill_20_r90`, `_r180` and `_r270`, none on the turned
+corner alone or on the unturned fixture. The drawn `VDDIO` diagonal was then
+29.999 µm, 1 nm under the limit; it is now 29.9955 µm
+([corner](#filler-and-corner-cells-exploratory)). Rounding in the deck's width
+test on a turned 45-degree edge is the likely cause; that remains an
+inference, though the extra margin removes the markers.
 
 ## Tests
 

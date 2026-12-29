@@ -48,6 +48,10 @@ CORNER_UM = 250  # CELL.10
 #: constant must put both ends of every diagonal inside the cell:
 #: 143.6 <= MITRE_UM <= 148.5.
 MITRE_UM = 146
+#: Least shortfall of a diagonal's x + y span under nominal width * sqrt(2).
+#: A 1.4 nm shortfall (a 29.999 um diagonal) passes ``Slt.c.TM1`` unturned but
+#: fails it turned 90, 180 or 270 degrees and abutted; 6.4 nm passes.
+MITRE_SLACK_NM = 2
 
 NC_RAIL = "VDDIO"
 NC_FILLER = "io_fill_20"
@@ -73,9 +77,13 @@ def corner_hull(rail: str, end_um: float = CORNER_UM) -> list[list[float]]:
     straight through abutted cells.
     """
     y0, y1 = rails.RAIL_BANDS[rail]
-    # snap inwards, so the diagonal is never wider than the legs (Slt.c)
-    a0 = (mitre_sum_nm(y0, math.ceil) - y0 * 1000) / 1000
-    a1 = (mitre_sum_nm(y1, math.floor) - y1 * 1000) / 1000
+    grid = round(rails.GRID_UM * 1000)
+    # snap inwards, and cap the span so MITRE_SLACK_NM is left (Slt.c)
+    outer = mitre_sum_nm(y0, math.ceil)
+    span = math.floor(((y1 - y0) * 1000 * math.sqrt(2) - MITRE_SLACK_NM) / grid) * grid
+    inner = min(mitre_sum_nm(y1, math.floor), outer + span)
+    a0 = (outer - y0 * 1000) / 1000
+    a1 = (inner - y1 * 1000) / 1000
     return [
         [end_um, y0], [a0, y0], [y0, a0], [y0, end_um],
         [y1, end_um], [y1, a1], [a1, y1], [end_um, y1],
