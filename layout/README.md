@@ -4,7 +4,8 @@ Physical verification (DRC/LVS) and its tooling. Where the artifacts land is
 decided by the flow this repo adopts. What is fixed today is the toolchain
 pin, the one check that enforces it, the template every later runner calls,
 the runner for the PDK's own DRC decks, and the first cells: the four supply
-pads, the four fillers, the corner and the two analog pads.
+pads, the four fillers, the corner, the two analog pads and the `VDDIO` rail
+clamp.
 
 | File | What it is |
 |---|---|
@@ -29,6 +30,9 @@ pads, the four fillers, the corner and the two analog pads.
 | [`check_analog_pads.py`](check_analog_pads.py) | Geometry, isolation, sized LVS, LU.3, current path and abutment for those cells. |
 | [`analog_pad_cap.py`](analog_pad_cap.py) | Extracted `PAD` capacitance of those cells (TB.7). |
 | [`analog_pads/`](analog_pads/) | Their streams, references, fixtures and append-only records. **Exploratory.** |
+| [`clamp.py`](clamp.py) | Generator for `io_clamp_vddio`, its LVS reference and its abutment fixture. **Exploratory.** |
+| [`check_clamp.py`](check_clamp.py) | Geometry, guard rings and LU.3, isolation, sized LVS, planted faults and abutment for that cell. |
+| [`clamp/`](clamp/) | Its streams, references, fixture and append-only records. **Exploratory.** |
 | [`tests/`](tests/) | Hermetic tests for everything above. They need no klt, no KLayout, no PDK and no layout. |
 
 ## The pin is a capability list
@@ -829,6 +833,105 @@ substrate capacitance in full, even where other metal shields it. The deck's
 coefficients are nominal and uncalibrated, and the diode models typical-only.
 The extraction uncertainty is unquantified. The `io_ana_lc` model margin is 13.319 fF.
 
+## `VDDIO` rail clamp cell (exploratory)
+
+`io_clamp_vddio`, in [`clamp/cells/`](clamp/cells/), written by
+[`clamp.py`](clamp.py) from
+[`design/io_clamp_vddio.spice`](../design/io_clamp_vddio.spice).
+**Exploratory: the sizing is still proposed.** The powered benches fail with it
+(TB.3 0 of 9, TB.4 0 of 27, ESD.6 gate limits,
+[record](../sim/clamp-vddio/README.md)), so it may change. The CELL and LU rows
+are proposed, nothing is ratified and nothing here is signoff. No bench was run
+on this layout or on a netlist extracted from it.
+
+**Size: 200 x 250 µm, 0.05 mm².** The width is what ten NMOS groups need,
+rounded up to 5 µm (CELL.14). The four rails follow [`rails.py`](rails.py).
+There is no bond pad.
+
+| Where | What |
+|---|---|
+| Under `VSSIO` and `VDDIO` (y = 149 to 206) | `XClamp`: 80 fingers of 50 µm in ten groups of 8, a `pSD` tie strip between groups. Source strips rise into `VSSIO`, drain strips into `VDDIO`, through `TopVia1`. |
+| y = 87 to 148 | `XPdrv` in its n-well, `XTimer` as a folded `rppd`, `XNdrv` |
+| y = 3 to 86 | `XCTimer` as two 82 x 41 µm plates, `XCff` as one 58 x 58 µm plate |
+
+`VDD` and `VSS` pass through and touch no device. No `Activ` is closer than
+6 µm to a side seam, so a neighbouring pad opening (10 µm inside its cell) is
+more than 11.2 µm away (CELL.6). The estimate in `design/README.md` that the
+cell fits the 55 µm between the pad zone and the rails did not hold: the
+capacitors alone are taller.
+
+**One size is not drawn as written.** `XCTimer` is 82 x 82 µm = 6724 µm², and
+the PDK's `MIM.g` allows 5625 µm² per MIM device. It is drawn as two parallel
+82 x 41 µm plates: the same area, 492 instead of 328 µm of perimeter, so by
+the model's `cmim_core` coefficients about 6.6 fF (0.07 %) more capacitance.
+The LVS reference has one card per plate. The design netlist is unchanged, so
+the schematic simulations still model one plate.
+
+**Guard rings, and how LU.2 is read.** LU.2 is written for devices tied to a
+pad; this cell has none. It is read as: a closed `pSD` ring to `VSSIO` around
+every NMOS diffusion (the tie strips and two bars), a closed n+ ring to `VDDIO`
+around the PMOS, and so both rings between the n-channel and p-channel devices.
+There is no further ring between these devices and the passives.
+
+**The folded resistor.** Its two port legs are the full 48 µm the extractor
+measures, giving the model's effective length for `b = 7`. The bottom bends
+start 0.2 µm above the port edges so that `SalBlock` covers them (`Sal.c`), so
+the six inner legs are 0.2 µm shorter than the model assumes (about 0.3 % of
+the path).
+
+**LVS reference.** [`clamp/reference/`](clamp/reference/), `subckt-call` form,
+with `compare_mos_flavour`: MOS total width, length and HV flavour, capacitor
+area and perimeter, resistor effective length and width.
+`check_mini_ring.py` uses the plain-element form and does not apply to it.
+
+**Not checked.** Electromigration and on-resistance of the clamp's own
+strips, parasitics, and any ESD layout practice beyond the netlist (no drain
+ballast or salicide block is drawn).
+[The `VDDIO` drop estimate](#vddio-rail-resistance-and-clamp-spacing) assumes
+an ideal clamp at one point; this one spreads its current over 187 µm of rail.
+
+### Rerunning
+
+```
+K="uvx --from <klt_install> klt"
+S=$(date -u +%Y%m%dT%H%M%SZ); R=layout/clamp/records
+python3 layout/clamp.py --klt "$K"
+python3 layout/check_clamp.py --klt "$K" -o $R/$S-clamp.json
+for f in cells/io_clamp_vddio fixtures/fix_io_clamp_vddio; do
+  python3 layout/run_native_drc.py check --klt "$K" --pdk-dir <pdk>/ihp-sg13g2 \
+      --layout layout/clamp/$f.gds -o $R/$S-native-drc-$(basename $f).json
+done
+```
+
+The native runs exit 3, for the findings below.
+
+### What the records show
+
+[`clamp/records/`](clamp/records/), taken 2026-12-29.
+
+- On the cell and on the fixture (corner, `io_fill_05`, `io_pad_vddio`, clamp,
+  `io_pad_vssio`, `io_fill_05`, `io_pad_vdd`, `io_pad_vss`): curated DRC
+  `clean`; LVS `match` with sizes compared; `klt extract` six nets, the four
+  rails and two internal, none of the rails merged; `klt components` six
+  connected pieces, four of them one rail each.
+- Nine planted references and three layouts with a wrong device (one resistor
+  leg removed, a capacitor 1 µm small, two clamp fingers removed) return LVS
+  `mismatch`. A 0.1 µm `Metal2` sliver fails curated DRC. A cut filler rail and
+  a `VDD`-`VSS` short are caught.
+- **LU.2 / LU.3:** all twelve MOS diffusions are ringed. Every point of each is
+  within 8.8 µm of a tie of the opposite type connected to its rail, against
+  the 10 µm target. No latch-up immunity is claimed (LU.4).
+- `*-native-drc-*.json`: the PDK's decks report **`violations`** on both
+  layouts, with no local geometry violation: 226 table rules clean, 3
+  violations, 1 not checked.
+
+| Finding | Disposition |
+|---|---|
+| `AFil.g`, `GFil.g` | Chip-level minimum `Activ` and `GatPoly` density. Left to chip-level fill. |
+| `TM2.c` | Chip-level minimum `TopMetal2` density. Left to chip-level fill. |
+| `M1.j` to `M5.j` (outside the table) | Chip-level minimum `Metal1` to `Metal5` density. Left to chip-level fill. |
+| `Seal.l` | **Not checked**: no seal ring is drawn. |
+
 ## Tests
 
 From the repository root:
@@ -869,6 +972,9 @@ python3 -m unittest discover -s layout/tests
 - `test_analog_pads.py` -- the analog pad netlist reading, geometry, tie
   distance, net, component and capacitance judgements, broken one way at a
   time, and the latest records against the committed streams.
+- `test_clamp.py` -- the clamp's netlist reading, resize and refusal, geometry,
+  guard rings and tap distance (failing when a tie is removed), and the latest
+  records against the committed streams.
 - `test_reuse_check.py` -- the hygiene check below, over throwaway trees and
   over this repository.
 
