@@ -79,6 +79,8 @@ Every subcircuit takes its sizes as parameters, so a bench can seed a fault (NC.
 | `io_gpio_upshift` | `XMPD_A`, `XMPD_B` `sg13_hv_nmos` | 20 / 0.6 µm | HV pull-downs whose gates are the core input and its inverse (`XMIN_N/P`, LV 1.0 / 1.5 µm, L 0.13 µm): the pull-down gates never leave the core domain |
 | | `XMPL_A`, `XMPL_B` `sg13_hv_pmos` | 1.75 / 0.5 µm | cross-coupled latch; no static current once flipped. Its pull-up is the slow edge of the output path, so its W/L sets the GE.5 delay |
 | | `XMO_N/P` `sg13_hv_*` | 10 / 0.6, 13 / 0.5 µm | output inverter, rail to rail in `VDDIO` |
+| | `XMR_SET`, `XMR_CLR` `sg13_hv_nmos` | 5 / 0.6 µm | pull the latch nodes `lb` and `la` down while `VDD` is off; `set` forces the output high, `clr` low |
+| `io_gpio_poc` | `XDN`, `XDP` `sg13_hv_*`, then `XB1`, `XB2` | 10 / 0.6, 0.3 / 20 µm | core-supply detector in the `VDDIO` domain: `poc` is high while `VDD` is down |
 | `io_gpio_downshift` | `XD_N/P` `sg13_hv_*` | 2.0 / 0.6, 3.0 / 0.5 µm | thick-oxide inverter powered from `VDD`, gates take the full `VDDIO` swing, output is a 1.2 V level; `XLV_N/P` (LV 1.0 / 1.5 µm) restore it |
 | `io_gpio_hyst` | `XI1_N/P`, `XI2_N/P` `sg13_hv_*` | 4.0 / 0.6, 6.6 / 0.5 µm | non-inverting hysteretic buffer: inverter, inverter, and a weak third inverter `XF_N/P` (0.70 / 0.6, 1.15 / 0.5 µm) feeding back into the first node |
 | `io_gpio_receiver` | `XRIN` `rppd` | 1 × 2 µm, about 565 Ω | `PAD` → `rxi`; secondary `dpantenna` `rxi` → `VDDIO` and `dantenna` `VSSIO` → `rxi` (5 × 2 µm each), both returning to the I/O rails (ESD.1, DR-0001 disposition 3) |
@@ -103,6 +105,10 @@ first sizing (pull-down 10 / 0.6 µm, latch 0.42 / 3.0 µm, ratio 119) left `PAD
 Shifter connections (non-inverting): `pgate_a = NAND(DOUT, OE)`, `ngate_a = NOR(DOUT, !OE)`,
 `pgate_b = NAND(DOUT, OE, DRV)`, `ngate_b = NOR(DOUT, !(OE · DRV))`, `pull_h = PD · !OE`. With `OE` low
 both driver gates are off and the pull-down alone is enabled by `PD`.
+
+With `VDD` off, `poc` drives `set` on the two PMOS-gate shifters and `clr` on the two NMOS-gate
+shifters and on the pull-down shifter, so both slices and the pull-down are off and `PAD` is high
+impedance whatever the latches held (see "Power sequencing").
 
 Diode polarity: `dpantenna` has its anode (PSD) on the pad-facing node and its cathode (n-well) on
 `VDDIO`; `dantenna` has its anode (substrate) on `VSSIO` and its cathode on the pad-facing node.
@@ -142,6 +148,32 @@ both GE.5 paths cross every half-cycle of the 80 checked periods at `ss_125C_ll`
 5.27 ns after each `DOUT` rise and 10 % 3.71 ns after each fall (4.73 ns to spare), `DIN` 90 %
 0.58 ns and 10 % 1.28 ns after the `PAD` edges (8.72 ns to spare). That is a model alteration
 and not a record; it says the sizing meets the row, not that the row is met.
+
+### Power sequencing (exploratory; `sim/gpio-seq`)
+
+The bench ([`sim/gpio-seq`](../sim/gpio-seq/README.md)) runs 14 startup and `VDD`-removal cases at
+30 points. Its cutoff (`VDD` below 0.30 V with `VDDIO` above 0.9 of its value) and pad-current bound
+(1 µA) are bench criteria of issue #91, not spec rows.
+
+- **Before the fix** (record
+  [`20261229-191757-71e999b-baseline`](../sim/gpio-seq/records/20261229-191757-71e999b-baseline/record.md),
+  420 of 420 units): the suspected behaviour reproduces. With opposite latch states both output
+  devices conduct, up to 74.9 mA from `VDDIO` for up to 41.8 µs, the length of the `VDD`-off window.
+  On `VDD` removal while driving or pulling, the driver or pull-down stays on. 270 units miss.
+- **With the detector and set/clr devices** (record
+  [`20261229-195441-71e999b`](../sim/gpio-seq/records/20261229-195441-71e999b/record.md)): 419 units
+  ran and all meet the criteria. Both slices and the pull-down stay off with `VDD` off.
+  `vdd_first_drive_lo__fs_25C_ll` stops with `timestep too small` on a receiver diode; the same
+  deck with a 10 ns maximum step meets
+  ([`20261229-202758-694fc06`](../sim/gpio-seq/records/20261229-202758-694fc06/record.md)).
+- **While `VDDIO` itself is still ramping** (below 0.9, not graded) the pad current still peaks at
+  1.08 mA and stays above 1 µA for up to 0.98 µs (baseline: 52.8 mA, 7.72 µs).
+- **Detector trip.** `poc` falls through `VDDIO`/2 at `VDD` = 0.42 to 0.71 V over the 30 points
+  ([`20261229-205625-694fc06-poc-trip`](../sim/gpio-seq/records/20261229-205625-694fc06-poc-trip/record.md)),
+  above the 0.30 V cutoff and below the 1.08 V lowest core rail. The 0.45 to 0.73 V in the netlist
+  comment was an estimate made before this record; the record's figures apply.
+- **Added standby current.** With both rails on and `PAD` at 0 or `VDDIO`, `VDDIO` current rises
+  from at most 34 nA to 0.26–0.88 µA: the detector's long PMOS.
 
 ### Output bias and device stress (ESD.6–ESD.8)
 
@@ -190,9 +222,11 @@ the two runs that completed they pass, and because the two 125 °C runs did not 
   probes there predict failures of the path charge through the primary diodes, ESD.6, ESD.7 and
   ESD.11 with the pinned diode models, whose series resistance comes to kilohms in forward bias.
   The row stays "not run" until the grid runs.
-- `io_gpio_upshift` has no defined state with `VDD` down and `VDDIO` up: both HV pull-downs are off and
-  the latch holds an arbitrary value, so both driver gates can be asserted. ESD.6 includes the whole
-  power ramp; the sequencing behaviour is neither designed for nor simulated.
+- **Power sequencing is exploratory and partly covered.** See "Power sequencing" above. Not covered:
+  `VDD` held between the 0.30 V bench cutoff and the functional core supply (below the detector's
+  trip `PAD` is released, above it the latches hold what they held), ramp rates other than 10 µs, a
+  floating core rail, mismatch of the detector, resistor corners and layout parasitics. One of the
+  420 units does not converge at the bench's time step.
 - NC.4 bites on this sizing: the healthy shifter meets GE.9 at `sf_m40C_hl` and the /4 fault fails
   it (record `cae604e`). The fault factor is left as specified; no change is proposed to #17.
 - **GE.5 at `ss_125C_ll` cannot be recorded with the pinned models in ngspice-47.** From 120 °C

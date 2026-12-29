@@ -1,0 +1,251 @@
+{
+ "backend": "batch",
+ "models": {
+  "pdk": "ihp-sg13g2"
+ },
+ "decks": [
+  {
+   "id": "tt_m40C_ll",
+   "deck": "tt_m40C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "tt_25C_ll",
+   "deck": "tt_25C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "tt_125C_ll",
+   "deck": "tt_125C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_m40C_ll",
+   "deck": "ff_m40C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_25C_ll",
+   "deck": "ff_25C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125C_ll",
+   "deck": "ff_125C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_m40C_ll",
+   "deck": "ss_m40C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_25C_ll",
+   "deck": "ss_25C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125C_ll",
+   "deck": "ss_125C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_m40C_ll",
+   "deck": "fs_m40C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_25C_ll",
+   "deck": "fs_25C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125C_ll",
+   "deck": "fs_125C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_m40C_ll",
+   "deck": "sf_m40C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_25C_ll",
+   "deck": "sf_25C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125C_ll",
+   "deck": "sf_125C_ll.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "tt_m40C_hh",
+   "deck": "tt_m40C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "tt_25C_hh",
+   "deck": "tt_25C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "tt_125C_hh",
+   "deck": "tt_125C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_m40C_hh",
+   "deck": "ff_m40C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_25C_hh",
+   "deck": "ff_25C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ff_125C_hh",
+   "deck": "ff_125C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_m40C_hh",
+   "deck": "ss_m40C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_25C_hh",
+   "deck": "ss_25C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "ss_125C_hh",
+   "deck": "ss_125C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_m40C_hh",
+   "deck": "fs_m40C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_25C_hh",
+   "deck": "fs_25C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "fs_125C_hh",
+   "deck": "fs_125C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_m40C_hh",
+   "deck": "sf_m40C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_25C_hh",
+   "deck": "sf_25C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  },
+  {
+   "id": "sf_125C_hh",
+   "deck": "sf_125C_hh.spice",
+   "inputs": [
+    "io_gpio.spice"
+   ],
+   "timeout_s": 60
+  }
+ ],
+ "options": {
+  "max_workers": 16
+ }
+}

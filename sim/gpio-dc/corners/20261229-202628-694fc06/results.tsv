@@ -1,0 +1,205 @@
+request	point	status	measurement	value	limit	margin
+force	tt_m40C_hh_typ	pass	leak0.ipad	3.969194e-11	nan	
+force	tt_25C_hh_typ	pass	leak0.ipad	1.289491e-10	nan	
+force	tt_125C_hh_typ	pass	leak0.ipad	9.886774e-09	nan	
+force	ff_m40C_hh_typ	pass	leak0.ipad	5.058362e-10	nan	
+force	ff_25C_hh_typ	pass	leak0.ipad	1.277749e-09	nan	
+force	ff_125C_hh_typ	pass	leak0.ipad	2.502976e-08	1e-06	9.7497024e-07
+force	ss_m40C_hh_typ	pass	leak0.ipad	2.188409e-11	nan	
+force	ss_25C_hh_typ	pass	leak0.ipad	2.619399e-11	nan	
+force	ss_125C_hh_typ	pass	leak0.ipad	4.477901e-09	nan	
+force	fs_m40C_hh_typ	pass	leak0.ipad	2.315592e-11	nan	
+force	fs_25C_hh_typ	pass	leak0.ipad	4.040891e-11	nan	
+force	fs_125C_hh_typ	pass	leak0.ipad	6.415097e-09	nan	
+force	sf_m40C_hh_typ	pass	leak0.ipad	1.176899e-10	nan	
+force	sf_25C_hh_typ	pass	leak0.ipad	3.93361e-10	nan	
+force	sf_125C_hh_typ	pass	leak0.ipad	1.550245e-08	nan	
+force	tt_m40C_hh_bcs	pass	leak0.ipad	3.969194e-11	nan	
+force	tt_25C_hh_bcs	pass	leak0.ipad	1.289491e-10	nan	
+force	tt_125C_hh_bcs	pass	leak0.ipad	9.886774e-09	nan	
+force	ff_m40C_hh_bcs	pass	leak0.ipad	5.058362e-10	nan	
+force	ff_25C_hh_bcs	pass	leak0.ipad	1.277749e-09	nan	
+force	ff_125C_hh_bcs	pass	leak0.ipad	2.502976e-08	1e-06	9.7497024e-07
+force	ss_m40C_hh_bcs	pass	leak0.ipad	2.188409e-11	nan	
+force	ss_25C_hh_bcs	pass	leak0.ipad	2.619399e-11	nan	
+force	ss_125C_hh_bcs	pass	leak0.ipad	4.477901e-09	nan	
+force	fs_m40C_hh_bcs	pass	leak0.ipad	2.315592e-11	nan	
+force	fs_25C_hh_bcs	pass	leak0.ipad	4.040891e-11	nan	
+force	fs_125C_hh_bcs	pass	leak0.ipad	6.415097e-09	nan	
+force	sf_m40C_hh_bcs	pass	leak0.ipad	1.176899e-10	nan	
+force	sf_25C_hh_bcs	pass	leak0.ipad	3.93361e-10	nan	
+force	sf_125C_hh_bcs	pass	leak0.ipad	1.550245e-08	nan	
+force	tt_m40C_hh_wcs	pass	leak0.ipad	3.969194e-11	nan	
+force	tt_25C_hh_wcs	pass	leak0.ipad	1.289491e-10	nan	
+force	tt_125C_hh_wcs	pass	leak0.ipad	9.886774e-09	nan	
+force	ff_m40C_hh_wcs	pass	leak0.ipad	5.058362e-10	nan	
+force	ff_25C_hh_wcs	pass	leak0.ipad	1.277749e-09	nan	
+force	ff_125C_hh_wcs	pass	leak0.ipad	2.502976e-08	1e-06	9.7497024e-07
+force	ss_m40C_hh_wcs	pass	leak0.ipad	2.188409e-11	nan	
+force	ss_25C_hh_wcs	pass	leak0.ipad	2.619399e-11	nan	
+force	ss_125C_hh_wcs	pass	leak0.ipad	4.477901e-09	nan	
+force	fs_m40C_hh_wcs	pass	leak0.ipad	2.315592e-11	nan	
+force	fs_25C_hh_wcs	pass	leak0.ipad	4.040891e-11	nan	
+force	fs_125C_hh_wcs	pass	leak0.ipad	6.415097e-09	nan	
+force	sf_m40C_hh_wcs	pass	leak0.ipad	1.176899e-10	nan	
+force	sf_25C_hh_wcs	pass	leak0.ipad	3.93361e-10	nan	
+force	sf_125C_hh_wcs	pass	leak0.ipad	1.550245e-08	nan	
+force	tt_m40C_hh_typ	pass	leakm.ipad	-2.93216e-11	nan	
+force	tt_25C_hh_typ	pass	leakm.ipad	-2.70601e-10	nan	
+force	tt_125C_hh_typ	pass	leakm.ipad	3.800244e-09	nan	
+force	ff_m40C_hh_typ	pass	leakm.ipad	-2.79558e-11	nan	
+force	ff_25C_hh_typ	pass	leakm.ipad	-2.43454e-10	nan	
+force	ff_125C_hh_typ	pass	leakm.ipad	1.18199e-08	1e-06	9.881801e-07
+force	ss_m40C_hh_typ	pass	leakm.ipad	-2.933e-11	nan	
+force	ss_25C_hh_typ	pass	leakm.ipad	-2.75532e-10	nan	
+force	ss_125C_hh_typ	pass	leakm.ipad	7.927946e-10	nan	
+force	fs_m40C_hh_typ	pass	leakm.ipad	-2.93306e-11	nan	
+force	fs_25C_hh_typ	pass	leakm.ipad	-2.7588e-10	nan	
+force	fs_125C_hh_typ	pass	leakm.ipad	6.649183e-10	nan	
+force	sf_m40C_hh_typ	pass	leakm.ipad	-2.92556e-11	nan	
+force	sf_25C_hh_typ	pass	leakm.ipad	-2.61574e-10	nan	
+force	sf_125C_hh_typ	pass	leakm.ipad	8.116376e-09	nan	
+force	tt_m40C_hh_bcs	pass	leakm.ipad	-2.93216e-11	nan	
+force	tt_25C_hh_bcs	pass	leakm.ipad	-2.70601e-10	nan	
+force	tt_125C_hh_bcs	pass	leakm.ipad	3.800244e-09	nan	
+force	ff_m40C_hh_bcs	pass	leakm.ipad	-2.79558e-11	nan	
+force	ff_25C_hh_bcs	pass	leakm.ipad	-2.43454e-10	nan	
+force	ff_125C_hh_bcs	pass	leakm.ipad	1.18199e-08	1e-06	9.881801e-07
+force	ss_m40C_hh_bcs	pass	leakm.ipad	-2.933e-11	nan	
+force	ss_25C_hh_bcs	pass	leakm.ipad	-2.75532e-10	nan	
+force	ss_125C_hh_bcs	pass	leakm.ipad	7.927946e-10	nan	
+force	fs_m40C_hh_bcs	pass	leakm.ipad	-2.93306e-11	nan	
+force	fs_25C_hh_bcs	pass	leakm.ipad	-2.7588e-10	nan	
+force	fs_125C_hh_bcs	pass	leakm.ipad	6.649183e-10	nan	
+force	sf_m40C_hh_bcs	pass	leakm.ipad	-2.92556e-11	nan	
+force	sf_25C_hh_bcs	pass	leakm.ipad	-2.61574e-10	nan	
+force	sf_125C_hh_bcs	pass	leakm.ipad	8.116376e-09	nan	
+force	tt_m40C_hh_wcs	pass	leakm.ipad	-2.93216e-11	nan	
+force	tt_25C_hh_wcs	pass	leakm.ipad	-2.70601e-10	nan	
+force	tt_125C_hh_wcs	pass	leakm.ipad	3.800244e-09	nan	
+force	ff_m40C_hh_wcs	pass	leakm.ipad	-2.79559e-11	nan	
+force	ff_25C_hh_wcs	pass	leakm.ipad	-2.43454e-10	nan	
+force	ff_125C_hh_wcs	pass	leakm.ipad	1.18199e-08	1e-06	9.881801e-07
+force	ss_m40C_hh_wcs	pass	leakm.ipad	-2.933e-11	nan	
+force	ss_25C_hh_wcs	pass	leakm.ipad	-2.75532e-10	nan	
+force	ss_125C_hh_wcs	pass	leakm.ipad	7.927947e-10	nan	
+force	fs_m40C_hh_wcs	pass	leakm.ipad	-2.93306e-11	nan	
+force	fs_25C_hh_wcs	pass	leakm.ipad	-2.7588e-10	nan	
+force	fs_125C_hh_wcs	pass	leakm.ipad	6.649184e-10	nan	
+force	sf_m40C_hh_wcs	pass	leakm.ipad	-2.92556e-11	nan	
+force	sf_25C_hh_wcs	pass	leakm.ipad	-2.61574e-10	nan	
+force	sf_125C_hh_wcs	pass	leakm.ipad	8.116376e-09	nan	
+force	tt_m40C_hh_typ	pass	leakh.ipad	-2.07855e-10	nan	
+force	tt_25C_hh_typ	pass	leakh.ipad	-1.20062e-09	nan	
+force	tt_125C_hh_typ	pass	leakh.ipad	-8.07436e-09	nan	
+force	ff_m40C_hh_typ	pass	leakh.ipad	-2.07828e-10	nan	
+force	ff_25C_hh_typ	pass	leakh.ipad	-1.20858e-09	nan	
+force	ff_125C_hh_typ	pass	leakh.ipad	-1.16311e-08	1e-06	1.0116311e-06
+force	ss_m40C_hh_typ	pass	leakh.ipad	-2.07947e-10	nan	
+force	ss_25C_hh_typ	pass	leakh.ipad	-1.19922e-09	nan	
+force	ss_125C_hh_typ	pass	leakh.ipad	-6.89734e-09	nan	
+force	fs_m40C_hh_typ	pass	leakh.ipad	-2.07833e-10	nan	
+force	fs_25C_hh_typ	pass	leakh.ipad	-1.20313e-09	nan	
+force	fs_125C_hh_typ	pass	leakh.ipad	-9.38254e-09	nan	
+force	sf_m40C_hh_typ	pass	leakh.ipad	-2.07892e-10	nan	
+force	sf_25C_hh_typ	pass	leakh.ipad	-1.19958e-09	nan	
+force	sf_125C_hh_typ	pass	leakh.ipad	-7.33626e-09	nan	
+force	tt_m40C_hh_bcs	pass	leakh.ipad	-2.07855e-10	nan	
+force	tt_25C_hh_bcs	pass	leakh.ipad	-1.20062e-09	nan	
+force	tt_125C_hh_bcs	pass	leakh.ipad	-8.07436e-09	nan	
+force	ff_m40C_hh_bcs	pass	leakh.ipad	-2.07828e-10	nan	
+force	ff_25C_hh_bcs	pass	leakh.ipad	-1.20858e-09	nan	
+force	ff_125C_hh_bcs	pass	leakh.ipad	-1.16311e-08	1e-06	1.0116311e-06
+force	ss_m40C_hh_bcs	pass	leakh.ipad	-2.07947e-10	nan	
+force	ss_25C_hh_bcs	pass	leakh.ipad	-1.19922e-09	nan	
+force	ss_125C_hh_bcs	pass	leakh.ipad	-6.89734e-09	nan	
+force	fs_m40C_hh_bcs	pass	leakh.ipad	-2.07833e-10	nan	
+force	fs_25C_hh_bcs	pass	leakh.ipad	-1.20313e-09	nan	
+force	fs_125C_hh_bcs	pass	leakh.ipad	-9.38254e-09	nan	
+force	sf_m40C_hh_bcs	pass	leakh.ipad	-2.07892e-10	nan	
+force	sf_25C_hh_bcs	pass	leakh.ipad	-1.19958e-09	nan	
+force	sf_125C_hh_bcs	pass	leakh.ipad	-7.33626e-09	nan	
+force	tt_m40C_hh_wcs	pass	leakh.ipad	-2.07855e-10	nan	
+force	tt_25C_hh_wcs	pass	leakh.ipad	-1.20062e-09	nan	
+force	tt_125C_hh_wcs	pass	leakh.ipad	-8.07435e-09	nan	
+force	ff_m40C_hh_wcs	pass	leakh.ipad	-2.07828e-10	nan	
+force	ff_25C_hh_wcs	pass	leakh.ipad	-1.20858e-09	nan	
+force	ff_125C_hh_wcs	pass	leakh.ipad	-1.16311e-08	1e-06	1.0116311e-06
+force	ss_m40C_hh_wcs	pass	leakh.ipad	-2.07947e-10	nan	
+force	ss_25C_hh_wcs	pass	leakh.ipad	-1.19922e-09	nan	
+force	ss_125C_hh_wcs	pass	leakh.ipad	-6.89734e-09	nan	
+force	fs_m40C_hh_wcs	pass	leakh.ipad	-2.07833e-10	nan	
+force	fs_25C_hh_wcs	pass	leakh.ipad	-1.20313e-09	nan	
+force	fs_125C_hh_wcs	pass	leakh.ipad	-9.38254e-09	nan	
+force	sf_m40C_hh_wcs	pass	leakh.ipad	-2.07892e-10	nan	
+force	sf_25C_hh_wcs	pass	leakh.ipad	-1.19958e-09	nan	
+force	sf_125C_hh_wcs	pass	leakh.ipad	-7.33626e-09	nan	
+force	tt_m40C_hh_typ	pass	rpull	35134.71	20000.0	15134.71
+force	tt_25C_hh_typ	pass	rpull	35527.25	20000.0	15527.25
+force	tt_125C_hh_typ	pass	rpull	36389.79	20000.0	16389.79
+force	ff_m40C_hh_typ	pass	rpull	35111.0	20000.0	15111.0
+force	ff_25C_hh_typ	pass	rpull	35498.09	20000.0	15498.089999999997
+force	ff_125C_hh_typ	pass	rpull	36356.0	20000.0	16356.0
+force	ss_m40C_hh_typ	pass	rpull	35155.7	20000.0	15155.699999999997
+force	ss_25C_hh_typ	pass	rpull	35553.26	20000.0	15553.260000000002
+force	ss_125C_hh_typ	pass	rpull	36423.31	20000.0	16423.309999999998
+force	fs_m40C_hh_typ	pass	rpull	35122.54	20000.0	15122.54
+force	fs_25C_hh_typ	pass	rpull	35512.34	20000.0	15512.339999999997
+force	fs_125C_hh_typ	pass	rpull	36367.35	20000.0	16367.349999999999
+force	sf_m40C_hh_typ	pass	rpull	35145.02	20000.0	15145.019999999997
+force	sf_25C_hh_typ	pass	rpull	35540.06	20000.0	15540.059999999998
+force	sf_125C_hh_typ	pass	rpull	36410.57	20000.0	16410.57
+force	tt_m40C_hh_bcs	pass	rpull	31664.46	20000.0	11664.46
+force	tt_25C_hh_bcs	pass	rpull	32024.63	20000.0	12024.630000000001
+force	tt_125C_hh_bcs	pass	rpull	32813.71	20000.0	12813.71
+force	ff_m40C_hh_bcs	pass	rpull	31640.74	20000.0	11640.740000000002
+force	ff_25C_hh_bcs	pass	rpull	31995.46	20000.0	11995.46
+force	ff_125C_hh_bcs	pass	rpull	32778.78	20000.0	12778.779999999999
+force	ss_m40C_hh_bcs	pass	rpull	31685.45	20000.0	11685.45
+force	ss_25C_hh_bcs	pass	rpull	32050.66	20000.0	12050.66
+force	ss_125C_hh_bcs	pass	rpull	32847.67	20000.0	12847.669999999998
+force	fs_m40C_hh_bcs	pass	rpull	31652.28	20000.0	11652.279999999999
+force	fs_25C_hh_bcs	pass	rpull	32009.72	20000.0	12009.720000000001
+force	fs_125C_hh_bcs	pass	rpull	32791.67	20000.0	12791.669999999998
+force	sf_m40C_hh_bcs	pass	rpull	31674.76	20000.0	11674.759999999998
+force	sf_25C_hh_bcs	pass	rpull	32037.45	20000.0	12037.45
+force	sf_125C_hh_bcs	pass	rpull	32833.92	20000.0	12833.919999999998
+force	tt_m40C_hh_wcs	pass	rpull	38604.98	20000.0	18604.980000000003
+force	tt_25C_hh_wcs	pass	rpull	39029.87	20000.0	19029.870000000003
+force	tt_125C_hh_wcs	pass	rpull	39965.97	20000.0	19965.97
+force	ff_m40C_hh_wcs	pass	rpull	38581.27	20000.0	18581.269999999997
+force	ff_25C_hh_wcs	pass	rpull	39000.73	20000.0	19000.730000000003
+force	ff_125C_hh_wcs	pass	rpull	39933.42	20000.0	19933.42
+force	ss_m40C_hh_wcs	pass	rpull	38625.96	20000.0	18625.96
+force	ss_25C_hh_wcs	pass	rpull	39055.88	20000.0	19055.879999999997
+force	ss_125C_hh_wcs	pass	rpull	39999.0	20000.0	19999.0
+force	fs_m40C_hh_wcs	pass	rpull	38592.8	20000.0	18592.800000000003
+force	fs_25C_hh_wcs	pass	rpull	39014.97	20000.0	19014.97
+force	fs_125C_hh_wcs	pass	rpull	39943.07	20000.0	19943.07
+force	sf_m40C_hh_wcs	pass	rpull	38615.28	20000.0	18615.28
+force	sf_25C_hh_wcs	pass	rpull	39042.69	20000.0	19042.690000000002
+force	sf_125C_hh_wcs	pass	rpull	39987.38	20000.0	19987.379999999997
+ge9	sf_m40C_hl	pass	iup_vddio_lo	-8.97208e-13	0.001	0.0010000000008972081
+ge9	sf_m40C_hl	pass	iup_vddio_hi	1.14415e-09	0.001	0.00099999885585
+ge9	sf_m40C_hl	pass	iup_vdd_lo	-1.96256e-11	0.001	0.0010000000196256
+ge9	sf_m40C_hl	pass	iup_vdd_hi	-4.79735e-12	0.001	0.00100000000479735
+ge9	sf_m40C_hl	pass	irx_vddio_lo	4.62411e-11	0.001	0.0009999999537589
+ge9	sf_m40C_hl	pass	irx_vddio_hi	-8.77776e-11	0.001	0.0010000000877776
+ge9	sf_m40C_hl	pass	irx_vdd_lo	8.57478e-12	0.001	0.00099999999142522
+ge9	sf_m40C_hl	pass	irx_vdd_hi	-2.70566e-12	0.001	0.00100000000270566
+ge9	sf_m40C_hl	fail	iup_vddio_lo	-5.35666e-12	0.001	0.00100000000535666
+ge9	sf_m40C_hl	fail	iup_vddio_hi	-0.000114209	0.001	0.0011142090000000001
+ge9	sf_m40C_hl	fail	iup_vdd_lo	-1.94737e-11	0.001	0.0010000000194737
+ge9	sf_m40C_hl	fail	iup_vdd_hi	-4.8689e-12	0.001	0.0010000000048689
+ge9	sf_m40C_hl	fail	irx_vddio_lo	4.44324e-11	0.001	0.0009999999555676
+ge9	sf_m40C_hl	fail	irx_vddio_hi	-6.59293e-11	0.001	0.0010000000659293
+ge9	sf_m40C_hl	fail	irx_vdd_lo	6.60591e-12	0.001	0.00099999999339409
+ge9	sf_m40C_hl	fail	irx_vdd_hi	-6.79312e-12	0.001	0.0010000000067931201
+ge9	sf_m40C_hl	pass	out_lo_frac	-6.842506887052342e-06	0.1	
+ge9	sf_m40C_hl	pass	out_hi_frac	0.9999834710743801	0.9	
+ge9	sf_m40C_hl	pass	din_lo_frac	1.0720185185185185e-07	0.1	
+ge9	sf_m40C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	sf_m40C_hl	fail	out_lo_frac	1.0600716253443526e-10	0.1	
+ge9	sf_m40C_hl	fail	out_hi_frac	3.974297520661157e-10	0.9	
+ge9	sf_m40C_hl	fail	din_lo_frac	7.08412962962963e-08	0.1	
+ge9	sf_m40C_hl	fail	din_hi_frac	1.0	0.9	

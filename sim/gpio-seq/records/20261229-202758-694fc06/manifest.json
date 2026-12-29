@@ -1,0 +1,24 @@
+{
+ "dut_sha256": "3dfc17b79892feccd5c7863813c413dccb937804923373d4672457c15565f4c3",
+ "points": [
+  "fs_25C_ll"
+ ],
+ "cases": [
+  "vdd_first_drive_lo"
+ ],
+ "criteria": {
+  "vdd_cutoff_v": 0.3,
+  "vddio_up_frac": 0.9,
+  "pad_bound_a": 1e-06,
+  "over_bound_max_s": 1e-07,
+  "gate_off_v": 0.3,
+  "ivddio_flag_a": 0.001
+ },
+ "units": {
+  "vdd_first_drive_lo__fs_25C_ll": {
+   "case": "vdd_first_drive_lo",
+   "point": "fs_25C_ll",
+   "deck_sha256": "dcddbbb61eb63d80d18035eca534edeecb84257ce2d2d5596f35cf88e9129cdc"
+  }
+ }
+}

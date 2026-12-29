@@ -54,6 +54,9 @@ decks under `decks/`, `manifest.json` (every deck's SHA-256), the fleet report,
 (rails, PAD voltage and current, IVDDIO, the four driver gates and the pull-down
 enable, every 200 ns) and the submission transcript.
 
+`records/<id>-poc-trip/` is the DC trip point of the core-supply detector alone
+([`poc_trip.py`](poc_trip.py)).
+
 Not covered: VDD held between 0.30 V and the functional core supply (the pad
 state there is whatever was latched), ramp rates other than 10 µs, a floating
 core rail, mismatch, resistor corners, and layout parasitics.

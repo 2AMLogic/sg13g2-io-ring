@@ -1,0 +1,21 @@
+* poc_trip tt_25C_ll (sim/gpio-seq/poc_trip.py)
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib" mos_tt
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib" mos_tt
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib" res_typ
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib" cap_typ
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerDIO.lib" dio_tt
+.temp 25
+.include io_gpio.spice
+VVDD vdd 0 0
+VVDDIO vddio 0 2.97
+XDUT poc vdd vddio 0 io_gpio_poc
+.control
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi'
+dc VVDD 0 1.08 0.002
+meas dc trip when v(poc)=1.485 fall=1
+meas dc ivddio find i(VVDDIO) at=1.08
+.endc
+.end
