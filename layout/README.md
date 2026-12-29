@@ -21,6 +21,9 @@ pads, the four fillers and the corner.
 | [`gds_compose.py`](gds_compose.py) | Places generated cells with right-angle rotations (never mirrored), and reads polygon vertices back. |
 | [`check_ring_cells.py`](check_ring_cells.py) | Geometry, conductor count, rail identity, DRC/LVS and the negative control for those cells. |
 | [`ring_cells/`](ring_cells/) | Their streams, LVS references and append-only records. **Exploratory.** |
+| [`passive_ring.py`](passive_ring.py) | Assembler for the closed ring of corner, supply pad and filler cells, and its two controls. **Exploratory.** |
+| [`check_passive_ring.py`](check_passive_ring.py) | Rail continuity, isolation and pad identity on that ring, and the controls. |
+| [`passive_ring/`](passive_ring/) | The streams, references, diagnostics and append-only records. **Exploratory.** |
 | [`tests/`](tests/) | Hermetic tests for everything above. They need no klt, no KLayout, no PDK and no layout. |
 
 ## The pin is a capability list
@@ -388,8 +391,9 @@ passes all four: `LU.a` (a p+ diffusion in an NWell with no n+ tie), `Pad.a1`
 passivation shape). Each fault is flagged once; each twin has zero findings
 for the rule and is proved `clean`, not merely unflagged.
 
-It has run on the [supply pads](#supply-pad-cells-exploratory) and on the
-[filler and corner cells](#filler-and-corner-cells-exploratory). For any cell, `check --layout CELL.gds` is the command, and its
+It has run on the [supply pads](#supply-pad-cells-exploratory), on the
+[filler and corner cells](#filler-and-corner-cells-exploratory) and on the
+[passive ring](#passive-ring-exploratory). For any cell, `check --layout CELL.gds` is the command, and its
 `not checked` list is what SIGN.3 still owes.
 
 ## Supply pad cells (exploratory)
@@ -457,7 +461,8 @@ the input hashes, the klt commit, the deck hashes and the PDK commit (SIGN.4).
 No local geometry rule fired. The `Pad.*` and `Pas.*` rows are clean in the
 sense defined under [How a pass is proved](#how-a-pass-is-proved): the deck
 opened them on the cell and found nothing. That is not the SIGN.3 written
-procedure. Extracted pad capacitance and abutment (TB.8) are not covered.
+procedure. Extracted pad capacitance is not covered. Abutment of these cells is
+exercised by the [passive ring](#passive-ring-exploratory).
 
 ## Filler and corner cells (exploratory)
 
@@ -550,9 +555,83 @@ spec revision, input hashes, klt commit, deck hashes and PDK commit (SIGN.4).
   `20261229T000323Z-native-drc-io_corner.json` supersedes it.
 
 Not covered: voltage drop and current capacity of the rails (RAIL.1), the
-mitre under ESD current, the full TB.8 ring and NC.1, the other two corner
-rotations, abutment against pad cells, extracted capacitance and SIGN.3's
-written procedure.
+mitre under ESD current, the full TB.8 ring and NC.1, abutment against signal
+and clamp cells, extracted capacitance and SIGN.3's written procedure. The
+other corner rotations and abutment against supply pads are exercised by the
+[passive ring](#passive-ring-exploratory), which also shows that the corner's
+native DRC result above does **not** carry over to a turned corner.
+
+## Passive ring (exploratory)
+
+A closed 665 µm square built from the committed cells, unchanged: `io_corner`
+in all four orientations and, on each side, `io_fill_05`, `io_fill_10`, one
+supply pad, `io_fill_20` and `io_fill_50` (`VDD` bottom, `VSS` right, `VDDIO`
+top, `VSSIO` left). Nothing is mirrored. **Exploratory: this is the passive part
+of TB.8 and NC.1 only.** It has no signal or clamp cell, ratifies no CELL, RAIL
+or SUP row, completes neither TB.8 nor NC.1, and says nothing about rail
+resistance (RAIL.1).
+
+**Controls.** `_nc_vddio_cut2` swaps both the bottom and top `io_fill_20` for
+`io_fill_20_nc_vddio_gap`: two cuts, because one leaves a closed ring
+connected. `_nc_vss_vdd_short` lays one extra `TopMetal1` bridge cell from
+`VSS` to `VDD` over the bottom `io_fill_50`.
+
+### Rerunning
+
+```
+K="uvx --from <klt_install> klt"
+S=$(date -u +%Y%m%dT%H%M%SZ); R=layout/passive_ring/records
+python3 layout/passive_ring.py --klt "$K"
+python3 layout/check_passive_ring.py --klt "$K" -o $R/$S-passive-ring.json
+for f in layout/passive_ring/io_passive_ring.gds layout/passive_ring/diagnostics/*.gds; do
+  python3 layout/run_native_drc.py check --klt "$K" --pdk-dir <pdk>/ihp-sg13g2 \
+      --layout $f -o $R/$S-native-drc-$(basename $f .gds).json
+done
+```
+
+The native runs exit 3 on these layouts, for the findings below.
+
+### What the records show
+
+[`passive_ring/records/`](passive_ring/records/), taken 2026-12-29.
+
+| Layout | Curated DRC | `klt components` | `klt extract` nets | `check_mini_ring.py ring` |
+|---|---|---|---|---|
+| ring | `clean` | 4, one per rail, each pad on its own | 4: `PAD` with one rail each | pass |
+| `VDDIO` cut twice | `clean` | 5 (`VDDIO` twice) | 5 (`VDDIO` twice) | fail, `VDDIO` only |
+| `VSS`-`VDD` bridge | `clean` | 3 (`VSS`, `VDD` merged) | 3 (`PAD\|VDD\|VSS`) | **pass, not counted** |
+
+The last cell is the tool limit of 2AMLogic/klayout-tools#11759: `klt lvs`
+returns `match` on a shorted device-free layout. Isolation rests on the
+component and extraction checks.
+
+**Native DRC of the ring: `violations`.** 224 table rules clean, 5 violations,
+1 not checked. Every finding:
+
+| Finding (count) | Kind | Disposition |
+|---|---|---|
+| `Slt.c.TM1` (3) | **Local geometry** | Open. See below. |
+| `AFil.g` (1), `GFil.g` (1) | Chip-level density minimum | The cells draw no `Activ` or `GatPoly`. Left to chip-level fill. |
+| `TM1.c` (1), `TM2.c` (1) | Chip-level density minimum | Global `TopMetal1` and `TopMetal2` density. Left to chip-level fill. |
+| `M1.j` to `M5.j` (1 each, outside the table) | Chip-level density minimum | `Metal1` to `Metal5` are not drawn. Left to chip-level fill. |
+| `Seal.l` | **Not checked** | No seal ring is drawn. |
+
+**`Slt.c.TM1`.** The three markers lie on the `VDDIO` 45-degree edges of the
+corners turned 90, 180 and 270 degrees; none is on the unturned corner
+(positions read from the deck's `klt drc` report; the records keep counts only). So the
+ring is **not** native-DRC clean, and the cause is in the committed corner, not
+in the assembly. The diagnostics narrow it down:
+
+| Layout ([`passive_ring/diagnostics/`](passive_ring/diagnostics/)) | `Slt.c.TM1` |
+|---|---|
+| `diag_corner_r0` to `_r270`: the corner alone, turned | 0 in all four |
+| `diag_corner_fill_20_r90`, `_r180`, `_r270`: with a 20 µm filler on each face | 1 each |
+| `ring_cells/fixtures/fix_corner_fill_20` (unturned, existing record) | 0 |
+
+The drawn `VDDIO` diagonal is 29.999 µm wide, 1 nm under the 30 µm limit. The
+likely cause is rounding in the deck's width test on a turned 45-degree edge;
+that is an inference, not something these records show. `io_corner` is left
+unchanged here; the fix is issue #79.
 
 ## Tests
 
@@ -585,6 +664,10 @@ python3 -m unittest discover -s layout/tests
 - `test_ring_cells.py` -- the composer and vertex reader, the corner's widths
   and gaps, the geometry, conductor and net judgements broken one way at a
   time, and the latest record against the committed streams.
+- `test_passive_ring.py` -- the ring's placements, a byte-identical
+  recomposition of the committed streams, the component and net judgements
+  broken one way at a time, and the latest records against the committed
+  streams.
 - `test_reuse_check.py` -- the hygiene check below, over throwaway trees and
   over this repository.
 
