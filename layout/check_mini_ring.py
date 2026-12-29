@@ -1,9 +1,9 @@
 """Rail continuity for one cell, or for the 4-corner abutted mini-ring.
 
-TEMPLATE. No cell layout exists yet, so nothing here has run against real
-geometry. What is fixed is the entry point later design work calls and the
-contract a target must satisfy to pass; the hermetic tests next to this file
-exercise it against a fake klt.
+TEMPLATE for the ring target: no mini-ring exists yet. It has run on the filler
+and corner cells and their fixtures (``check_ring_cells.py``). What is fixed is
+the entry point and the contract a target must satisfy to pass; the hermetic
+tests next to this file exercise it against a fake klt.
 
 After the shared pin check (:mod:`toolchain_pin`) has proved that klt lists
 both commands, two runs go against deck ``sg13g2``:

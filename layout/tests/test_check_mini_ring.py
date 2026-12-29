@@ -41,6 +41,7 @@ COMMANDS = {
     "sim": "run a headless SPICE PVT corner matrix (ngspice)",
     "inspect": "list the shapes and text labels of a stream",
     "diff": "compare two GDSII/OASIS streams",
+    "components": "report connected components of a conductor stack",
 }
 
 
@@ -60,7 +61,7 @@ def klt_help(*names):
 
 #: Every command the committed pin lists.
 KLT_HELP = klt_help("drc", "extract", "lvs", "deck", "version", "draw", "sim",
-                    "inspect", "diff")
+                    "inspect", "diff", "components")
 KLT_HELP_WITHOUT_LVS = klt_help("drc", "extract")
 
 #: Records argv and stdin, then replays the step named by argv[0].

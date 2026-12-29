@@ -118,7 +118,12 @@
     "pad checker (layout/check_supply_pads.py) reads rail identity from",
     "`klt extract`, geometry back with `klt inspect` and compares cells with",
     "`klt diff`, so the three are added to klt_required_commands. Observed: all",
-    "three are listed and run at 14ac9485."
+    "three are listed and run at 14ac9485.",
+    "",
+    "COMMAND LIST (issue #71, 2026-12-28; klt_install UNCHANGED). The filler and",
+    "corner checker (layout/check_ring_cells.py) counts the connected pieces of",
+    "rail metal with `klt components`, so it is added to klt_required_commands.",
+    "Observed: it is listed and runs at 14ac9485."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@14ac9485f78e7515be806b39154ee676270d2691",
   "klt_required_commands": [
@@ -130,7 +135,8 @@
     "sim",
     "extract",
     "inspect",
-    "diff"
+    "diff",
+    "components"
   ],
   "klt_last_verified_commit": "14ac9485f78e7515be806b39154ee676270d2691",
   "klayout_package_min": "klayout>=0.30"
