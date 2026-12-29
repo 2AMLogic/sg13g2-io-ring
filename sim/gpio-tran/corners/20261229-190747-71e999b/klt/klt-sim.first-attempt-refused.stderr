@@ -1,0 +1,7 @@
+klt: batch job klt-sim-8a1e19f562a7 submitting to s3://<bucket>/jobs/klt-sim-8a1e19f562a7
+klt: batch job klt-sim-75f0f391faaa submitting to s3://<bucket>/jobs/klt-sim-75f0f391faaa
+klt: batch job klt-sim-2f12a59b8d2b submitting to s3://<bucket>/jobs/klt-sim-2f12a59b8d2b
+klt sim: batch job klt-sim-8a1e19f562a7 (/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-tran/corners/20261229-190747-71e999b/ramp_ll.json): submitted
+klt sim: batch job klt-sim-75f0f391faaa (/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-tran/corners/20261229-190747-71e999b/ramp_hh.json): submitted
+klt sim: batch job klt-sim-2f12a59b8d2b (/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-tran/corners/20261229-190747-71e999b/ramp_nn.json): submitted
+klt sim: warning: the fleet runner's klt version could not be read from the published batch image pointer because every attempt to read it timed out after 5s (a loaded client host is the usual cause), so it cannot be checked against this client (klt 0.10.16.dev346+g0863f12a16ff) before launch; the runner-side gate requires the runner's klt major.minor to equal the client's (0.10) and otherwise refuses the job with exit 87 after the instance launches -- re-run the request once the client host is less loaded, or raise batch.image_pointer_timeout_s above 5s (see docs/cli/sim.md)

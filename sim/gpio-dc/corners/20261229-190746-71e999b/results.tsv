@@ -1,0 +1,25 @@
+request	point	status	measurement	value	limit	margin
+ge9	sf_m40C_hl	pass	iup_vddio_lo	-8.97208e-13	0.001	0.0010000000008972081
+ge9	sf_m40C_hl	pass	iup_vddio_hi	1.14415e-09	0.001	0.00099999885585
+ge9	sf_m40C_hl	pass	iup_vdd_lo	-1.96256e-11	0.001	0.0010000000196256
+ge9	sf_m40C_hl	pass	iup_vdd_hi	-4.79735e-12	0.001	0.00100000000479735
+ge9	sf_m40C_hl	pass	irx_vddio_lo	4.62411e-11	0.001	0.0009999999537589
+ge9	sf_m40C_hl	pass	irx_vddio_hi	-8.77776e-11	0.001	0.0010000000877776
+ge9	sf_m40C_hl	pass	irx_vdd_lo	8.57478e-12	0.001	0.00099999999142522
+ge9	sf_m40C_hl	pass	irx_vdd_hi	-2.70566e-12	0.001	0.00100000000270566
+ge9	sf_m40C_hl	fail	iup_vddio_lo	-5.35666e-12	0.001	0.00100000000535666
+ge9	sf_m40C_hl	fail	iup_vddio_hi	-0.000114209	0.001	0.0011142090000000001
+ge9	sf_m40C_hl	fail	iup_vdd_lo	-1.94737e-11	0.001	0.0010000000194737
+ge9	sf_m40C_hl	fail	iup_vdd_hi	-4.8689e-12	0.001	0.0010000000048689
+ge9	sf_m40C_hl	fail	irx_vddio_lo	4.44324e-11	0.001	0.0009999999555676
+ge9	sf_m40C_hl	fail	irx_vddio_hi	-6.59293e-11	0.001	0.0010000000659293
+ge9	sf_m40C_hl	fail	irx_vdd_lo	6.60591e-12	0.001	0.00099999999339409
+ge9	sf_m40C_hl	fail	irx_vdd_hi	-6.79312e-12	0.001	0.0010000000067931201
+ge9	sf_m40C_hl	pass	out_lo_frac	-6.842506887052342e-06	0.1	
+ge9	sf_m40C_hl	pass	out_hi_frac	0.9999834710743801	0.9	
+ge9	sf_m40C_hl	pass	din_lo_frac	1.0720185185185185e-07	0.1	
+ge9	sf_m40C_hl	pass	din_hi_frac	1.0	0.9	
+ge9	sf_m40C_hl	fail	out_lo_frac	1.0600716253443526e-10	0.1	
+ge9	sf_m40C_hl	fail	out_hi_frac	3.974297520661157e-10	0.9	
+ge9	sf_m40C_hl	fail	din_lo_frac	7.08412962962963e-08	0.1	
+ge9	sf_m40C_hl	fail	din_hi_frac	1.0	0.9	

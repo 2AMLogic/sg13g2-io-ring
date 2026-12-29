@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "sim/gpio-tran/corners/20261229-190747-71e999b/ramp_ll.json",
+      "dir": "sim/gpio-tran/corners/20261229-190747-71e999b/klt/ramp_ll",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-0a6dacff3435",
+        "klt-sim-8a8be94b5614"
+      ],
+      "attempts": 2,
+      "error_code": "set_interrupted"
+    },
+    {
+      "index": 1,
+      "request": "sim/gpio-tran/corners/20261229-190747-71e999b/ramp_nn.json",
+      "dir": "sim/gpio-tran/corners/20261229-190747-71e999b/klt/ramp_nn",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-fe4fb23f6d9a",
+        "klt-sim-7d36c23301e8"
+      ],
+      "attempts": 2,
+      "error_code": "set_interrupted"
+    },
+    {
+      "index": 2,
+      "request": "sim/gpio-tran/corners/20261229-190747-71e999b/ramp_hh.json",
+      "dir": "sim/gpio-tran/corners/20261229-190747-71e999b/klt/ramp_hh",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-7c19dd6e92c5",
+        "klt-sim-3169cf13fd30"
+      ],
+      "attempts": 2,
+      "error_code": "set_interrupted"
+    }
+  ]
+}

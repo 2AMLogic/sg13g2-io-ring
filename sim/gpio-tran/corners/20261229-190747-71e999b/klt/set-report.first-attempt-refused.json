@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 3,
+  "max_in_flight": 3,
+  "submitted": 3,
+  "refused": 3,
+  "refused_codes": [
+    "not_launched"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-tran/corners/20261229-190747-71e999b/ramp_ll.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-8a1e19f562a7",
+      "job_ids": [
+        "klt-sim-8a1e19f562a7"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-8a1e19f562a7 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-8a1e19f562a7; cancel it with klt sim --cancel klt-sim-8a1e19f562a7, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-8a1e19f562a7",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-tran/corners/20261229-190747-71e999b/klt/ramp_ll/report.json"
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-tran/corners/20261229-190747-71e999b/ramp_nn.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-2f12a59b8d2b",
+      "job_ids": [
+        "klt-sim-2f12a59b8d2b"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-2f12a59b8d2b was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-2f12a59b8d2b; cancel it with klt sim --cancel klt-sim-2f12a59b8d2b, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-2f12a59b8d2b",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-tran/corners/20261229-190747-71e999b/klt/ramp_nn/report.json"
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-tran/corners/20261229-190747-71e999b/ramp_hh.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-75f0f391faaa",
+      "job_ids": [
+        "klt-sim-75f0f391faaa"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-75f0f391faaa was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-75f0f391faaa; cancel it with klt sim --cancel klt-sim-75f0f391faaa, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-75f0f391faaa",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-tran/corners/20261229-190747-71e999b/klt/ramp_hh/report.json"
+    }
+  ]
+}

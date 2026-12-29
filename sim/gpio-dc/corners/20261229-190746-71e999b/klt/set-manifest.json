@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/drive_hh.json",
+      "dir": "sim/gpio-dc/corners/20261229-190746-71e999b/klt/drive_hh",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-631e95cba73f",
+        "klt-sim-0905e1212d7c"
+      ],
+      "attempts": 2,
+      "error_code": "set_interrupted"
+    },
+    {
+      "index": 1,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/drive_ll.json",
+      "dir": "sim/gpio-dc/corners/20261229-190746-71e999b/klt/drive_ll",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-02f530012159",
+        "klt-sim-5628bb5040ea",
+        "klt-sim-f1668db9edf1"
+      ],
+      "attempts": 3,
+      "error_code": "set_interrupted"
+    },
+    {
+      "index": 2,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/drive_nn.json",
+      "dir": "sim/gpio-dc/corners/20261229-190746-71e999b/klt/drive_nn",
+      "status": "error",
+      "job_id": "klt-sim-c9ce0b17c6fd",
+      "job_ids": [
+        "klt-sim-c9ce0b17c6fd"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 3,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/force_hh.json",
+      "dir": "sim/gpio-dc/corners/20261229-190746-71e999b/klt/force_hh",
+      "status": "error",
+      "job_id": "klt-sim-49cb9d6ff234",
+      "job_ids": [
+        "klt-sim-49cb9d6ff234"
+      ],
+      "attempts": 1,
+      "error_code": "set_interrupted"
+    },
+    {
+      "index": 4,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/force_ll.json",
+      "dir": "sim/gpio-dc/corners/20261229-190746-71e999b/klt/force_ll",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "set_interrupted"
+    },
+    {
+      "index": 5,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/force_nn.json",
+      "dir": "sim/gpio-dc/corners/20261229-190746-71e999b/klt/force_nn",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "set_interrupted"
+    },
+    {
+      "index": 6,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/ge9_hh.json",
+      "dir": "sim/gpio-dc/corners/20261229-190746-71e999b/klt/ge9_hh",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "set_interrupted"
+    },
+    {
+      "index": 7,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/ge9_hl.json",
+      "dir": "sim/gpio-dc/corners/20261229-190746-71e999b/klt/ge9_hl",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "set_interrupted"
+    },
+    {
+      "index": 8,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/ge9_lh.json",
+      "dir": "sim/gpio-dc/corners/20261229-190746-71e999b/klt/ge9_lh",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "set_interrupted"
+    },
+    {
+      "index": 9,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/ge9_ll.json",
+      "dir": "sim/gpio-dc/corners/20261229-190746-71e999b/klt/ge9_ll",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "set_interrupted"
+    },
+    {
+      "index": 10,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/ge9_nn.json",
+      "dir": "sim/gpio-dc/corners/20261229-190746-71e999b/klt/ge9_nn",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "set_interrupted"
+    }
+  ]
+}

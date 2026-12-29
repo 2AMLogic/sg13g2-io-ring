@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 3,
+  "max_in_flight": 3,
+  "submitted": 3,
+  "refused": 3,
+  "refused_codes": [
+    "set_interrupted"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "sim/gpio-tran/corners/20261229-190747-71e999b/ramp_ll.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-0a6dacff3435",
+        "klt-sim-8a8be94b5614"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-0a6dacff3435",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-8a8be94b5614",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    },
+    {
+      "index": 1,
+      "request": "sim/gpio-tran/corners/20261229-190747-71e999b/ramp_nn.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-fe4fb23f6d9a",
+        "klt-sim-7d36c23301e8"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-fe4fb23f6d9a",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-7d36c23301e8",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    },
+    {
+      "index": 2,
+      "request": "sim/gpio-tran/corners/20261229-190747-71e999b/ramp_hh.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-7c19dd6e92c5",
+        "klt-sim-3169cf13fd30"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-7c19dd6e92c5",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-3169cf13fd30",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    }
+  ]
+}
