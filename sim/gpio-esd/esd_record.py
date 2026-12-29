@@ -158,7 +158,7 @@ def write_record(record: Path) -> None:
            "**Claim**: " + (("FAILED: " + "; ".join(failed) + ".") if failed else status + "."),
            "**No ESD rating is claimed** (ESD.10).",
            "", "## Commands", "",
-           "```", f"export ESD_CELL={cell}", "sim/gpio-esd/run.sh gen", "sim/gpio-esd/run.sh run 600",
+           "```", f"export ESD_CELL={cell}", "sim/gpio-esd/run.sh gen", "sim/gpio-esd/run.sh run [WAIT_S]",
            "sim/gpio-esd/run.sh collect", "```",
            "",
            "Corners: (`tt`, 25 °C), (`ss`, 125 °C), (`ff`, −40 °C), each at the nine `res_*` × `cap_*` pairs, "
