@@ -81,6 +81,10 @@ RAIL_BAR = 4.0  # outer ring bars on Metal2..Metal4, widened away from the finge
 LOWER_Y, UPPER_Y = 97.0, 114.0  # bottom of each primary block
 #: Side return plates (x0, x1): VSSIO left, VDDIO right.
 LEFT_X, RIGHT_X = (4.0, 19.0), (61.0, 76.0)
+RETURN_PLATES = {
+    "dantenna": (LEFT_X[0], 96.0, LEFT_X[1], 146.0),
+    "dpantenna": (RIGHT_X[0], 109.0, RIGHT_X[1], 146.0),
+}
 CONNECT_IN = 2.0  # how far a ring bus reaches into its side plate
 STRAP_TOP = 137.0  # end of the PAD strap
 A_WIDTH = 2.0
@@ -135,6 +139,9 @@ def read_design(cell: str, path: Path | None = None) -> dict:
             pins = [name.upper() for name in plain[2:]]
             params = {key: _number(value, {}) for key, value in assigned.items()}
         elif plain[0].upper().startswith("X"):
+            if assigned.keys() != {"w", "l"}:
+                raise ValueError(f"{path}: {plain[0]} requires exactly w and l; "
+                                 f"got instance parameters {sorted(assigned)}")
             devices.append({
                 "name": plain[0][1:],
                 "nodes": [name.upper() for name in plain[1:-1]],
@@ -286,7 +293,18 @@ def block_geometry(devices: list[dict], y0: float) -> dict:
         fingers.append([round(x0 + RING_W + RING_GAP_X, 3), low,
                         round(x1 - RING_W - RING_GAP_X, 3), round(low + w, 3)])
     sides = [[x0, y0, round(x0 + RING_W, 3), bars[-1][3]], [round(x1 - RING_W, 3), y0, x1, bars[-1][3]]]
-    return {"x0": x0, "x1": x1, "y0": y0, "y1": bars[-1][3], "bars": bars, "sides": sides, "fingers": fingers}
+    bus_bars = [bar.copy() for bar in bars]
+    bus_bars[0][1] = round(bars[0][3] - RAIL_BAR, 3)
+    bus_bars[-1][3] = round(bars[-1][1] + RAIL_BAR, 3)
+    return {"x0": x0, "x1": x1, "y0": y0, "y1": bars[-1][3], "bars": bars, "sides": sides,
+            "fingers": fingers, "bus_bars": bus_bars}
+
+
+def return_bus(kind: str, side: Sequence[float], y0: float, y1: float) -> list[float]:
+    """Horizontal connector from the ring side to just inside its return plate."""
+    if kind == "dantenna":
+        return [LEFT_X[1] - CONNECT_IN, y0, side[2], y1]
+    return [side[0], y0, RIGHT_X[0] + CONNECT_IN, y1]
 
 
 def _grow(box: Sequence[float], by: float) -> list[float]:
@@ -324,22 +342,12 @@ def draw_primary(canvas: Canvas, kind: str, geometry: dict) -> None:
         canvas.cut(TOPVIA2, *land)
 
     # ring -> Metal2..Metal4 bus, out to the side plate
-    bus = []
-    for index, bar in enumerate(bars):
-        low, high = bar[1], bar[3]
-        if index == 0:
-            low = round(high - RAIL_BAR, 3)
-        elif index == len(bars) - 1:
-            high = round(low + RAIL_BAR, 3)
-        bus.append([bar[0], low, bar[2], high])
+    bus = geometry["bus_bars"]
     for box, bar in zip(bus, bars):
         canvas.cut(VIA1, *bar)
         canvas.stack([METAL2, METAL3, METAL4], *box)
     y0, y1 = bus[0][1], bus[-1][3]
-    if kind == "dantenna":
-        connect = [LEFT_X[1] - CONNECT_IN, y0, sides[0][2], y1]
-    else:
-        connect = [sides[1][0], y0, RIGHT_X[0] + CONNECT_IN, y1]
+    connect = return_bus(kind, sides[0 if kind == "dantenna" else 1], y0, y1)
     canvas.stack([METAL2, METAL3, METAL4], *connect)
     for side in sides:
         for i in range(len(bars) - 1):
@@ -350,11 +358,11 @@ def draw_primary(canvas: Canvas, kind: str, geometry: dict) -> None:
 def draw_side_plates(canvas: Canvas) -> None:
     """The two returns, from their side of the cell into the named rail."""
     vssio_y1 = rails.RAIL_BANDS["VSSIO"][1]
-    left = [LEFT_X[0], 96.0, LEFT_X[1], 146.0]
+    left = RETURN_PLATES["dantenna"]
     canvas.stack([METAL4, METAL5, TOPMETAL1], *left)
-    canvas.rect(TOPMETAL1, LEFT_X[0], 96.0, LEFT_X[1], vssio_y1)  # runs into the rail
+    canvas.rect(TOPMETAL1, left[0], left[1], left[2], vssio_y1)  # runs into the rail
 
-    right = [RIGHT_X[0], 109.0, RIGHT_X[1], 146.0]
+    right = RETURN_PLATES["dpantenna"]
     canvas.stack([METAL4, METAL5, TOPMETAL1], *right)
     vddio = rails.RAIL_BANDS["VDDIO"]
     canvas.rect(TOPMETAL2, RIGHT_X[0], right[1], RIGHT_X[1], vddio[1])
@@ -409,13 +417,10 @@ def draw_secondary(canvas: Canvas, geometry: dict) -> None:
         outer = frame["left" if kind == "dantenna" else "right"]
         canvas.cut(VIA1, *outer)
         canvas.stack([METAL2, METAL3], *outer)
-        if kind == "dantenna":
-            bus = [LEFT_X[1] - CONNECT_IN, outer[1], outer[2], outer[3]]
-        else:
+        if kind == "dpantenna":
             canvas.rect(NWELL, *_grow(boxes["ring"], 0.62))
             canvas.rect(PSD, *_grow(finger, 0.18))
-            bus = [outer[0], outer[1], RIGHT_X[0] + CONNECT_IN, outer[3]]
-        # one Via2 column does not reach Metal4: the bus is Metal3 and Metal4
+        bus = return_bus(kind, outer, outer[1], outer[3])
         canvas.stack([METAL3, METAL4], *bus)
 
 

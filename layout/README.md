@@ -673,25 +673,35 @@ of half the area (2AMLogic/klayout-tools#12000). The checker sets
 
 ### Current path
 
-Drawn width or cut count times the DC electromigration limit of the process
-specification §2.15, `io_ana` / `io_ana_lc`, the same for the `VSSIO` and
-`VDDIO` sides unless named. **The spec sets no pad current limit.** TB.2 forces
-a 1.3 A, 100 ns pulse; a DC limit does not judge a pulse, so no stage is a pass
-or a fail. The DC figures are far below 1.3 A, the narrowest at 91 / 46 mA.
+The tightest calculated DC upper bounds for `io_ana` are **82.68 mA to VSSIO**
+and **84.28 mA to VDDIO**, both at the transfer into the return plate. For
+`io_ana_lc` the finger vias bound either path at **45.6 mA**. The table
+multiplies the drawn width or cut count by the DC electromigration limit in
+the process specification §2.15. Values are `io_ana` / `io_ana_lc`. These
+cross-sections assume ideal current sharing. The spec sets no pad DC current
+limit. TB.2 requires a separate 1.3 A, 100 ns pulse test.
 
 | Stage, `PAD` to rail (primary diodes) | Drawn | DC capacity, mA |
 |---|---|---|
 | Pad strap, `TopMetal2` | 30 µm | 480 |
 | `TopVia2` onto the finger lands | 26 / 13 cuts | 260 / 130 |
 | `TopVia1` | 108 / 54 cuts | 151 / 76 |
-| Finger stack, each of `Via4` to `Via1` | 228 / 114 cuts | **91 / 46** |
+| Finger stack, each of `Via4` to `Via1` | 228 / 114 cuts | 91.2 / 45.6 |
 | Finger `Cont` | 486 / 243 cuts | 146 / 73 |
 | Tie ring `Cont`; ring `Via1` | 981 / 636; 456 / 296 cuts | 294 / 191; 182 / 118 |
-| Ring bus to the side plate, each of `Metal2`, `Metal3`, `Metal4` (in parallel) | 15.74 / 11.24 µm | 32 / 23 each |
+| Bus at plate edge, `Metal2` + `Metal3` + `Metal4` | 15.74 / 11.24 µm per layer | 94.44 / 67.44 |
+| `Via2` in bus end + `Metal3` and `Metal4` at edge | 128 / 92 cuts on VSSIO, 132 / 92 on VDDIO, plus two metal widths | 114.16 / 81.76 on VSSIO, 115.76 / 81.76 on VDDIO |
+| `Via3` in bus end + `Metal4` at edge | 128 / 92 cuts on VSSIO, 132 / 92 on VDDIO, plus one metal width | 82.68 / 59.28 on VSSIO, 84.28 / 59.28 on VDDIO |
 | Side plate `Via4`; `TopVia1` | 3193; 686 cuts (`VDDIO`: 2280; 504) | 1277; 960 (912; 706) |
 | `VSSIO`: plate into the rail, `TopMetal1` | 15 µm | 225 |
 | `VDDIO`: `TopVia2` up; `TopMetal2` strap; `TopVia2` down | 126 cuts; 15 µm; 105 cuts | 1260; 240; 1050 |
 | Rail, `TopMetal1` | 30 µm | 450 |
+
+The side plate starts on `Metal4`. Current must either cross its edge on
+`Metal4` or reach that layer through `Via3` in the last 2 µm of bus. For the
+`io_ana` VSSIO return this gives 15.74 µm × 2 mA/µm + 128 cuts × 0.4 mA/cut.
+The count includes the full bus height and any cut straddling the edge. The
+larger `Via4` array on the plate carries current after this transfer.
 
 The path `PAD` to `A` is limited by the resistor: head `Cont` 3 cuts (0.9 mA),
 `rppd` 1 µm (1.2 mA), `A` track 2 µm (4 mA). The secondary diodes: `dantenna`
@@ -721,14 +731,16 @@ corner in one local `ngspice -b` and needs the PDK's OSDI models.
 
 [`analog_pads/records/`](analog_pads/records/), taken 2026-12-29.
 
-- `*-analog-pads.json`: for each cell, and for it with `io_fill_05` abutted on
+- The corrected layout record supersedes `20261229T121909Z-analog-pads.json`,
+  which omitted the bus transfers. At each side seam the only conductors are
+  the four `TopMetal1` rail bands. For each cell, and for it with `io_fill_05` abutted on
   both sides ([`analog_pads/fixtures/`](analog_pads/fixtures/)): curated DRC
   `clean`, LVS `match` with sizes compared, `klt extract` six nets
   (`PAD A VDD VSS VDDIO VSSIO`), none merged, and `klt components` six pieces
   of metal, one per name. Four planted references per cell return `mismatch`;
   a cut filler rail, a `PAD`-`VDDIO` short and a `VDD`-`VSS` short are each
   caught. No `Activ` within 11.2 µm of the opening (the lowest is at y = 97)
-  and no `TopVia2` under it.
+  and no `TopVia2` under it. [Layout record](analog_pads/records/20261229T131233Z-analog-pads.json)
 - **LU.3:** every point of every diode finger is within 1.6 µm of a tie of its
   own kind, against the 10 µm target. No latch-up immunity is claimed (LU.4).
 - `*-native-drc-*.json`: the PDK's decks report **`violations`** on all four
@@ -742,18 +754,20 @@ corner in one local `ngspice -b` and needs the PDK's OSDI models.
 
 ### `PAD` capacitance (TB.7 extraction boundary)
 
-`*-capacitance.json`: the `klt extract --parasitics` netlist (bond pad, both
-diode stages, resistor, lumped interconnect through `A`, `A` unloaded) in
-ngspice-47 at `tt_25C_nn`, 1 MHz, 10 mV.
+The corrected TB.7 record supersedes `20261229T121909Z-capacitance.json`, in
+which each DUT's substrate floated at AC. The rerun grounds the extracted global `vsubs` at all
+three biases. It uses the `klt extract --parasitics` netlist (bond pad, both
+diode stages, resistor, lumped interconnect through unloaded `A`) in ngspice-47
+at `tt_25C_nn`, 1 MHz, 10 mV. [TB.7 record](analog_pads/records/20261229T131233Z-capacitance.json)
 
 | Cell | 0 V | `VDDIO`/2 | `VDDIO` | GE.8 limit | Outcome | Margin | Capacitors removed (largest) |
 |---|---|---|---|---|---|---|---|
-| `io_ana` | 183.16 fF | 169.26 fF | 183.40 fF | 350 fF | **pass** | 166.6 fF | 107.96 fF |
-| `io_ana_lc` | 113.81 fF | 106.76 fF | 114.29 fF | 150 fF | **pass** | 35.7 fF | 56.46 fF |
+| `io_ana` | 218.431 fF | 204.532 fF | 218.670 fF | 350 fF | **pass** | 131.330 fF | 107.963 fF |
+| `io_ana_lc` | 136.200 fF | 129.149 fF | 136.681 fF | 150 fF | **pass** | 13.319 fF | 56.463 fF |
 
-The resistor extracts as 586.9 Ω. A 100 fF control reads 100 fF higher in each
-case, and the netlist with its capacitors removed gives the schematic figures
-of [`sim/analog-cap`](../sim/analog-cap/README.md).
+The resistor extracts as 586.9 Ω. Adding 100 fF from `PAD` to `vsubs` inside
+the DUT raises the reading by 100 fF at all six points. Removing the extracted
+capacitors gives the schematic figures. [Schematic measurements](../sim/analog-cap/README.md)
 
 **The pass is against the extraction model, not silicon.** It omits coupling
 between non-adjacent metal levels (such as the `TopMetal2` strap over the rail
@@ -761,7 +775,7 @@ buses), same-layer coupling beyond the deck's lookback distance, and anything
 to passivation, package or neighbouring cells. It charges every conductor's
 substrate capacitance in full, even where other metal shields it. The deck's
 coefficients are nominal and uncalibrated, and the diode models typical-only.
-The net error of these is not bounded here; `io_ana_lc` has 35.7 fF of margin.
+The extraction uncertainty is unquantified. The `io_ana_lc` model margin is 13.319 fF.
 
 ## Tests
 

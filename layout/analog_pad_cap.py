@@ -12,8 +12,8 @@ unloaded. ``C = Im(I/V) / (2 pi f)``, current positive into the cell.
 Three copies of each netlist are measured:
 
 - ``extracted`` -- everything the extraction reports: **the TB.7 reading**;
-- ``control`` -- the same plus 100 fF from ``PAD`` to ground, which must read
-  100 fF higher;
+- ``control`` -- the same plus 100 fF from ``PAD`` to the substrate inside the
+  DUT, which must read 100 fF higher;
 - ``devices`` -- the extracted capacitors removed, to show what the
   interconnect adds.
 
@@ -31,7 +31,6 @@ import argparse
 import hashlib
 import json
 import math
-import re
 import shlex
 import subprocess
 import sys
@@ -63,6 +62,7 @@ AC_V = 0.01
 CONTROL_F = 100e-15
 CONTROL_TOL_F = 0.1e-15
 VARIANTS = ("extracted", "control", "devices")
+GLOBAL_SUBSTRATE = ".global vsubs"
 
 OMITTED = (
     "coupling between conductors on non-adjacent metal levels (for example the TopMetal2 strap over the "
@@ -84,24 +84,30 @@ def _lw_um(area_um2: float, perimeter_um: float) -> tuple[float, float]:
     return round((half - root) / 2, 3), round((half + root) / 2, 3)
 
 
-def simulation_netlist(text: str, name: str) -> tuple[list[str], str]:
+def simulation_netlist(text: str, name: str, variant: str = "extracted") -> tuple[list[str], str]:
     """The extracted netlist as an ngspice subcircuit ``name``: pins, then text.
 
     Device cards become calls of the PDK subcircuits with the **extracted**
-    sizes. Resistor and capacitor cards pass through unchanged. An unknown card
-    raises ``ValueError``.
+    sizes. The deck emits the common substrate declaration once for all copies.
     """
+    if variant not in VARIANTS:
+        raise ValueError(f"unknown TB.7 variant {variant!r}")
     pins: list[str] = []
     body: list[str] = []
+    has_substrate = False
     for line in text.splitlines():
         line = line.strip()
-        if not line or line.startswith("*") or line.startswith(".GLOBAL"):
+        if not line or line.startswith("*"):
             continue
         words = line.split()
-        if words[0] == ".SUBCKT":
+        if " ".join(words).lower() == GLOBAL_SUBSTRATE:
+            has_substrate = True
+        elif words[0] == ".SUBCKT":
             pins = words[2:]
             body.append(f".subckt {name} {' '.join(pins)}")
         elif words[0] == ".ENDS":
+            if variant == "control":
+                body.append(f"Ctb7_control PAD vsubs {CONTROL_F:g}")
             body.append(f".ends {name}")
         elif words[0].startswith("D$"):
             anode, cathode, model = words[1:4]
@@ -113,16 +119,15 @@ def simulation_netlist(text: str, name: str) -> tuple[list[str], str]:
             body.append(f"XR{words[0][2:]} {' '.join(words[1:4])} rppd "
                         f"w={size['W'].rstrip('U')}u l={size['L'].rstrip('U')}u")
         elif words[0][0] in "RC" and len(words) == 4:
-            body.append(line)
+            if variant != "devices" or words[0][0] != "C":
+                body.append(line)
         else:
             raise ValueError(f"unexpected card in the extracted netlist: {line!r}")
     if not pins:
         raise ValueError("no subcircuit in the extracted netlist")
+    if not has_substrate:
+        raise ValueError(f"missing {GLOBAL_SUBSTRATE} in the extracted netlist")
     return pins, "\n".join(body) + "\n"
-
-
-def without_capacitors(subckt: str) -> str:
-    return "".join(line + "\n" for line in subckt.splitlines() if not re.match(r"C", line))
 
 
 def deck(netlists: dict[str, str], pdk_dir: Path) -> str:
@@ -133,24 +138,24 @@ def deck(netlists: dict[str, str], pdk_dir: Path) -> str:
         f'.lib "{pdk_dir}/{pdk["model_libs"]["res"]}" res_typ',
         f'.lib "{pdk_dir}/libs.tech/ngspice/models/cornerDIO.lib" dio_tt',
         f".temp {TEMP_C}",
+        GLOBAL_SUBSTRATE,
         f"Vvdd vdd 0 {VDD}", f"Vvddio vddio 0 {VDDIO}",
         "Vvss vss 0 0", "Vvssio vssio 0 0", "Vvsubs vsubs 0 0",
     ]
     cards = {"PAD": "pad", "VDD": "vdd", "VSS": "vss", "VDDIO": "vddio", "VSSIO": "vssio", "A": "a"}
     tags = []
     for cell, text in netlists.items():
-        pins, subckt = simulation_netlist(text, f"{cell}_x")
-        lines += [subckt, without_capacitors(subckt).replace(f"{cell}_x", f"{cell}_d")]
-        for i, (_, bias) in enumerate(BIASES.items()):
-            for variant in VARIANTS:
+        for variant in VARIANTS:
+            name = f"{cell}_{variant}"
+            pins, subckt = simulation_netlist(text, name, variant)
+            lines.append(subckt)
+            for i, bias in enumerate(BIASES.values()):
                 t = f"{cell}_{i}_{variant}"
                 tags.append(t)
                 nodes = {"PAD": f"p_{t}", "A": f"a_{t}"}
                 connect = " ".join(nodes.get(pin, cards[pin]) for pin in pins)
                 lines += [f"V{t} p_{t} 0 dc {bias:g} ac {AC_V}",
-                          f"X{t} {connect} {cell}_{'d' if variant == 'devices' else 'x'}"]
-                if variant == "control":
-                    lines.append(f"C{t} p_{t} 0 {CONTROL_F:g}")
+                          f"X{t} {connect} {name}"]
     lines += [".control", *(f"pre_osdi '{pdk_dir}/{path}'" for path in pdk["osdi"]),
               "set num_threads=1", "set numdgt=10", "option reltol=1e-6 abstol=1e-18",
               f"ac lin 1 {FREQUENCY_HZ:g} {FREQUENCY_HZ:g}"]
@@ -217,7 +222,8 @@ def run(klt: Sequence[str], pdk_dir: Path, out: Path, ngspice: str) -> dict:
         "source_sha256": {name: _sha256(LAYOUT_DIR / name) for name in SOURCES},
         "conditions": {"point": "tt_25C_nn, res_typ, dio_tt", "frequency_hz": FREQUENCY_HZ, "ac_v": AC_V,
                        "vdd_v": VDD, "vddio_v": VDDIO, "biases_v": BIASES,
-                       "substrate": "vsubs tied to 0 V", "a": "unloaded"},
+                       "substrate": "global vsubs held at 0 V DC and AC", "a": "unloaded",
+                       "control": "100 fF between PAD and vsubs inside the DUT"},
         "omitted_by_extraction": list(OMITTED),
         "cells": {},
     }

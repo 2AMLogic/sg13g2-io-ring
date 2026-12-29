@@ -55,7 +55,7 @@ import run_native_drc
 import supply_pads
 import toolchain_pin
 
-SCHEMA = "sg13g2-io-ring/analog-pad-record/1"
+SCHEMA = "sg13g2-io-ring/analog-pad-record/2"
 LAYOUT_DIR = Path(__file__).resolve().parent
 REPO = LAYOUT_DIR.parent
 SOURCES = ("rails.py", "supply_pads.py", "analog_pads.py", "check_analog_pads.py",
@@ -84,6 +84,8 @@ VIAS = (("Via1", (19, 0)), ("Via2", (29, 0)), ("Via3", (49, 0)), ("Via4", (66, 0
         ("TopVia1", (125, 0)), ("TopVia2", (133, 0)))
 ACTIV, PSD, NWELL = analog_pads.ACTIV, analog_pads.PSD, analog_pads.NWELL
 DEVICE_LAYERS = (ACTIV, analog_pads.GATPOLY, analog_pads.POLYRES)
+CONDUCTORS = (*METALS, *VIAS, ("Cont", analog_pads.CONT), ("Activ", ACTIV),
+              ("GatPoly", analog_pads.GATPOLY), ("PolyRes", analog_pads.POLYRES), ("NWell", NWELL))
 ALLOWED_LAYERS = {
     rails.BOUNDARY, supply_pads.PASSIV, supply_pads.DFPAD, ACTIV, analog_pads.GATPOLY,
     analog_pads.CONT, (14, 0), analog_pads.SALBLOCK, NWELL, analog_pads.EXTBLOCK,
@@ -123,6 +125,17 @@ def _within(inner: tuple, outer: tuple) -> bool:
     return outer[0] <= inner[0] and outer[1] <= inner[1] and inner[2] <= outer[2] and inner[3] <= outer[3]
 
 
+def _vertical_section_um(boxes: set, x: int, y0: int, y1: int) -> float:
+    """Total metal intersecting a vertical line, counting overlapping boxes once (inputs in nm)."""
+    spans = sorted((max(b[1], y0), min(b[3], y1)) for b in boxes
+                   if b[0] <= x < b[2] and b[1] < y1 and b[3] > y0)
+    total, end = 0, y0
+    for low, high in spans:
+        total += max(0, high - max(low, end))
+        end = max(end, high)
+    return total / 1000
+
+
 def judge_geometry(inspected: dict) -> tuple[dict, list[str]]:
     """The CELL rows on one analog pad cell's ``klt inspect --flattened`` report."""
     if inspected.get("truncated") is not False:
@@ -147,6 +160,17 @@ def judge_geometry(inspected: dict) -> tuple[dict, list[str]]:
     for name, box in bands.items():
         if box not in topmetal1:
             problems.append(f"the {name} rail is not drawn across the whole cell on its band")
+    seam_violations = {}
+    for side, face in (("left", 0), ("right", width)):
+        violations = {}
+        for name, layer in CONDUCTORS:
+            count = sum(1 for box in by_layer.get(layer, ())
+                        if box[0] <= face <= box[2]
+                        and not (layer == rails.TOPMETAL1 and any(_within(box, band) for band in bands.values())))
+            if count:
+                violations[name] = count
+                problems.append(f"{count} {name} shape(s) reach the {side} seam outside the four permitted rails")
+        seam_violations[side] = violations
     spacing = _nm(1.64)  # TM1.b
     for box in sorted(topmetal1 - set(bands.values())):
         for name, band in bands.items():
@@ -189,6 +213,7 @@ def judge_geometry(inspected: dict) -> tuple[dict, list[str]]:
         problems.append("no Metal2 route for A spans y = 245 to 250")
     measured = {
         "cell_um": [supply_pads.CELL_WIDTH_UM, rails.CELL_HEIGHT_UM],
+        "side_seam_violations": seam_violations,
         "activ_shapes_within_keepout": activ_near,
         "topvia2_cuts_under_opening": vias_under,
         "device_shapes_under_opening": devices_under,
@@ -262,19 +287,57 @@ def current_path(design: dict, inspected: dict) -> list[dict]:
         wanted = [_rect(r) for r in regions]
         return sum(any(_within(box, r) for r in wanted) for box in by_layer.get(layer_of[name], set()))
 
-    def width(name: str, region: Sequence[float], axis: str) -> float:
-        """The extent along ``axis`` of the drawn shape equal to or covering ``region``."""
+    def width(name: str, region: Sequence[float]) -> float:
+        """The x extent of the drawn shape covering this vertical route."""
         wanted = _rect(region)
-        index = 0 if axis == "x" else 1
         covering = [b for b in by_layer.get(layer_of[name], set()) if _within(wanted, b)]
-        return max((b[index + 2] - b[index] for b in covering), default=0) / 1000
+        return max((b[2] - b[0] for b in covering), default=0) / 1000
 
     rows: list[dict] = []
 
-    def stage(path: str, name: str, layer: str, amount: float, unit: str) -> None:
-        limit = (EM_CUT if unit == "cuts" else EM_METAL)[layer]
-        rows.append({"path": path, "stage": name, "layer": layer, "drawn": round(amount, 3), "unit": unit,
-                     "dc_limit_ma_per_unit": limit, "dc_capacity_ma": round(amount * limit, 1)})
+    def stage(path: str, name: str, *materials: tuple[str, float]) -> None:
+        parts = []
+        for layer, amount in materials:
+            unit, limit = ("cuts", EM_CUT[layer]) if layer in EM_CUT else ("um", EM_METAL[layer])
+            parts.append({"layer": layer, "drawn": round(amount, 3), "unit": unit,
+                          "dc_limit_ma_per_unit": limit, "dc_capacity_ma": round(amount * limit, 3)})
+        section = parts[0] if len(parts) == 1 else {
+            "parallel": parts, "dc_capacity_ma": round(sum(p["dc_capacity_ma"] for p in parts), 3)}
+        rows.append({"path": path, "stage": name, **section})
+
+    def return_stages(path: str, kind: str, bus: list[float], metals: tuple[str, ...]) -> None:
+        plate = analog_pads.RETURN_PLATES[kind]
+        left = kind == "dantenna"
+        edge = _nm(plate[2] if left else plate[0])
+        x = edge + (1 if left else -1)  # immediately on the bus side, excluding the wider plate
+        _, low, _, high = _rect(bus)
+        widths = [(m, _vertical_section_um(by_layer.get(layer_of[m], set()), x, low, high)) for m in metals]
+        stage(path, "bus cross-section at plate edge", *widths)
+
+        # The plate starts on M4. Beyond the edge, lower-layer current must
+        # rise through each remaining interface. At each interface take a
+        # section across the higher metals at the edge AND through the cuts
+        # in the 2 um bus end. Include straddling cuts and the full bus height
+        # (even where it overhangs the plate) for an upper bound.
+        end = _rect([max(bus[0], plate[0]), bus[1], min(bus[2], plate[2]), bus[3]])
+        for i, (upper, _) in enumerate(widths[1:], start=1):
+            via = {"Metal3": "Via2", "Metal4": "Via3"}[upper]
+            count = sum(_overlap(box, end) for box in by_layer.get(layer_of[via], set()))
+            stage(path, f"bus transfer through {via} or higher metal at edge", (via, count), *widths[i:])
+
+        for via in ("Via4", "TopVia1"):
+            stage(path, "side plate", (via, cuts(via, [plate])))
+        rail = analog_pads.PRIMARY[kind].upper()
+        rail_y0, rail_y1 = rails.RAIL_BANDS[rail]
+        riser = [plate[0], plate[1], plate[2], rail_y1]
+        if left:
+            stage(path, "return plate into the rail", ("TopMetal1", width("TopMetal1", riser)))
+        else:
+            stage(path, "plate to strap", ("TopVia2", cuts("TopVia2", [plate])))
+            stage(path, "return strap", ("TopMetal2", width("TopMetal2", riser)))
+            landing = [plate[0], rail_y0, plate[2], rail_y1]
+            stage(path, "strap to rail", ("TopVia2", cuts("TopVia2", [landing])))
+        stage(path, "rail", ("TopMetal1", rail_y1 - rail_y0))
 
     half = supply_pads.STRAP_WIDTH_UM / 2
     strap = [analog_pads.CENTRE_X - half, 80.5, analog_pads.CENTRE_X + half, analog_pads.STRAP_TOP]
@@ -285,54 +348,38 @@ def current_path(design: dict, inspected: dict) -> list[dict]:
         fingers = block["fingers"]
         lands = [[f[0], (f[1] + f[3]) / 2 - 1.25, f[2], (f[1] + f[3]) / 2 + 1.25] for f in fingers]
         ring = [*block["bars"], *block["sides"]]
-        stage(path, "pad strap", "TopMetal2", width("TopMetal2", strap, "x"), "um")
-        stage(path, "strap to finger lands", "TopVia2", cuts("TopVia2", lands), "cuts")
-        stage(path, "finger land", "TopVia1", cuts("TopVia1", lands), "cuts")
+        stage(path, "pad strap", ("TopMetal2", width("TopMetal2", strap)))
+        stage(path, "strap to finger lands", ("TopVia2", cuts("TopVia2", lands)))
+        stage(path, "finger land", ("TopVia1", cuts("TopVia1", lands)))
         for via in ("Via4", "Via3", "Via2", "Via1", "Cont"):
-            stage(path, "finger stack", via, cuts(via, fingers), "cuts")
-        stage(path, "ring", "Cont", cuts("Cont", ring), "cuts")
-        stage(path, "ring", "Via1", cuts("Via1", ring), "cuts")
+            stage(path, "finger stack", (via, cuts(via, fingers)))
+        stage(path, "ring", ("Cont", cuts("Cont", ring)))
+        stage(path, "ring", ("Via1", cuts("Via1", ring)))
         side = block["sides"][0 if kind == "dantenna" else 1]
-        if kind == "dantenna":
-            bus = [analog_pads.LEFT_X[1] - analog_pads.CONNECT_IN, block["y0"], side[2], block["y1"]]
-            plate_x = analog_pads.LEFT_X
-        else:
-            bus = [side[0], block["y0"], analog_pads.RIGHT_X[0] + analog_pads.CONNECT_IN, block["y1"]]
-            plate_x = analog_pads.RIGHT_X
-        for metal in ("Metal2", "Metal3", "Metal4"):
-            stage(path, "ring bus to side plate (cross-section)", metal, width(metal, bus, "y"), "um")
-        plate = [[plate_x[0], 96.0, plate_x[1], 146.0]]
-        for via in ("Via4", "TopVia1"):
-            stage(path, "side plate", via, cuts(via, plate), "cuts")
-        if kind == "dantenna":
-            stage(path, "return plate into the rail", "TopMetal1", plate_x[1] - plate_x[0], "um")
-        else:
-            vddio = rails.RAIL_BANDS["VDDIO"]
-            riser = [plate_x[0], 109.0, plate_x[1], vddio[1]]
-            stage(path, "plate to strap", "TopVia2", cuts("TopVia2", plate), "cuts")
-            stage(path, "return strap", "TopMetal2", width("TopMetal2", riser, "x"), "um")
-            stage(path, "strap to rail", "TopVia2", cuts("TopVia2", [[plate_x[0], vddio[0], plate_x[1], vddio[1]]]), "cuts")
-        y0_rail, y1_rail = rails.RAIL_BANDS[rail]
-        stage(path, "rail", "TopMetal1", y1_rail - y0_rail, "um")
+        bars = block["bus_bars"]
+        bus = analog_pads.return_bus(kind, side, bars[0][1], bars[-1][3])
+        return_stages(path, kind, bus, ("Metal2", "Metal3", "Metal4"))
 
     path = "PAD to A (series rppd, secondary stage)"
     land = [38.5, 133.0, 41.5, 136.0]
-    stage(path, "strap to resistor land", "TopVia2", cuts("TopVia2", [land]), "cuts")
+    stage(path, "strap to resistor land", ("TopVia2", cuts("TopVia2", [land])))
     head = [39.5, analog_pads.RES_Y0 - analog_pads.RES_HEAD, 40.5, analog_pads.RES_Y0]
-    stage(path, "resistor head", "Cont", cuts("Cont", [head]), "cuts")
-    stage(path, "resistor body", "rppd", devices["resistor"]["w"], "um")
+    stage(path, "resistor head", ("Cont", cuts("Cont", [head])))
+    stage(path, "resistor body", ("rppd", devices["resistor"]["w"]))
     route = [analog_pads.CENTRE_X - 1, 245, analog_pads.CENTRE_X + 1, 250]
-    stage(path, "A to the core edge", "Metal2", width("Metal2", route, "x"), "um")
+    stage(path, "A to the core edge", ("Metal2", width("Metal2", route)))
     secondary = analog_pads.secondary_geometry(devices)
     for kind, boxes in secondary.items():
         rail = analog_pads.PRIMARY[kind].upper()
         path = f"A to {rail} (secondary {kind})"
-        stage(path, "finger", "Cont", cuts("Cont", [boxes["finger"]]), "cuts")
-        stage(path, "finger", "Via1", cuts("Via1", [boxes["finger"]]), "cuts")
+        stage(path, "finger", ("Cont", cuts("Cont", [boxes["finger"]])))
+        stage(path, "finger", ("Via1", cuts("Via1", [boxes["finger"]])))
         x0, y0, x1, y1 = boxes["ring"]
         outer = [x0, y0 + 0.34, x0 + 0.34, y1 - 0.34] if kind == "dantenna" else [x1 - 0.34, y0 + 0.34, x1, y1 - 0.34]
         for via in ("Via1", "Via2"):
-            stage(path, "ring", via, cuts(via, [outer]), "cuts")
+            stage(path, "ring", (via, cuts(via, [outer])))
+        bus = analog_pads.return_bus(kind, outer, outer[1], outer[3])
+        return_stages(path, kind, bus, ("Metal3", "Metal4"))
     return rows
 
 
@@ -549,8 +596,9 @@ def check(klt: Sequence[str], out: Path) -> dict:
         "pdk": {"release": pdk.pdk_release, "commit": pdk.pdk_commit},
         "spec_sha256": _sha256(REPO / "spec" / "io-ring.md"),
         "source_sha256": {name: _sha256(LAYOUT_DIR / name) for name in SOURCES},
-        "em_reference": f"DC limits, process specification 2.15. The spec sets no pad current limit; TB.2 "
-                        f"forces a {PULSE_A} A pulse, which a DC limit does not judge.",
+        "em_reference": f"Process specification 2.15 DC limits. Each stage bounds the route current from above. "
+                        f"Parallel terms sum the metal widths and via capacities crossing the same section, "
+                        f"assuming ideal sharing. TB.2 applies a {PULSE_A} A pulse.",
         "cells": {},
     }
     filler = ring_cells.layout_path(ring_cells.DEFAULT_OUT, FILLER).resolve()
