@@ -70,10 +70,15 @@ the unit timeout, or no result).
 
 ## Analog batch status
 
-The [2026-12-29 submission record](attempts/20261229-120402-9bc7815/record.md)
-archives both requests. Each passed the klt dry run. Upload stopped before fleet
-admission because the submitter lacked the `batch-runner-submit` profile.
-The 108 healthy runs and 108 paired NC.3 controls remain unmeasured.
+The analog grid has **not run**: the 108 healthy runs and 108 paired NC.3
+controls remain unmeasured. Both requests passed the klt dry run.
+
+- [First submission](attempts/20261229-120402-9bc7815/record.md), 2026-12-29:
+  upload stopped because the submitter lacked the `batch-runner-submit` profile.
+  The record archives both requests.
+- [Later submissions](attempts/20261229-131015-ae6f5bb/record.md), the same day, from a submitter
+  with the profile: the shared fleet refused every launch over capacity waits of
+  600 s and twice 2400 s.
 
 ## GPIO batch status
 
