@@ -70,15 +70,42 @@ the unit timeout, or no result).
 
 ## Analog batch status
 
-The analog grid has **not run**: the 108 healthy runs and 108 paired NC.3
-controls remain unmeasured. Both requests passed the klt dry run.
+### `io_ana`: run, FAIL, mostly incomplete
 
-- [First submission](attempts/20261229-120402-9bc7815/record.md), 2026-12-29:
-  upload stopped because the submitter lacked the `batch-runner-submit` profile.
-  The record archives both requests.
-- [Later submissions](attempts/20261229-131015-ae6f5bb/record.md), the same day, from a submitter
-  with the profile: the shared fleet refused every launch over capacity waits of
-  600 s and twice 2400 s.
+[Record `20261229-193648-f14bffe`](records/io_ana/20261229-193648-f14bffe/record.md), 2026-12-29. Schematic simulation,
+proposed limits, pinned diode models (no high-current forward validation, §6.1).
+
+| 27 runs each | Reached 1 µs | What stopped the rest |
+|---|---|---|
+| healthy, positive | 10 (`ff` −40 °C all nine, one `tt`) | `timestep too small`, or the 300 s unit timeout (all nine `ss` 125 °C) |
+| healthy, negative | 0 | the same two causes |
+| NC.3, positive | 9 | the same two causes |
+| NC.3, negative | 0 | the same two causes |
+
+- In all 10 complete healthy runs `PAD` reaches about +1380 V against ESD.11's +5 V.
+  Their other positive-stress checks are within limits, the rail peak at 2.11 V
+  against 4 V (ESD.5). Those rows stay "incomplete", not passed.
+- Negative stress has no graded result. Runs that reached 110 ns and then stopped
+  show `PAD` near −1.4 kV in `results.json` (`window_only`); this grades nothing.
+- NC.3 is **not claimed as met**. Seven completed positive pairs show the rail going
+  from 1.85 V to 7.17 V and failing ESD.5 and ESD.6 with the fault, but their healthy
+  runs fail ESD.11 (§8.1).
+
+The kilovolt pad peaks are consistent with the diode series resistance described
+under the GPIO probes below; no altered-model run on this pad tests that.
+
+### `io_ana_lc`: not run
+
+The 54 healthy runs and 54 NC.3 controls remain unmeasured. The fleet refused every
+launch in [three rounds](attempts/20261229-211602-f14bffe/record.md) on 2026-12-29.
+
+### Earlier attempts
+
+- [First submission](attempts/20261229-120402-9bc7815/record.md): upload stopped
+  because the submitter lacked the `batch-runner-submit` profile. The record
+  archives both requests.
+- [Second submission](attempts/20261229-131015-ae6f5bb/record.md): the fleet refused
+  every launch for both pads.
 
 ## GPIO batch status
 

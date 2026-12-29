@@ -1,0 +1,4816 @@
+{
+ "manifest": {
+  "cell": "io_ana",
+  "dut_sha256": {
+   "io_ana.spice": "6b1a3bbb555f21b76957fcf900105c3635633c041a4633872fa271d0b03696de",
+   "io_clamp_vddio.spice": "2d74972a9da25b0622a9f348f18c57fbb4b7977e7db3535cf0bdccc32c21d594"
+  },
+  "spec_sha256": "dfd8bc98dd7c0f5303f23f57abc4a5fe379941a7d188724d0164835793398ca0",
+  "git_head": "f14bffe32d207115c8830bd64b6f443e3fd0fc7b",
+  "manifest_sha256": "a1fb66cafba80e9ff8099a7c4f73f2068710439685d596e336a76a15db445e17"
+ },
+ "environment": {
+  "worker_pdk": {
+   "variant": "ihp-sg13g2",
+   "root": "/opt/pdk",
+   "stamp_scheme": "store-version-sha256",
+   "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+   "stamp_text": "store:0.3.0",
+   "models_staged": false,
+   "stamp_scope": "image",
+   "install": {
+    "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+    "version": "0.3.0",
+    "via": null,
+    "synced": null
+   },
+   "store_layout": "flat"
+  },
+  "pdk_stamp_comparison": {
+   "status": "match"
+  },
+  "engine_version": "47",
+  "klt_version": "0.10.9",
+  "max_workers": 16,
+  "jobs": [
+   {
+    "job_id": "klt-sim-01d66548e6f1",
+    "instance_type": "c7i.4xlarge",
+    "state": "failed",
+    "elapsed_s": 928,
+    "lifecycle": "spot",
+    "runner_klt_version": "0.10.9",
+    "groups": []
+   }
+  ],
+  "workers": [
+   {
+    "job_id": "klt-sim-01d66548e6f1",
+    "group": null,
+    "shard": null,
+    "engine_version": "47",
+    "report_engine_version": "47",
+    "unit_engine_versions": [
+     "47"
+    ],
+    "worker_pdk": {
+     "variant": "ihp-sg13g2",
+     "root": "/opt/pdk",
+     "stamp_scheme": "store-version-sha256",
+     "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+     "stamp_text": "store:0.3.0",
+     "models_staged": false,
+     "stamp_scope": "image",
+     "install": {
+      "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+      "version": "0.3.0",
+      "via": null,
+      "synced": null
+     },
+     "store_layout": "flat"
+    },
+    "pdk_stamp_comparison": {
+     "status": "match"
+    }
+   }
+  ]
+ },
+ "results": [
+  {
+   "id": "io_ana_tb2_pos_tt_25C_typ_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 1.668,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 7.3277614509e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 7.32776e-07, timestep = 6.25e-23: trouble with node \"vssio#branch\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 732.8 ns on `vssio#branch`",
+   "window_only": {
+    "q_dpu": 3.79601e-08,
+    "q_dpl": -3.93071e-09,
+    "q_clamp": 4.04786e-08,
+    "vpad_w_max": 1379.54,
+    "vpad_w_min": -1.83585e-17,
+    "vrail_w_max": 2.11293,
+    "vprot_w_min": -1.83585e-17,
+    "vprot_w_max": 1335.7
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_tt_25C_typ_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 1.502,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 6.1097561985e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 6.10976e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 611.0 ns on `a`",
+   "window_only": {
+    "q_dpu": 3.79601e-08,
+    "q_dpl": -3.93071e-09,
+    "q_clamp": 4.04786e-08,
+    "vpad_w_max": 1379.54,
+    "vpad_w_min": -1.83585e-17,
+    "vrail_w_max": 2.11308,
+    "vprot_w_min": -1.83585e-17,
+    "vprot_w_max": 1335.7
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_tt_25C_typ_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.558,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000000549e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `a`",
+   "window_only": {
+    "q_dpu": 3.79601e-08,
+    "q_dpl": -3.93071e-09,
+    "q_clamp": 4.04785e-08,
+    "vpad_w_max": 1379.54,
+    "vpad_w_min": -1.83585e-17,
+    "vrail_w_max": 2.11281,
+    "vprot_w_min": -1.83585e-17,
+    "vprot_w_max": 1335.7
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_tt_25C_bcs_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 1.96,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 8.7564233361e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 8.75642e-07, timestep = 6.25e-23: trouble with dperim-instance d.xdut.xdsl.d2",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 875.6 ns",
+   "window_only": {
+    "q_dpu": 3.79541e-08,
+    "q_dpl": -3.93006e-09,
+    "q_clamp": 4.04791e-08,
+    "vpad_w_max": 1379.32,
+    "vpad_w_min": -1.76886e-17,
+    "vrail_w_max": 2.11296,
+    "vprot_w_min": -1.76886e-17,
+    "vprot_w_max": 1339.3
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_tt_25C_bcs_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 1.508,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 6.1466149514e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 6.14661e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 614.7 ns on `a`",
+   "window_only": {
+    "q_dpu": 3.79541e-08,
+    "q_dpl": -3.93006e-09,
+    "q_clamp": 4.04792e-08,
+    "vpad_w_max": 1379.32,
+    "vpad_w_min": -1.76886e-17,
+    "vrail_w_max": 2.11311,
+    "vprot_w_min": -1.76886e-17,
+    "vprot_w_max": 1339.3
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_tt_25C_bcs_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 1.683,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 7.3358705809e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 7.33587e-07, timestep = 6.25e-23: trouble with dperim-instance d.xdut.xdsl.d2",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 733.6 ns",
+   "window_only": {
+    "q_dpu": 3.79541e-08,
+    "q_dpl": -3.93006e-09,
+    "q_clamp": 4.04791e-08,
+    "vpad_w_max": 1379.32,
+    "vpad_w_min": -1.76886e-17,
+    "vrail_w_max": 2.11284,
+    "vprot_w_min": -1.76886e-17,
+    "vprot_w_max": 1339.3
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_tt_25C_wcs_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.733,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.9896751465e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.98968e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 199.0 ns on `a`",
+   "window_only": {
+    "q_dpu": 3.79661e-08,
+    "q_dpl": -3.93135e-09,
+    "q_clamp": 4.0478e-08,
+    "vpad_w_max": 1379.76,
+    "vpad_w_min": -4.51274e-17,
+    "vrail_w_max": 2.11291,
+    "vprot_w_min": -4.51274e-17,
+    "vprot_w_max": 1332.11
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_tt_25C_wcs_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "bcs"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 2.071,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.79661e-08,
+    "q_dpl": -3.93135e-09,
+    "q_clamp": 4.04781e-08,
+    "vpad_w_min": -4.51274e-17,
+    "vpad_w_max": 1379.76,
+    "vprot_w_min": -4.51274e-17,
+    "vprot_w_max": 1332.11,
+    "vrail_w_min": -9.02759e-17,
+    "vrail_w_max": 2.11305
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.79661e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 4.04781e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 2.11305,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1379.76,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 2.09391,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.787023,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 2.11305,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [],
+     "pass": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_tt_25C_wcs_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.022,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ss_125C_typ_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.052,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ss_125C_typ_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "bcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.058,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ss_125C_typ_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.055,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ss_125C_bcs_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.051,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ss_125C_bcs_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "bcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.044,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ss_125C_bcs_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.055,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ss_125C_wcs_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.05,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ss_125C_wcs_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "bcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.025,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ss_125C_wcs_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.023,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ff_m40C_typ_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.76,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.78528e-08,
+    "q_dpl": -3.93511e-09,
+    "q_clamp": 4.03644e-08,
+    "vpad_w_min": -1.4667e-14,
+    "vpad_w_max": 1377.56,
+    "vprot_w_min": -1.4667e-14,
+    "vprot_w_max": 1333.78,
+    "vrail_w_min": -2.93339e-14,
+    "vrail_w_max": 1.85386
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.78528e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 4.03644e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 1.85386,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1377.56,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 1.83973,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.747262,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 1.85386,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [],
+     "pass": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ff_m40C_typ_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "bcs"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.819,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.78528e-08,
+    "q_dpl": -3.93511e-09,
+    "q_clamp": 4.03645e-08,
+    "vpad_w_min": -1.4667e-14,
+    "vpad_w_max": 1377.56,
+    "vprot_w_min": -1.4667e-14,
+    "vprot_w_max": 1333.78,
+    "vrail_w_min": -2.93339e-14,
+    "vrail_w_max": 1.854
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.78528e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 4.03645e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 1.854,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1377.56,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 1.83972,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.747663,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 1.854,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [],
+     "pass": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ff_m40C_typ_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "wcs"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.799,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.78527e-08,
+    "q_dpl": -3.93511e-09,
+    "q_clamp": 4.03644e-08,
+    "vpad_w_min": -1.4667e-14,
+    "vpad_w_max": 1377.56,
+    "vprot_w_min": -1.4667e-14,
+    "vprot_w_max": 1333.78,
+    "vrail_w_min": -2.93339e-14,
+    "vrail_w_max": 1.85374
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.78527e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 4.03644e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 1.85374,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1377.56,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 1.83973,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.74695,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 1.85374,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [],
+     "pass": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ff_m40C_bcs_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.821,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.78468e-08,
+    "q_dpl": -3.93447e-09,
+    "q_clamp": 4.0365e-08,
+    "vpad_w_min": 5.04275e-13,
+    "vpad_w_max": 1377.34,
+    "vprot_w_min": 5.04275e-13,
+    "vprot_w_max": 1337.35,
+    "vrail_w_min": 1.00855e-12,
+    "vrail_w_max": 1.85388
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.78468e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 4.0365e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 1.85388,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1377.34,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 1.83974,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.747577,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 1.85388,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [],
+     "pass": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ff_m40C_bcs_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "bcs"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.858,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.78468e-08,
+    "q_dpl": -3.93447e-09,
+    "q_clamp": 4.0365e-08,
+    "vpad_w_min": 5.04275e-13,
+    "vpad_w_max": 1377.34,
+    "vprot_w_min": 5.04275e-13,
+    "vprot_w_max": 1337.35,
+    "vrail_w_min": 1.00855e-12,
+    "vrail_w_max": 1.85402
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.78468e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 4.0365e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 1.85402,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1377.34,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 1.83973,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.748027,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 1.85402,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [],
+     "pass": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ff_m40C_bcs_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "wcs"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.797,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.78468e-08,
+    "q_dpl": -3.93447e-09,
+    "q_clamp": 4.03649e-08,
+    "vpad_w_min": 5.04275e-13,
+    "vpad_w_max": 1377.34,
+    "vprot_w_min": 5.04275e-13,
+    "vprot_w_max": 1337.35,
+    "vrail_w_min": 1.00855e-12,
+    "vrail_w_max": 1.85377
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.78468e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 4.03649e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 1.85377,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1377.34,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 1.83974,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.747225,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 1.85377,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [],
+     "pass": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ff_m40C_wcs_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.794,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.78587e-08,
+    "q_dpl": -3.93575e-09,
+    "q_clamp": 4.03639e-08,
+    "vpad_w_min": -6.52868e-14,
+    "vpad_w_max": 1377.78,
+    "vprot_w_min": -6.52868e-14,
+    "vprot_w_max": 1330.22,
+    "vrail_w_min": -1.30574e-13,
+    "vrail_w_max": 1.85384
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.78587e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 4.03639e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 1.85384,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1377.78,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 1.83972,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.747,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 1.85384,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [],
+     "pass": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ff_m40C_wcs_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "bcs"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.809,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.78587e-08,
+    "q_dpl": -3.93575e-09,
+    "q_clamp": 4.03639e-08,
+    "vpad_w_min": -6.52868e-14,
+    "vpad_w_max": 1377.78,
+    "vprot_w_min": -6.52868e-14,
+    "vprot_w_max": 1330.22,
+    "vrail_w_min": -1.30574e-13,
+    "vrail_w_max": 1.85397
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.78587e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 4.03639e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 1.85397,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1377.78,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 1.83971,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.74736,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 1.85397,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [],
+     "pass": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_pos_ff_m40C_wcs_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "wcs"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.823,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.78587e-08,
+    "q_dpl": -3.93575e-09,
+    "q_clamp": 4.03639e-08,
+    "vpad_w_min": -6.52868e-14,
+    "vpad_w_max": 1377.78,
+    "vprot_w_min": -6.52868e-14,
+    "vprot_w_max": 1330.22,
+    "vrail_w_min": -1.30574e-13,
+    "vrail_w_max": 1.85372
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.78587e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 4.03639e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 1.85372,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": true
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1377.78,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 1.83972,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.746721,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 1.85372,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [],
+     "pass": true
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_tt_25C_typ_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.017,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_tt_25C_typ_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.402,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000492663e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10005e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `a`",
+   "window_only": {
+    "q_dpu": -3.62799e-08,
+    "q_dpl": 4.15298e-09,
+    "q_clamp": 1.83952e-08,
+    "vpad_w_max": -1.83585e-17,
+    "vpad_w_min": -1414.04,
+    "vrail_w_max": -3.67218e-17,
+    "vprot_w_min": -1376.02,
+    "vprot_w_max": -1.83585e-17
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_tt_25C_typ_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.016,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_tt_25C_bcs_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.016,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_tt_25C_bcs_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "bcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.021,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_tt_25C_bcs_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.31,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000014583e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with node \"padf\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `padf`",
+   "window_only": {
+    "q_dpu": -3.62757e-08,
+    "q_dpl": 4.1524e-09,
+    "q_clamp": 1.84626e-08,
+    "vpad_w_max": -1.76886e-17,
+    "vpad_w_min": -1413.87,
+    "vrail_w_max": -3.53881e-17,
+    "vprot_w_min": -1379.17,
+    "vprot_w_max": -1.76886e-17
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_tt_25C_wcs_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.32,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000307158e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10003e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `a`",
+   "window_only": {
+    "q_dpu": -3.62845e-08,
+    "q_dpl": 4.15344e-09,
+    "q_clamp": 1.8459e-08,
+    "vpad_w_max": -4.51274e-17,
+    "vpad_w_min": -1414.21,
+    "vrail_w_max": -9.02759e-17,
+    "vprot_w_min": -1372.88,
+    "vprot_w_max": -4.51274e-17
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_tt_25C_wcs_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "bcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.017,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_tt_25C_wcs_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.017,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ss_125C_typ_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.398,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000419632e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10004e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.61859e-08,
+    "q_dpl": 4.16359e-09,
+    "q_clamp": 1.06239e-08,
+    "vpad_w_max": -2.72935e-12,
+    "vpad_w_min": -1416.29,
+    "vrail_w_max": -3.25316e-15,
+    "vprot_w_min": -1377.99,
+    "vprot_w_max": -2.72935e-12
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ss_125C_typ_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.358,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000267536e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10003e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.61858e-08,
+    "q_dpl": 4.1636e-09,
+    "q_clamp": 1.0596e-08,
+    "vpad_w_max": -2.72935e-12,
+    "vpad_w_min": -1416.29,
+    "vrail_w_max": -3.25316e-15,
+    "vprot_w_min": -1377.99,
+    "vprot_w_max": -2.72935e-12
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ss_125C_typ_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.362,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000243176e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10002e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.61861e-08,
+    "q_dpl": 4.16358e-09,
+    "q_clamp": 1.06465e-08,
+    "vpad_w_max": -2.72935e-12,
+    "vpad_w_min": -1416.29,
+    "vrail_w_max": -3.25316e-15,
+    "vprot_w_min": -1377.99,
+    "vprot_w_max": -2.72935e-12
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ss_125C_bcs_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.278,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.10015e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10015e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `a`",
+   "window_only": {
+    "q_dpu": -3.61814e-08,
+    "q_dpl": 4.1631e-09,
+    "q_clamp": 1.06106e-08,
+    "vpad_w_max": -2.73791e-12,
+    "vpad_w_min": -1416.12,
+    "vrail_w_max": -3.26452e-15,
+    "vprot_w_min": -1381.21,
+    "vprot_w_max": -2.73791e-12
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ss_125C_bcs_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.299,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000265367e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10003e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.61812e-08,
+    "q_dpl": 4.16311e-09,
+    "q_clamp": 1.05813e-08,
+    "vpad_w_max": -2.73791e-12,
+    "vpad_w_min": -1416.12,
+    "vrail_w_max": -3.26452e-15,
+    "vprot_w_min": -1381.21,
+    "vprot_w_max": -2.73791e-12
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ss_125C_bcs_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.02,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ss_125C_wcs_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.404,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000130474e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10001e-07, timestep = 6.25e-23: trouble with node \"padf\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `padf`",
+   "window_only": {
+    "q_dpu": -3.61905e-08,
+    "q_dpl": 4.16408e-09,
+    "q_clamp": 1.06347e-08,
+    "vpad_w_max": -2.72085e-12,
+    "vpad_w_min": -1416.46,
+    "vrail_w_max": -3.2426e-15,
+    "vprot_w_min": -1374.78,
+    "vprot_w_max": -2.72085e-12
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ss_125C_wcs_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.309,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000092989e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10001e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.61904e-08,
+    "q_dpl": 4.16409e-09,
+    "q_clamp": 1.06079e-08,
+    "vpad_w_max": -2.72085e-12,
+    "vpad_w_min": -1416.46,
+    "vrail_w_max": -3.2426e-15,
+    "vprot_w_min": -1374.78,
+    "vprot_w_max": -2.72085e-12
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ss_125C_wcs_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.018,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ff_m40C_typ_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.291,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000500214e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10005e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.6333e-08,
+    "q_dpl": 4.14674e-09,
+    "q_clamp": 2.63969e-08,
+    "vpad_w_max": -1.4667e-14,
+    "vpad_w_min": -1412.81,
+    "vrail_w_max": -2.93339e-14,
+    "vprot_w_min": -1374.82,
+    "vprot_w_max": -1.4667e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ff_m40C_typ_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.277,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000501953e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10005e-07, timestep = 6.25e-23: trouble with node \"d.xdut.xdpu2.d3#internal\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `d.xdut.xdpu2.d3#internal`",
+   "window_only": {
+    "q_dpu": -3.63328e-08,
+    "q_dpl": 4.14676e-09,
+    "q_clamp": 2.63414e-08,
+    "vpad_w_max": -1.4667e-14,
+    "vpad_w_min": -1412.81,
+    "vrail_w_max": -2.93339e-14,
+    "vprot_w_min": -1374.83,
+    "vprot_w_max": -1.4667e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ff_m40C_typ_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.33,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000018153e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `a`",
+   "window_only": {
+    "q_dpu": -3.63332e-08,
+    "q_dpl": 4.14672e-09,
+    "q_clamp": 2.64425e-08,
+    "vpad_w_max": -1.4667e-14,
+    "vpad_w_min": -1412.8,
+    "vrail_w_max": -2.93339e-14,
+    "vprot_w_min": -1374.82,
+    "vprot_w_max": -1.4667e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ff_m40C_bcs_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.343,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000180701e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10002e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.63285e-08,
+    "q_dpl": 4.14626e-09,
+    "q_clamp": 2.63761e-08,
+    "vpad_w_max": 5.04275e-13,
+    "vpad_w_min": -1412.64,
+    "vrail_w_max": 1.00855e-12,
+    "vprot_w_min": -1377.95,
+    "vprot_w_max": 5.04275e-13
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ff_m40C_bcs_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.289,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000064476e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10001e-07, timestep = 6.25e-23: trouble with node \"padf\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `padf`",
+   "window_only": {
+    "q_dpu": -3.63283e-08,
+    "q_dpl": 4.14629e-09,
+    "q_clamp": 2.63185e-08,
+    "vpad_w_max": 5.04275e-13,
+    "vpad_w_min": -1412.64,
+    "vrail_w_max": 1.00855e-12,
+    "vprot_w_min": -1377.95,
+    "vprot_w_max": 5.04275e-13
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ff_m40C_bcs_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.292,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000235378e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10002e-07, timestep = 6.25e-23: trouble with node \"padf\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `padf`",
+   "window_only": {
+    "q_dpu": -3.63287e-08,
+    "q_dpl": 4.14625e-09,
+    "q_clamp": 2.64234e-08,
+    "vpad_w_max": 5.04275e-13,
+    "vpad_w_min": -1412.64,
+    "vrail_w_max": 1.00855e-12,
+    "vprot_w_min": -1377.94,
+    "vprot_w_max": 5.04275e-13
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ff_m40C_wcs_typ",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.414,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000170452e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10002e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `a`",
+   "window_only": {
+    "q_dpu": -3.63375e-08,
+    "q_dpl": 4.14721e-09,
+    "q_clamp": 2.6414e-08,
+    "vpad_w_max": -6.52868e-14,
+    "vpad_w_min": -1412.97,
+    "vrail_w_max": -1.30574e-13,
+    "vprot_w_min": -1371.71,
+    "vprot_w_max": -6.52868e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ff_m40C_wcs_bcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.426,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000000024e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.63372e-08,
+    "q_dpl": 4.14723e-09,
+    "q_clamp": 2.63601e-08,
+    "vpad_w_max": -6.52868e-14,
+    "vpad_w_min": -1412.98,
+    "vrail_w_max": -1.30574e-13,
+    "vprot_w_min": -1371.71,
+    "vprot_w_max": -6.52868e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_tb2_neg_ff_m40C_wcs_wcs",
+   "group": "tb2",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.293,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000027785e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.63377e-08,
+    "q_dpl": 4.14719e-09,
+    "q_clamp": 2.64582e-08,
+    "vpad_w_max": -6.52868e-14,
+    "vpad_w_min": -1412.97,
+    "vrail_w_max": -1.30574e-13,
+    "vprot_w_min": -1371.7,
+    "vprot_w_max": -6.52868e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_tt_25C_typ_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.752,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.78747e-08,
+    "q_dpl": -3.94182e-09,
+    "q_clamp": 3.57046e-08,
+    "vpad_w_min": 9.33403e-14,
+    "vpad_w_max": 1382.89,
+    "vprot_w_min": 9.33403e-14,
+    "vprot_w_max": 1339.06,
+    "vrail_w_min": 1.86836e-13,
+    "vrail_w_max": 8.16189
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.78747e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 3.57046e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": false
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 8.16189,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1382.89,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 8.1588,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv",
+      "xclamp.xpdrv"
+     ],
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 1.09201,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 8.16189,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv"
+     ],
+     "pass": false
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_tt_25C_typ_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 1.416,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 7.0177504989e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 7.01775e-07, timestep = 6.25e-23: trouble with dperim-instance d.xdut.xdsl.d2",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 701.8 ns",
+   "window_only": {
+    "q_dpu": 3.78747e-08,
+    "q_dpl": -3.94181e-09,
+    "q_clamp": 3.57021e-08,
+    "vpad_w_max": 1382.89,
+    "vpad_w_min": 9.33403e-14,
+    "vrail_w_max": 8.16144,
+    "vprot_w_min": 9.33403e-14,
+    "vprot_w_max": 1339.06
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_tt_25C_typ_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "wcs"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.832,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.78747e-08,
+    "q_dpl": -3.94182e-09,
+    "q_clamp": 3.5706e-08,
+    "vpad_w_min": 9.33403e-14,
+    "vpad_w_max": 1382.89,
+    "vprot_w_min": 9.33403e-14,
+    "vprot_w_max": 1339.06,
+    "vrail_w_min": 1.86836e-13,
+    "vrail_w_max": 8.16213
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.78747e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 3.5706e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": false
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 8.16213,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1382.89,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 8.15935,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv",
+      "xclamp.xpdrv"
+     ],
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 1.09209,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 8.16213,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv"
+     ],
+     "pass": false
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_tt_25C_bcs_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 1.264,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 6.1299683325e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 6.12997e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 613.0 ns on `a`",
+   "window_only": {
+    "q_dpu": 3.78687e-08,
+    "q_dpl": -3.94117e-09,
+    "q_clamp": 3.5704e-08,
+    "vpad_w_max": 1382.67,
+    "vpad_w_min": 6.62637e-14,
+    "vrail_w_max": 8.1619,
+    "vprot_w_min": 6.62637e-14,
+    "vprot_w_max": 1342.66
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_tt_25C_bcs_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 1.499,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 7.390763581e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 7.39076e-07, timestep = 6.25e-23: trouble with dperim-instance d.xdut.xdsl.d2",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 739.1 ns",
+   "window_only": {
+    "q_dpu": 3.78687e-08,
+    "q_dpl": -3.94117e-09,
+    "q_clamp": 3.57011e-08,
+    "vpad_w_max": 1382.67,
+    "vpad_w_min": 6.62637e-14,
+    "vrail_w_max": 8.16143,
+    "vprot_w_min": 6.62637e-14,
+    "vprot_w_max": 1342.66
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_tt_25C_bcs_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 1.423,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 7.1604525267e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 7.16045e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 716.0 ns on `a`",
+   "window_only": {
+    "q_dpu": 3.78687e-08,
+    "q_dpl": -3.94117e-09,
+    "q_clamp": 3.57057e-08,
+    "vpad_w_max": 1382.67,
+    "vpad_w_min": 6.62637e-14,
+    "vrail_w_max": 8.16214,
+    "vprot_w_min": 6.62637e-14,
+    "vprot_w_max": 1342.66
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_tt_25C_wcs_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.278,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000546894e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10005e-07, timestep = 6.25e-23: trouble with node \"padf\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `padf`",
+   "window_only": {
+    "q_dpu": 3.78807e-08,
+    "q_dpl": -3.94246e-09,
+    "q_clamp": 3.57049e-08,
+    "vpad_w_max": 1383.12,
+    "vpad_w_min": 6.07743e-14,
+    "vrail_w_max": 8.16188,
+    "vprot_w_min": 6.07743e-14,
+    "vprot_w_max": 1335.47
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_tt_25C_wcs_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 1.495,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 7.2472095447e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 7.24721e-07, timestep = 6.25e-23: trouble with dperim-instance d.xdut.xdsl.d2",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 724.7 ns",
+   "window_only": {
+    "q_dpu": 3.78807e-08,
+    "q_dpl": -3.94246e-09,
+    "q_clamp": 3.57026e-08,
+    "vpad_w_max": 1383.12,
+    "vpad_w_min": 6.07743e-14,
+    "vrail_w_max": 8.16144,
+    "vprot_w_min": 6.07743e-14,
+    "vprot_w_max": 1335.47
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_tt_25C_wcs_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.281,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.10005e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10005e-07, timestep = 6.25e-23: trouble with darea-instance d.xdut.xdsl.d1",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": 3.78807e-08,
+    "q_dpl": -3.94246e-09,
+    "q_clamp": 3.57061e-08,
+    "vpad_w_max": 1383.12,
+    "vpad_w_min": 6.07743e-14,
+    "vrail_w_max": 8.16211,
+    "vprot_w_min": 6.07743e-14,
+    "vprot_w_max": 1335.47
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ss_125C_typ_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.023,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ss_125C_typ_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "bcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.023,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ss_125C_typ_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.015,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ss_125C_bcs_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.023,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ss_125C_bcs_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "bcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.016,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ss_125C_bcs_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.023,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ss_125C_wcs_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.017,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ss_125C_wcs_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "bcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.025,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ss_125C_wcs_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.016,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ff_m40C_typ_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.803,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.77827e-08,
+    "q_dpl": -3.9443e-09,
+    "q_clamp": 3.7819e-08,
+    "vpad_w_min": -6.69106e-14,
+    "vpad_w_max": 1380.51,
+    "vprot_w_min": -6.69106e-14,
+    "vprot_w_max": 1336.74,
+    "vrail_w_min": -1.33821e-13,
+    "vrail_w_max": 7.17101
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.77827e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 3.7819e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 7.17101,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1380.51,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 7.16818,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv",
+      "xclamp.xpdrv"
+     ],
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.982491,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 7.17101,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv"
+     ],
+     "pass": false
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ff_m40C_typ_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.281,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000000001e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with node \"d.xdut.xdsl.d3#internal\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `d.xdut.xdsl.d3#internal`",
+   "window_only": {
+    "q_dpu": 3.77827e-08,
+    "q_dpl": -3.9443e-09,
+    "q_clamp": 3.78179e-08,
+    "vpad_w_max": 1380.51,
+    "vpad_w_min": -6.69106e-14,
+    "vrail_w_max": 7.17083,
+    "vprot_w_min": -6.69106e-14,
+    "vprot_w_max": 1336.74
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ff_m40C_typ_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "typ",
+    "cap": "wcs"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.811,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.77827e-08,
+    "q_dpl": -3.9443e-09,
+    "q_clamp": 3.78195e-08,
+    "vpad_w_min": -6.69106e-14,
+    "vpad_w_max": 1380.51,
+    "vprot_w_min": -6.69106e-14,
+    "vprot_w_max": 1336.74,
+    "vrail_w_min": -1.33821e-13,
+    "vrail_w_max": 7.1711
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.77827e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 3.78195e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 7.1711,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1380.51,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 7.16835,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv",
+      "xclamp.xpdrv"
+     ],
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.982567,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 7.1711,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv"
+     ],
+     "pass": false
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ff_m40C_bcs_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.834,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.77767e-08,
+    "q_dpl": -3.94366e-09,
+    "q_clamp": 3.78189e-08,
+    "vpad_w_min": -1.5146e-14,
+    "vpad_w_max": 1380.29,
+    "vprot_w_min": -1.5146e-14,
+    "vprot_w_max": 1340.3,
+    "vrail_w_min": -3.0292e-14,
+    "vrail_w_max": 7.17104
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.77767e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 3.78189e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 7.17104,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1380.29,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 7.16819,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv",
+      "xclamp.xpdrv"
+     ],
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.982404,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 7.17104,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv"
+     ],
+     "pass": false
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ff_m40C_bcs_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "bcs"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.852,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.77767e-08,
+    "q_dpl": -3.94366e-09,
+    "q_clamp": 3.78176e-08,
+    "vpad_w_min": -1.5146e-14,
+    "vpad_w_max": 1380.29,
+    "vprot_w_min": -1.5146e-14,
+    "vprot_w_max": 1340.3,
+    "vrail_w_min": -3.0292e-14,
+    "vrail_w_max": 7.17084
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.77767e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 3.78176e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 7.17084,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1380.29,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 7.16777,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv",
+      "xclamp.xpdrv"
+     ],
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 1.00543,
+     "limit": 3.3,
+     "where": "xclamp.xndrv vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 7.17084,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv"
+     ],
+     "pass": false
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ff_m40C_bcs_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "bcs",
+    "cap": "wcs"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.821,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.77767e-08,
+    "q_dpl": -3.94366e-09,
+    "q_clamp": 3.78196e-08,
+    "vpad_w_min": -1.5146e-14,
+    "vpad_w_max": 1380.29,
+    "vprot_w_min": -1.5146e-14,
+    "vprot_w_max": 1340.3,
+    "vrail_w_min": -3.0292e-14,
+    "vrail_w_max": 7.17112
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.77767e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 3.78196e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 7.17112,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1380.29,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 7.16837,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv",
+      "xclamp.xpdrv"
+     ],
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.982369,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 7.17112,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv"
+     ],
+     "pass": false
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ff_m40C_wcs_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.851,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.77886e-08,
+    "q_dpl": -3.94493e-09,
+    "q_clamp": 3.7819e-08,
+    "vpad_w_min": -3.58317e-14,
+    "vpad_w_max": 1380.73,
+    "vprot_w_min": -3.58317e-14,
+    "vprot_w_max": 1333.18,
+    "vrail_w_min": -7.16636e-14,
+    "vrail_w_max": 7.17098
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.77886e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 3.7819e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 7.17098,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1380.73,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 7.16815,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv",
+      "xclamp.xpdrv"
+     ],
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.982647,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 7.17098,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv"
+     ],
+     "pass": false
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ff_m40C_wcs_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.295,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000626598e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10006e-07, timestep = 6.25e-23: trouble with node \"padf\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `padf`",
+   "window_only": {
+    "q_dpu": 3.77886e-08,
+    "q_dpl": -3.94493e-09,
+    "q_clamp": 3.7818e-08,
+    "vpad_w_max": 1380.73,
+    "vpad_w_min": -3.58317e-14,
+    "vrail_w_max": 7.1708,
+    "vprot_w_min": -3.58317e-14,
+    "vprot_w_max": 1333.18
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_pos_ff_m40C_wcs_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "pos",
+    "res": "wcs",
+    "cap": "wcs"
+   },
+   "status": "pass",
+   "exit_code": 0,
+   "timed_out": false,
+   "duration_s": 1.844,
+   "diagnostics": [],
+   "complete": true,
+   "tlast_s": 1e-06,
+   "errors": [],
+   "n_missing": 0,
+   "reason": "",
+   "values": {
+    "q_src": 7.15e-08,
+    "q_dpu": 3.77886e-08,
+    "q_dpl": -3.94493e-09,
+    "q_clamp": 3.78194e-08,
+    "vpad_w_min": -3.58317e-14,
+    "vpad_w_max": 1380.73,
+    "vprot_w_min": -3.58317e-14,
+    "vprot_w_max": 1333.18,
+    "vrail_w_min": -7.16636e-14,
+    "vrail_w_max": 7.17106
+   },
+   "checks": [
+    {
+     "check": "path charge, upper primary diode",
+     "value": 3.77886e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "path charge, clamp channel",
+     "value": 3.78194e-08,
+     "limit": 3.575e-08,
+     "rule": "min",
+     "pass": true
+    },
+    {
+     "check": "ESD.5 rail peak 0-110 ns",
+     "value": 7.17106,
+     "limit": 4.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.11 PAD maximum 0-110 ns",
+     "value": 1380.73,
+     "limit": 5.0,
+     "rule": "max",
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 0-110 ns",
+     "value": 7.16831,
+     "limit": 4.0,
+     "where": "xclamp.xclamp vgs",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv",
+      "xclamp.xpdrv"
+     ],
+     "pass": false
+    },
+    {
+     "check": "ESD.6 sg13_hv gate, 110 ns-1 us",
+     "value": 0.982734,
+     "limit": 3.3,
+     "where": "xclamp.xclamp vgs",
+     "over": [],
+     "pass": true
+    },
+    {
+     "check": "ESD.7 sg13_hv |VDS|",
+     "value": 7.17106,
+     "limit": 5.3,
+     "where": "xclamp.xclamp vds",
+     "over": [
+      "xclamp.xclamp",
+      "xclamp.xndrv"
+     ],
+     "pass": false
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_tt_25C_typ_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.282,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000513155e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10005e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.6155e-08,
+    "q_dpl": 4.16724e-09,
+    "q_clamp": 4.39903e-09,
+    "vpad_w_max": 9.33403e-14,
+    "vpad_w_min": -1417.12,
+    "vrail_w_max": 1.86836e-13,
+    "vprot_w_min": -1379.1,
+    "vprot_w_max": 9.33403e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_tt_25C_typ_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.349,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000147084e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10001e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.6155e-08,
+    "q_dpl": 4.16724e-09,
+    "q_clamp": 4.39745e-09,
+    "vpad_w_max": 9.33403e-14,
+    "vpad_w_min": -1417.11,
+    "vrail_w_max": 1.86836e-13,
+    "vprot_w_min": -1379.1,
+    "vprot_w_max": 9.33403e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_tt_25C_typ_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.013,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_tt_25C_bcs_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.013,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_tt_25C_bcs_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.711,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000195832e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10002e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `a`",
+   "window_only": {
+    "q_dpu": -3.61505e-08,
+    "q_dpl": 4.16676e-09,
+    "q_clamp": 4.39479e-09,
+    "vpad_w_max": 6.62637e-14,
+    "vpad_w_min": -1416.94,
+    "vrail_w_max": 1.32663e-13,
+    "vprot_w_min": -1382.25,
+    "vprot_w_max": 6.62637e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_tt_25C_bcs_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.325,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000175794e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10002e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.61506e-08,
+    "q_dpl": 4.16676e-09,
+    "q_clamp": 4.39798e-09,
+    "vpad_w_max": 6.62637e-14,
+    "vpad_w_min": -1416.95,
+    "vrail_w_max": 1.32663e-13,
+    "vprot_w_min": -1382.25,
+    "vprot_w_max": 6.62637e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_tt_25C_wcs_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.328,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000150602e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10002e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `a`",
+   "window_only": {
+    "q_dpu": -3.61595e-08,
+    "q_dpl": 4.16773e-09,
+    "q_clamp": 4.40091e-09,
+    "vpad_w_max": 6.07743e-14,
+    "vpad_w_min": -1417.28,
+    "vrail_w_max": 1.21681e-13,
+    "vprot_w_min": -1375.95,
+    "vprot_w_max": 6.07743e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_tt_25C_wcs_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.279,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000066612e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10001e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.61594e-08,
+    "q_dpl": 4.16773e-09,
+    "q_clamp": 4.39959e-09,
+    "vpad_w_max": 6.07743e-14,
+    "vpad_w_min": -1417.28,
+    "vrail_w_max": 1.21681e-13,
+    "vprot_w_min": -1375.95,
+    "vprot_w_max": 6.07743e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_tt_25C_wcs_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "tt",
+    "temp_c": 25,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.35,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000065871e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10001e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `a`",
+   "window_only": {
+    "q_dpu": -3.61595e-08,
+    "q_dpl": 4.16773e-09,
+    "q_clamp": 4.40175e-09,
+    "vpad_w_max": 6.07743e-14,
+    "vpad_w_min": -1417.29,
+    "vrail_w_max": 1.21681e-13,
+    "vprot_w_min": -1375.96,
+    "vprot_w_max": 6.07743e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ss_125C_typ_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.284,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000002684e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.60488e-08,
+    "q_dpl": 4.17942e-09,
+    "q_clamp": 2.83801e-09,
+    "vpad_w_max": -6.90747e-13,
+    "vpad_w_min": -1419.72,
+    "vrail_w_max": 2.17711e-12,
+    "vprot_w_min": -1381.42,
+    "vprot_w_max": -6.90747e-13
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ss_125C_typ_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.279,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000235319e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10002e-07, timestep = 6.25e-23: trouble with node \"padf\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `padf`",
+   "window_only": {
+    "q_dpu": -3.60488e-08,
+    "q_dpl": 4.17941e-09,
+    "q_clamp": 2.83924e-09,
+    "vpad_w_max": -6.90747e-13,
+    "vpad_w_min": -1419.71,
+    "vrail_w_max": 2.17711e-12,
+    "vprot_w_min": -1381.42,
+    "vprot_w_max": -6.90747e-13
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ss_125C_typ_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "wcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.014,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ss_125C_bcs_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.013,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ss_125C_bcs_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.288,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000008667e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `a`",
+   "window_only": {
+    "q_dpu": -3.60443e-08,
+    "q_dpl": 4.17891e-09,
+    "q_clamp": 2.83859e-09,
+    "vpad_w_max": -7.02281e-13,
+    "vpad_w_min": -1419.54,
+    "vrail_w_max": 2.1753e-12,
+    "vprot_w_min": -1384.64,
+    "vprot_w_max": -7.02281e-13
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ss_125C_bcs_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.286,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000014046e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with dcorner-instance d.xdut.xdpl1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.60443e-08,
+    "q_dpl": 4.17893e-09,
+    "q_clamp": 2.83636e-09,
+    "vpad_w_max": -7.02281e-13,
+    "vpad_w_min": -1419.55,
+    "vrail_w_max": 2.1753e-12,
+    "vprot_w_min": -1384.65,
+    "vprot_w_max": -7.02281e-13
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ss_125C_wcs_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.293,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.0999996164e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: measure m_q_dpu find(AT) : out of interval",
+    "meas tran m_q_dpu find q_dpu at=110n failed!"
+   ],
+   "n_missing": 4,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ss_125C_wcs_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.275,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000001617e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `a`",
+   "window_only": {
+    "q_dpu": -3.60533e-08,
+    "q_dpl": 4.17991e-09,
+    "q_clamp": 2.83975e-09,
+    "vpad_w_max": -6.79895e-13,
+    "vpad_w_min": -1419.88,
+    "vrail_w_max": 2.177e-12,
+    "vprot_w_min": -1378.2,
+    "vprot_w_max": -6.79895e-13
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ss_125C_wcs_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ss",
+    "temp_c": 125,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.38,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000023659e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with node \"vssio#branch\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `vssio#branch`",
+   "window_only": {
+    "q_dpu": -3.60533e-08,
+    "q_dpl": 4.17993e-09,
+    "q_clamp": 2.83718e-09,
+    "vpad_w_max": -6.79895e-13,
+    "vpad_w_min": -1419.89,
+    "vrail_w_max": 2.177e-12,
+    "vprot_w_min": -1378.21,
+    "vprot_w_max": -6.79895e-13
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ff_m40C_typ_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.301,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000020396e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.62124e-08,
+    "q_dpl": 4.16055e-09,
+    "q_clamp": 6.35855e-09,
+    "vpad_w_max": -6.69106e-14,
+    "vpad_w_min": -1415.67,
+    "vrail_w_max": -1.33821e-13,
+    "vprot_w_min": -1377.69,
+    "vprot_w_max": -6.69106e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ff_m40C_typ_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "bcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.013,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ff_m40C_typ_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "typ",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.273,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000501953e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10005e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.62126e-08,
+    "q_dpl": 4.16054e-09,
+    "q_clamp": 6.36473e-09,
+    "vpad_w_max": -6.69106e-14,
+    "vpad_w_min": -1415.67,
+    "vrail_w_max": -1.33821e-13,
+    "vprot_w_min": -1377.69,
+    "vprot_w_max": -6.69106e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ff_m40C_bcs_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.329,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000300495e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10003e-07, timestep = 6.25e-23: trouble with node \"a\"",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns on `a`",
+   "window_only": {
+    "q_dpu": -3.6208e-08,
+    "q_dpl": 4.16007e-09,
+    "q_clamp": 6.35315e-09,
+    "vpad_w_max": -1.5146e-14,
+    "vpad_w_min": -1415.5,
+    "vrail_w_max": -3.0292e-14,
+    "vprot_w_min": -1380.81,
+    "vprot_w_max": -1.5146e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ff_m40C_bcs_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "bcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.275,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000234375e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10002e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.62078e-08,
+    "q_dpl": 4.16008e-09,
+    "q_clamp": 6.34468e-09,
+    "vpad_w_max": -1.5146e-14,
+    "vpad_w_min": -1415.5,
+    "vrail_w_max": -3.0292e-14,
+    "vprot_w_min": -1380.81,
+    "vprot_w_max": -1.5146e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ff_m40C_bcs_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "bcs",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.28,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000007279e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.1e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.62082e-08,
+    "q_dpl": 4.16007e-09,
+    "q_clamp": 6.35983e-09,
+    "vpad_w_max": -1.5146e-14,
+    "vpad_w_min": -1415.5,
+    "vrail_w_max": -3.0292e-14,
+    "vprot_w_min": -1380.81,
+    "vprot_w_max": -1.5146e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ff_m40C_wcs_typ",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "typ"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.28,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.1000055908e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10001e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.62169e-08,
+    "q_dpl": 4.16102e-09,
+    "q_clamp": 6.36293e-09,
+    "vpad_w_max": -3.58317e-14,
+    "vpad_w_min": -1415.84,
+    "vrail_w_max": -7.16636e-14,
+    "vprot_w_min": -1374.57,
+    "vprot_w_max": -3.58317e-14
+   },
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ff_m40C_wcs_bcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "bcs"
+   },
+   "status": "timeout",
+   "exit_code": null,
+   "timed_out": true,
+   "duration_s": 300.02,
+   "diagnostics": [
+    "timeout"
+   ],
+   "complete": false,
+   "tlast_s": null,
+   "errors": [],
+   "n_missing": 47,
+   "reason": "killed at the 300 s unit timeout; missing `out/trace.csv`",
+   "window_only": {},
+   "pass": false
+  },
+  {
+   "id": "io_ana_nc3_neg_ff_m40C_wcs_wcs",
+   "group": "nc3",
+   "point": {
+    "proc": "ff",
+    "temp_c": -40,
+    "pol": "neg",
+    "res": "wcs",
+    "cap": "wcs"
+   },
+   "status": "error",
+   "exit_code": 1,
+   "timed_out": false,
+   "duration_s": 0.275,
+   "diagnostics": [
+    "engine_exit",
+    "engine_output_tail"
+   ],
+   "complete": false,
+   "tlast_s": 1.10005e-07,
+   "errors": [
+    "doAnalyses: TRAN: Timestep too small; time = 1.10005e-07, timestep = 6.25e-23: trouble with dpcorner-instance d.xdut.xdpu1.d3",
+    "tran simulation(s) aborted",
+    "Error: incomplete or empty netlist"
+   ],
+   "n_missing": 0,
+   "reason": "`timestep too small` at 110.0 ns",
+   "window_only": {
+    "q_dpu": -3.6217e-08,
+    "q_dpl": 4.16102e-09,
+    "q_clamp": 6.3687e-09,
+    "vpad_w_max": -3.58317e-14,
+    "vpad_w_min": -1415.84,
+    "vrail_w_max": -7.16636e-14,
+    "vprot_w_min": -1374.57,
+    "vprot_w_max": -3.58317e-14
+   },
+   "pass": false
+  }
+ ]
+}
