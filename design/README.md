@@ -1,14 +1,15 @@
 # design
 
 Schematics (xschem) and the transistor-level netlists of the cells. The netlists so far are
-hand-written ngspice subcircuits for the SG13G2 models; there is no layout and no schematic drawn yet.
+hand-written ngspice subcircuits for the SG13G2 models; no schematic is drawn yet. Only `io_ana` and
+`io_ana_lc` have a layout ([exploratory](../layout/README.md#analog-pad-cells-exploratory)).
 Simulation evidence is under [`sim/`](../sim/README.md).
 
 | File | Cell | Status |
 |---|---|---|
 | [`io_clamp_vddio.spice`](io_clamp_vddio.spice) | `io_clamp_vddio`, the self-triggered RC rail clamp between `VDDIO` and `VSSIO` ([`spec/io-ring.md`](../spec/io-ring.md) ESD.2) | Transistor-level netlist, schematic simulation only ([`sim/clamp-vddio/`](../sim/clamp-vddio/README.md)). No schematic drawn, no layout, nothing ratified. |
 | [`io_gpio.spice`](io_gpio.spice) | `io_gpio`, the GPIO pad cell ([`spec/io-ring.md`](../spec/io-ring.md) §1, §3) | Transistor-level netlist, schematic simulation only ([`sim/gpio-dc/`](../sim/gpio-dc/README.md), [`sim/gpio-tran/`](../sim/gpio-tran/README.md)). |
-| [`io_ana.spice`](io_ana.spice) | `io_ana`, the analog pass-through pad ([`spec/io-ring.md`](../spec/io-ring.md) §1, ESD.1) | Netlist, schematic simulation only ([`sim/analog-cap/`](../sim/analog-cap/README.md)). No layout; TB.2 not run. |
+| [`io_ana.spice`](io_ana.spice) | `io_ana`, the analog pass-through pad ([`spec/io-ring.md`](../spec/io-ring.md) §1, ESD.1) | Netlist, schematic simulation only ([`sim/analog-cap/`](../sim/analog-cap/README.md)). [Exploratory layout](../layout/README.md#analog-pad-cells-exploratory), generated from this netlist; TB.2 not run. |
 | [`io_ana_lc.spice`](io_ana_lc.spice) | `io_ana_lc`, the lower-capacitance variant | As `io_ana`. |
 
 ## `io_clamp_vddio`: topology and sizing
