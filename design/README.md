@@ -237,6 +237,6 @@ cell is a precedent for the diode sizes, not evidence that this smaller circuit 
 
 **Trade-off.** Halving the primary diodes is what buys `io_ana_lc` its capacitance. The [TB.2 bench](../sim/gpio-esd/README.md) measures
 how much pulse charge each primary diode carries and how far `PAD` and `A` move with the clamp
-on the shared rails. Both [batch submissions](../sim/gpio-esd/attempts/20261229-120402-9bc7815/record.md)
-stopped before launch, so neither cell has pulse measurements. The pinned diode models lack
+on the shared rails. No batch submission has launched ([status](../sim/gpio-esd/README.md#analog-batch-status);
+latest [record](../sim/gpio-esd/attempts/20261229-131015-ae6f5bb/record.md)), so neither cell has pulse measurements. The pinned diode models lack
 validation in high-current forward conduction.
