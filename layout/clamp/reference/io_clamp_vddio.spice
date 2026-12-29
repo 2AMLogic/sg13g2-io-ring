@@ -1,0 +1,10 @@
+* io_clamp_vddio: LVS reference derived from design/io_clamp_vddio.spice by layout/clamp.py.
+.subckt io_clamp_vddio VDDIO VSSIO VDD VSS
+XTimer VDDIO NTRI VSSIO rppd w=1u l=392.872973u b=7 ps=0.18u
+XCTimer_0 NTRI VSSIO cap_cmim w=82u l=41u
+XCTimer_1 NTRI VSSIO cap_cmim w=82u l=41u
+XNdrv GCL NTRI VSSIO VSSIO sg13_hv_nmos w=5u l=0.6u
+XPdrv GCL NTRI VDDIO VDDIO sg13_hv_pmos w=400u l=0.5u
+XCff VDDIO GCL cap_cmim w=58u l=58u
+XClamp VDDIO GCL VSSIO VSSIO sg13_hv_nmos w=4000u l=0.6u
+.ends
