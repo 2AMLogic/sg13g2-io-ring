@@ -4,7 +4,7 @@ Physical verification (DRC/LVS) and its tooling. Where the artifacts land is
 decided by the flow this repo adopts. What is fixed today is the toolchain
 pin, the one check that enforces it, the template every later runner calls,
 the runner for the PDK's own DRC decks, and the first cells: the four supply
-pads.
+pads, the four fillers and the corner.
 
 | File | What it is |
 |---|---|
@@ -17,6 +17,10 @@ pads.
 | [`supply_pads.py`](supply_pads.py) | Generator for the four supply pad cells. **Exploratory.** |
 | [`check_supply_pads.py`](check_supply_pads.py) | Geometry, EM arithmetic, rail identity and cell-to-cell comparison for those cells. |
 | [`supply_pads/`](supply_pads/) | The four GDSII streams and their append-only records. **Exploratory.** |
+| [`ring_cells.py`](ring_cells.py) | Generator for the four fillers, the corner and their abutment fixtures. **Exploratory.** |
+| [`gds_compose.py`](gds_compose.py) | Places generated cells with right-angle rotations (never mirrored), and reads polygon vertices back. |
+| [`check_ring_cells.py`](check_ring_cells.py) | Geometry, conductor count, rail identity, DRC/LVS and the negative control for those cells. |
+| [`ring_cells/`](ring_cells/) | Their streams, LVS references and append-only records. **Exploratory.** |
 | [`tests/`](tests/) | Hermetic tests for everything above. They need no klt, no KLayout, no PDK and no layout. |
 
 ## The pin is a capability list
@@ -25,9 +29,9 @@ pads.
 behind what commands an install actually has. So the pin that matters is
 `klt_required_commands`: the `klt` commands this repo's layout work invokes.
 It currently lists `drc`, `lvs`, `deck`, `version`, `draw`, `sim`, `extract`,
-`inspect` and `diff`: the first two are the template's, the next three the
-native-deck runner's, `sim` the simulation benches' and the last three the
-supply pad checker's. A command that is
+`inspect`, `diff` and `components`: the first two are the template's, the next
+three the native-deck runner's, `sim` the simulation benches', the next three
+the supply pad checker's and `components` the filler and corner checker's. A command that is
 pinned is a command that is enforced -- nothing under `layout/` runs klt
 before `toolchain_pin.py` has looked each pinned name up in the subcommand
 list of `klt --help`.
@@ -90,8 +94,9 @@ Exit status: 0 when the pin is valid and every pinned command is listed,
 `check_mini_ring.py` is the entry point for the target specification's ring
 row: clean `klt drc` / `klt lvs` on single cells and on an abutted 4-side
 mini-ring, with `VDD`, `VSS`, `VDDIO` and `VSSIO` continuous. **It is a
-template.** No record of it running on this repo's geometry exists. On a
-device-free cell its LVS `match` does not show rail identity or isolation
+template** for the ring: no mini-ring exists. Its results on the
+[filler and corner cells](#filler-and-corner-cells-exploratory) are the only
+record of it running on this repo's geometry. On a device-free cell its LVS `match` does not show rail identity or isolation
 (2AMLogic/klayout-tools#11759). Its tests exercise it against a fake klt, and one probe against
 the real pinned build (an empty cell, 2026-12-19) confirmed only that klt
 accepts the commands it builds.
@@ -186,7 +191,7 @@ subcircuit. A rail absent from the reference is untested, not continuous.
 
 ### Supplying the abutted fixture
 
-No fixture exists yet. When the cells are designed, the `ring` target takes
+No mini-ring fixture exists yet. When the cells are designed, the `ring` target takes
 two files and nothing in the template changes:
 
 - **the assembly stream** -- one top cell holding the four corner cells,
@@ -207,7 +212,7 @@ python3 layout/check_mini_ring.py ring \
     --klt "uvx --from <klt_install> klt"
 ```
 
-Until the cells exist this only shows the intended shape; the two files are
+Until the pad cells exist this only shows the intended shape; the two files are
 not there.
 
 ## Native DRC: the PDK's own decks
@@ -383,8 +388,8 @@ passes all four: `LU.a` (a p+ diffusion in an NWell with no n+ tie), `Pad.a1`
 passivation shape). Each fault is flagged once; each twin has zero findings
 for the rule and is proved `clean`, not merely unflagged.
 
-The four [supply pads](#supply-pad-cells-exploratory) are the first cells it
-has run on. For any cell, `check --layout CELL.gds` is the command, and its
+It has run on the [supply pads](#supply-pad-cells-exploratory) and on the
+[filler and corner cells](#filler-and-corner-cells-exploratory). For any cell, `check --layout CELL.gds` is the command, and its
 `not checked` list is what SIGN.3 still owes.
 
 ## Supply pad cells (exploratory)
@@ -454,6 +459,101 @@ sense defined under [How a pass is proved](#how-a-pass-is-proved): the deck
 opened them on the cell and found nothing. That is not the SIGN.3 written
 procedure. Extracted pad capacitance and abutment (TB.8) are not covered.
 
+## Filler and corner cells (exploratory)
+
+`io_fill_05`, `io_fill_10`, `io_fill_20`, `io_fill_50` (that many µm wide,
+250 µm high) and `io_corner` (250 x 250 µm), in
+[`ring_cells/cells/`](ring_cells/cells/). **Exploratory: the CELL rows they
+draw are proposed, this ratifies none of them (nor SUP.6), and nothing here is
+signoff.** Ground bonding and the core-clamp policy are still open; the cells
+use the four-rail target as it stands.
+
+Each holds the four `TopMetal1` rails of [`rails.py`](rails.py), one label per
+rail and a `prBoundary` outline: no pad, no device, no tie. In the corner the
+die edges are x = 0 and y = 0; each rail enters on the face x = 250 and leaves
+on the face y = 250 at the same band offsets, through a 45-degree mitre. The
+diagonal edge at offset d lies on x + y = 146 + d·√2 µm, snapped to the 5 nm
+grid towards the rail's centre, so on the diagonal a rail is at most 10 nm
+**narrower** than on its legs (a 30 µm rail is about 29.99 µm there, under the
+CELL.7 target by that much) and a gap is no less than 5 µm. It cannot be
+exact on the grid, and rounding the other way fails `Slt.c.TM1`, the 30 µm
+slit-free limit: the first draft did, as
+`records/20261228T234416Z-native-drc-io_corner.json` shows. The constant 146 is
+a choice of this generator, not of the specification.
+
+**Fixtures** ([`ring_cells/fixtures/`](ring_cells/fixtures/)):
+`fix_corner_fill_05` to `_50` each hold the corner with one filler of that
+width on both faces, the second turned 270 degrees. They instance the generated
+cells unchanged. `klt gen-compose` has no 90-degree orientation
+(2AMLogic/klayout-tools#11831), so [`gds_compose.py`](gds_compose.py) places
+them. Each layout has a four-port reference in
+[`ring_cells/reference/`](ring_cells/reference/).
+
+**Negative control.** `fix_nc_vddio_gap` is the 20 µm fixture with `VDDIO` cut
+from x = 9 to 11 µm in the x-face filler, both pieces labelled and the reference
+left intact. It stays DRC clean. It must fail, on `VDDIO` alone, the geometry
+check, the conductor count (5, not 4), extraction (two `VDDIO` nets) and
+`check_mini_ring.py ring` (`VDDIO` fragmented). This is a local exercise of the
+method, not NC.1 or TB.8.
+
+### Rerunning
+
+`<klt_install>` is the entry in `toolchain.json`; the PDK and KLayout are the
+ones under [Obtaining the pinned PDK and KLayout](#obtaining-the-pinned-pdk-and-klayout).
+
+```
+K="uvx --from <klt_install> klt"
+S=$(date -u +%Y%m%dT%H%M%SZ); R=layout/ring_cells/records
+python3 layout/ring_cells.py --klt "$K"
+python3 layout/check_ring_cells.py --klt "$K" -o $R/$S-ring-cells.json
+for f in layout/ring_cells/cells/io_fill_{05,10,20,50}.gds layout/ring_cells/cells/io_corner.gds \
+         layout/ring_cells/fixtures/fix_corner_fill_*.gds; do
+  python3 layout/run_native_drc.py check --klt "$K" --pdk-dir <pdk>/ihp-sg13g2 \
+      --layout $f -o $R/$S-native-drc-$(basename $f .gds).json
+done
+```
+
+The native runs exit 3 on these layouts, for the findings below.
+
+### What the records show
+
+[`ring_cells/records/`](ring_cells/records/), taken 2026-12-28 and -29. They name the
+spec revision, input hashes, klt commit, deck hashes and PDK commit (SIGN.4).
+
+- `*-ring-cells.json`: all five cells and four fixtures have curated DRC
+  `clean` and `check_mini_ring.py` passing. The `TopMetal1` vertices are the
+  expected pieces, with full-band contact on every end face and on both corner
+  seams. `klt components` finds four connected pieces of metal, one per name,
+  and `klt extract` four nets with no merged label.
+- **Tool limit:** the LVS `match` is not evidence of isolation. On a device-free
+  layout `klt lvs` matches even with rails shorted
+  (2AMLogic/klayout-tools#11759). Isolation rests on the component and
+  extraction checks. It does catch the labelled split of the control.
+- `*-native-drc-*.json`: the PDK's decks report **`violations`** on all nine
+  healthy layouts, so none is native-DRC clean. Every finding is a chip-level
+  density minimum; no local geometry rule fired on the committed streams.
+  Fillers: 226 table rules clean, 3 violations, 1 not checked. Corner and
+  corner fixtures: 225 clean, 4 violations, 1 not checked.
+
+| Finding | Layouts | Disposition |
+|---|---|---|
+| `AFil.g`, `GFil.g` | all nine | Global minimum `Activ` and `GatPoly` density. The cells draw neither. Left to chip-level fill. |
+| `TM2.c` | all nine | Global minimum `TopMetal2` density; the cells draw none. Left to chip-level fill. |
+| `TM1.c` | corner and its fixtures | Global minimum `TopMetal1` density. Left to chip-level fill. |
+| `M1.j` to `M5.j` (outside the table) | per record | Global minimum density of `Metal1` to `Metal5`, not drawn. Left to chip-level fill. |
+| `Seal.l` | all nine | **Not checked**: no cell draws a seal ring. It is a die-level structure. |
+
+  The one local error found on the way, `Slt.c.TM1` on the two 30 µm rails of
+  the corner's first draft, is fixed (see above).
+  `20261228T234416Z-native-drc-io_corner.json` is that draft's record and does
+  not match the committed `io_corner.gds`; the later
+  `20261229T000323Z-native-drc-io_corner.json` supersedes it.
+
+Not covered: voltage drop and current capacity of the rails (RAIL.1), the
+mitre under ESD current, the full TB.8 ring and NC.1, the other two corner
+rotations, abutment against pad cells, extracted capacitance and SIGN.3's
+written procedure.
+
 ## Tests
 
 From the repository root:
@@ -482,6 +582,9 @@ python3 -m unittest discover -s layout/tests
   control on the pinned tools.
 - `test_supply_pads.py` -- the supply pad geometry, EM and net judgements, each
   broken one way at a time, and the latest record against the committed streams.
+- `test_ring_cells.py` -- the composer and vertex reader, the corner's widths
+  and gaps, the geometry, conductor and net judgements broken one way at a
+  time, and the latest record against the committed streams.
 - `test_reuse_check.py` -- the hygiene check below, over throwaway trees and
   over this repository.
 

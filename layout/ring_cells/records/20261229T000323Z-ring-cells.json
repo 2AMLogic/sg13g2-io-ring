@@ -1,0 +1,2090 @@
+{
+ "schema": "sg13g2-io-ring/ring-cell-record/1",
+ "generated_utc": "20261229T000327Z",
+ "status": "exploratory: the CELL rows are proposed; not signoff",
+ "spec": {
+  "path": "spec/io-ring.md",
+  "commit": "bc94762df88ab6d67e45b1597fb1d64d1726b6f6",
+  "sha256": "dfd8bc98dd7c0f5303f23f57abc4a5fe379941a7d188724d0164835793398ca0"
+ },
+ "klt": {
+  "version": "0.10.8.dev243+g14ac9485f78e",
+  "git_commit": "14ac9485f78e7515be806b39154ee676270d2691"
+ },
+ "pdk": {
+  "release": "0.3.0",
+  "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e"
+ },
+ "source_sha256": {
+  "rails.py": "643b1733374229514fd0995b29f3267b5efdd7889b43b1099da46ee6a841930d",
+  "ring_cells.py": "570682dadd9ce31240725e764ff8c39b0423704d95b4cab9cda00ebeb2f6eb89",
+  "gds_compose.py": "9aeadb6db7ee54d22e95917f08db6e96e6639b77ef0aeb9a88a53d8bcefc8310",
+  "check_ring_cells.py": "c36ccfaab9974a8d3c67ccebc937c72d3ada25d41230cea819f2236b8647ef41",
+  "check_mini_ring.py": "bfdef31ff5d7151a61e85cb8f30377cbb4d2ffecbbc4a541e6fe001943333057"
+ },
+ "cells_sha256": {
+  "io_fill_05": "6f57c14cd223d4f944deb294e32354dd1214834a56e3f45f6e83a10122bda675",
+  "io_fill_10": "fafac015bf99190c29a3b8e0df9fc6df7f47cad1bf2e3c20516ac06c9ede92ab",
+  "io_fill_20": "fe4cbf1d264941d29418adc79ed46da800650ac15c9af179f466c812d44376b9",
+  "io_fill_50": "1413a532ecba80e442e4ac8013f9dad7ecaf9aafde8dad9f63e2112bcdbec0d7",
+  "io_corner": "19140b65e44170a94e90fa895f1b0337b9bba7437923468b104bff4727e20eed",
+  "io_fill_20_nc_vddio_gap": "28bb4e6155c1f1c75686eff0e50690d03341322fa72deb9e992fcfaa122683f8"
+ },
+ "regeneration": {
+  "io_fill_05": [],
+  "io_fill_10": [],
+  "io_fill_20": [],
+  "io_fill_50": [],
+  "io_corner": [],
+  "io_fill_20_nc_vddio_gap": [],
+  "fix_corner_fill_05": [],
+  "fix_corner_fill_10": [],
+  "fix_corner_fill_20": [],
+  "fix_corner_fill_50": [],
+  "fix_nc_vddio_gap": []
+ },
+ "layouts": {
+  "io_fill_05": {
+   "top": "io_fill_05",
+   "layout_sha256": "6f57c14cd223d4f944deb294e32354dd1214834a56e3f45f6e83a10122bda675",
+   "reference_sha256": "c1f2561d35d60508ae6a4349ff107ab2693a9585335c39e3b4cacbfd60f8ca36",
+   "geometry": {
+    "polygons": 4,
+    "rails": {
+     "VSSIO": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "x_max": [
+        [
+         150.0,
+         180.0
+        ]
+       ]
+      }
+     },
+     "VDDIO": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "x_max": [
+        [
+         185.0,
+         215.0
+        ]
+       ]
+      }
+     },
+     "VSS": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "x_max": [
+        [
+         220.0,
+         230.0
+        ]
+       ]
+      }
+     },
+     "VDD": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "x_max": [
+        [
+         235.0,
+         245.0
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "geometry_problems": [],
+   "components": {
+    "count": 4,
+    "components": [
+     {
+      "labels": [
+       "VSSIO"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 150.0,
+       "right": 5.0,
+       "top": 180.0
+      },
+      "area_um2": 150.0
+     },
+     {
+      "labels": [
+       "VDDIO"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 185.0,
+       "right": 5.0,
+       "top": 215.0
+      },
+      "area_um2": 150.0
+     },
+     {
+      "labels": [
+       "VSS"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 220.0,
+       "right": 5.0,
+       "top": 230.0
+      },
+      "area_um2": 50.0
+     },
+     {
+      "labels": [
+       "VDD"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 235.0,
+       "right": 5.0,
+       "top": 245.0
+      },
+      "area_um2": 50.0
+     }
+    ]
+   },
+   "component_problems": [],
+   "extract": {
+    "nets": [
+     "VDD",
+     "VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [],
+    "device_count": 0
+   },
+   "extract_problems": [],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "topmetal1.space.1",
+     "topmetal1.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "connectivity_check": {
+    "entry": "check_mini_ring.py cell",
+    "drc": {
+     "ok": true,
+     "status": "clean",
+     "problems": []
+    },
+    "lvs": {
+     "ok": true,
+     "status": "match",
+     "problems": []
+    }
+   },
+   "problems": []
+  },
+  "io_fill_10": {
+   "top": "io_fill_10",
+   "layout_sha256": "fafac015bf99190c29a3b8e0df9fc6df7f47cad1bf2e3c20516ac06c9ede92ab",
+   "reference_sha256": "fe2c5b2e86c0a9a5dbe6575a6b60e8c03a2f04c36ce3047dedcc5e3f29509437",
+   "geometry": {
+    "polygons": 4,
+    "rails": {
+     "VSSIO": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "x_max": [
+        [
+         150.0,
+         180.0
+        ]
+       ]
+      }
+     },
+     "VDDIO": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "x_max": [
+        [
+         185.0,
+         215.0
+        ]
+       ]
+      }
+     },
+     "VSS": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "x_max": [
+        [
+         220.0,
+         230.0
+        ]
+       ]
+      }
+     },
+     "VDD": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "x_max": [
+        [
+         235.0,
+         245.0
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "geometry_problems": [],
+   "components": {
+    "count": 4,
+    "components": [
+     {
+      "labels": [
+       "VSSIO"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 150.0,
+       "right": 10.0,
+       "top": 180.0
+      },
+      "area_um2": 300.0
+     },
+     {
+      "labels": [
+       "VDDIO"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 185.0,
+       "right": 10.0,
+       "top": 215.0
+      },
+      "area_um2": 300.0
+     },
+     {
+      "labels": [
+       "VSS"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 220.0,
+       "right": 10.0,
+       "top": 230.0
+      },
+      "area_um2": 100.0
+     },
+     {
+      "labels": [
+       "VDD"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 235.0,
+       "right": 10.0,
+       "top": 245.0
+      },
+      "area_um2": 100.0
+     }
+    ]
+   },
+   "component_problems": [],
+   "extract": {
+    "nets": [
+     "VDD",
+     "VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [],
+    "device_count": 0
+   },
+   "extract_problems": [],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "topmetal1.space.1",
+     "topmetal1.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "connectivity_check": {
+    "entry": "check_mini_ring.py cell",
+    "drc": {
+     "ok": true,
+     "status": "clean",
+     "problems": []
+    },
+    "lvs": {
+     "ok": true,
+     "status": "match",
+     "problems": []
+    }
+   },
+   "problems": []
+  },
+  "io_fill_20": {
+   "top": "io_fill_20",
+   "layout_sha256": "fe4cbf1d264941d29418adc79ed46da800650ac15c9af179f466c812d44376b9",
+   "reference_sha256": "e7efedea953645864a7e0c5df7d1c05591930a3f9bb6fa1d8f09b2b136379711",
+   "geometry": {
+    "polygons": 4,
+    "rails": {
+     "VSSIO": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "x_max": [
+        [
+         150.0,
+         180.0
+        ]
+       ]
+      }
+     },
+     "VDDIO": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "x_max": [
+        [
+         185.0,
+         215.0
+        ]
+       ]
+      }
+     },
+     "VSS": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "x_max": [
+        [
+         220.0,
+         230.0
+        ]
+       ]
+      }
+     },
+     "VDD": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "x_max": [
+        [
+         235.0,
+         245.0
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "geometry_problems": [],
+   "components": {
+    "count": 4,
+    "components": [
+     {
+      "labels": [
+       "VSSIO"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 150.0,
+       "right": 20.0,
+       "top": 180.0
+      },
+      "area_um2": 600.0
+     },
+     {
+      "labels": [
+       "VDDIO"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 185.0,
+       "right": 20.0,
+       "top": 215.0
+      },
+      "area_um2": 600.0
+     },
+     {
+      "labels": [
+       "VSS"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 220.0,
+       "right": 20.0,
+       "top": 230.0
+      },
+      "area_um2": 200.0
+     },
+     {
+      "labels": [
+       "VDD"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 235.0,
+       "right": 20.0,
+       "top": 245.0
+      },
+      "area_um2": 200.0
+     }
+    ]
+   },
+   "component_problems": [],
+   "extract": {
+    "nets": [
+     "VDD",
+     "VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [],
+    "device_count": 0
+   },
+   "extract_problems": [],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "topmetal1.space.1",
+     "topmetal1.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "connectivity_check": {
+    "entry": "check_mini_ring.py cell",
+    "drc": {
+     "ok": true,
+     "status": "clean",
+     "problems": []
+    },
+    "lvs": {
+     "ok": true,
+     "status": "match",
+     "problems": []
+    }
+   },
+   "problems": []
+  },
+  "io_fill_50": {
+   "top": "io_fill_50",
+   "layout_sha256": "1413a532ecba80e442e4ac8013f9dad7ecaf9aafde8dad9f63e2112bcdbec0d7",
+   "reference_sha256": "71f55fcc34f37ed191721d806e8cb0c68c5aa0b03ed4813c6e125cfedd8089d6",
+   "geometry": {
+    "polygons": 4,
+    "rails": {
+     "VSSIO": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "x_max": [
+        [
+         150.0,
+         180.0
+        ]
+       ]
+      }
+     },
+     "VDDIO": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "x_max": [
+        [
+         185.0,
+         215.0
+        ]
+       ]
+      }
+     },
+     "VSS": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "x_max": [
+        [
+         220.0,
+         230.0
+        ]
+       ]
+      }
+     },
+     "VDD": {
+      "face_contacts_um": {
+       "x_min": [
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "x_max": [
+        [
+         235.0,
+         245.0
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "geometry_problems": [],
+   "components": {
+    "count": 4,
+    "components": [
+     {
+      "labels": [
+       "VSSIO"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 150.0,
+       "right": 50.0,
+       "top": 180.0
+      },
+      "area_um2": 1500.0
+     },
+     {
+      "labels": [
+       "VDDIO"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 185.0,
+       "right": 50.0,
+       "top": 215.0
+      },
+      "area_um2": 1500.0
+     },
+     {
+      "labels": [
+       "VSS"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 220.0,
+       "right": 50.0,
+       "top": 230.0
+      },
+      "area_um2": 500.0
+     },
+     {
+      "labels": [
+       "VDD"
+      ],
+      "bbox_um": {
+       "left": 0.0,
+       "bottom": 235.0,
+       "right": 50.0,
+       "top": 245.0
+      },
+      "area_um2": 500.0
+     }
+    ]
+   },
+   "component_problems": [],
+   "extract": {
+    "nets": [
+     "VDD",
+     "VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [],
+    "device_count": 0
+   },
+   "extract_problems": [],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "topmetal1.space.1",
+     "topmetal1.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "connectivity_check": {
+    "entry": "check_mini_ring.py cell",
+    "drc": {
+     "ok": true,
+     "status": "clean",
+     "problems": []
+    },
+    "lvs": {
+     "ok": true,
+     "status": "match",
+     "problems": []
+    }
+   },
+   "problems": []
+  },
+  "io_corner": {
+   "top": "io_corner",
+   "layout_sha256": "19140b65e44170a94e90fa895f1b0337b9bba7437923468b104bff4727e20eed",
+   "reference_sha256": "571a8cdefe9c6aac14890e478ec38ae9acd514814316db2dd9941cb1449018c2",
+   "geometry": {
+    "polygons": 4,
+    "rails": {
+     "VSSIO": {
+      "face_contacts_um": {
+       "x_face": [
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "y_face": [
+        [
+         150.0,
+         180.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 29.9955
+     },
+     "VDDIO": {
+      "face_contacts_um": {
+       "x_face": [
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "y_face": [
+        [
+         185.0,
+         215.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 29.999
+     },
+     "VSS": {
+      "face_contacts_um": {
+       "x_face": [
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "y_face": [
+        [
+         220.0,
+         230.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 9.995
+     },
+     "VDD": {
+      "face_contacts_um": {
+       "x_face": [
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "y_face": [
+        [
+         235.0,
+         245.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 9.995
+     }
+    }
+   },
+   "geometry_problems": [],
+   "components": {
+    "count": 4,
+    "components": [
+     {
+      "labels": [
+       "VSSIO"
+      ],
+      "bbox_um": {
+       "left": 150.0,
+       "bottom": 150.0,
+       "right": 250.0,
+       "top": 250.0
+      },
+      "area_um2": 4232.5149
+     },
+     {
+      "labels": [
+       "VDDIO"
+      ],
+      "bbox_um": {
+       "left": 185.0,
+       "bottom": 185.0,
+       "right": 250.0,
+       "top": 250.0
+      },
+      "area_um2": 2493.093062
+     },
+     {
+      "labels": [
+       "VSS"
+      ],
+      "bbox_um": {
+       "left": 220.0,
+       "bottom": 220.0,
+       "right": 250.0,
+       "top": 250.0
+      },
+      "area_um2": 416.731662
+     },
+     {
+      "labels": [
+       "VDD"
+      ],
+      "bbox_um": {
+       "left": 235.0,
+       "bottom": 235.0,
+       "right": 250.0,
+       "top": 250.0
+      },
+      "area_um2": 168.255687
+     }
+    ]
+   },
+   "component_problems": [],
+   "extract": {
+    "nets": [
+     "VDD",
+     "VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [],
+    "device_count": 0
+   },
+   "extract_problems": [],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "topmetal1.space.1",
+     "topmetal1.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "connectivity_check": {
+    "entry": "check_mini_ring.py cell",
+    "drc": {
+     "ok": true,
+     "status": "clean",
+     "problems": []
+    },
+    "lvs": {
+     "ok": true,
+     "status": "match",
+     "problems": []
+    }
+   },
+   "problems": []
+  },
+  "fix_corner_fill_05": {
+   "top": "fix_corner_fill_05",
+   "layout_sha256": "d2ccd559daf2b37203325e4e7bfc260d6efb8a074c82b966a1684a420db9afb9",
+   "reference_sha256": "ddbc735ca9724acf452f7824e306059c227eea95d9ffabb3ea926db357908124",
+   "geometry": {
+    "polygons": 12,
+    "rails": {
+     "VSSIO": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         150.0,
+         180.0
+        ],
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "y_seam": [
+        [
+         150.0,
+         180.0
+        ],
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "x_end": [
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "y_end": [
+        [
+         150.0,
+         180.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 29.9955
+     },
+     "VDDIO": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         185.0,
+         215.0
+        ],
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "y_seam": [
+        [
+         185.0,
+         215.0
+        ],
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "x_end": [
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "y_end": [
+        [
+         185.0,
+         215.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 29.999
+     },
+     "VSS": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         220.0,
+         230.0
+        ],
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "y_seam": [
+        [
+         220.0,
+         230.0
+        ],
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "x_end": [
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "y_end": [
+        [
+         220.0,
+         230.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 9.995
+     },
+     "VDD": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         235.0,
+         245.0
+        ],
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "y_seam": [
+        [
+         235.0,
+         245.0
+        ],
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "x_end": [
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "y_end": [
+        [
+         235.0,
+         245.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 9.995
+     }
+    }
+   },
+   "geometry_problems": [],
+   "components": {
+    "count": 4,
+    "components": [
+     {
+      "labels": [
+       "VSSIO"
+      ],
+      "bbox_um": {
+       "left": 150.0,
+       "bottom": 150.0,
+       "right": 255.0,
+       "top": 255.0
+      },
+      "area_um2": 4532.5149
+     },
+     {
+      "labels": [
+       "VDDIO"
+      ],
+      "bbox_um": {
+       "left": 185.0,
+       "bottom": 185.0,
+       "right": 255.0,
+       "top": 255.0
+      },
+      "area_um2": 2793.093062
+     },
+     {
+      "labels": [
+       "VSS"
+      ],
+      "bbox_um": {
+       "left": 220.0,
+       "bottom": 220.0,
+       "right": 255.0,
+       "top": 255.0
+      },
+      "area_um2": 516.731662
+     },
+     {
+      "labels": [
+       "VDD"
+      ],
+      "bbox_um": {
+       "left": 235.0,
+       "bottom": 235.0,
+       "right": 255.0,
+       "top": 255.0
+      },
+      "area_um2": 268.255687
+     }
+    ]
+   },
+   "component_problems": [],
+   "extract": {
+    "nets": [
+     "VDD",
+     "VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [],
+    "device_count": 0
+   },
+   "extract_problems": [],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "topmetal1.space.1",
+     "topmetal1.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "connectivity_check": {
+    "entry": "check_mini_ring.py ring",
+    "drc": {
+     "ok": true,
+     "status": "clean",
+     "problems": []
+    },
+    "lvs": {
+     "ok": true,
+     "status": "match",
+     "problems": []
+    }
+   },
+   "problems": []
+  },
+  "fix_corner_fill_10": {
+   "top": "fix_corner_fill_10",
+   "layout_sha256": "011c967b637abe5d22b2199ae50d76a65042bc99e6e88ae0d0234604d00f3be0",
+   "reference_sha256": "e10991d74f328c469fdef7651aad8fadb5d7860fd0faa32fc2468c8ae5e24923",
+   "geometry": {
+    "polygons": 12,
+    "rails": {
+     "VSSIO": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         150.0,
+         180.0
+        ],
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "y_seam": [
+        [
+         150.0,
+         180.0
+        ],
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "x_end": [
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "y_end": [
+        [
+         150.0,
+         180.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 29.9955
+     },
+     "VDDIO": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         185.0,
+         215.0
+        ],
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "y_seam": [
+        [
+         185.0,
+         215.0
+        ],
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "x_end": [
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "y_end": [
+        [
+         185.0,
+         215.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 29.999
+     },
+     "VSS": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         220.0,
+         230.0
+        ],
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "y_seam": [
+        [
+         220.0,
+         230.0
+        ],
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "x_end": [
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "y_end": [
+        [
+         220.0,
+         230.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 9.995
+     },
+     "VDD": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         235.0,
+         245.0
+        ],
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "y_seam": [
+        [
+         235.0,
+         245.0
+        ],
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "x_end": [
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "y_end": [
+        [
+         235.0,
+         245.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 9.995
+     }
+    }
+   },
+   "geometry_problems": [],
+   "components": {
+    "count": 4,
+    "components": [
+     {
+      "labels": [
+       "VSSIO"
+      ],
+      "bbox_um": {
+       "left": 150.0,
+       "bottom": 150.0,
+       "right": 260.0,
+       "top": 260.0
+      },
+      "area_um2": 4832.5149
+     },
+     {
+      "labels": [
+       "VDDIO"
+      ],
+      "bbox_um": {
+       "left": 185.0,
+       "bottom": 185.0,
+       "right": 260.0,
+       "top": 260.0
+      },
+      "area_um2": 3093.093062
+     },
+     {
+      "labels": [
+       "VSS"
+      ],
+      "bbox_um": {
+       "left": 220.0,
+       "bottom": 220.0,
+       "right": 260.0,
+       "top": 260.0
+      },
+      "area_um2": 616.731662
+     },
+     {
+      "labels": [
+       "VDD"
+      ],
+      "bbox_um": {
+       "left": 235.0,
+       "bottom": 235.0,
+       "right": 260.0,
+       "top": 260.0
+      },
+      "area_um2": 368.255687
+     }
+    ]
+   },
+   "component_problems": [],
+   "extract": {
+    "nets": [
+     "VDD",
+     "VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [],
+    "device_count": 0
+   },
+   "extract_problems": [],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "topmetal1.space.1",
+     "topmetal1.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "connectivity_check": {
+    "entry": "check_mini_ring.py ring",
+    "drc": {
+     "ok": true,
+     "status": "clean",
+     "problems": []
+    },
+    "lvs": {
+     "ok": true,
+     "status": "match",
+     "problems": []
+    }
+   },
+   "problems": []
+  },
+  "fix_corner_fill_20": {
+   "top": "fix_corner_fill_20",
+   "layout_sha256": "9de75872f9480693cafd4b217c23edd6647a232a5ff0540a19568463c38b129e",
+   "reference_sha256": "9958ff3dd7e4d0e3515af30e86cc4599247b4f9f029b14c151969612dd479f0b",
+   "geometry": {
+    "polygons": 12,
+    "rails": {
+     "VSSIO": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         150.0,
+         180.0
+        ],
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "y_seam": [
+        [
+         150.0,
+         180.0
+        ],
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "x_end": [
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "y_end": [
+        [
+         150.0,
+         180.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 29.9955
+     },
+     "VDDIO": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         185.0,
+         215.0
+        ],
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "y_seam": [
+        [
+         185.0,
+         215.0
+        ],
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "x_end": [
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "y_end": [
+        [
+         185.0,
+         215.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 29.999
+     },
+     "VSS": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         220.0,
+         230.0
+        ],
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "y_seam": [
+        [
+         220.0,
+         230.0
+        ],
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "x_end": [
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "y_end": [
+        [
+         220.0,
+         230.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 9.995
+     },
+     "VDD": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         235.0,
+         245.0
+        ],
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "y_seam": [
+        [
+         235.0,
+         245.0
+        ],
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "x_end": [
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "y_end": [
+        [
+         235.0,
+         245.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 9.995
+     }
+    }
+   },
+   "geometry_problems": [],
+   "components": {
+    "count": 4,
+    "components": [
+     {
+      "labels": [
+       "VSSIO"
+      ],
+      "bbox_um": {
+       "left": 150.0,
+       "bottom": 150.0,
+       "right": 270.0,
+       "top": 270.0
+      },
+      "area_um2": 5432.5149
+     },
+     {
+      "labels": [
+       "VDDIO"
+      ],
+      "bbox_um": {
+       "left": 185.0,
+       "bottom": 185.0,
+       "right": 270.0,
+       "top": 270.0
+      },
+      "area_um2": 3693.093062
+     },
+     {
+      "labels": [
+       "VSS"
+      ],
+      "bbox_um": {
+       "left": 220.0,
+       "bottom": 220.0,
+       "right": 270.0,
+       "top": 270.0
+      },
+      "area_um2": 816.731662
+     },
+     {
+      "labels": [
+       "VDD"
+      ],
+      "bbox_um": {
+       "left": 235.0,
+       "bottom": 235.0,
+       "right": 270.0,
+       "top": 270.0
+      },
+      "area_um2": 568.255687
+     }
+    ]
+   },
+   "component_problems": [],
+   "extract": {
+    "nets": [
+     "VDD",
+     "VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [],
+    "device_count": 0
+   },
+   "extract_problems": [],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "topmetal1.space.1",
+     "topmetal1.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "connectivity_check": {
+    "entry": "check_mini_ring.py ring",
+    "drc": {
+     "ok": true,
+     "status": "clean",
+     "problems": []
+    },
+    "lvs": {
+     "ok": true,
+     "status": "match",
+     "problems": []
+    }
+   },
+   "problems": []
+  },
+  "fix_corner_fill_50": {
+   "top": "fix_corner_fill_50",
+   "layout_sha256": "a40f319c55c1f62b763d282f02a381f7f9ab4c63b5ecbb279175c3a688967d56",
+   "reference_sha256": "7455069f3d7728cf4e197740b52ee41e1e185397562f66dc5ad2ea945c54dcb7",
+   "geometry": {
+    "polygons": 12,
+    "rails": {
+     "VSSIO": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         150.0,
+         180.0
+        ],
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "y_seam": [
+        [
+         150.0,
+         180.0
+        ],
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "x_end": [
+        [
+         150.0,
+         180.0
+        ]
+       ],
+       "y_end": [
+        [
+         150.0,
+         180.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 29.9955
+     },
+     "VDDIO": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         185.0,
+         215.0
+        ],
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "y_seam": [
+        [
+         185.0,
+         215.0
+        ],
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "x_end": [
+        [
+         185.0,
+         215.0
+        ]
+       ],
+       "y_end": [
+        [
+         185.0,
+         215.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 29.999
+     },
+     "VSS": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         220.0,
+         230.0
+        ],
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "y_seam": [
+        [
+         220.0,
+         230.0
+        ],
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "x_end": [
+        [
+         220.0,
+         230.0
+        ]
+       ],
+       "y_end": [
+        [
+         220.0,
+         230.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 9.995
+     },
+     "VDD": {
+      "face_contacts_um": {
+       "x_seam": [
+        [
+         235.0,
+         245.0
+        ],
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "y_seam": [
+        [
+         235.0,
+         245.0
+        ],
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "x_end": [
+        [
+         235.0,
+         245.0
+        ]
+       ],
+       "y_end": [
+        [
+         235.0,
+         245.0
+        ]
+       ]
+      },
+      "diagonal_width_um": 9.995
+     }
+    }
+   },
+   "geometry_problems": [],
+   "components": {
+    "count": 4,
+    "components": [
+     {
+      "labels": [
+       "VSSIO"
+      ],
+      "bbox_um": {
+       "left": 150.0,
+       "bottom": 150.0,
+       "right": 300.0,
+       "top": 300.0
+      },
+      "area_um2": 7232.5149
+     },
+     {
+      "labels": [
+       "VDDIO"
+      ],
+      "bbox_um": {
+       "left": 185.0,
+       "bottom": 185.0,
+       "right": 300.0,
+       "top": 300.0
+      },
+      "area_um2": 5493.093062
+     },
+     {
+      "labels": [
+       "VSS"
+      ],
+      "bbox_um": {
+       "left": 220.0,
+       "bottom": 220.0,
+       "right": 300.0,
+       "top": 300.0
+      },
+      "area_um2": 1416.731662
+     },
+     {
+      "labels": [
+       "VDD"
+      ],
+      "bbox_um": {
+       "left": 235.0,
+       "bottom": 235.0,
+       "right": 300.0,
+       "top": 300.0
+      },
+      "area_um2": 1168.255687
+     }
+    ]
+   },
+   "component_problems": [],
+   "extract": {
+    "nets": [
+     "VDD",
+     "VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [],
+    "device_count": 0
+   },
+   "extract_problems": [],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "topmetal1.space.1",
+     "topmetal1.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "connectivity_check": {
+    "entry": "check_mini_ring.py ring",
+    "drc": {
+     "ok": true,
+     "status": "clean",
+     "problems": []
+    },
+    "lvs": {
+     "ok": true,
+     "status": "match",
+     "problems": []
+    }
+   },
+   "problems": []
+  }
+ },
+ "negative_control": {
+  "top": "fix_nc_vddio_gap",
+  "layout_sha256": "3ec8fac72b5cfd97a94f322b4a1d878ff674e98030f9341ef70c81d80eabc34f",
+  "reference_sha256": "80453273d5b716e7967c8020c618a38eddefe39e1e3feb2d445f79013d90b6f3",
+  "geometry": {
+   "polygons": 13,
+   "rails": {
+    "VSSIO": {
+     "face_contacts_um": {
+      "x_seam": [
+       [
+        150.0,
+        180.0
+       ],
+       [
+        150.0,
+        180.0
+       ]
+      ],
+      "y_seam": [
+       [
+        150.0,
+        180.0
+       ],
+       [
+        150.0,
+        180.0
+       ]
+      ],
+      "x_end": [
+       [
+        150.0,
+        180.0
+       ]
+      ],
+      "y_end": [
+       [
+        150.0,
+        180.0
+       ]
+      ]
+     },
+     "diagonal_width_um": 29.9955
+    },
+    "VSS": {
+     "face_contacts_um": {
+      "x_seam": [
+       [
+        220.0,
+        230.0
+       ],
+       [
+        220.0,
+        230.0
+       ]
+      ],
+      "y_seam": [
+       [
+        220.0,
+        230.0
+       ],
+       [
+        220.0,
+        230.0
+       ]
+      ],
+      "x_end": [
+       [
+        220.0,
+        230.0
+       ]
+      ],
+      "y_end": [
+       [
+        220.0,
+        230.0
+       ]
+      ]
+     },
+     "diagonal_width_um": 9.995
+    },
+    "VDD": {
+     "face_contacts_um": {
+      "x_seam": [
+       [
+        235.0,
+        245.0
+       ],
+       [
+        235.0,
+        245.0
+       ]
+      ],
+      "y_seam": [
+       [
+        235.0,
+        245.0
+       ],
+       [
+        235.0,
+        245.0
+       ]
+      ],
+      "x_end": [
+       [
+        235.0,
+        245.0
+       ]
+      ],
+      "y_end": [
+       [
+        235.0,
+        245.0
+       ]
+      ]
+     },
+     "diagonal_width_um": 9.995
+    }
+   }
+  },
+  "geometry_problems": [
+   "13 TopMetal1 polygons, expected 12",
+   "VDDIO: a TopMetal1 polygon is missing or is not the expected shape"
+  ],
+  "components": {
+   "count": 5,
+   "components": [
+    {
+     "labels": [
+      "VSSIO"
+     ],
+     "bbox_um": {
+      "left": 150.0,
+      "bottom": 150.0,
+      "right": 270.0,
+      "top": 270.0
+     },
+     "area_um2": 5432.5149
+    },
+    {
+     "labels": [
+      "VDDIO"
+     ],
+     "bbox_um": {
+      "left": 185.0,
+      "bottom": 185.0,
+      "right": 259.0,
+      "top": 270.0
+     },
+     "area_um2": 3363.093062
+    },
+    {
+     "labels": [
+      "VSS"
+     ],
+     "bbox_um": {
+      "left": 220.0,
+      "bottom": 220.0,
+      "right": 270.0,
+      "top": 270.0
+     },
+     "area_um2": 816.731662
+    },
+    {
+     "labels": [
+      "VDD"
+     ],
+     "bbox_um": {
+      "left": 235.0,
+      "bottom": 235.0,
+      "right": 270.0,
+      "top": 270.0
+     },
+     "area_um2": 568.255687
+    },
+    {
+     "labels": [
+      "VDDIO"
+     ],
+     "bbox_um": {
+      "left": 261.0,
+      "bottom": 185.0,
+      "right": 270.0,
+      "top": 215.0
+     },
+     "area_um2": 270.0
+    }
+   ]
+  },
+  "component_problems": [
+   "5 connected pieces of TopMetal1, expected 4",
+   "VDDIO: labels of its pieces are [['VDDIO'], ['VDDIO']]"
+  ],
+  "extract": {
+   "nets": [
+    "VDD",
+    "VDDIO",
+    "VDDIO",
+    "VSS",
+    "VSSIO"
+   ],
+   "merged_net_labels": [],
+   "device_count": 0
+  },
+  "extract_problems": [
+   "VDDIO: 2 nets of that name"
+  ],
+  "drc": {
+   "status": "clean",
+   "violation_count": 0,
+   "rules_checked": [
+    "topmetal1.space.1",
+    "topmetal1.width.1"
+   ],
+   "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+  },
+  "connectivity_check": {
+   "entry": "check_mini_ring.py ring",
+   "drc": {
+    "ok": true,
+    "status": "clean",
+    "problems": []
+   },
+   "lvs": {
+    "ok": false,
+    "status": "match",
+    "problems": [
+     "rail VDDIO is fragmented into 2 disconnected layout nets"
+    ]
+   }
+  },
+  "planted_fault": "VDDIO cut from x = 9 to 11 um in io_fill_20_nc_vddio_gap, both pieces labelled; reference intact",
+  "problems": []
+ },
+ "verdict": "pass"
+}

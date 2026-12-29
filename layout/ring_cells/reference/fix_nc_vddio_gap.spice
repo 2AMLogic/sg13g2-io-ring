@@ -1,0 +1,3 @@
+* Four-rail reference for fix_nc_vddio_gap: no devices, one port per rail.
+.SUBCKT fix_nc_vddio_gap VDD VSS VDDIO VSSIO
+.ENDS fix_nc_vddio_gap

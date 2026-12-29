@@ -1,0 +1,3 @@
+* Four-rail reference for fix_corner_fill_50: no devices, one port per rail.
+.SUBCKT fix_corner_fill_50 VDD VSS VDDIO VSSIO
+.ENDS fix_corner_fill_50

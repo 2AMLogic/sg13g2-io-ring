@@ -277,7 +277,7 @@ class Harness(unittest.TestCase):
         write(self.klt, FAKE_KLT)
         self.behaviour = {
             "help": {"returncode": 0, "stdout": klt_help(
-                "deck", "draw", "drc", "lvs", "version", "sim", "extract", "inspect", "diff")},
+                "deck", "draw", "drc", "lvs", "version", "sim", "extract", "inspect", "diff", "components")},
             "version": {"returncode": 0, "stdout": json.dumps({"version": "0.10.8.test", "git_commit": KLT_COMMIT})},
             "deck_info": self.step({"decks": [listing["curated_deck"] | {"deck": "sg13g2"}]}),
             # keyed by deck-file basename, which is what the fake dispatches on
@@ -416,7 +416,7 @@ class PreflightTest(Harness):
         code, out, err = self.invoke("check", "--layout", str(self.layout))
         self.assertEqual(code, 1)
         self.assertEqual(self.deck_calls(), [])
-        self.assertIn("missing 8 commands", err)
+        self.assertIn("missing 9 commands", err)
         self.assertIn("- deck", err)
         self.assertIn("- draw", err)
         self.assertIn("- sim", err)
