@@ -192,7 +192,7 @@ def force(code, include, probe):
 # ---------------------------------------------------------------------------------------
 # ge9_<code> and nc4_hl: the level shifters alone
 # ---------------------------------------------------------------------------------------
-UP_PINS = ["in", "out", "vup", "vss", "vupio", "vssio"]
+UP_PINS = ["in", "out", "vssio", "vssio", "vup", "vss", "vupio", "vssio"]
 RX_PINS = ["pad", "din", "vrx", "vss", "vrxio", "vssio"]
 #: sense source (and supply_v key) of each shifter's own core and I/O rail.
 SENSE_CORE, SENSE_IO = ("vup", "vrx"), ("vupio", "vrxio")
@@ -225,10 +225,11 @@ def shift(code, fault, include, probe):
         "* input: ground -> source rail -> ground, each edge 0.5 us; read 1 us after each edge",
         "VIN in vss PWL(0 0 %g %g %g %g %g 0 10u 0)" % (t_edge, vdd, t_fall, vdd, t_fall + t_edge),
         "VPAD pad vssio PWL(0 0 %g %g %g %g %g 0 10u 0)" % (t_edge, vddio, t_fall, vddio, t_fall + t_edge),
-        "* output path: the shifter with its normal gate load, the pull-up gate of one driver",
+        "* output path: the shifter (VDD up, so its set and clr are off) with its normal gate",
+        "* load, the pull-up gate of one driver",
         "* slice (the larger of the two gates a shifter drives). The slice is on VDDIO, its",
         "* NMOS off and its drains open, so there is no external DC load.",
-        "XUP in out vup vss vupio vssio io_gpio_upshift" + (f" wpd={NC4_PULLDOWN_W}" if fault else ""),
+        "XUP in out vssio vssio vup vss vupio vssio io_gpio_upshift" + (f" wpd={NC4_PULLDOWN_W}" if fault else ""),
         "XLOAD padl vssio out vddio vssio io_gpio_driver_slice",
         "* input path: the receiver from PAD to DIN, no external load on DIN.",
         "XRX pad din vrx vss vrxio vssio io_gpio_receiver", ""])
