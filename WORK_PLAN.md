@@ -6,7 +6,7 @@ The generated timestamp dates the snapshot. Run `git log -1 -- WORK_PLAN.md` to 
 
 <!-- Maintained automatically by the Guide triage agent. -->
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-27T19:06:45Z (snapshot; compare against live labels)_
+_Generated: 2026-12-29T01:29:19Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -25,6 +25,7 @@ _None._
 
 - **#7**: Design and simulate the SG13G2 bidirectional GPIO cell *(held)*
 - **#17**: Ratify the DR-0001 schematic simulation targets *(held)*
+- **#71**: Draw the filler cells and the corner cell with a layout generator
 
 ## Ready
 
@@ -42,7 +43,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-_None._
+- **#71**: Draw the filler cells and the corner cell with a layout generator
 
 ## PRs Awaiting Review
 
@@ -54,7 +55,7 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides), and PRs marked `*(draft: not queued)*` are drafts the Champion queue skips.
 
-_None._
+- **#76**: layout: draw the filler cells and the corner cell with a layout generator (exploratory) — closes #71
 
 ## Proposed
 
@@ -62,10 +63,11 @@ Issues carrying `loom:curated`.
 
 - **#7**: Design and simulate the SG13G2 bidirectional GPIO cell *(curated)* *(held)*
 - **#17**: Ratify the DR-0001 schematic simulation targets *(curated)* *(held)*
+- **#71**: Draw the filler cells and the corner cell with a layout generator *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#70**: Remove shared probe state from the GPIO request generators *(hermit)* *(held)*
 
 ## Epics
 
@@ -77,13 +79,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 2 |
+| Important | 3 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 0 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 2 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 0 |
-| Curated | 2 |
-| Architect / Hermit proposals | 0 |
+| Approved PRs awaiting merge | 1 |
+| Curated | 3 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
