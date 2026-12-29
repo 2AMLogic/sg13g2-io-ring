@@ -7,7 +7,7 @@ Simulation evidence is under [`sim/`](../sim/README.md).
 
 | File | Cell | Status |
 |---|---|---|
-| [`io_clamp_vddio.spice`](io_clamp_vddio.spice) | `io_clamp_vddio`, the self-triggered RC rail clamp between `VDDIO` and `VSSIO` ([`spec/io-ring.md`](../spec/io-ring.md) ESD.2) | Transistor-level netlist, schematic simulation only ([`sim/clamp-vddio/`](../sim/clamp-vddio/README.md)). No schematic drawn, no layout, nothing ratified. |
+| [`io_clamp_vddio.spice`](io_clamp_vddio.spice) | `io_clamp_vddio`, the self-triggered RC rail clamp between `VDDIO` and `VSSIO` ([`spec/io-ring.md`](../spec/io-ring.md) ESD.2) | Transistor-level netlist, schematic simulation only ([`sim/clamp-vddio/`](../sim/clamp-vddio/README.md)). No schematic drawn; an exploratory [layout](../layout/README.md#vddio-rail-clamp-cell-exploratory). Nothing ratified. |
 | [`io_gpio.spice`](io_gpio.spice) | `io_gpio`, the GPIO pad cell ([`spec/io-ring.md`](../spec/io-ring.md) §1, §3) | Transistor-level netlist, schematic simulation only ([`sim/gpio-dc/`](../sim/gpio-dc/README.md), [`sim/gpio-tran/`](../sim/gpio-tran/README.md)). |
 | [`io_ana.spice`](io_ana.spice) | `io_ana`, the analog pass-through pad ([`spec/io-ring.md`](../spec/io-ring.md) §1, ESD.1) | [Schematic capacitance](../sim/analog-cap/README.md) and [exploratory layout](../layout/README.md#analog-pad-cells-exploratory) generated from this netlist. For TB.2 see the [unpowered pulse bench](../sim/gpio-esd/README.md). |
 | [`io_ana_lc.spice`](io_ana_lc.spice) | `io_ana_lc`, the lower-capacitance variant | As `io_ana`. |
@@ -55,9 +55,11 @@ the clamp on; see the record).
 proposes in place of NC.2.
 
 **Sizes are exploratory.** They come from single-corner probes on ngspice-47
-and the full benches under `sim/clamp-vddio/records/`. Nothing is laid out:
-the two capacitors, the resistor and the 4000 µm device are estimated to fit
-a 150 µm wide cell (a multiple of 5 µm, CELL.14) in the 55 µm circuit zone.
+and the full benches under `sim/clamp-vddio/records/`. The
+[exploratory layout](../layout/README.md#vddio-rail-clamp-cell-exploratory) is
+200 x 250 µm: the devices do not fit the 55 µm circuit zone, and the 82 µm
+timer capacitor is over the PDK's `MIM.g` limit for one device, so the layout
+draws it as two plates.
 
 ## `io_gpio`: pins, sizing and stress
 
