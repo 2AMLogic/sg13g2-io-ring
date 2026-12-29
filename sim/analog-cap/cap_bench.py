@@ -295,7 +295,7 @@ def markdown(data: dict) -> str:
               "", "## Sizing trade-off and ESD", "",
               "Each `io_ana` primary diode is two fingers of 1.26 x 27.78 um (the PDK's `sg13g2_IOPadAnalog`);",
               "`io_ana_lc` keeps one, halving the primary diode area. **ESD adequacy of either cell is",
-              "unverified**: TB.2 was not run for the analog pads, and the pinned diode models are not validated",
+              "unverified** by this capacitance bench. For TB.2 see the pulse bench. The diode models lack validation",
               "in forward conduction (`sim/gpio-esd/README.md`).", ""]
     return "\n".join(lines)
 

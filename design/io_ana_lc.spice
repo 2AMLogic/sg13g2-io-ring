@@ -6,8 +6,8 @@
 *
 * Sizing (design/README.md): one 1.26 um x 27.78 um finger per primary diode
 * (35 um^2), half of io_ana, to leave room under the 150 fF of GE.8. Resistor
-* and secondary diodes are those of io_ana. ESD adequacy is unverified (TB.2
-* has not been run for either analog pad).
+* and secondary diodes are those of io_ana. TB.2 fixture and run status for both
+* analog pads: sim/gpio-esd/README.md.
 .subckt io_ana_lc pad a vdd vss vddio vssio
 + wpri=1.26u lpri=27.78u
 XDPU pad vddio dpantenna l={lpri} w={wpri}
