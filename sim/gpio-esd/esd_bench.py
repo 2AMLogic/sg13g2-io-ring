@@ -21,6 +21,7 @@ import json
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -409,15 +410,26 @@ def archive_representative_decks(gen_dir: Path, decks_dir: Path, results: list[d
             shutil.copyfile(deck_path, decks_dir / deck_path.name)
 
 
-def main(argv: list[str]) -> int:
-    if len(argv) in (3, 4) and argv[1] == "gen":
-        manifest = generate(Path(argv[2]), argv[3] if len(argv) == 4 else GPIO)
-        print({k: len(val) for k, val in manifest["groups"].items()})
-        return 0
-    if len(argv) >= 4 and argv[1] == "collect":
-        gen_dir, record_dir = Path(argv[2]), Path(argv[3])
-        pairs = [(Path(a), Path(b)) for a, b in (item.split("=", 1) for item in argv[4:])]
-        payload = collect(gen_dir, pairs)
+def publish_record(gen_dir: Path, destination: Path, pairs: list) -> None:
+    """Publish a complete record once, including the request and original reports."""
+    if destination.exists():
+        raise FileExistsError(f"records are append-only: {destination}")
+    payload = collect(gen_dir, pairs)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
+        record_dir = Path(staging) / destination.name
+        archive = record_dir / "klt"
+        archive.mkdir(parents=True)
+        with gzip.open(archive / "all.request.json.gz", "wb") as handle:
+            handle.write((gen_dir / "all.request.json").read_bytes())
+        shutil.copyfile(gen_dir / "manifest.json", record_dir / "manifest.json")
+        for index, (outdir, report) in enumerate(pairs):
+            source_dir = archive if len(pairs) == 1 else archive / str(index + 1)
+            source_dir.mkdir(exist_ok=True)
+            shutil.copyfile(report, source_dir / report.name)
+            log = outdir.with_suffix(".log")
+            if log.is_file():
+                shutil.copyfile(log, source_dir / log.name)
         archive_representative_decks(gen_dir, record_dir / "decks", payload["results"])
         # Every measurement of every unit, the per-device terminal extrema among
         # them; `results.json` keeps each run's checks and what they were graded on.
@@ -426,6 +438,18 @@ def main(argv: list[str]) -> int:
         (record_dir / "results.json").write_text(json.dumps(payload, indent=1) + "\n")
         from esd_record import write_record
         write_record(record_dir)
+        record_dir.rename(destination)
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) in (3, 4) and argv[1] == "gen":
+        manifest = generate(Path(argv[2]), argv[3] if len(argv) == 4 else GPIO)
+        print({k: len(val) for k, val in manifest["groups"].items()})
+        return 0
+    if len(argv) >= 5 and argv[1] == "collect":
+        gen_dir, record_dir = Path(argv[2]), Path(argv[3])
+        pairs = [(Path(a), Path(b)) for a, b in (item.split("=", 1) for item in argv[4:])]
+        publish_record(gen_dir, record_dir, pairs)
         return 0
     print(__doc__)
     return 2

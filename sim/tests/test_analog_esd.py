@@ -107,6 +107,10 @@ class AnalogPads(unittest.TestCase):
             summary = (record / "record.md").read_text()
             for part in ("io_ana", "ESD.8", "inapplicable", "reverse bias", "136.0 ns"):
                 self.assertIn(part, summary)
+            self.assertEqual((record / "klt" / "all.report.json.gz").read_bytes(),
+                             (out / "all.report.json.gz").read_bytes())
+            with gzip.open(record / "klt" / "all.request.json.gz", "rt") as handle:
+                self.assertEqual(json.load(handle), request)
             second = subprocess.run([script, "collect"], env=env, capture_output=True)
             self.assertNotEqual(second.returncode, 0)
 

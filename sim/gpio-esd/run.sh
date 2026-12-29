@@ -45,13 +45,7 @@ case "${1:-}" in
       echo "gpio-esd: no report in $OUT: nothing to collect" >&2
       exit 1
     fi
-    mkdir -p "$(dirname "$RECORD")"
-    mkdir "$RECORD" || { echo "Cannot create $RECORD; records are append-only" >&2; exit 1; }
-    mkdir "$RECORD/klt"
-    gzip -9 -c "$GEN/all.request.json" > "$RECORD/klt/all.request.json.gz"
-    cp "$OUT/all.report.json.gz" "$OUT/all.log" "$RECORD/klt/"
-    cp "$GEN/manifest.json" "$RECORD/manifest.json"
-    python3 "$HERE/esd_bench.py" collect "$GEN" "$RECORD" "$OUT/all=$RECORD/klt/all.report.json.gz"
+    python3 "$HERE/esd_bench.py" collect "$GEN" "$RECORD" "$OUT/all=$OUT/all.report.json.gz"
     echo "record: $RECORD"
     ;;
   *)
