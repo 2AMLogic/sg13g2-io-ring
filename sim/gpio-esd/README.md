@@ -64,6 +64,13 @@ serial sum of unit timeouts says nothing about the job. A run that stops before
 1 µs is recorded with where it stopped and why (`timestep too small` on a node,
 the unit timeout, or no result).
 
+## Analog batch status
+
+The [2026-12-29 submission record](attempts/20261229-120402-9bc7815/record.md)
+archives both requests. Each passed the klt dry run. Upload stopped before fleet
+admission because the submitter lacked the `batch-runner-submit` profile.
+The 108 healthy runs and 108 paired NC.3 controls remain unmeasured.
+
 ## GPIO batch status
 
 The GPIO grid has **not run**. The shared batch fleet refused every launch on
