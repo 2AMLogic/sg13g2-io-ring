@@ -79,7 +79,8 @@ class GeneratorTests(unittest.TestCase):
                 self.assertAlmostEqual(x / rails.GRID_UM, round(x / rails.GRID_UM))
             outer, inner = (hull[1][0] + hull[1][1], hull[5][0] + hull[5][1])
             width = (inner - outer) / math.sqrt(2)
-            self.assertLessEqual(width, y1 - y0)  # Slt.c: 30.00 um at most
+            # Slt.c: 30.00 um at most, with headroom for the deck's rounding when turned
+            self.assertLess(width, y1 - y0 - 0.004)
             self.assertGreater(width, y1 - y0 - 0.01)
             if previous is not None:
                 self.assertGreaterEqual((outer - previous) / math.sqrt(2), 5)
