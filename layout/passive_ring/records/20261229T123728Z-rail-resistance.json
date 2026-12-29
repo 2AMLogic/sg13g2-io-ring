@@ -1,0 +1,156 @@
+{
+  "status": "exploratory",
+  "rail_1": "Unverified. The ring has no drawn clamp.",
+  "gds": "io_passive_ring.gds",
+  "gds_sha256": "08b30196e047ee7a0a27cf02940a4ed644b35b5ad99dd67f5e14b5e72bf15fe6",
+  "basis": "spec/io-ring.md RAIL.1 and TB.8, TopMetal1 [PS] §2.13",
+  "sheet_ohm_per_square": 0.021,
+  "pulse_a": 1.3,
+  "drop_budget_v": 0.5,
+  "model": "Series sum of sheet resistance times centre-line length / perpendicular width. Each mitre has two axial legs and one diagonal. The model assumes ideal seams and rail terminals and omits local current crowding, pad/contact impedance and inductance.",
+  "scope": "The only drawn RAIL.1 endpoint is io_pad_vddio. The io_gpio, io_ana and io_ana_lc endpoints and clamps are hypothetical rail positions. The estimate excludes current capacity.",
+  "cells": {
+    "io_corner": {
+      "instances": 4,
+      "strips_um": [
+        {
+          "length": 21.16,
+          "width": 30.0
+        },
+        {
+          "length": 40.785919138840065,
+          "width": 29.99546965793334
+        },
+        {
+          "length": 21.16,
+          "width": 30.0
+        }
+      ],
+      "length_um": 83.10591913884006,
+      "ohm": 0.058178455445544563
+    },
+    "io_fill_05": {
+      "instances": 4,
+      "strips_um": [
+        {
+          "length": 5.0,
+          "width": 30.0
+        }
+      ],
+      "length_um": 5.0,
+      "ohm": 0.0035000000000000005
+    },
+    "io_fill_10": {
+      "instances": 4,
+      "strips_um": [
+        {
+          "length": 10.0,
+          "width": 30.0
+        }
+      ],
+      "length_um": 10.0,
+      "ohm": 0.007000000000000001
+    },
+    "io_fill_20": {
+      "instances": 4,
+      "strips_um": [
+        {
+          "length": 20.0,
+          "width": 30.0
+        }
+      ],
+      "length_um": 20.0,
+      "ohm": 0.014000000000000002
+    },
+    "io_fill_50": {
+      "instances": 4,
+      "strips_um": [
+        {
+          "length": 50.0,
+          "width": 30.0
+        }
+      ],
+      "length_um": 50.0,
+      "ohm": 0.035
+    },
+    "io_pad_vdd": {
+      "instances": 1,
+      "strips_um": [
+        {
+          "length": 80.0,
+          "width": 30.0
+        }
+      ],
+      "length_um": 80.0,
+      "ohm": 0.05600000000000001
+    },
+    "io_pad_vddio": {
+      "instances": 1,
+      "strips_um": [
+        {
+          "length": 80.0,
+          "width": 30.0
+        }
+      ],
+      "length_um": 80.0,
+      "ohm": 0.05600000000000001
+    },
+    "io_pad_vss": {
+      "instances": 1,
+      "strips_um": [
+        {
+          "length": 80.0,
+          "width": 30.0
+        }
+      ],
+      "length_um": 80.0,
+      "ohm": 0.05600000000000001
+    },
+    "io_pad_vssio": {
+      "instances": 1,
+      "strips_um": [
+        {
+          "length": 80.0,
+          "width": 30.0
+        }
+      ],
+      "length_um": 80.0,
+      "ohm": 0.05600000000000001
+    }
+  },
+  "loop_length_um": 992.4236765553603,
+  "loop_ohm": 0.6947138217821783,
+  "placement": {
+    "endpoint": "io_pad_vddio, centre of the strap landing on the top rail",
+    "ideal_clamp": "bottom VDDIO rail midpoint of io_pad_vdd",
+    "arms_length_um": [
+      496.21183827768016,
+      496.21183827768016
+    ],
+    "arms_ohm": [
+      0.34735691089108917,
+      0.34735691089108917
+    ],
+    "each_arm_alone_drop_v": [
+      0.4515639841584159,
+      0.4515639841584159
+    ],
+    "split_parallel_drop_v": 0.22578199207920796
+  },
+  "coverage": "Allow a hypothetical strike anywhere on the rail. Space ideal equipotential clamps equally in accumulated resistance. Worst strike is midway in resistance between adjacent clamps (two arcs to the same clamp for one clamp).",
+  "nominal_straight_width_um": 30.0,
+  "single_arm": {
+    "worst_one_clamp_ohm": 0.34735691089108917,
+    "worst_one_clamp_drop_v": 0.4515639841584159,
+    "max_nearest_arm_ohm": 0.3846153846153846,
+    "max_midpoint_to_clamp_um_uniform_rail": 549.4505494505494,
+    "minimum_ideal_clamps_on_drawn_ring": 1
+  },
+  "two_way_split": {
+    "worst_one_clamp_ohm": 0.17367845544554458,
+    "worst_one_clamp_drop_v": 0.22578199207920796,
+    "max_nearest_arm_ohm": 0.7692307692307692,
+    "max_midpoint_to_clamp_um_uniform_rail": 1098.9010989010987,
+    "minimum_ideal_clamps_on_drawn_ring": 1
+  }
+}
