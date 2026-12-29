@@ -1,0 +1,3 @@
+* Four-rail reference for io_passive_ring_nc_vss_vdd_short: no devices, one port per rail.
+.SUBCKT io_passive_ring_nc_vss_vdd_short VDD VSS VDDIO VSSIO
+.ENDS io_passive_ring_nc_vss_vdd_short

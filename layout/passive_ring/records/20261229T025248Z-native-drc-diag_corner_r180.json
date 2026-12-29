@@ -1,0 +1,145 @@
+{
+  "schema": "sg13g2-io-ring/native-drc-record/1",
+  "kind": "check",
+  "generated_by": "layout/run_native_drc.py",
+  "generated_utc": "20261229T025323Z",
+  "toolchain": {
+    "klt": {
+      "version": "0.10.8.dev243+g14ac9485f78e",
+      "git_commit": "14ac9485f78e7515be806b39154ee676270d2691",
+      "klayout_version_expected": "0.30.14"
+    },
+    "klayout": {
+      "version": "0.30.12",
+      "binary_sha256": "1e67b171e2582f584cff1e719244bc14a9f24dda04d3228cab1a1c0af4005395"
+    },
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "release": "0.3.0",
+      "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+      "release_marker": "absent",
+      "files_verified": 44,
+      "install_store_sha256": null
+    },
+    "curated_deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208",
+      "enforced_rule_count": 68,
+      "unmodeled_rule_count": 230
+    }
+  },
+  "layout": {
+    "file": "diag_corner_r180.gds",
+    "sha256": "9081466ec6601e401739dcb52b6f0c9a1fa155910dea4a6ea3a9329b02265c72",
+    "top": null,
+    "status": "violations",
+    "decks": {
+      "main": {
+        "file": "libs.tech/klayout/tech/drc/ihp-sg13g2.drc",
+        "content_hash": "sha256:0620b737538af7c86dfb7c6ca0ba3a38f8410b0d51412978ca977ea3df3fb693",
+        "tree_content_hash": "sha256:3715ff58fe756495cc81d793d61becd12b7e061415d49a3bdeacef987ae3fc41",
+        "switches": {
+          "tables": "main",
+          "threads": "2",
+          "run_mode": "deep",
+          "precheck_drc": "false",
+          "no_feol": "false",
+          "no_beol": "false",
+          "no_offgrid": "false",
+          "no_angle": "false",
+          "no_forbidden": "false",
+          "no_pin": "false",
+          "no_recommended": "false"
+        },
+        "status": "coverage_unknown",
+        "exit_code": 4,
+        "violation_count": 0,
+        "rule_counts": {},
+        "declared_category_count": 590,
+        "deck_log_sha256": "sha256:d09e6035d53f4950bbd48172f07b79f3a2dc87369a2eeca781d86aba34a96e1e"
+      },
+      "maximal": {
+        "file": "libs.tech/klayout/tech/drc/rule_decks/sg13g2_maximal.drc",
+        "content_hash": "sha256:9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+        "tree_content_hash": null,
+        "switches": {
+          "threads": "2",
+          "run_mode": "deep",
+          "latchUpRules": "true",
+          "fillerRules": "true",
+          "no_recommended": "false"
+        },
+        "status": "coverage_unknown",
+        "exit_code": 4,
+        "violation_count": 0,
+        "rule_counts": {},
+        "declared_category_count": 272,
+        "deck_log_sha256": "sha256:6dbbc0c5bec8caadae01904f58ff4d3f69147db50edd78217f4bde21eb3ede3f"
+      },
+      "antenna": {
+        "file": "libs.tech/klayout/tech/drc/rule_decks/antenna.drc",
+        "content_hash": "sha256:95f158afbdcfe1537488964d0545b7450a0c0d28a627cfb57f76e4628e7671f0",
+        "tree_content_hash": null,
+        "switches": {
+          "threads": "2",
+          "run_mode": "deep"
+        },
+        "status": "coverage_unknown",
+        "exit_code": 4,
+        "violation_count": 0,
+        "rule_counts": {},
+        "declared_category_count": 31,
+        "deck_log_sha256": "sha256:0b8e37199a00535449aa83c7c1912513cc49b7d73dfb1d86de97c6f6c734d9ee"
+      },
+      "density": {
+        "file": "libs.tech/klayout/tech/drc/rule_decks/density.drc",
+        "content_hash": "sha256:ef143b293fbbb1722f590d59cd3d942fec5bde6ae216e8a8224d46b87010f8dd",
+        "tree_content_hash": null,
+        "switches": {
+          "threads": "2",
+          "precheck_drc": "false",
+          "density_sanity": "false"
+        },
+        "status": "violations",
+        "exit_code": 3,
+        "violation_count": 9,
+        "rule_counts": {
+          "AFil.g": 1,
+          "GFil.g": 1,
+          "M1.j": 1,
+          "M2.j": 1,
+          "M3.j": 1,
+          "M4.j": 1,
+          "M5.j": 1,
+          "TM1.c": 1,
+          "TM2.c": 1
+        },
+        "declared_category_count": 16,
+        "deck_log_sha256": "sha256:d421041517cd219f6ac871df2509f0e4b11da74fdcfa0a7721ab6c347efc6c4f"
+      }
+    },
+    "findings": {
+      "AFil.g": 1,
+      "GFil.g": 1,
+      "M1.j": 1,
+      "M2.j": 1,
+      "M3.j": 1,
+      "M4.j": 1,
+      "M5.j": 1,
+      "TM1.c": 1,
+      "TM2.c": 1
+    },
+    "table": {
+      "clean": 225,
+      "violations": {
+        "AFil.g": 1,
+        "GFil.g": 1,
+        "TM1.c": 1,
+        "TM2.c": 1
+      },
+      "not_checked": [
+        "Seal.l"
+      ]
+    }
+  }
+}
