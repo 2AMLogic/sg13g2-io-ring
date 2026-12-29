@@ -1,0 +1,323 @@
+{
+ "schema": "sg13g2-io-ring/analog-pad-capacitance-record/1",
+ "exploratory": "exploratory: GE.8 and TB.7 are proposed; this record claims no spec row",
+ "generated_utc": "20261229T131233Z",
+ "klt": {
+  "version": "0.10.8.dev243+g14ac9485f78e",
+  "git_commit": "14ac9485f78e7515be806b39154ee676270d2691"
+ },
+ "pdk": {
+  "release": "0.3.0",
+  "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+  "model_sha256": {
+   "libs.tech/ngspice/models/cornerRES.lib": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+   "libs.tech/ngspice/models/cornerDIO.lib": "28e747e8f7437a3f539c5cc36f50c9d17c57c03ed463a4c9ee8f0a93a823fe0b",
+   "libs.tech/ngspice/models/diodes.lib": "66fa37819fa8a5c8af4dbb85f11208c3e38faa49c117de55c35a1538786715e8",
+   "libs.tech/ngspice/osdi/psp103.osdi": "fce7d6ffea48785800aadfdabf7f4f6729fced66ad27439b57ed735489b87f3f",
+   "libs.tech/ngspice/osdi/psp103_nqs.osdi": "80bda75cd19181e95ed083f0ab5e63a0fc1e9bd5a52315fce52a2977d41138f0",
+   "libs.tech/ngspice/osdi/r3_cmc.osdi": "25ada2b568118b79071b2bd8ccab34e5c6ac6d7714a55200f47aa987d18b654b",
+   "libs.tech/ngspice/osdi/mosvar.osdi": "61ccb6b6d13548367bb1d31924547d9658683bef8fb22ef92f5e6de2b26232db"
+  },
+  "osdi_build": {
+   "compiler": "OpenVAF-Reloaded v24.0.2mob, Linux x86_64",
+   "release_archive_sha256": "b12b7b1726d103e18c2588c3a1f91f8475cf03df8a3bde14d919797d221e3110",
+   "command": "bash openvaf-compile-va.sh --compile-model-generic",
+   "replay": "The earlier deck with these rebuilt OSDI binaries reproduced all recorded capacitances for both pads at all three biases to the recorded 0.001 fF precision."
+  }
+ },
+ "spec_sha256": "dfd8bc98dd7c0f5303f23f57abc4a5fe379941a7d188724d0164835793398ca0",
+ "source_sha256": {
+  "analog_pads.py": "30381d605cbd6296154219309c8387d4a8ad014bd19fa85b0b7911c43cac17a8",
+  "analog_pad_cap.py": "55aa2cf15c72de76fe32dd4b150e1c0a4620cfa9d869c23657acacebc747bb86",
+  "check_analog_pads.py": "0ff6f0372eb5188265b3904af8d70af5a71510995e107d595106394d7e8456fa"
+ },
+ "conditions": {
+  "point": "tt_25C_nn, res_typ, dio_tt",
+  "frequency_hz": 1000000.0,
+  "ac_v": 0.01,
+  "vdd_v": 1.2,
+  "vddio_v": 3.3,
+  "biases_v": {
+   "0 V": 0.0,
+   "VDDIO/2": 1.65,
+   "VDDIO": 3.3
+  },
+  "substrate": "global vsubs held at 0 V DC and AC",
+  "a": "unloaded",
+  "control": "100 fF between PAD and vsubs inside the DUT"
+ },
+ "omitted_by_extraction": [
+  "coupling between conductors on non-adjacent metal levels (for example the TopMetal2 strap over the Metal2 to Metal5 rail buses)",
+  "shielding: a conductor's substrate capacitance is charged in full even where other metal lies between",
+  "same-layer coupling of nets other than PAD and A",
+  "parasitics of diffusion, poly and contacts, beyond what the diode and rppd models contain",
+  "any capacitance to passivation, bond wire, package or a neighbouring cell",
+  "calibration: the deck's coefficients are transcribed from the PDK's magic technology file, nominal corner, and klt describes them as order-of-magnitude and uncalibrated to silicon",
+  "diode spread and forward behaviour: the diode models are typical-only and intended for reverse bias"
+ ],
+ "cells": {
+  "io_ana": {
+   "layout_sha256": "43857cd7d6ad3e36d5d76068563193c17910c2c3b59c2264207b4a7faa6e6361",
+   "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208",
+   "resistor_extracted_ohm": 586.898608,
+   "interconnect": {
+    "PAD": {
+     "capacitance_to_substrate_ff": 95.548,
+     "series_resistance_ohm": 38.339,
+     "coupled_ff": {}
+    },
+    "A": {
+     "capacitance_to_substrate_ff": 15.113,
+     "series_resistance_ohm": 8.083,
+     "coupled_ff": {
+      "VDDIO": 0.023,
+      "VSSIO": 0.023
+     }
+    }
+   },
+   "netlist": [
+    "* extracted by klt extract --deck sg13g2",
+    "* parasitic model (--parasitics):",
+    "* - capacitance: net-to-ground for every net's own (non-coupled) area/perimeter, plus net-to-net for the vertical-overlap coupling `coupling` describes below -- a coupled net pair gets a direct capacitor between their two hub nodes, not just capacitors to the deck's ground/substrate net",
+    "* - coupling: vertical overlap (crossover) unconditionally -- where one net's conductor on an adjacent metal level sits directly over another *distinct* net's conductor, that overlap area is charged between the two nets instead of to ground (issue #760) -- plus lateral (same-layer, sidewall) coupling, but only for a net pair naming one of the caller's declared `--critical-net` nets (issue #976): facing-edge length within that layer's own minimum-spacing lookback is charged between the two nets, *additively* (not deducted from either net's substrate fringe term, unlike the vertical case -- a known simplification). Any same-layer pair with neither side named `--critical-net`, and fringe shielding in general, are still not modelled",
+    "* - resistance: single lumped series resistance per net, distributed as a star across that net's device terminals (issue #592) -- not a per-segment, distributed RC ladder, *unless* `--distributed-rc` names this net via `--critical-net` (issue #977, Epic #709 Phase 2b): then the net's terminals are ordered along their approximate physical spread and its total R/C is broken into a chain of per-segment resistors (segment length proportional to inter-terminal distance) with a ground capacitor at each terminal node (proportional to its adjacent segment length/2), instead of one star hub -- still an approximation (terminal position is a device-placement proxy, not true per-segment routing geometry), but a strictly finer-grained one than the single-hub star",
+    "* - frequency: quasi-static -- one frequency-independent R and C per net; no skin effect, no distributed transmission-line behavior",
+    "* - substrate tie: 1e+12 ohm to ground -- the substrate is capacitively floating in transient analysis (DC reference only); see --substrate-tie-ohms",
+    ".GLOBAL vsubs",
+    "",
+    "* cell io_ana",
+    "* pin A",
+    "* pin PAD",
+    "* pin VDDIO",
+    "* pin VSSIO",
+    "* pin VSS",
+    "* pin VDD",
+    ".SUBCKT io_ana A PAD VDDIO VSSIO VSS VDD",
+    "* device instance $1 r0 *1 40,99.88 dantenna",
+    "D$1 VSSIO__t0 PAD__t0 dantenna A=35.0028P P=58.08U",
+    "* device instance $2 r0 *1 40,104.38 dantenna",
+    "D$2 VSSIO__t1 PAD__t4 dantenna A=35.0028P P=58.08U",
+    "* device instance $3 r0 *1 29.14,139.87 dantenna",
+    "D$3 VSSIO__t2 A__t0 dantenna A=1.984P P=7.48U",
+    "* device instance $4 r0 *1 40,116.88 dpantenna",
+    "D$4 PAD__t1 VDDIO__t0 dpantenna A=35.0028P P=58.08U",
+    "* device instance $5 r0 *1 40,121.38 dpantenna",
+    "D$5 PAD__t3 VDDIO__t2 dpantenna A=35.0028P P=58.08U",
+    "* device instance $6 r0 *1 50.31,139.74 dpantenna",
+    "D$6 A__t1 VDDIO__t1 dpantenna A=3.1872P P=11.24U",
+    "* device instance $7 r0 *1 40,137.8 rppd",
+    "X$7 PAD__t2 A__t2 VSSIO__t3 rppd r=586.89860835 L=2U W=1U",
+    "* device instance A_t0 r0 *1 0,0 ",
+    "RA_t0 A__t0 A 3.83410930803",
+    "* device instance A_t1 r0 *1 0,0 ",
+    "RA_t1 A__t1 A 3.76562376027",
+    "* device instance A_t2 r0 *1 0,0 ",
+    "RA_t2 A__t2 A 0.483366931702",
+    "* device instance A r0 *1 0,0 ",
+    "CA A vsubs 1.5112942e-14",
+    "* device instance PAD_t0 r0 *1 0,0 ",
+    "RPAD_t0 PAD__t0 PAD 11.1323654514",
+    "* device instance PAD_t1 r0 *1 0,0 ",
+    "RPAD_t1 PAD__t1 PAD 0.561295737046",
+    "* device instance PAD_t2 r0 *1 0,0 ",
+    "RPAD_t2 PAD__t2 PAD 14.9513776231",
+    "* device instance PAD_t3 r0 *1 0,0 ",
+    "RPAD_t3 PAD__t3 PAD 3.65667663987",
+    "* device instance PAD_t4 r0 *1 0,0 ",
+    "RPAD_t4 PAD__t4 PAD 8.03698454859",
+    "* device instance PAD r0 *1 0,0 ",
+    "CPAD PAD vsubs 9.5547795e-14",
+    "* device instance VDD r0 *1 0,0 ",
+    "RVDD VDD VDD__par 0.144",
+    "* device instance VDD r0 *1 0,0 ",
+    "CVDD VDD__par vsubs 1.124814e-14",
+    "* device instance VDDIO_t0 r0 *1 0,0 ",
+    "RVDDIO_t0 VDDIO__t0 VDDIO 7.57562221528",
+    "* device instance VDDIO_t1 r0 *1 0,0 ",
+    "RVDDIO_t1 VDDIO__t1 VDDIO 11.9419296111",
+    "* device instance VDDIO_t2 r0 *1 0,0 ",
+    "RVDDIO_t2 VDDIO__t2 VDDIO 4.4757481736",
+    "* device instance VDDIO r0 *1 0,0 ",
+    "CVDDIO VDDIO vsubs 1.10341936e-13",
+    "* device instance VSS r0 *1 0,0 ",
+    "RVSS VSS VSS__par 0.144",
+    "* device instance VSS r0 *1 0,0 ",
+    "CVSS VSS__par vsubs 1.124814e-14",
+    "* device instance VSSIO_t0 r0 *1 0,0 ",
+    "RVSSIO_t0 VSSIO__t0 VSSIO 6.34159005617",
+    "* device instance VSSIO_t1 r0 *1 0,0 ",
+    "RVSSIO_t1 VSSIO__t1 VSSIO 4.9833337994",
+    "* device instance VSSIO_t2 r0 *1 0,0 ",
+    "RVSSIO_t2 VSSIO__t2 VSSIO 6.41736802933",
+    "* device instance VSSIO_t3 r0 *1 0,0 ",
+    "RVSSIO_t3 VSSIO__t3 VSSIO 5.34930811509",
+    "* device instance VSSIO r0 *1 0,0 ",
+    "CVSSIO VSSIO vsubs 1.03689025e-13",
+    "* device instance cc_A_VDDIO r0 *1 0,0 ",
+    "Ccc_A_VDDIO A VDDIO 2.2856e-17",
+    "* device instance cc_A_VSSIO r0 *1 0,0 ",
+    "Ccc_A_VSSIO A VSSIO 2.2856e-17",
+    "* device instance cc_VDDIO_VSSIO r0 *1 0,0 ",
+    "Ccc_VDDIO_VSSIO VDDIO VSSIO 5.83425e-15",
+    "* device instance vsubs_dctie r0 *1 0,0 ",
+    "Rvsubs_dctie vsubs 0 1e+12",
+    ".ENDS io_ana"
+   ],
+   "capacitance_ff": {
+    "extracted": {
+     "0 V": 218.431,
+     "VDDIO/2": 204.532,
+     "VDDIO": 218.67
+    },
+    "control": {
+     "0 V": 318.431,
+     "VDDIO/2": 304.532,
+     "VDDIO": 318.67
+    },
+    "devices": {
+     "0 V": 107.724,
+     "VDDIO/2": 93.826,
+     "VDDIO": 107.963
+    }
+   },
+   "control_rise_ff": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "control_pass": true,
+   "largest_ff": 218.67,
+   "limit_ff": 350.0,
+   "margin_ff": 131.33,
+   "ge8": "pass"
+  },
+  "io_ana_lc": {
+   "layout_sha256": "123f9c05f67070f12d169989b0501a5ee2afe60d0b498e8ae68b06423b63cac3",
+   "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208",
+   "resistor_extracted_ohm": 586.898608,
+   "interconnect": {
+    "PAD": {
+     "capacitance_to_substrate_ff": 65.06,
+     "series_resistance_ohm": 19.491,
+     "coupled_ff": {}
+    },
+    "A": {
+     "capacitance_to_substrate_ff": 15.113,
+     "series_resistance_ohm": 8.083,
+     "coupled_ff": {
+      "VDDIO": 0.023,
+      "VSSIO": 0.023
+     }
+    }
+   },
+   "netlist": [
+    "* extracted by klt extract --deck sg13g2",
+    "* parasitic model (--parasitics):",
+    "* - capacitance: net-to-ground for every net's own (non-coupled) area/perimeter, plus net-to-net for the vertical-overlap coupling `coupling` describes below -- a coupled net pair gets a direct capacitor between their two hub nodes, not just capacitors to the deck's ground/substrate net",
+    "* - coupling: vertical overlap (crossover) unconditionally -- where one net's conductor on an adjacent metal level sits directly over another *distinct* net's conductor, that overlap area is charged between the two nets instead of to ground (issue #760) -- plus lateral (same-layer, sidewall) coupling, but only for a net pair naming one of the caller's declared `--critical-net` nets (issue #976): facing-edge length within that layer's own minimum-spacing lookback is charged between the two nets, *additively* (not deducted from either net's substrate fringe term, unlike the vertical case -- a known simplification). Any same-layer pair with neither side named `--critical-net`, and fringe shielding in general, are still not modelled",
+    "* - resistance: single lumped series resistance per net, distributed as a star across that net's device terminals (issue #592) -- not a per-segment, distributed RC ladder, *unless* `--distributed-rc` names this net via `--critical-net` (issue #977, Epic #709 Phase 2b): then the net's terminals are ordered along their approximate physical spread and its total R/C is broken into a chain of per-segment resistors (segment length proportional to inter-terminal distance) with a ground capacitor at each terminal node (proportional to its adjacent segment length/2), instead of one star hub -- still an approximation (terminal position is a device-placement proxy, not true per-segment routing geometry), but a strictly finer-grained one than the single-hub star",
+    "* - frequency: quasi-static -- one frequency-independent R and C per net; no skin effect, no distributed transmission-line behavior",
+    "* - substrate tie: 1e+12 ohm to ground -- the substrate is capacitively floating in transient analysis (DC reference only); see --substrate-tie-ohms",
+    ".GLOBAL vsubs",
+    "",
+    "* cell io_ana_lc",
+    "* pin A",
+    "* pin PAD",
+    "* pin VDDIO",
+    "* pin VSSIO",
+    "* pin VSS",
+    "* pin VDD",
+    ".SUBCKT io_ana_lc A PAD VDDIO VSSIO VSS VDD",
+    "* device instance $1 r0 *1 40,99.88 dantenna",
+    "D$1 VSSIO__t0 PAD__t0 dantenna A=35.0028P P=58.08U",
+    "* device instance $2 r0 *1 29.14,139.87 dantenna",
+    "D$2 VSSIO__t1 A__t0 dantenna A=1.984P P=7.48U",
+    "* device instance $3 r0 *1 40,116.88 dpantenna",
+    "D$3 PAD__t1 VDDIO__t0 dpantenna A=35.0028P P=58.08U",
+    "* device instance $4 r0 *1 50.31,139.74 dpantenna",
+    "D$4 A__t1 VDDIO__t1 dpantenna A=3.1872P P=11.24U",
+    "* device instance $5 r0 *1 40,137.8 rppd",
+    "X$5 PAD__t2 A__t2 VSSIO__t2 rppd r=586.89860835 L=2U W=1U",
+    "* device instance A_t0 r0 *1 0,0 ",
+    "RA_t0 A__t0 A 3.83410930803",
+    "* device instance A_t1 r0 *1 0,0 ",
+    "RA_t1 A__t1 A 3.76562376027",
+    "* device instance A_t2 r0 *1 0,0 ",
+    "RA_t2 A__t2 A 0.483366931702",
+    "* device instance A r0 *1 0,0 ",
+    "CA A vsubs 1.5112942e-14",
+    "* device instance PAD_t0 r0 *1 0,0 ",
+    "RPAD_t0 PAD__t0 PAD 9.09642834806",
+    "* device instance PAD_t1 r0 *1 0,0 ",
+    "RPAD_t1 PAD__t1 PAD 0.649271651937",
+    "* device instance PAD_t2 r0 *1 0,0 ",
+    "RPAD_t2 PAD__t2 PAD 9.7457",
+    "* device instance PAD r0 *1 0,0 ",
+    "CPAD PAD vsubs 6.5059596e-14",
+    "* device instance VDD r0 *1 0,0 ",
+    "RVDD VDD VDD__par 0.144",
+    "* device instance VDD r0 *1 0,0 ",
+    "CVDD VDD__par vsubs 1.124814e-14",
+    "* device instance VDDIO_t0 r0 *1 0,0 ",
+    "RVDDIO_t0 VDDIO__t0 VDDIO 8.67305",
+    "* device instance VDDIO_t1 r0 *1 0,0 ",
+    "RVDDIO_t1 VDDIO__t1 VDDIO 8.67305",
+    "* device instance VDDIO r0 *1 0,0 ",
+    "CVDDIO VDDIO vsubs 9.5529977e-14",
+    "* device instance VSS r0 *1 0,0 ",
+    "RVSS VSS VSS__par 0.144",
+    "* device instance VSS r0 *1 0,0 ",
+    "CVSS VSS__par vsubs 1.124814e-14",
+    "* device instance VSSIO_t0 r0 *1 0,0 ",
+    "RVSSIO_t0 VSSIO__t0 VSSIO 7.94692516445",
+    "* device instance VSSIO_t1 r0 *1 0,0 ",
+    "RVSSIO_t1 VSSIO__t1 VSSIO 4.78221339425",
+    "* device instance VSSIO_t2 r0 *1 0,0 ",
+    "RVSSIO_t2 VSSIO__t2 VSSIO 3.7842614413",
+    "* device instance VSSIO r0 *1 0,0 ",
+    "CVSSIO VSSIO vsubs 8.8877066e-14",
+    "* device instance cc_A_VDDIO r0 *1 0,0 ",
+    "Ccc_A_VDDIO A VDDIO 2.2856e-17",
+    "* device instance cc_A_VSSIO r0 *1 0,0 ",
+    "Ccc_A_VSSIO A VSSIO 2.2856e-17",
+    "* device instance cc_VDDIO_VSSIO r0 *1 0,0 ",
+    "Ccc_VDDIO_VSSIO VDDIO VSSIO 5.83425e-15",
+    "* device instance vsubs_dctie r0 *1 0,0 ",
+    "Rvsubs_dctie vsubs 0 1e+12",
+    ".ENDS io_ana_lc"
+   ],
+   "capacitance_ff": {
+    "extracted": {
+     "0 V": 136.2,
+     "VDDIO/2": 129.149,
+     "VDDIO": 136.681
+    },
+    "control": {
+     "0 V": 236.2,
+     "VDDIO/2": 229.149,
+     "VDDIO": 236.681
+    },
+    "devices": {
+     "0 V": 55.981,
+     "VDDIO/2": 48.931,
+     "VDDIO": 56.463
+    }
+   },
+   "control_rise_ff": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "control_pass": true,
+   "largest_ff": 136.681,
+   "limit_ff": 150.0,
+   "margin_ff": 13.319,
+   "ge8": "pass"
+  }
+ },
+ "ngspice": "ngspice-47 : Circuit level simulation program",
+ "supersedes": {
+  "record": "20261229T121909Z-capacitance.json",
+  "reason": "The earlier TB.7 deck dropped the global substrate connection and measured with a floating DUT substrate. This run grounds vsubs and measures the 100 fF control inside the DUT."
+ }
+}

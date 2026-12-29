@@ -1,0 +1,1636 @@
+{
+ "schema": "sg13g2-io-ring/analog-pad-record/1",
+ "exploratory": "exploratory: the rows measured are proposed; this record claims no spec row",
+ "generated_utc": "20261229T121910Z",
+ "klt": {
+  "version": "0.10.8.dev243+g14ac9485f78e",
+  "git_commit": "14ac9485f78e7515be806b39154ee676270d2691"
+ },
+ "pdk": {
+  "release": "0.3.0",
+  "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e"
+ },
+ "spec_sha256": "dfd8bc98dd7c0f5303f23f57abc4a5fe379941a7d188724d0164835793398ca0",
+ "source_sha256": {
+  "rails.py": "643b1733374229514fd0995b29f3267b5efdd7889b43b1099da46ee6a841930d",
+  "supply_pads.py": "aaca90705dfe837764b7845b188c7240fdce249541879cdcf7ab80fc2f1d4a09",
+  "analog_pads.py": "0196602d5645624d97db431da38c5b8df5efc3dc2db0b7d1d3fea23fd60556b2",
+  "check_analog_pads.py": "757db92f157e524c320ace332b7254d93216cb1b786c1d7e40555791cfa57e34",
+  "check_mini_ring.py": "bfdef31ff5d7151a61e85cb8f30377cbb4d2ffecbbc4a541e6fe001943333057",
+  "gds_compose.py": "9aeadb6db7ee54d22e95917f08db6e96e6639b77ef0aeb9a88a53d8bcefc8310"
+ },
+ "em_reference": "DC limits, process specification 2.15. The spec sets no pad current limit; TB.2 forces a 1.3 A pulse, which a DC limit does not judge.",
+ "cells": {
+  "io_ana": {
+   "layout_sha256": "43857cd7d6ad3e36d5d76068563193c17910c2c3b59c2264207b4a7faa6e6361",
+   "reference_sha256": "8f3447bccccbb13f8df3fb98132e00474b4043683e759de3af453054d969b4bf",
+   "extract": {
+    "nets": [
+     "A",
+     "PAD",
+     "VDD",
+     "VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [],
+    "device_count": 7
+   },
+   "components": {
+    "count": 6,
+    "labels": [
+     [
+      "VSSIO"
+     ],
+     [
+      "VDDIO"
+     ],
+     [
+      "VSS"
+     ],
+     [
+      "VDD"
+     ],
+     [
+      "PAD"
+     ],
+     [
+      "A"
+     ]
+    ]
+   },
+   "curated_drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "activ.enclosing.cont.1",
+     "activ.space.1",
+     "activ.width.1",
+     "cont.ongrid.1",
+     "cont.space.1",
+     "cont.width.1",
+     "gatpoly.enclosing.cont.1",
+     "gatpoly.separation.activ.1",
+     "gatpoly.space.1",
+     "gatpoly.width.1",
+     "metal1.enclosing.cont.1",
+     "metal1.enclosing.via1.1",
+     "metal1.space.1",
+     "metal1.width.1",
+     "metal2.enclosing.via1.1",
+     "metal2.enclosing.via2.1",
+     "metal2.space.1",
+     "metal2.width.1",
+     "metal3.enclosing.via2.1",
+     "metal3.enclosing.via3.1",
+     "metal3.space.1",
+     "metal3.width.1",
+     "metal4.enclosing.via3.1",
+     "metal4.enclosing.via4.1",
+     "metal4.space.1",
+     "metal4.width.1",
+     "metal5.enclosing.topvia1.1",
+     "metal5.enclosing.via4.1",
+     "metal5.space.1",
+     "metal5.width.1",
+     "nwell.enclosing.pactiv.1",
+     "nwell.enclosing.pactiv.dig.1",
+     "nwell.enclosing.pactiv.hv.1",
+     "nwell.space.1",
+     "nwell.space.pactiv.1",
+     "nwell.space.pactiv.dig.1",
+     "nwell.space.pactiv.hv.1",
+     "nwell.width.1",
+     "psd.area.1",
+     "psd.space.1",
+     "psd.width.1",
+     "topmetal1.enclosing.topvia1.1",
+     "topmetal1.enclosing.topvia2.1",
+     "topmetal1.space.1",
+     "topmetal1.width.1",
+     "topmetal2.enclosing.topvia2.1",
+     "topmetal2.space.1",
+     "topmetal2.width.1",
+     "topvia1.space.1",
+     "topvia1.width.1",
+     "topvia2.space.1",
+     "topvia2.width.1",
+     "via1.space.1",
+     "via1.width.1",
+     "via2.space.1",
+     "via2.width.1",
+     "via3.space.1",
+     "via3.width.1",
+     "via4.space.1",
+     "via4.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "lvs": {
+    "ok": true,
+    "status": "match",
+    "problems": [],
+    "errors": []
+   },
+   "problems": [],
+   "design_sha256": "6b1a3bbb555f21b76957fcf900105c3635633c041a4633872fa271d0b03696de",
+   "geometry": {
+    "cell_um": [
+     80,
+     250
+    ],
+    "activ_shapes_within_keepout": 0,
+    "topvia2_cuts_under_opening": 0,
+    "device_shapes_under_opening": 0,
+    "lowest_activ_um": 97.0,
+    "a_metal2_um": [
+     [
+      39.0,
+      139.2,
+      41.0,
+      250.0
+     ]
+    ]
+   },
+   "lu3": {
+    "target_um": 10.0,
+    "fingers": [
+     {
+      "finger_um": [
+       26.11,
+       99.25,
+       53.89,
+       100.51
+      ],
+      "type": "n+ in substrate",
+      "max_distance_um": 1.6
+     },
+     {
+      "finger_um": [
+       26.11,
+       103.75,
+       53.89,
+       105.01
+      ],
+      "type": "n+ in substrate",
+      "max_distance_um": 1.6
+     },
+     {
+      "finger_um": [
+       26.11,
+       116.25,
+       53.89,
+       117.51
+      ],
+      "type": "p+ in NWell",
+      "max_distance_um": 1.6
+     },
+     {
+      "finger_um": [
+       26.11,
+       120.75,
+       53.89,
+       122.01
+      ],
+      "type": "p+ in NWell",
+      "max_distance_um": 1.6
+     },
+     {
+      "finger_um": [
+       28.82,
+       138.32,
+       29.46,
+       141.42
+      ],
+      "type": "n+ in substrate",
+      "max_distance_um": 0.78
+     },
+     {
+      "finger_um": [
+       47.82,
+       139.42,
+       52.8,
+       140.06
+      ],
+      "type": "p+ in NWell",
+      "max_distance_um": 0.78
+     }
+    ]
+   },
+   "current_path": [
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "pad strap",
+     "layer": "TopMetal2",
+     "drawn": 30.0,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 16.0,
+     "dc_capacity_ma": 480.0
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "strap to finger lands",
+     "layer": "TopVia2",
+     "drawn": 26,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 10.0,
+     "dc_capacity_ma": 260.0
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "finger land",
+     "layer": "TopVia1",
+     "drawn": 108,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 1.4,
+     "dc_capacity_ma": 151.2
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "finger stack",
+     "layer": "Via4",
+     "drawn": 228,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 91.2
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "finger stack",
+     "layer": "Via3",
+     "drawn": 228,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 91.2
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "finger stack",
+     "layer": "Via2",
+     "drawn": 228,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 91.2
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "finger stack",
+     "layer": "Via1",
+     "drawn": 228,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 91.2
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "finger stack",
+     "layer": "Cont",
+     "drawn": 486,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 145.8
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "ring",
+     "layer": "Cont",
+     "drawn": 981,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 294.3
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "ring",
+     "layer": "Via1",
+     "drawn": 456,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 182.4
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "ring bus to side plate (cross-section)",
+     "layer": "Metal2",
+     "drawn": 15.74,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 31.5
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "ring bus to side plate (cross-section)",
+     "layer": "Metal3",
+     "drawn": 15.74,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 31.5
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "ring bus to side plate (cross-section)",
+     "layer": "Metal4",
+     "drawn": 15.74,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 31.5
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "side plate",
+     "layer": "Via4",
+     "drawn": 3193,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 1277.2
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "side plate",
+     "layer": "TopVia1",
+     "drawn": 686,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 1.4,
+     "dc_capacity_ma": 960.4
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "return plate into the rail",
+     "layer": "TopMetal1",
+     "drawn": 15.0,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 15.0,
+     "dc_capacity_ma": 225.0
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "rail",
+     "layer": "TopMetal1",
+     "drawn": 30,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 15.0,
+     "dc_capacity_ma": 450.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "pad strap",
+     "layer": "TopMetal2",
+     "drawn": 30.0,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 16.0,
+     "dc_capacity_ma": 480.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "strap to finger lands",
+     "layer": "TopVia2",
+     "drawn": 26,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 10.0,
+     "dc_capacity_ma": 260.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "finger land",
+     "layer": "TopVia1",
+     "drawn": 108,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 1.4,
+     "dc_capacity_ma": 151.2
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "finger stack",
+     "layer": "Via4",
+     "drawn": 228,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 91.2
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "finger stack",
+     "layer": "Via3",
+     "drawn": 228,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 91.2
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "finger stack",
+     "layer": "Via2",
+     "drawn": 228,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 91.2
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "finger stack",
+     "layer": "Via1",
+     "drawn": 228,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 91.2
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "finger stack",
+     "layer": "Cont",
+     "drawn": 486,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 145.8
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "ring",
+     "layer": "Cont",
+     "drawn": 981,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 294.3
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "ring",
+     "layer": "Via1",
+     "drawn": 456,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 182.4
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "ring bus to side plate (cross-section)",
+     "layer": "Metal2",
+     "drawn": 15.74,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 31.5
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "ring bus to side plate (cross-section)",
+     "layer": "Metal3",
+     "drawn": 15.74,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 31.5
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "ring bus to side plate (cross-section)",
+     "layer": "Metal4",
+     "drawn": 15.74,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 31.5
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "side plate",
+     "layer": "Via4",
+     "drawn": 2280,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 912.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "side plate",
+     "layer": "TopVia1",
+     "drawn": 504,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 1.4,
+     "dc_capacity_ma": 705.6
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "plate to strap",
+     "layer": "TopVia2",
+     "drawn": 126,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 10.0,
+     "dc_capacity_ma": 1260.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "return strap",
+     "layer": "TopMetal2",
+     "drawn": 15.0,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 16.0,
+     "dc_capacity_ma": 240.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "strap to rail",
+     "layer": "TopVia2",
+     "drawn": 105,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 10.0,
+     "dc_capacity_ma": 1050.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "rail",
+     "layer": "TopMetal1",
+     "drawn": 30,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 15.0,
+     "dc_capacity_ma": 450.0
+    },
+    {
+     "path": "PAD to A (series rppd, secondary stage)",
+     "stage": "strap to resistor land",
+     "layer": "TopVia2",
+     "drawn": 1,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 10.0,
+     "dc_capacity_ma": 10.0
+    },
+    {
+     "path": "PAD to A (series rppd, secondary stage)",
+     "stage": "resistor head",
+     "layer": "Cont",
+     "drawn": 3,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 0.9
+    },
+    {
+     "path": "PAD to A (series rppd, secondary stage)",
+     "stage": "resistor body",
+     "layer": "rppd",
+     "drawn": 1.0,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 1.2,
+     "dc_capacity_ma": 1.2
+    },
+    {
+     "path": "PAD to A (series rppd, secondary stage)",
+     "stage": "A to the core edge",
+     "layer": "Metal2",
+     "drawn": 2.0,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 4.0
+    },
+    {
+     "path": "A to VSSIO (secondary dantenna)",
+     "stage": "finger",
+     "layer": "Cont",
+     "drawn": 18,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 5.4
+    },
+    {
+     "path": "A to VSSIO (secondary dantenna)",
+     "stage": "finger",
+     "layer": "Via1",
+     "drawn": 6,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 2.4
+    },
+    {
+     "path": "A to VSSIO (secondary dantenna)",
+     "stage": "ring",
+     "layer": "Via1",
+     "drawn": 8,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 3.2
+    },
+    {
+     "path": "A to VSSIO (secondary dantenna)",
+     "stage": "ring",
+     "layer": "Via2",
+     "drawn": 8,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 3.2
+    },
+    {
+     "path": "A to VDDIO (secondary dpantenna)",
+     "stage": "finger",
+     "layer": "Cont",
+     "drawn": 28,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 8.4
+    },
+    {
+     "path": "A to VDDIO (secondary dpantenna)",
+     "stage": "finger",
+     "layer": "Via1",
+     "drawn": 10,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 4.0
+    },
+    {
+     "path": "A to VDDIO (secondary dpantenna)",
+     "stage": "ring",
+     "layer": "Via1",
+     "drawn": 3,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 1.2
+    },
+    {
+     "path": "A to VDDIO (secondary dpantenna)",
+     "stage": "ring",
+     "layer": "Via2",
+     "drawn": 3,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 1.2
+    }
+   ],
+   "planted_mismatches": {
+    "primary diode area": {
+     "status": "mismatch",
+     "errors": [
+      "device.property"
+     ],
+     "caught": true
+    },
+    "resistor length": {
+     "status": "mismatch",
+     "errors": [
+      "device.property"
+     ],
+     "caught": true
+    },
+    "secondary diode moved to PAD": {
+     "status": "mismatch",
+     "errors": [
+      "device.unmatched"
+     ],
+     "caught": true
+    },
+    "one primary diode finger removed": {
+     "status": "mismatch",
+     "errors": [
+      "device.unmatched"
+     ],
+     "caught": true
+    }
+   },
+   "abutment": {
+    "layout_sha256": "8f6d861b9d1ddc836c7d3689927b7dbcd3488d56b71c436bc4b28a5659bd1607",
+    "reference_sha256": "6620c52fe3a16dc680e51271db21c7d115fdcf0a25a1192124c6b65eee485de0",
+    "extract": {
+     "nets": [
+      "A",
+      "PAD",
+      "VDD",
+      "VDDIO",
+      "VSS",
+      "VSSIO"
+     ],
+     "merged_net_labels": [],
+     "device_count": 7
+    },
+    "components": {
+     "count": 6,
+     "labels": [
+      [
+       "VSSIO"
+      ],
+      [
+       "VDDIO"
+      ],
+      [
+       "VSS"
+      ],
+      [
+       "VDD"
+      ],
+      [
+       "PAD"
+      ],
+      [
+       "A"
+      ]
+     ]
+    },
+    "curated_drc": {
+     "status": "clean",
+     "violation_count": 0,
+     "rules_checked": [
+      "activ.enclosing.cont.1",
+      "activ.space.1",
+      "activ.width.1",
+      "cont.ongrid.1",
+      "cont.space.1",
+      "cont.width.1",
+      "gatpoly.enclosing.cont.1",
+      "gatpoly.separation.activ.1",
+      "gatpoly.space.1",
+      "gatpoly.width.1",
+      "metal1.enclosing.cont.1",
+      "metal1.enclosing.via1.1",
+      "metal1.space.1",
+      "metal1.width.1",
+      "metal2.enclosing.via1.1",
+      "metal2.enclosing.via2.1",
+      "metal2.space.1",
+      "metal2.width.1",
+      "metal3.enclosing.via2.1",
+      "metal3.enclosing.via3.1",
+      "metal3.space.1",
+      "metal3.width.1",
+      "metal4.enclosing.via3.1",
+      "metal4.enclosing.via4.1",
+      "metal4.space.1",
+      "metal4.width.1",
+      "metal5.enclosing.topvia1.1",
+      "metal5.enclosing.via4.1",
+      "metal5.space.1",
+      "metal5.width.1",
+      "nwell.enclosing.pactiv.1",
+      "nwell.enclosing.pactiv.dig.1",
+      "nwell.enclosing.pactiv.hv.1",
+      "nwell.space.1",
+      "nwell.space.pactiv.1",
+      "nwell.space.pactiv.dig.1",
+      "nwell.space.pactiv.hv.1",
+      "nwell.width.1",
+      "psd.area.1",
+      "psd.space.1",
+      "psd.width.1",
+      "topmetal1.enclosing.topvia1.1",
+      "topmetal1.enclosing.topvia2.1",
+      "topmetal1.space.1",
+      "topmetal1.width.1",
+      "topmetal2.enclosing.topvia2.1",
+      "topmetal2.space.1",
+      "topmetal2.width.1",
+      "topvia1.space.1",
+      "topvia1.width.1",
+      "topvia2.space.1",
+      "topvia2.width.1",
+      "via1.space.1",
+      "via1.width.1",
+      "via2.space.1",
+      "via2.width.1",
+      "via3.space.1",
+      "via3.width.1",
+      "via4.space.1",
+      "via4.width.1"
+     ],
+     "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+    },
+    "lvs": {
+     "ok": true,
+     "status": "match",
+     "problems": [],
+     "errors": []
+    },
+    "problems": [],
+    "check_mini_ring": {
+     "drc": {
+      "ok": true,
+      "status": "clean",
+      "problems": []
+     },
+     "lvs": {
+      "ok": true,
+      "status": "match",
+      "problems": []
+     }
+    }
+   },
+   "negative_layouts": {
+    "VDDIO cut in one abutted filler": {
+     "layout_sha256": "a16e0c791b080880a29b94b270febfc4081cc4987852d71fc38a5915258da081",
+     "extract_nets": [
+      "A",
+      "PAD",
+      "VDD",
+      "VDDIO",
+      "VDDIO",
+      "VSS",
+      "VSSIO"
+     ],
+     "caught": true
+    },
+    "PAD shorted to VDDIO": {
+     "layout_sha256": "2157b0c9bd937505059d0145e36ca67713c119b5dcd3674b9c709d4e9ad21361",
+     "merged_nets": [
+      "PAD|VDDIO"
+     ],
+     "caught": true
+    },
+    "VDD shorted to VSS": {
+     "layout_sha256": "fbcc79dd6bf8a4e67380dc326c10c9e6b086802949bf3837d98d8dba0c75d2f2",
+     "merged_nets": [
+      "VDD|VSS"
+     ],
+     "caught": true
+    }
+   }
+  },
+  "io_ana_lc": {
+   "layout_sha256": "123f9c05f67070f12d169989b0501a5ee2afe60d0b498e8ae68b06423b63cac3",
+   "reference_sha256": "a1be22e2b3de62685c5009047f2a5d603db59cee84fe9d0d3e2f205c5126a748",
+   "extract": {
+    "nets": [
+     "A",
+     "PAD",
+     "VDD",
+     "VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [],
+    "device_count": 5
+   },
+   "components": {
+    "count": 6,
+    "labels": [
+     [
+      "VSSIO"
+     ],
+     [
+      "VDDIO"
+     ],
+     [
+      "VSS"
+     ],
+     [
+      "VDD"
+     ],
+     [
+      "PAD"
+     ],
+     [
+      "A"
+     ]
+    ]
+   },
+   "curated_drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "activ.enclosing.cont.1",
+     "activ.space.1",
+     "activ.width.1",
+     "cont.ongrid.1",
+     "cont.space.1",
+     "cont.width.1",
+     "gatpoly.enclosing.cont.1",
+     "gatpoly.separation.activ.1",
+     "gatpoly.space.1",
+     "gatpoly.width.1",
+     "metal1.enclosing.cont.1",
+     "metal1.enclosing.via1.1",
+     "metal1.space.1",
+     "metal1.width.1",
+     "metal2.enclosing.via1.1",
+     "metal2.enclosing.via2.1",
+     "metal2.space.1",
+     "metal2.width.1",
+     "metal3.enclosing.via2.1",
+     "metal3.enclosing.via3.1",
+     "metal3.space.1",
+     "metal3.width.1",
+     "metal4.enclosing.via3.1",
+     "metal4.enclosing.via4.1",
+     "metal4.space.1",
+     "metal4.width.1",
+     "metal5.enclosing.topvia1.1",
+     "metal5.enclosing.via4.1",
+     "metal5.space.1",
+     "metal5.width.1",
+     "nwell.enclosing.pactiv.1",
+     "nwell.enclosing.pactiv.dig.1",
+     "nwell.enclosing.pactiv.hv.1",
+     "nwell.space.1",
+     "nwell.space.pactiv.1",
+     "nwell.space.pactiv.dig.1",
+     "nwell.space.pactiv.hv.1",
+     "nwell.width.1",
+     "psd.area.1",
+     "psd.space.1",
+     "psd.width.1",
+     "topmetal1.enclosing.topvia1.1",
+     "topmetal1.enclosing.topvia2.1",
+     "topmetal1.space.1",
+     "topmetal1.width.1",
+     "topmetal2.enclosing.topvia2.1",
+     "topmetal2.space.1",
+     "topmetal2.width.1",
+     "topvia1.space.1",
+     "topvia1.width.1",
+     "topvia2.space.1",
+     "topvia2.width.1",
+     "via1.space.1",
+     "via1.width.1",
+     "via2.space.1",
+     "via2.width.1",
+     "via3.space.1",
+     "via3.width.1",
+     "via4.space.1",
+     "via4.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "lvs": {
+    "ok": true,
+    "status": "match",
+    "problems": [],
+    "errors": []
+   },
+   "problems": [],
+   "design_sha256": "dc982a246f8d822f25df0ba8fb343c45abab1d6ab5cb025dd37d297f65a254f6",
+   "geometry": {
+    "cell_um": [
+     80,
+     250
+    ],
+    "activ_shapes_within_keepout": 0,
+    "topvia2_cuts_under_opening": 0,
+    "device_shapes_under_opening": 0,
+    "lowest_activ_um": 97.0,
+    "a_metal2_um": [
+     [
+      39.0,
+      139.2,
+      41.0,
+      250.0
+     ]
+    ]
+   },
+   "lu3": {
+    "target_um": 10.0,
+    "fingers": [
+     {
+      "finger_um": [
+       26.11,
+       99.25,
+       53.89,
+       100.51
+      ],
+      "type": "n+ in substrate",
+      "max_distance_um": 1.6
+     },
+     {
+      "finger_um": [
+       26.11,
+       116.25,
+       53.89,
+       117.51
+      ],
+      "type": "p+ in NWell",
+      "max_distance_um": 1.6
+     },
+     {
+      "finger_um": [
+       28.82,
+       138.32,
+       29.46,
+       141.42
+      ],
+      "type": "n+ in substrate",
+      "max_distance_um": 0.78
+     },
+     {
+      "finger_um": [
+       47.82,
+       139.42,
+       52.8,
+       140.06
+      ],
+      "type": "p+ in NWell",
+      "max_distance_um": 0.78
+     }
+    ]
+   },
+   "current_path": [
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "pad strap",
+     "layer": "TopMetal2",
+     "drawn": 30.0,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 16.0,
+     "dc_capacity_ma": 480.0
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "strap to finger lands",
+     "layer": "TopVia2",
+     "drawn": 13,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 10.0,
+     "dc_capacity_ma": 130.0
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "finger land",
+     "layer": "TopVia1",
+     "drawn": 54,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 1.4,
+     "dc_capacity_ma": 75.6
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "finger stack",
+     "layer": "Via4",
+     "drawn": 114,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 45.6
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "finger stack",
+     "layer": "Via3",
+     "drawn": 114,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 45.6
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "finger stack",
+     "layer": "Via2",
+     "drawn": 114,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 45.6
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "finger stack",
+     "layer": "Via1",
+     "drawn": 114,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 45.6
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "finger stack",
+     "layer": "Cont",
+     "drawn": 243,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 72.9
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "ring",
+     "layer": "Cont",
+     "drawn": 636,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 190.8
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "ring",
+     "layer": "Via1",
+     "drawn": 296,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 118.4
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "ring bus to side plate (cross-section)",
+     "layer": "Metal2",
+     "drawn": 11.24,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 22.5
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "ring bus to side plate (cross-section)",
+     "layer": "Metal3",
+     "drawn": 11.24,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 22.5
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "ring bus to side plate (cross-section)",
+     "layer": "Metal4",
+     "drawn": 11.24,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 22.5
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "side plate",
+     "layer": "Via4",
+     "drawn": 3193,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 1277.2
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "side plate",
+     "layer": "TopVia1",
+     "drawn": 686,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 1.4,
+     "dc_capacity_ma": 960.4
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "return plate into the rail",
+     "layer": "TopMetal1",
+     "drawn": 15.0,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 15.0,
+     "dc_capacity_ma": 225.0
+    },
+    {
+     "path": "PAD to VSSIO (primary dantenna)",
+     "stage": "rail",
+     "layer": "TopMetal1",
+     "drawn": 30,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 15.0,
+     "dc_capacity_ma": 450.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "pad strap",
+     "layer": "TopMetal2",
+     "drawn": 30.0,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 16.0,
+     "dc_capacity_ma": 480.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "strap to finger lands",
+     "layer": "TopVia2",
+     "drawn": 13,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 10.0,
+     "dc_capacity_ma": 130.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "finger land",
+     "layer": "TopVia1",
+     "drawn": 54,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 1.4,
+     "dc_capacity_ma": 75.6
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "finger stack",
+     "layer": "Via4",
+     "drawn": 114,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 45.6
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "finger stack",
+     "layer": "Via3",
+     "drawn": 114,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 45.6
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "finger stack",
+     "layer": "Via2",
+     "drawn": 114,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 45.6
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "finger stack",
+     "layer": "Via1",
+     "drawn": 114,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 45.6
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "finger stack",
+     "layer": "Cont",
+     "drawn": 243,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 72.9
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "ring",
+     "layer": "Cont",
+     "drawn": 636,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 190.8
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "ring",
+     "layer": "Via1",
+     "drawn": 296,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 118.4
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "ring bus to side plate (cross-section)",
+     "layer": "Metal2",
+     "drawn": 11.24,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 22.5
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "ring bus to side plate (cross-section)",
+     "layer": "Metal3",
+     "drawn": 11.24,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 22.5
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "ring bus to side plate (cross-section)",
+     "layer": "Metal4",
+     "drawn": 11.24,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 22.5
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "side plate",
+     "layer": "Via4",
+     "drawn": 2280,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 912.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "side plate",
+     "layer": "TopVia1",
+     "drawn": 504,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 1.4,
+     "dc_capacity_ma": 705.6
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "plate to strap",
+     "layer": "TopVia2",
+     "drawn": 126,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 10.0,
+     "dc_capacity_ma": 1260.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "return strap",
+     "layer": "TopMetal2",
+     "drawn": 15.0,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 16.0,
+     "dc_capacity_ma": 240.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "strap to rail",
+     "layer": "TopVia2",
+     "drawn": 105,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 10.0,
+     "dc_capacity_ma": 1050.0
+    },
+    {
+     "path": "PAD to VDDIO (primary dpantenna)",
+     "stage": "rail",
+     "layer": "TopMetal1",
+     "drawn": 30,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 15.0,
+     "dc_capacity_ma": 450.0
+    },
+    {
+     "path": "PAD to A (series rppd, secondary stage)",
+     "stage": "strap to resistor land",
+     "layer": "TopVia2",
+     "drawn": 1,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 10.0,
+     "dc_capacity_ma": 10.0
+    },
+    {
+     "path": "PAD to A (series rppd, secondary stage)",
+     "stage": "resistor head",
+     "layer": "Cont",
+     "drawn": 3,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 0.9
+    },
+    {
+     "path": "PAD to A (series rppd, secondary stage)",
+     "stage": "resistor body",
+     "layer": "rppd",
+     "drawn": 1.0,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 1.2,
+     "dc_capacity_ma": 1.2
+    },
+    {
+     "path": "PAD to A (series rppd, secondary stage)",
+     "stage": "A to the core edge",
+     "layer": "Metal2",
+     "drawn": 2.0,
+     "unit": "um",
+     "dc_limit_ma_per_unit": 2.0,
+     "dc_capacity_ma": 4.0
+    },
+    {
+     "path": "A to VSSIO (secondary dantenna)",
+     "stage": "finger",
+     "layer": "Cont",
+     "drawn": 18,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 5.4
+    },
+    {
+     "path": "A to VSSIO (secondary dantenna)",
+     "stage": "finger",
+     "layer": "Via1",
+     "drawn": 6,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 2.4
+    },
+    {
+     "path": "A to VSSIO (secondary dantenna)",
+     "stage": "ring",
+     "layer": "Via1",
+     "drawn": 8,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 3.2
+    },
+    {
+     "path": "A to VSSIO (secondary dantenna)",
+     "stage": "ring",
+     "layer": "Via2",
+     "drawn": 8,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 3.2
+    },
+    {
+     "path": "A to VDDIO (secondary dpantenna)",
+     "stage": "finger",
+     "layer": "Cont",
+     "drawn": 28,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.3,
+     "dc_capacity_ma": 8.4
+    },
+    {
+     "path": "A to VDDIO (secondary dpantenna)",
+     "stage": "finger",
+     "layer": "Via1",
+     "drawn": 10,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 4.0
+    },
+    {
+     "path": "A to VDDIO (secondary dpantenna)",
+     "stage": "ring",
+     "layer": "Via1",
+     "drawn": 3,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 1.2
+    },
+    {
+     "path": "A to VDDIO (secondary dpantenna)",
+     "stage": "ring",
+     "layer": "Via2",
+     "drawn": 3,
+     "unit": "cuts",
+     "dc_limit_ma_per_unit": 0.4,
+     "dc_capacity_ma": 1.2
+    }
+   ],
+   "planted_mismatches": {
+    "primary diode area": {
+     "status": "mismatch",
+     "errors": [
+      "device.property"
+     ],
+     "caught": true
+    },
+    "resistor length": {
+     "status": "mismatch",
+     "errors": [
+      "device.property"
+     ],
+     "caught": true
+    },
+    "secondary diode moved to PAD": {
+     "status": "mismatch",
+     "errors": [
+      "device.unmatched"
+     ],
+     "caught": true
+    },
+    "one primary diode finger removed": {
+     "status": "mismatch",
+     "errors": [
+      "device.unmatched"
+     ],
+     "caught": true
+    }
+   },
+   "abutment": {
+    "layout_sha256": "0d55ebd1b495bd7964b59928018986188d4bf615968671cabd0c7fcfb322ce47",
+    "reference_sha256": "8f6d866d9ceddcfaee705036f06efc81f19473fc0fc87d6f93aecef1bb1dc8a2",
+    "extract": {
+     "nets": [
+      "A",
+      "PAD",
+      "VDD",
+      "VDDIO",
+      "VSS",
+      "VSSIO"
+     ],
+     "merged_net_labels": [],
+     "device_count": 5
+    },
+    "components": {
+     "count": 6,
+     "labels": [
+      [
+       "VSSIO"
+      ],
+      [
+       "VDDIO"
+      ],
+      [
+       "VSS"
+      ],
+      [
+       "VDD"
+      ],
+      [
+       "PAD"
+      ],
+      [
+       "A"
+      ]
+     ]
+    },
+    "curated_drc": {
+     "status": "clean",
+     "violation_count": 0,
+     "rules_checked": [
+      "activ.enclosing.cont.1",
+      "activ.space.1",
+      "activ.width.1",
+      "cont.ongrid.1",
+      "cont.space.1",
+      "cont.width.1",
+      "gatpoly.enclosing.cont.1",
+      "gatpoly.separation.activ.1",
+      "gatpoly.space.1",
+      "gatpoly.width.1",
+      "metal1.enclosing.cont.1",
+      "metal1.enclosing.via1.1",
+      "metal1.space.1",
+      "metal1.width.1",
+      "metal2.enclosing.via1.1",
+      "metal2.enclosing.via2.1",
+      "metal2.space.1",
+      "metal2.width.1",
+      "metal3.enclosing.via2.1",
+      "metal3.enclosing.via3.1",
+      "metal3.space.1",
+      "metal3.width.1",
+      "metal4.enclosing.via3.1",
+      "metal4.enclosing.via4.1",
+      "metal4.space.1",
+      "metal4.width.1",
+      "metal5.enclosing.topvia1.1",
+      "metal5.enclosing.via4.1",
+      "metal5.space.1",
+      "metal5.width.1",
+      "nwell.enclosing.pactiv.1",
+      "nwell.enclosing.pactiv.dig.1",
+      "nwell.enclosing.pactiv.hv.1",
+      "nwell.space.1",
+      "nwell.space.pactiv.1",
+      "nwell.space.pactiv.dig.1",
+      "nwell.space.pactiv.hv.1",
+      "nwell.width.1",
+      "psd.area.1",
+      "psd.space.1",
+      "psd.width.1",
+      "topmetal1.enclosing.topvia1.1",
+      "topmetal1.enclosing.topvia2.1",
+      "topmetal1.space.1",
+      "topmetal1.width.1",
+      "topmetal2.enclosing.topvia2.1",
+      "topmetal2.space.1",
+      "topmetal2.width.1",
+      "topvia1.space.1",
+      "topvia1.width.1",
+      "topvia2.space.1",
+      "topvia2.width.1",
+      "via1.space.1",
+      "via1.width.1",
+      "via2.space.1",
+      "via2.width.1",
+      "via3.space.1",
+      "via3.width.1",
+      "via4.space.1",
+      "via4.width.1"
+     ],
+     "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+    },
+    "lvs": {
+     "ok": true,
+     "status": "match",
+     "problems": [],
+     "errors": []
+    },
+    "problems": [],
+    "check_mini_ring": {
+     "drc": {
+      "ok": true,
+      "status": "clean",
+      "problems": []
+     },
+     "lvs": {
+      "ok": true,
+      "status": "match",
+      "problems": []
+     }
+    }
+   },
+   "negative_layouts": {
+    "VDDIO cut in one abutted filler": {
+     "layout_sha256": "01675cc2186effb147ae60e76a850c798e7380afc45f5fcd6d97bd02d8228a62",
+     "extract_nets": [
+      "A",
+      "PAD",
+      "VDD",
+      "VDDIO",
+      "VDDIO",
+      "VSS",
+      "VSSIO"
+     ],
+     "caught": true
+    },
+    "PAD shorted to VDDIO": {
+     "layout_sha256": "f2a222475bccd8eb57813b026055c5a403166e527daf64e87be2329a332ad3b7",
+     "merged_nets": [
+      "PAD|VDDIO"
+     ],
+     "caught": true
+    },
+    "VDD shorted to VSS": {
+     "layout_sha256": "b5b7ad03474609d80eb7527896b924148c9657aa9ac04d044df33ef48f2dc340",
+     "merged_nets": [
+      "VDD|VSS"
+     ],
+     "caught": true
+    }
+   }
+  }
+ },
+ "verdict": "pass"
+}

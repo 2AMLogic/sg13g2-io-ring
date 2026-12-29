@@ -4,7 +4,7 @@ Physical verification (DRC/LVS) and its tooling. Where the artifacts land is
 decided by the flow this repo adopts. What is fixed today is the toolchain
 pin, the one check that enforces it, the template every later runner calls,
 the runner for the PDK's own DRC decks, and the first cells: the four supply
-pads, the four fillers and the corner.
+pads, the four fillers, the corner and the two analog pads.
 
 | File | What it is |
 |---|---|
@@ -25,6 +25,10 @@ pads, the four fillers and the corner.
 | [`check_passive_ring.py`](check_passive_ring.py) | Rail continuity, isolation and pad identity on that ring, and the controls. |
 | [`rail_resistance.py`](rail_resistance.py) | VDDIO rail resistance and clamp spacing estimated from the passive ring GDS. |
 | [`passive_ring/`](passive_ring/) | The streams, references, diagnostics and append-only records. **Exploratory.** |
+| [`analog_pads.py`](analog_pads.py) | Generator for the two analog pad cells and their LVS references. **Exploratory.** |
+| [`check_analog_pads.py`](check_analog_pads.py) | Geometry, isolation, sized LVS, LU.3, current path and abutment for those cells. |
+| [`analog_pad_cap.py`](analog_pad_cap.py) | Extracted `PAD` capacitance of those cells (TB.7). |
+| [`analog_pads/`](analog_pads/) | Their streams, references, fixtures and append-only records. **Exploratory.** |
 | [`tests/`](tests/) | Hermetic tests for everything above. They need no klt, no KLayout, no PDK and no layout. |
 
 ## The pin is a capability list
@@ -693,6 +697,138 @@ single-arm drop rises by 0.091 V and the split drop by 0.0455 V, taking
 the single-arm clamp count to two. RAIL.1 still needs endpoint-to-clamp
 evidence on the populated TB.8 ring. Rail current capacity is outside this model.
 
+## Analog pad cells (exploratory)
+
+`io_ana` and `io_ana_lc`, in [`analog_pads/cells/`](analog_pads/cells/), written
+by [`analog_pads.py`](analog_pads.py), which reads device sizes and
+connectivity from [`design/`](../design/README.md). The first cells here with
+devices. **Exploratory: the CELL rows they draw, GE.8 and TB.7 are proposed,
+this ratifies none of them, and nothing here is signoff. TB.2 was not run, so
+ESD adequacy is unverified.**
+
+Each is 80 x 250 µm with the rails and pad stack of the supply pads. A 30 µm
+`TopMetal2` strap runs from the plate over the two primary diode blocks
+(`dantenna` below, `dpantenna` above), then the series `rppd` and the two
+secondary diodes. `A` leaves on a 2 µm `Metal2` track to y = 250. `VSSIO` is
+returned by a `TopMetal1` plate that runs into its rail, `VDDIO` by a plate and
+a `TopMetal2` strap. `VDD` and `VSS` only pass through. Diodes and ties follow
+the PDK's `sg13g2_DCNDiode`, `sg13g2_DCPDiode` and
+`sg13g2_SecondaryProtection`, **without the PDK's outer guard rings**.
+
+**LVS reference.** [`analog_pads/reference/`](analog_pads/reference/): one
+plain element per design device (two per side for the parallel primary diodes
+of `io_ana`), a diode by its area and perimeter, the resistor by width and
+length. `klt lvs` does not compare those sizes by default: it matched a diode
+of half the area (2AMLogic/klayout-tools#12000). The checker sets
+`options.compare_parameters`; `check_mini_ring.py` alone does not, so its
+`match` says nothing about device size.
+
+### Current path
+
+The tightest calculated DC upper bounds for `io_ana` are **82.68 mA to VSSIO**
+and **84.28 mA to VDDIO**, both at the transfer into the return plate. For
+`io_ana_lc` the finger vias bound either path at **45.6 mA**. The table
+multiplies the drawn width or cut count by the DC electromigration limit in
+the process specification §2.15. Values are `io_ana` / `io_ana_lc`. These
+cross-sections assume ideal current sharing. The spec sets no pad DC current
+limit. TB.2 requires a separate 1.3 A, 100 ns pulse test.
+
+| Stage, `PAD` to rail (primary diodes) | Drawn | DC capacity, mA |
+|---|---|---|
+| Pad strap, `TopMetal2` | 30 µm | 480 |
+| `TopVia2` onto the finger lands | 26 / 13 cuts | 260 / 130 |
+| `TopVia1` | 108 / 54 cuts | 151 / 76 |
+| Finger stack, each of `Via4` to `Via1` | 228 / 114 cuts | 91.2 / 45.6 |
+| Finger `Cont` | 486 / 243 cuts | 146 / 73 |
+| Tie ring `Cont`; ring `Via1` | 981 / 636; 456 / 296 cuts | 294 / 191; 182 / 118 |
+| Bus at plate edge, `Metal2` + `Metal3` + `Metal4` | 15.74 / 11.24 µm per layer | 94.44 / 67.44 |
+| `Via2` in bus end + `Metal3` and `Metal4` at edge | 128 / 92 cuts on VSSIO, 132 / 92 on VDDIO, plus two metal widths | 114.16 / 81.76 on VSSIO, 115.76 / 81.76 on VDDIO |
+| `Via3` in bus end + `Metal4` at edge | 128 / 92 cuts on VSSIO, 132 / 92 on VDDIO, plus one metal width | 82.68 / 59.28 on VSSIO, 84.28 / 59.28 on VDDIO |
+| Side plate `Via4`; `TopVia1` | 3193; 686 cuts (`VDDIO`: 2280; 504) | 1277; 960 (912; 706) |
+| `VSSIO`: plate into the rail, `TopMetal1` | 15 µm | 225 |
+| `VDDIO`: `TopVia2` up; `TopMetal2` strap; `TopVia2` down | 126 cuts; 15 µm; 105 cuts | 1260; 240; 1050 |
+| Rail, `TopMetal1` | 30 µm | 450 |
+
+The side plate starts on `Metal4`. Current must either cross its edge on
+`Metal4` or reach that layer through `Via3` in the last 2 µm of bus. For the
+`io_ana` VSSIO return this gives 15.74 µm × 2 mA/µm + 128 cuts × 0.4 mA/cut.
+The count includes the full bus height and any cut straddling the edge. The
+larger `Via4` array on the plate carries current after this transfer.
+
+The path `PAD` to `A` is limited by the resistor: head `Cont` 3 cuts (0.9 mA),
+`rppd` 1 µm (1.2 mA), `A` track 2 µm (4 mA). The secondary diodes: `dantenna`
+finger `Cont` 18, `Via1` 6, ring `Via1` and `Via2` 8 cuts each (2.4 mA at the
+narrowest); `dpantenna` 28, 10, 3 and 3 (1.2 mA). The full table, one row per
+stage, is in the record.
+
+### Rerunning
+
+```
+K="uvx --from <klt_install> klt"
+S=$(date -u +%Y%m%dT%H%M%SZ); R=layout/analog_pads/records
+python3 layout/analog_pads.py --klt "$K"
+python3 layout/check_analog_pads.py --compose
+python3 layout/check_analog_pads.py --klt "$K" -o $R/$S-analog-pads.json
+python3 layout/analog_pad_cap.py --klt "$K" --pdk-dir <pdk>/ihp-sg13g2 -o $R/$S-capacitance.json
+for f in cells/io_ana cells/io_ana_lc fixtures/fix_io_ana fixtures/fix_io_ana_lc; do
+  python3 layout/run_native_drc.py check --klt "$K" --pdk-dir <pdk>/ihp-sg13g2 \
+      --layout layout/analog_pads/$f.gds -o $R/$S-native-drc-$(basename $f).json
+done
+```
+
+The native runs exit 3, for the findings below. `analog_pad_cap.py` runs one
+corner in one local `ngspice -b` and needs the PDK's OSDI models.
+
+### What the records show
+
+[`analog_pads/records/`](analog_pads/records/), taken 2026-12-29.
+
+- The corrected layout record supersedes `20261229T121909Z-analog-pads.json`,
+  which omitted the bus transfers. At each side seam the only conductors are
+  the four `TopMetal1` rail bands. For each cell, and for it with `io_fill_05` abutted on
+  both sides ([`analog_pads/fixtures/`](analog_pads/fixtures/)): curated DRC
+  `clean`, LVS `match` with sizes compared, `klt extract` six nets
+  (`PAD A VDD VSS VDDIO VSSIO`), none merged, and `klt components` six pieces
+  of metal, one per name. Four planted references per cell return `mismatch`;
+  a cut filler rail, a `PAD`-`VDDIO` short and a `VDD`-`VSS` short are each
+  caught. No `Activ` within 11.2 µm of the opening (the lowest is at y = 97)
+  and no `TopVia2` under it. [Layout record](analog_pads/records/20261229T131937Z-analog-pads.json)
+- **LU.3:** every point of every diode finger is within 1.6 µm of a tie of its
+  own kind, against the 10 µm target. No latch-up immunity is claimed (LU.4).
+- `*-native-drc-*.json`: the PDK's decks report **`violations`** on all four
+  layouts: 227 table rules clean, 2 violations, 1 not checked.
+
+| Finding | Disposition |
+|---|---|
+| `AFil.g`, `GFil.g` | Chip-level minimum `Activ` and `GatPoly` density. Left to chip-level fill. |
+| `M1.j` to `M5.j` (outside the table) | Chip-level minimum `Metal1` to `Metal5` density. Left to chip-level fill. |
+| `Seal.l` | **Not checked**: no seal ring is drawn. |
+
+### `PAD` capacitance (TB.7 extraction boundary)
+
+The corrected TB.7 record supersedes `20261229T121909Z-capacitance.json`, in
+which each DUT's substrate floated at AC. The rerun grounds the extracted global `vsubs` at all
+three biases. It uses the `klt extract --parasitics` netlist (bond pad, both
+diode stages, resistor, lumped interconnect through unloaded `A`) in ngspice-47
+at `tt_25C_nn`, 1 MHz, 10 mV. [TB.7 record](analog_pads/records/20261229T131233Z-capacitance.json)
+
+| Cell | 0 V | `VDDIO`/2 | `VDDIO` | GE.8 limit | Outcome | Margin | Capacitors removed (largest) |
+|---|---|---|---|---|---|---|---|
+| `io_ana` | 218.431 fF | 204.532 fF | 218.670 fF | 350 fF | **pass** | 131.330 fF | 107.963 fF |
+| `io_ana_lc` | 136.200 fF | 129.149 fF | 136.681 fF | 150 fF | **pass** | 13.319 fF | 56.463 fF |
+
+The resistor extracts as 586.9 Ω. Adding 100 fF from `PAD` to `vsubs` inside
+the DUT raises the reading by 100 fF at all six points. Removing the extracted
+capacitors gives the schematic figures. [Schematic measurements](../sim/analog-cap/README.md)
+
+**The pass is against the extraction model, not silicon.** It omits coupling
+between non-adjacent metal levels (such as the `TopMetal2` strap over the rail
+buses), same-layer coupling beyond the deck's lookback distance, and anything
+to passivation, package or neighbouring cells. It charges every conductor's
+substrate capacitance in full, even where other metal shields it. The deck's
+coefficients are nominal and uncalibrated, and the diode models typical-only.
+The extraction uncertainty is unquantified. The `io_ana_lc` model margin is 13.319 fF.
+
 ## Tests
 
 From the repository root:
@@ -730,6 +866,9 @@ python3 -m unittest discover -s layout/tests
   streams.
 - `test_rail_resistance.py` -- the committed drop record, a narrowed rail,
   unequal current paths and rejection of unsupported geometry.
+- `test_analog_pads.py` -- the analog pad netlist reading, geometry, tie
+  distance, net, component and capacitance judgements, broken one way at a
+  time, and the latest records against the committed streams.
 - `test_reuse_check.py` -- the hygiene check below, over throwaway trees and
   over this repository.
 

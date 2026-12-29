@@ -2,7 +2,8 @@
 
 Exploratory, **schematic-only, pre-layout** capacitance at `PAD` and 125 °C pad leakage of `io_ana`
 and `io_ana_lc` (`design/`, issue #73). TB.7 and GE.8 of [`spec/io-ring.md`](../../spec/io-ring.md)
-are defined on the extracted layout, which does not exist, so nothing here is a GE.8 verdict.
+are defined on the extracted layout, so nothing here is a GE.8 verdict. The extracted-layout
+measurement is in [`layout/README.md`](../../layout/README.md#analog-pad-cells-exploratory).
 
 Each deck carries, per cell and pad bias (0, `VDDIO`/2, `VDDIO`), the cell and a control copy with
 100 fF added from `PAD` to AC ground; the control must read 100 ± 0.1 fF higher at every frequency

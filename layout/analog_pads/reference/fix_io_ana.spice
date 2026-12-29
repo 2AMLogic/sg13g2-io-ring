@@ -1,0 +1,11 @@
+* io_ana: LVS reference derived from design/io_ana.spice by layout/analog_pads.py.
+* Plain elements, one per design device. VDD and VSS connect to nothing here.
+.subckt fix_io_ana PAD A VDD VSS VDDIO VSSIO
+DDPU1 PAD VDDIO dpantenna A=35.0028P P=58.08U
+DDPU2 PAD VDDIO dpantenna A=35.0028P P=58.08U
+DDPL1 VSSIO PAD dantenna A=35.0028P P=58.08U
+DDPL2 VSSIO PAD dantenna A=35.0028P P=58.08U
+RRS PAD A VSSIO 586.899 rppd W=1U L=2U
+DDSU A VDDIO dpantenna A=3.1872P P=11.24U
+DDSL VSSIO A dantenna A=1.984P P=7.48U
+.ends
