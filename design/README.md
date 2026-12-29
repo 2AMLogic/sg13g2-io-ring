@@ -9,7 +9,7 @@ Simulation evidence is under [`sim/`](../sim/README.md).
 |---|---|---|
 | [`io_clamp_vddio.spice`](io_clamp_vddio.spice) | `io_clamp_vddio`, the self-triggered RC rail clamp between `VDDIO` and `VSSIO` ([`spec/io-ring.md`](../spec/io-ring.md) ESD.2) | Transistor-level netlist, schematic simulation only ([`sim/clamp-vddio/`](../sim/clamp-vddio/README.md)). No schematic drawn, no layout, nothing ratified. |
 | [`io_gpio.spice`](io_gpio.spice) | `io_gpio`, the GPIO pad cell ([`spec/io-ring.md`](../spec/io-ring.md) §1, §3) | Transistor-level netlist, schematic simulation only ([`sim/gpio-dc/`](../sim/gpio-dc/README.md), [`sim/gpio-tran/`](../sim/gpio-tran/README.md)). |
-| [`io_ana.spice`](io_ana.spice) | `io_ana`, the analog pass-through pad ([`spec/io-ring.md`](../spec/io-ring.md) §1, ESD.1) | Netlist, schematic simulation only ([`sim/analog-cap/`](../sim/analog-cap/README.md)). [Exploratory layout](../layout/README.md#analog-pad-cells-exploratory), generated from this netlist; TB.2 not run. |
+| [`io_ana.spice`](io_ana.spice) | `io_ana`, the analog pass-through pad ([`spec/io-ring.md`](../spec/io-ring.md) §1, ESD.1) | [Schematic capacitance](../sim/analog-cap/README.md) and [exploratory layout](../layout/README.md#analog-pad-cells-exploratory) generated from this netlist. For TB.2 see the [unpowered pulse bench](../sim/gpio-esd/README.md). |
 | [`io_ana_lc.spice`](io_ana_lc.spice) | `io_ana_lc`, the lower-capacitance variant | As `io_ana`. |
 
 ## `io_clamp_vddio`: topology and sizing
@@ -235,6 +235,8 @@ Pins `PAD A VDD VSS VDDIO VSSIO`. `PAD` -`rppd`- `A`; `dpantenna` to `VDDIO` and
 The PDK cell also has MOS clamps on the pad; ESD.1 does not, so they are not copied, and the PDK
 cell is a precedent for the diode sizes, not evidence that this smaller circuit survives a strike.
 
-**Trade-off.** Halving the primary diodes is what buys `io_ana_lc` its capacitance. **ESD adequacy
-is unverified for both cells**: TB.2 has not been run for them, and the pinned diode models are not
-validated in forward conduction ([`sim/gpio-esd`](../sim/gpio-esd/README.md)).
+**Trade-off.** Halving the primary diodes is what buys `io_ana_lc` its capacitance. The [TB.2 bench](../sim/gpio-esd/README.md) measures
+how much pulse charge each primary diode carries and how far `PAD` and `A` move with the clamp
+on the shared rails. Both [batch submissions](../sim/gpio-esd/attempts/20261229-120402-9bc7815/record.md)
+stopped before launch, so neither cell has pulse measurements. The pinned diode models lack
+validation in high-current forward conduction.

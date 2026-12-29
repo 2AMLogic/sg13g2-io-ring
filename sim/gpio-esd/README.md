@@ -1,24 +1,38 @@
 # gpio-esd
 
 Exploratory schematic-simulation evidence for TB.2 `esd_pad` of
-[`spec/io-ring.md`](../../spec/io-ring.md) on `io_gpio` (issue #7): the cell and
-the `io_clamp_vddio` of issue #8 on shared rails, unpowered, with one ESD.4
-pulse into or out of `PAD`, and the NC.3 control. Pre-silicon simulation only:
+[`spec/io-ring.md`](../../spec/io-ring.md) on `io_gpio` (issue #7), `io_ana` and `io_ana_lc` (issue #84). Each pad and
+the `io_clamp_vddio` of issue #8 share four unpowered rails. The bench applies one ESD.4
+pulse into or out of `PAD` and repeats it with the NC.3 clamp-width fault. Pre-silicon simulation only:
 **no cell is ESD-rated or qualified** and no HBM level is claimed (ESD.10).
-`io_ana` and `io_ana_lc` do not exist yet, so their TB.2 runs are not here.
 
 ## Fixture
 
-Only `VSSIO` is grounded. `VDDIO`, `VDD` and `VSS` float, `DOUT`, `OE`, `PD`
+Only `VSSIO` is grounded. `VDDIO`, `VDD` and `VSS` float. On GPIO, `DOUT`, `OE`, `PD`
 and `DRV` are tied to local `VSS`, `DIN` is unloaded, and every node starts at
 0 V. The current source sits between `VSSIO` and `PAD`; a 0 V source in series
 measures what it delivers. Solver step at most 50 ps, to 1 µs.
 
-| Group | Runs | What |
+| GPIO group | Runs | What |
 |---|---|---|
 | `tb2` | 54 | (`tt` 25 °C, `ss` 125 °C, `ff` −40 °C) × nine R/C pairs × two polarities |
 | `nc3` | 6 | the clamp NMOS width ÷ 10, at the three points, both polarities |
 | `diag` | 12 | **diode models altered**, to say where a result comes from: series resistance 0 (`rs0`), `dantenna` transit time 1 ps (`tt1p`). Grades no row |
+
+Each analog pad has 54 pinned-model TB.2 decks at the same points and 54 NC.3 decks.
+Each control changes only the clamp NMOS width (4000 µm to 400 µm) at the matching
+process, temperature, R/C pair and polarity. Only a pulse-window rail or gate
+check that passes healthy and fails with the fault detects NC.3. Section 8.1 also
+requires a passing healthy run for the pair to count as evidence.
+
+On both analog pads, the protected pin on the secondary side of the series resistor, `A`, is unloaded. Its
+0–110 ns minimum and maximum are measured separately from `PAD`. The upper and
+lower path integrals each sum the conduction currents of both primary fingers
+on `io_ana` and one on `io_ana_lc`. Only the clamp has MOS devices. The pad
+driver currents, ESD.8 (LV gates) and the unused core-rail differential are
+inapplicable. IHP models the antenna diodes in reverse bias and omits forward
+bipolar action in `dpantenna`. The simulated charge division and pad peaks in
+forward bias lack high-current validation (spec §6.1).
 
 Diode conduction current is the model's current less its capacitive current,
 summed over the area, perimeter and corner diodes. The clamp and driver channel
@@ -26,21 +40,27 @@ currents are PSP103 `ids` plus `idedge`; the drivers' pad-side junction current
 (`ijs` plus `ijd`) is recorded separately. Every `sg13` MOS of both cells has
 |VGS|, |VGD| and |VDS| taken in the 0–110 ns window and from 110 ns to 1 µs.
 A run that does not reach 1 µs fails, whatever it measured before stopping.
+So does a unit that returns no `out/trace.csv`, or whose `deck_sha256` differs
+from the manifest's (nothing it measured is kept). Neither counts toward NC.3.
+`run` and `collect` refuse a scratch directory generated for another pad, and
+only one `run` can claim a scratch directory.
 
 ## Run
 
 ```
-sim/gpio-esd/run.sh gen             # decks and requests into /tmp/sg13g2-io-ring-gpio-esd/gen
+export ESD_CELL=io_ana               # io_ana_lc for the other analog pad, io_gpio (default) for GPIO
+sim/gpio-esd/run.sh gen             # write the selected pad’s decks, manifest and request
 sim/gpio-esd/run.sh run [WAIT_S]    # one klt sim batch job; capacity wait, default 600 s
-sim/gpio-esd/run.sh collect         # grade and write records/<stamp>-<commit>/
-python3 -m unittest discover -s sim/tests -p 'test_gpio_esd.py'
+sim/gpio-esd/run.sh collect         # grade returned units, including failed transients
+python3 -m unittest discover -s sim/tests -p 'test_*esd.py'
 ```
 
-Records are in `records/<id>/`, append-only: `record.md`, `results.json`,
+Each cell has its own scratch directory. Set `GPIO_ESD_SCRATCH` to a fresh directory for a new attempt.
+Analog records are in `records/<cell>/<id>/` and GPIO records in `records/<id>/`. Each record contains `record.md`, `results.json`,
 `manifest.json` (every deck's SHA-256), `measurements.json.gz` (every `m_` value
 of every run, the terminal extrema of each device among them), `klt/` (requests
 and reports) and nominal decks for both TB.2 polarities, the positive NC.3
-control and both positive diagnostic alterations.
+control and, for GPIO, both positive diagnostic alterations.
 
 A unit's engine timeout is 300 s and the request states a whole-job wall bound
 of 2400 s (`batch.job_timeout_s`): the units of a job run concurrently, so the
@@ -48,9 +68,16 @@ serial sum of unit timeouts says nothing about the job. A run that stops before
 1 µs is recorded with where it stopped and why (`timestep too small` on a node,
 the unit timeout, or no result).
 
-## State: no record yet
+## Analog batch status
 
-The grid has **not run**. The shared batch fleet refused every launch on
+The [2026-12-29 submission record](attempts/20261229-120402-9bc7815/record.md)
+archives both requests. Each passed the klt dry run. Upload stopped before fleet
+admission because the submitter lacked the `batch-runner-submit` profile.
+The 108 healthy runs and 108 paired NC.3 controls remain unmeasured.
+
+## GPIO batch status
+
+The GPIO grid has **not run**. The shared batch fleet refused every launch on
 2026-12-25 (`batch_no_capacity`, shared vCPU budget) from 10:25 to 12:47 UTC, over several
 capacity waits, the last of 2400 s. The grid is not run locally. TB.2 and NC.3 therefore stay
 "not run".

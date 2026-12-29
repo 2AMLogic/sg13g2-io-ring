@@ -333,6 +333,7 @@ class Records(unittest.TestCase):
                 self.assertEqual(digest, sha(LAYOUT / name), name)
         for cell in analog_pads.CELLS:
             stream = sha(OUT / "cells" / f"{cell}.gds")
+            self.assertEqual(cells["cells"][cell]["design_sha256"], sha(analog_pads.DESIGN_DIR / f"{cell}.spice"))
             self.assertEqual(cells["cells"][cell]["layout_sha256"], stream)
             self.assertEqual(cap["cells"][cell]["layout_sha256"], stream)
             self.assertEqual(cells["cells"][cell]["abutment"]["layout_sha256"], sha(check.fixture_path(OUT, cell)))

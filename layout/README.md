@@ -23,6 +23,7 @@ pads, the four fillers, the corner and the two analog pads.
 | [`ring_cells/`](ring_cells/) | Their streams, LVS references and append-only records. **Exploratory.** |
 | [`passive_ring.py`](passive_ring.py) | Assembler for the closed ring of corner, supply pad and filler cells, and its two controls. **Exploratory.** |
 | [`check_passive_ring.py`](check_passive_ring.py) | Rail continuity, isolation and pad identity on that ring, and the controls. |
+| [`rail_resistance.py`](rail_resistance.py) | VDDIO rail resistance and clamp spacing estimated from the passive ring GDS. |
 | [`passive_ring/`](passive_ring/) | The streams, references, diagnostics and append-only records. **Exploratory.** |
 | [`analog_pads.py`](analog_pads.py) | Generator for the two analog pad cells and their LVS references. **Exploratory.** |
 | [`check_analog_pads.py`](check_analog_pads.py) | Geometry, isolation, sized LVS, LU.3, current path and abutment for those cells. |
@@ -422,8 +423,9 @@ and the via array differ between cells.
 | Rail, `TopMetal1` (15 mA/µm) | 10 µm = 150 mA | 30 µm = 450 mA |
 
 This is width or cut count times the DC electromigration limit. It assumes the
-cuts share current evenly, and says nothing about voltage drop (RAIL.1) or ESD
-pulse current. The specification sets no pad current limit.
+cuts share current evenly. For the estimated rail drop at the ESD pulse peak,
+see [VDDIO rail resistance and clamp spacing](#vddio-rail-resistance-and-clamp-spacing).
+The specification sets no pad current limit.
 
 ### Rerunning
 
@@ -570,9 +572,10 @@ spec revision, input hashes, klt commit, deck hashes and PDK commit (SIGN.4).
   records of those earlier streams are kept and are superseded by the later
   ones.
 
-Not covered: voltage drop and current capacity of the rails (RAIL.1), the
-mitre under ESD current, the full TB.8 ring and NC.1, abutment against signal
-and clamp cells, extracted capacitance and SIGN.3's written procedure. The
+The [rail resistance estimate](#vddio-rail-resistance-and-clamp-spacing) includes
+these fillers and mitres. Rail current capacity, current crowding in the mitre,
+the full TB.8 ring and NC.1, abutment against signal and clamp cells, extracted
+capacitance and SIGN.3's written procedure remain open. The
 other corner rotations and abutment against supply pads are exercised by the
 [passive ring](#passive-ring-exploratory).
 
@@ -583,8 +586,7 @@ in all four orientations and, on each side, `io_fill_05`, `io_fill_10`, one
 supply pad, `io_fill_20` and `io_fill_50` (`VDD` bottom, `VSS` right, `VDDIO`
 top, `VSSIO` left). Nothing is mirrored. **Exploratory: this is the passive part
 of TB.8 and NC.1 only.** It has no signal or clamp cell, ratifies no CELL, RAIL
-or SUP row, completes neither TB.8 nor NC.1, and says nothing about rail
-resistance (RAIL.1).
+or SUP row, and completes neither TB.8 nor NC.1. RAIL.1 remains unverified.
 
 **Controls.** `_nc_vddio_cut2` swaps both the bottom and top `io_fill_20` for
 `io_fill_20_nc_vddio_gap`: two cuts, because one leaves a closed ring
@@ -644,6 +646,56 @@ corner alone or on the unturned fixture. The drawn `VDDIO` diagonal was then
 ([corner](#filler-and-corner-cells-exploratory)). Rounding in the deck's width
 test on a turned 45-degree edge is the likely cause; that remains an
 inference, though the extra margin removes the markers.
+
+### VDDIO rail resistance and clamp spacing
+
+**One ideal clamp covers this ring in the exploratory model.** The VDDIO
+centre line measures 992.42 µm around the ring. Its series resistance is
+0.69471 Ω at the RAIL.1 sheet resistance of 21 mΩ/square. Reproduce the
+[exploratory record](passive_ring/records/20261229T123728Z-rail-resistance.json)
+from the repository root with `python3 layout/rail_resistance.py`.
+
+The sole drawn RAIL.1 endpoint is the centre of the strap landing in
+`io_pad_vddio`, at (360, 465) µm. The model places an ideal clamp on the opposite
+VDDIO rail at (305, 200) µm, halfway across `io_pad_vdd`. Either arc between those
+points is 496.21 µm and 0.34736 Ω. Future signal-pad endpoints may lie
+anywhere on the rail. All clamp positions in this calculation are points.
+
+| At 1.3 A, with a 0.5 V budget | Full current on nearest arm | Current split between both arms |
+|---|---:|---:|
+| Worst drop with one clamp on this ring | 0.45156 V | 0.22578 V |
+| Maximum resistance of an arm at the midpoint between clamps | 0.38462 Ω | 0.76923 Ω |
+| Equivalent maximum distance from midpoint to clamp on uniform 30 µm rail | 549.45 µm | 1098.90 µm |
+| Minimum ideal clamps on the drawn ring | 1 | 1 |
+
+For `N` clamps spaced equally in accumulated rail resistance and held at the
+same potential, the worst strike is halfway in resistance between clamps. Each
+arm there has `R_loop/(2N)`. The single-arm case sends the full pulse down one
+arm, as assumed in DR-0001. With both arms available, the same strike sees
+`R_loop/(4N)`. Away from the midpoint the arms carry unequal currents and their
+parallel resistance sets the drop. The distance limits use 0.7 Ω/mm for a
+uniform rail. The clamp counts use the measured strips, including each mitre.
+
+The runner checks the GDS placements and fixed cell elements against the assembled
+reference, then reads each VDDIO boundary from the input. It accepts centred
+rectangles and symmetric mitres and rejects gaps or unsupported polygons.
+Each strip contributes `0.021 × length / width` ohms. For the 50 µm filler the
+hand calculation gives `0.021 × 50 / 30 = 0.035 Ω`, the same as the runner.
+The 5, 10 and 20 µm fillers contribute 3.5, 7 and 14 mΩ respectively, and
+each supply pad contributes 56 mΩ. The corner's two 21.160 µm straight legs
+and its 40.786 µm diagonal contribute 58.178 mΩ in total. The diagonal follows
+the centre line between the actual 45° edges, with its 29.9955 µm width
+measured perpendicular to them. This series model assumes ideal seams and
+omits bend current crowding, contact resistance and inductance. An independent
+check with the pinned `klt power` gives one 0.035 Ω edge for the 50 µm filler.
+It reports zero nodes on the mitred ring. The tool limitation is tracked in
+[klayout-tools#11992](https://github.com/2AMLogic/klayout-tools/issues/11992).
+
+On a scratch copy, halving the 50 µm filler's VDDIO width to 15 µm doubles
+its resistance to 70 mΩ. Four instances add 0.140 Ω to the loop. The
+single-arm drop rises by 0.091 V and the split drop by 0.0455 V, taking
+the single-arm clamp count to two. RAIL.1 still needs endpoint-to-clamp
+evidence on the populated TB.8 ring. Rail current capacity is outside this model.
 
 ## Analog pad cells (exploratory)
 
@@ -740,7 +792,7 @@ corner in one local `ngspice -b` and needs the PDK's OSDI models.
   of metal, one per name. Four planted references per cell return `mismatch`;
   a cut filler rail, a `PAD`-`VDDIO` short and a `VDD`-`VSS` short are each
   caught. No `Activ` within 11.2 µm of the opening (the lowest is at y = 97)
-  and no `TopVia2` under it. [Layout record](analog_pads/records/20261229T131233Z-analog-pads.json)
+  and no `TopVia2` under it. [Layout record](analog_pads/records/20261229T131937Z-analog-pads.json)
 - **LU.3:** every point of every diode finger is within 1.6 µm of a tie of its
   own kind, against the 10 µm target. No latch-up immunity is claimed (LU.4).
 - `*-native-drc-*.json`: the PDK's decks report **`violations`** on all four
@@ -812,6 +864,8 @@ python3 -m unittest discover -s layout/tests
   recomposition of the committed streams, the component and net judgements
   broken one way at a time, and the latest records against the committed
   streams.
+- `test_rail_resistance.py` -- the committed drop record, a narrowed rail,
+  unequal current paths and rejection of unsupported geometry.
 - `test_analog_pads.py` -- the analog pad netlist reading, geometry, tie
   distance, net, component and capacitance judgements, broken one way at a
   time, and the latest records against the committed streams.
