@@ -4,6 +4,13 @@ Merged pull requests and closed issues.
 
 ## Entries
 
+### 2026-12-28
+
+- **PR #75**: layout: draw the four supply pad cells with bond pad and rail connection (exploratory)
+- **PR #74**: Add io_ana / io_ana_lc netlists and schematic pad capacitance bench (#73)
+- **Issue #72** (closed): Draw the four supply pad cells with bond pad and rail connection
+- **Issue #73** (closed): Write netlists for the two analog pass-through pads and measure their pad capacitance
+
 ### 2026-12-26
 
 - **PR #68**: sim: share the TB.5 and TB.6 batch launch sequence
