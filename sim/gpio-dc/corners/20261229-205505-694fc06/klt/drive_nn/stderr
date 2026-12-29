@@ -1,0 +1,9 @@
+klt: batch job klt-sim-aa6d091fe89f submitting to s3://<bucket>/jobs/klt-sim-aa6d091fe89f
+klt sim: batch job klt-sim-aa6d091fe89f: submitted
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 1): /home/ubuntu/GitHub/2am/infra/aws/batch-fleet-provision.sh: line 3860: /home/ubuntu/.claude/rm-guard/ce4fda4853034472c713fc88ba561a14/rm: Argument list too long\nerror: cannot read the launch reservations under _records/_admission/inflight/ (the listing over _records/_admission/inflight/ does not parse), so the vCPU other launches are about to take is unknown and BATCH_MAX_VCPU=1024 cannot be held across hosts \u2014 refusing to launch (batch-fleet.md \u00a7vCPU budget)"
+  }
+}

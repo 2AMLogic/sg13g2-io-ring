@@ -1,0 +1,24 @@
+klt: batch job klt-sim-145784656053 submitting to s3://<bucket>/jobs/klt-sim-145784656053
+klt sim: batch job klt-sim-145784656053: submitted
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 1): /home/ubuntu/GitHub/2am/infra/aws/batch-fleet-provision.sh: line 3860: /home/ubuntu/.claude/rm-guard/ce4fda4853034472c713fc88ba561a14/rm: Argument list too long\nerror: cannot read the launch reservations under _records/_admission/inflight/ (the listing over _records/_admission/inflight/ does not parse), so the vCPU other launches are about to take is unknown and BATCH_MAX_VCPU=1024 cannot be held across hosts \u2014 refusing to launch (batch-fleet.md \u00a7vCPU budget)"
+  }
+}
+klt: batch job klt-sim-309ae17fac51 submitting to s3://<bucket>/jobs/klt-sim-309ae17fac51
+klt sim: batch job klt-sim-309ae17fac51: submitted
+klt sim: waiting for capacity: job klt-sim-309ae17fac51: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 256 vCPU already running + 736 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 96 vCPU of it under 3 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 480 vCPU held by 15 other launch(es) with unconfirmed admission, counted here (2am#10327) + 32 vCPU held by 1 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=1024, and only 0 type(s) fit the -448 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 1, 416s of 600s capacity wait left
+klt sim: batch job klt-sim-309ae17fac51: launch refused [batch_no_capacity] -- capacity wait budget of 600s exhausted; batch job klt-sim-309ae17fac51 left submitted, not launched and not withdrawn by this client -- as far as it observed the job remains queued (pending) and may still hold a launch reservation; check it with klt sim '<request>' --job-status klt-sim-309ae17fac51; cancel it with klt sim '<request>' --cancel klt-sim-309ae17fac51 (replace <request> with the original request file path)
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 75): error: 304 vCPU already running + 736 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 96 vCPU of it under 3 durable request(s) of finished job(s) \u2014 diagnostic only, still counted (2am#10251) + 32 vCPU held by 1 other launch(es) with unconfirmed admission, counted here (2am#10327) + 672 vCPU held by 21 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=1024, and only 0 type(s) fit the -48 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (image profile sim: shared vCPU budget exceeded) (capacity wait budget of 600s exhausted after 2 launch attempt(s))",
+    "code": "batch_no_capacity",
+    "image_profile": "sim",
+    "limit": "shared_vcpu_budget",
+    "pool_error_counts": {}
+  }
+}

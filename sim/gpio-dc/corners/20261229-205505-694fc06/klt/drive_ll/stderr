@@ -1,0 +1,11 @@
+klt: batch job klt-sim-a478359601c0 submitting to s3://<bucket>/jobs/klt-sim-a478359601c0
+klt sim: batch job klt-sim-a478359601c0: submitted
+klt sim: client terminated by SIGTERM while launching job klt-sim-a478359601c0 (region us-east-1); the launcher is stopped. The job may or may not have launched: check klt sim --job-status klt-sim-a478359601c0, withdraw it with klt sim --cancel klt-sim-a478359601c0
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: client terminated by SIGTERM while launching job klt-sim-a478359601c0 (region us-east-1); the launcher is stopped. The job may or may not have launched: check klt sim --job-status klt-sim-a478359601c0, withdraw it with klt sim --cancel klt-sim-a478359601c0",
+    "code": "batch_client_interrupted"
+  }
+}

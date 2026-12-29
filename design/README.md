@@ -175,6 +175,22 @@ The bench ([`sim/gpio-seq`](../sim/gpio-seq/README.md)) runs 14 startup and `VDD
 - **Added standby current.** With both rails on and `PAD` at 0 or `VDDIO`, `VDDIO` current rises
   from at most 34 nA to 0.26–0.88 µA: the detector's long PMOS.
 
+**Powered behaviour after the change** (TB.5, TB.6):
+
+- GE.6 ([`sim/gpio-dc/records/20261229-205505-694fc06`](../sim/gpio-dc/records/20261229-205505-694fc06.md)):
+  0.93 nA at `tt_25C_nn` against 100 nA, 25 nA at `ff_125C_hh` against 1 µA.
+- GE.9, same record: **15 of 75 points** (the `hh` supply code) ran and meet the limits, with supply
+  currents below 22 nA. The other 60 points are **not run**: the fleet refused or never started the
+  launches. GE.1, GE.2 and GE.7 are not run on the new netlist either.
+- GE.5 ([`sim/gpio-tran/records/20261229-190747-71e999b`](../sim/gpio-tran/records/20261229-190747-71e999b.md)):
+  at `sf_m40C_hl` the output path's slowest crossing is 4.77 ns (5.23 ns to spare; 4.66 ns before)
+  and the input path's 1.05 ns. At `ss_125C_ll` both are **not run**: the output deck stops with
+  `timestep too small` at 14.7 ns and the input deck is killed at its 600 s limit.
+- ESD.6 still fails for HV devices that swing with the `hh` rail, the detector's among them
+  (3.63 V against 3.30 V), on the same ground as the next section.
+
+The sections below quote the netlist before this change (records `cae604e`).
+
 ### Output bias and device stress (ESD.6–ESD.8)
 
 The driver drains connect directly to `PAD` (ESD.1). The output devices are therefore off with `PAD` at
