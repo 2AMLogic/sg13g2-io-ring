@@ -96,8 +96,12 @@ under the GPIO probes below; no altered-model run on this pad tests that.
 
 ### `io_ana_lc`: not run
 
-The 54 healthy runs and 54 NC.3 controls remain unmeasured. The fleet refused every
-launch in [three rounds](attempts/20261229-211602-f14bffe/record.md) on 2026-12-29.
+The 54 healthy runs and 54 NC.3 controls remain unmeasured. On 2026-12-30 the
+submitter lacked the `batch-runner-submit` profile and the upload stopped before
+the fleet could assess capacity. [Submission log and request provenance](attempts/20261230-015133-58d1190/record.md)
+
+On 2026-12-29 the request reached the queue, but the fleet refused every launch
+in [three rounds](attempts/20261229-211602-f14bffe/record.md).
 
 ### Earlier attempts
 
