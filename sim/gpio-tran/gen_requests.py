@@ -220,17 +220,17 @@ REQUESTS = {f"ramp_{c}": (ramp, c) for c in g.PAIRED}
 REQUESTS.update({f"tog_{p}_{c}": (toggle, p, c) for p in ("out", "in") for c in ("ll", "hl")})
 FLEET = tuple(f"ramp_{c}" for c in g.PAIRED)      # multi-corner: the batch fleet
 LOCAL = tuple(sorted(n for n in REQUESTS if n not in FLEET))   # one corner each: the launching host
-PROBE = (None, False)   # set by main() with --probe: (name, True)
 
 
-def build(out: Path, names) -> list[str]:
+def build(out: Path, names, *, probe: str | None = None) -> list[str]:
+    """Write each named request; the one named by ``probe`` is cut to one point."""
     out.mkdir(parents=True, exist_ok=True)
     include = os.path.relpath(g.DESIGN.resolve(), out.resolve())
     written = []
     for name in names:
         entry = REQUESTS[name]
         builder, args = entry[0], entry[1:]
-        req, body = builder(*args, include, name == PROBE[0] and PROBE[1])
+        req, body = builder(*args, include, name == probe)
         (out / f"{name}.spice").write_text(body, encoding="utf-8")
         (out / f"{name}.json").write_text(json.dumps(req, indent=1) + "\n", encoding="utf-8")
         written.append(name)
@@ -238,17 +238,12 @@ def build(out: Path, names) -> list[str]:
 
 
 def main() -> int:
-    global PROBE
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("outdir")
     ap.add_argument("--probe", choices=sorted(REQUESTS), help="write only this request, at one point")
     args = ap.parse_args()
-    if args.probe:
-        PROBE = (args.probe, True)
-        names = [args.probe]
-    else:
-        names = sorted(REQUESTS)
-    print("\n".join(build(Path(args.outdir), names)))
+    names = [args.probe] if args.probe else sorted(REQUESTS)
+    print("\n".join(build(Path(args.outdir), names, probe=args.probe)))
     return 0
 
 

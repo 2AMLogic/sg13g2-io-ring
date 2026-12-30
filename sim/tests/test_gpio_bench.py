@@ -14,6 +14,9 @@ import collect  # noqa: E402
 spec = importlib.util.spec_from_file_location("gen_requests", SIM / "gpio-dc" / "gen_requests.py")
 gen = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gen)
+tran_spec = importlib.util.spec_from_file_location("gpio_tran_gen_requests", SIM / "gpio-tran" / "gen_requests.py")
+tran_gen = importlib.util.module_from_spec(tran_spec)
+tran_spec.loader.exec_module(tran_gen)
 
 
 class Corners(unittest.TestCase):
@@ -399,7 +402,6 @@ class Requests(unittest.TestCase):
         import json
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            gen.PROBE = (None, False)
             gen.build(Path(tmp), sorted(gen.REQUESTS))
             for name in sorted(gen.REQUESTS):
                 req = json.loads((Path(tmp) / f"{name}.json").read_text())
@@ -415,7 +417,6 @@ class Requests(unittest.TestCase):
     def test_ge9_load_is_on_vddio_and_each_shifter_has_its_own_sense(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            gen.PROBE = (None, False)
             gen.build(Path(tmp), ["ge9_nn"])
             lines = [l.split() for l in (Path(tmp) / "ge9_nn.spice").read_text().splitlines()]
         inst = {t[0]: t for t in lines if t and t[0].startswith("X")}
@@ -444,7 +445,6 @@ class Requests(unittest.TestCase):
         import json
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            gen.PROBE = (None, False)
             gen.build(Path(tmp), ["ge9_nn"])
             req = json.loads((Path(tmp) / "ge9_nn.json").read_text())
             lines = (Path(tmp) / "ge9_nn.spice").read_text().splitlines()
@@ -462,6 +462,26 @@ class Requests(unittest.TestCase):
             self.assertGreaterEqual(reads[f"{state}_lo"] - fall_end, gen.GE9_READ_S)
         stop = spice_number(req["analysis"]["args"].split()[1])
         self.assertGreater(stop, max(reads.values()))
+
+    def test_a_probe_does_not_carry_into_the_next_default_run(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from unittest import mock
+
+        for module, name in ((gen, "force_nn"), (tran_gen, "ramp_nn")):
+            with self.subTest(request=name), tempfile.TemporaryDirectory() as tmp:
+                points = {}
+                for run, extra in (("probe", ["--probe", name]), ("default", [])):
+                    out = Path(tmp) / run
+                    with mock.patch.object(sys, "argv", ["gen_requests.py", str(out), *extra]), \
+                            contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(module.main(), 0)
+                    corners = json.loads((out / f"{name}.json").read_text())["corners"]
+                    points[run] = (len(corners["process"]), len(corners["temperature_c"]))
+                self.assertEqual(points["probe"], (1, 1))
+                self.assertGreater(min(points["default"]), 1)
 
 
 if __name__ == "__main__":
