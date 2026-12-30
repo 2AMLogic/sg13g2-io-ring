@@ -4,6 +4,24 @@ Merged pull requests and closed issues.
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #96**: sim: record the io_ana TB.2 run; io_ana_lc still refused capacity
+- **Issue #90** (closed): Draw the VDDIO rail clamp cell and check it in abutment
+- **PR #95**: layout: draw the VDDIO rail clamp cell and check it in abutment
+- **PR #92**: docs: record fleet capacity refusals for the analog TB.2 runs
+- **Issue #82** (closed): Draw the io_ana and io_ana_lc pad cells and check them in abutment
+- **PR #87**: layout: draw the io_ana and io_ana_lc pad cells and check them in abutment
+- **Issue #83** (closed): Compute the VDDIO rail resistance of the drawn ring and the clamp spacing RAIL.1 allows
+- **PR #88**: Estimate VDDIO rail resistance and clamp spacing on the passive ring
+- **PR #85**: feat: extend the ESD pulse bench to both analog pads
+- **Issue #79** (closed): io_corner: VDDIO mitre fails Slt.c.TM1 when the corner is turned and abutted
+- **PR #81**: layout: fix VDDIO mitre Slt.c.TM1 on turned, abutted corners
+- **Issue #78** (closed): Assemble a closed ring from the corner, supply pad and filler cells and check rail continuity
+- **PR #80**: layout: assemble the passive ring and check rail continuity (#78)
+- **Issue #71** (closed): Draw the filler cells and the corner cell with a layout generator
+- **PR #76**: layout: draw the filler cells and the corner cell with a layout generator (exploratory)
+
 ### 2026-12-28
 
 - **PR #75**: layout: draw the four supply pad cells with bond pad and rail connection (exploratory)

@@ -6,12 +6,12 @@ The generated timestamp dates the snapshot. Run `git log -1 -- WORK_PLAN.md` to 
 
 <!-- Maintained automatically by the Guide triage agent. -->
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-29T01:29:19Z (snapshot; compare against live labels)_
+_Generated: 2026-12-30T01:48:51Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#98**: Force the GPIO driver high-impedance while VDD is down, with a power-sequencing bench *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -25,7 +25,10 @@ _None._
 
 - **#7**: Design and simulate the SG13G2 bidirectional GPIO cell *(held)*
 - **#17**: Ratify the DR-0001 schematic simulation targets *(held)*
-- **#71**: Draw the filler cells and the corner cell with a layout generator
+- **#84**: Run the ESD pulse bench (TB.2) on the analog pad cells with the rail clamp
+- **#91**: Give the GPIO level shifter a defined state while VDD is down
+- **#94**: io_clamp_vddio timer capacitor exceeds MIM.g as one device
+- **#97**: Finish the TB.5 rerun of io_gpio on the power-sequencing netlist (60 GE.9 points, GE.1, GE.2, GE.7) *(held)*
 
 ## Ready
 
@@ -43,7 +46,8 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#71**: Draw the filler cells and the corner cell with a layout generator
+- **#84**: Run the ESD pulse bench (TB.2) on the analog pad cells with the rail clamp
+- **#91**: Give the GPIO level shifter a defined state while VDD is down
 
 ## PRs Awaiting Review
 
@@ -55,19 +59,26 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides), and PRs marked `*(draft: not queued)*` are drafts the Champion queue skips.
 
-- **#76**: layout: draw the filler cells and the corner cell with a layout generator (exploratory) — closes #71
+- **#98**: Force the GPIO driver high-impedance while VDD is down, with a power-sequencing bench — closes #91 *(held: champion merge-risk hold)*
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
+- **#3**: Design SG13G2 1.2 V-to-3.3 V level shifter, Schmitt GPIO transceiver, and active VDDIO rail-clamp schematics across PVT *(curated)* *(held)*
 - **#7**: Design and simulate the SG13G2 bidirectional GPIO cell *(curated)* *(held)*
 - **#17**: Ratify the DR-0001 schematic simulation targets *(curated)* *(held)*
-- **#71**: Draw the filler cells and the corner cell with a layout generator *(curated)*
+- **#84**: Run the ESD pulse bench (TB.2) on the analog pad cells with the rail clamp *(curated)*
+- **#91**: Give the GPIO level shifter a defined state while VDD is down *(curated)*
+- **#97**: Finish the TB.5 rerun of io_gpio on the power-sequencing netlist (60 GE.9 points, GE.1, GE.2, GE.7) *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
 - **#70**: Remove shared probe state from the GPIO request generators *(hermit)* *(held)*
+- **#86**: Share the klt draw and JSON subprocess helpers across layout runners *(hermit)*
+- **#89**: Share closed-window peak calculations in the clamp and ESD extractors *(hermit)*
+- **#93**: Use one submission receipt parser for clamp attach and collect *(hermit)*
+- **#99**: Read the analog capacitance report once for grading and archival *(hermit)*
 
 ## Epics
 
@@ -77,15 +88,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 1 |
 | Very important | 0 |
-| Important | 3 |
+| Important | 6 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
-| Held, no other bucket | 2 |
+| In Progress (`loom:building`) | 2 |
+| Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 3 |
-| Architect / Hermit proposals | 1 |
+| Curated | 6 |
+| Architect / Hermit proposals | 5 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
