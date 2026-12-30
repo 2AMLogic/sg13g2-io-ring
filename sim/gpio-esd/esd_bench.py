@@ -86,7 +86,7 @@ def devices(cell: str = GPIO) -> list[dict]:
     """Every sg13 MOS device of the two cells as the fixture connects them."""
     pad = gc.parse_netlist((REPO / "design" / dut_files(cell)[0]).read_text())
     out = gc.devices(pad, cell, "xdut", GPIO_NODES if cell == GPIO else ANALOG_NODES)
-    # The shared walker knows no capacitor; the clamp's two are not MOS gates to check.
+    # The shared walker only needs the MOS devices for these voltage checks.
     text = "\n".join(line for line in (REPO / "design" / cb.DUT_FILE).read_text().splitlines()
                      if "cap_cmim" not in line.split())
     clamp = gc.devices(gc.parse_netlist(text), "io_clamp_vddio", "xclamp", CLAMP_NODES)

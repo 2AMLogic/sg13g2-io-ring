@@ -327,15 +327,15 @@ def judge_components(report: dict, fixture: bool) -> tuple[dict, list[str]]:
 
 def expected_devices(design: dict) -> dict:
     """``(class, nets) -> size`` of every design device, in the extraction's classes."""
-    devices = clamp.placed_devices(design)
     wanted = {}
-    for device in devices.values():
+    for device in design["devices"]:
         nodes, p = device["nodes"], device["params"]
         if device["model"] == "rppd":
             wanted[("rppd", tuple(nodes))] = (_nm(p["w"]), _nm(round(clamp.rppd_length(p), 3)))
         elif device["model"] == "cap_cmim":
-            count, width, height = clamp.plates(p)
-            wanted[("cap_cmim", tuple(sorted(nodes)))] = (round(p["w"] * p["l"] * 1e6), _nm(2 * count * (width + height)))
+            key = ("cap_cmim", tuple(sorted(nodes)))
+            wanted.setdefault(key, []).append((round(p["w"] * p["l"] * 1e6), _nm(2 * (p["w"] + p["l"]))))
+            wanted[key].sort()
         else:
             drain, gate, source, bulk = nodes
             kind = "pfet" if device["model"] == "sg13_hv_pmos" else "nfet"
@@ -344,7 +344,7 @@ def expected_devices(design: dict) -> dict:
 
 
 def extracted_devices(extracted: dict) -> dict:
-    """The same keys from ``klt extract``, fingers and plates summed.
+    """The same keys from ``klt extract``, with fingers summed and each MIM plate compared.
 
     The two internal nets have no label: each is named from the capacitor that
     ties it to a rail.
@@ -368,8 +368,8 @@ def extracted_devices(extracted: dict) -> dict:
             continue
         if device["class"] == "cap_cmim":
             key = ("cap_cmim", tuple(sorted(nets.values())))
-            area, other = found.get(key, (0, 0))
-            found[key] = (area + round(params["area_um2"] * 1e6), other + _nm(params["perimeter_um"]))
+            found.setdefault(key, []).append((round(params["area_um2"] * 1e6), _nm(params["perimeter_um"])))
+            found[key].sort()
             continue
         key = (device["class"], (tuple(sorted((nets["d"], nets["s"]))), nets["g"], nets["b"]))
         total, length = found.get(key, (0, _nm(params["l_um"])))
@@ -400,7 +400,9 @@ def judge_nets(design: dict, extracted: dict, fixture: bool) -> tuple[dict, list
     if found != wanted:
         problems.append(f"devices differ from the design: found {sorted(found.items())}, "
                         f"expected {sorted(wanted.items())}")
-    return {"nets": nets, "device_counts": extracted.get("device_counts")}, problems
+    plates = [{"nets": nodes, "area_um2": area / 1e6, "perimeter_um": perimeter / 1000}
+              for (kind, nodes), sizes in found.items() if kind == "cap_cmim" for area, perimeter in sizes]
+    return {"nets": nets, "device_counts": extracted.get("device_counts"), "mim_plates": plates}, problems
 
 
 def lvs_request(layout: Path, netlist: Path) -> dict:
@@ -442,27 +444,27 @@ def lvs(klt: Sequence[str], layout: Path, netlist: Path) -> dict:
 def mismatched_references(design: dict) -> dict[str, str]:
     """The reference with one device fault each, named for it."""
 
-    def changed(name: str, **params: float) -> str:
+    def changed(device: dict, **params: float) -> str:
         edited = copy.deepcopy(design)
-        device = next(d for d in edited["devices"] if d["name"] == name)
-        device["params"].update(params)
+        target = next(d for d in edited["devices"] if d["name"] == device["name"])
+        target["params"].update(params)
         return clamp.reference_netlist(edited)
 
     healthy = clamp.reference_netlist(design)
     flavour = healthy.replace("sg13_hv_pmos", "sg13_lv_pmos")
-    one_plate = "\n".join(line for line in healthy.splitlines() if not line.startswith("XCTimer_1 ")) + "\n"
     devices = clamp.placed_devices(design)
-    p = {place: devices[place]["params"] for place in devices}
-    name = {place: devices[place]["name"] for place in devices}
+    timer = devices["timer_caps"][-1]
+    one_plate = "\n".join(line for line in healthy.splitlines() if not line.startswith(f"X{timer['name']} ")) + "\n"
+    clamp_params = devices["clamp"]["params"]
     return {
-        "one clamp finger fewer": changed(name["clamp"], w=p["clamp"]["w"] * (1 - 1 / p["clamp"]["ng"])),
-        "clamp gate length": changed(name["clamp"], l=p["clamp"]["l"] + 0.05),
-        "driver PMOS width": changed(name["pdrv"], w=p["pdrv"]["w"] / 2),
-        "driver NMOS width": changed(name["ndrv"], w=p["ndrv"]["w"] * 2),
+        "one clamp finger fewer": changed(devices["clamp"], w=clamp_params["w"] * (1 - 1 / clamp_params["ng"])),
+        "clamp gate length": changed(devices["clamp"], l=clamp_params["l"] + 0.05),
+        "driver PMOS width": changed(devices["pdrv"], w=devices["pdrv"]["params"]["w"] / 2),
+        "driver NMOS width": changed(devices["ndrv"], w=devices["ndrv"]["params"]["w"] * 2),
         "driver PMOS in the LV flavour": flavour,
-        "one resistor leg removed": changed(name["resistor"], b=p["resistor"]["b"] - 1),
-        "feed-forward capacitor size": changed(name["cff_cap"], w=p["cff_cap"]["w"] - 1),
-        "timer capacitor size": changed(name["timer_cap"], w=p["timer_cap"]["w"] - 2),
+        "one resistor leg removed": changed(devices["resistor"], b=devices["resistor"]["params"]["b"] - 1),
+        "feed-forward capacitor size": changed(devices["cff_cap"], w=devices["cff_cap"]["params"]["w"] - 1),
+        "timer capacitor size": changed(timer, w=timer["params"]["w"] - 2),
         "one timer capacitor plate removed": one_plate,
     }
 
@@ -480,7 +482,7 @@ def resized(design: dict, place: str, **params: float) -> dict:
 def device_variants(design: dict) -> dict[str, dict]:
     """Layouts drawn with one wrong device, each LVS'd against the healthy reference."""
     devices = clamp.placed_devices(design)
-    p = {place: devices[place]["params"] for place in devices}
+    p = {place: devices[place]["params"] for place in ("clamp", "resistor", "cff_cap")}
     fingers = p["clamp"]["ng"] - 2
     return {
         "one resistor leg removed": resized(design, "resistor", b=p["resistor"]["b"] - 1),

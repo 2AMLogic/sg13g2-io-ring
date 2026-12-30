@@ -57,21 +57,51 @@ class Design(unittest.TestCase):
         devices = clamp.placed_devices(DESIGN)
         self.assertEqual(clamp.finger(devices["clamp"]), (50.0, 0.6, 80))
         self.assertEqual(clamp.finger(devices["pdrv"]), (50.0, 0.5, 8))
-        self.assertEqual(devices["timer_cap"]["params"], {"w": 82.0, "l": 82.0})
+        timers = [d for d in DESIGN["devices"] if d["nodes"] == ["NTRI", "VSSIO"]]
+        self.assertEqual([(d["model"], d["params"]) for d in timers],
+                         [("cap_cmim", {"w": 82.0, "l": 41.0})] * 2)
 
     def test_the_hold_on_fault_condition_is_read(self):
         self.assertIn("XNdrv", "".join(f"X{d['name']} " for d in DESIGN["devices"]))
 
-    def test_a_timer_capacitor_over_mim_g_is_split_at_the_same_area(self):
-        count, width, height = clamp.plates({"w": 82.0, "l": 82.0})
-        self.assertEqual((count, width, height), (2, 82.0, 41.0))
-        self.assertLessEqual(width * height, clamp.MIM_MAX_UM2)
-        self.assertEqual(clamp.plates({"w": 58.0, "l": 58.0})[0], 1)
+    def test_timer_cards_drive_both_the_drawing_and_the_references(self):
+        for count in (1, 2):
+            with self.subTest(count=count):
+                design = copy.deepcopy(DESIGN)
+                first, second = clamp.placed_devices(design)["timer_caps"]
+                first["params"].update(w=80, l=40)
+                if count == 1:
+                    design["devices"].remove(second)
+                canvas, _ = clamp.build(design)
+                plates = [s["rect_um"] for s in canvas.shapes if s["layer"] == list(clamp.MIM)]
+                self.assertCountEqual([(x1 - x0, y1 - y0) for x0, y0, x1, y1 in plates],
+                                      [(80, 40), (82, 41)][:count] + [(58, 58)])
+                for name in (clamp.CELL, clamp.FIXTURE):
+                    cards = [line for line in clamp.reference_netlist(design, name).splitlines()
+                             if " NTRI VSSIO cap_cmim " in line]
+                    self.assertCountEqual(cards, [f"X{first['name']} NTRI VSSIO cap_cmim w=80u l=40u",
+                                                  f"X{second['name']} NTRI VSSIO cap_cmim w=82u l=41u"][:count])
+
+    def test_extraction_checks_each_timer_plate_even_when_the_totals_agree(self):
+        key = ("cap_cmim", ("NTRI", "VSSIO"))
+        expected = check.expected_devices(DESIGN)[key]
+        for lengths, matches in (((41, 41), True), ((40, 42), False)):
+            with self.subTest(lengths=lengths):
+                devices = [{"class": "cap_cmim", "nets": {"a": "VSSIO", "b": "$2"},
+                            "params": {"area_um2": 82 * l_um, "perimeter_um": 2 * (82 + l_um)}} for l_um in lengths]
+                self.assertEqual(check.extracted_devices({"devices": devices})[key] == expected, matches)
+
+    def test_oversized_timer_device_is_refused(self):
+        design = copy.deepcopy(DESIGN)
+        timer = next(d for d in design["devices"] if d["nodes"] == ["NTRI", "VSSIO"])
+        timer["params"]["l"] = 82
+        with self.assertRaisesRegex(ValueError, "MIM.g"):
+            clamp.build(design)
 
     def test_the_reference_states_every_device_at_its_size(self):
         text = clamp.reference_netlist(DESIGN)
         cards = [line for line in text.splitlines() if line.startswith("X")]
-        self.assertEqual(len(cards), 7)  # six devices, one of them on two plates
+        self.assertEqual(len(cards), len(DESIGN["devices"]))
         self.assertIn("XClamp VDDIO GCL VSSIO VSSIO sg13_hv_nmos w=4000u l=0.6u", cards)
         self.assertIn("XTimer VDDIO NTRI VSSIO rppd w=1u l=392.872973u b=7 ps=0.18u", cards)
 
