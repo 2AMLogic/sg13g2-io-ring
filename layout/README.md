@@ -838,8 +838,8 @@ The extraction uncertainty is unquantified. The `io_ana_lc` model margin is 13.3
 `io_clamp_vddio`, in [`clamp/cells/`](clamp/cells/), written by
 [`clamp.py`](clamp.py) from
 [`design/io_clamp_vddio.spice`](../design/io_clamp_vddio.spice).
-**Exploratory: the sizing is still proposed.** The powered benches fail with it
-(TB.3 0 of 9, TB.4 0 of 27, ESD.6 gate limits,
+**Exploratory: the sizing is still proposed.** The powered benches on the
+earlier single-plate schematic failed (TB.3 0 of 9, TB.4 0 of 27, ESD.6 gate limits,
 [record](../sim/clamp-vddio/README.md)), so it may change. The CELL and LU rows
 are proposed, nothing is ratified and nothing here is signoff. No bench was run
 on this layout or on a netlist extracted from it.
@@ -852,7 +852,7 @@ There is no bond pad.
 |---|---|
 | Under `VSSIO` and `VDDIO` (y = 149 to 206) | `XClamp`: 80 fingers of 50 µm in ten groups of 8, a `pSD` tie strip between groups. Source strips rise into `VSSIO`, drain strips into `VDDIO`, through `TopVia1`. |
 | y = 87 to 148 | `XPdrv` in its n-well, `XTimer` as a folded `rppd`, `XNdrv` |
-| y = 3 to 86 | `XCTimer` as two 82 x 41 µm plates, `XCff` as one 58 x 58 µm plate |
+| y = 3 to 86 | `XCTimer_0` and `XCTimer_1` at 82 × 41 µm each, `XCff` at 58 × 58 µm |
 
 `VDD` and `VSS` pass through and touch no device. No `Activ` is closer than
 6 µm to a side seam, so a neighbouring pad opening (10 µm inside its cell) is
@@ -860,12 +860,12 @@ more than 11.2 µm away (CELL.6). The estimate in `design/README.md` that the
 cell fits the 55 µm between the pad zone and the rails did not hold: the
 capacitors alone are taller.
 
-**One size is not drawn as written.** `XCTimer` is 82 x 82 µm = 6724 µm², and
-the PDK's `MIM.g` allows 5625 µm² per MIM device. It is drawn as two parallel
-82 x 41 µm plates: the same area, 492 instead of 328 µm of perimeter, so by
-the model's `cmim_core` coefficients about 6.6 fF (0.07 %) more capacitance.
-The LVS reference has one card per plate. The design netlist is unchanged, so
-the schematic simulations still model one plate.
+**Timer geometry.** Each schematic timer instance produces one MIM rectangle
+and one card in each sized LVS reference. The two plates connect in parallel
+between `NTRI` and `VSSIO`. Each occupies 3,362 µm² and meets the 5,625 µm²
+MIM.g limit. Their combined area equals the earlier schematic square's
+6,724 µm². The extra 164 µm of perimeter adds 6.56 fF (0.065%) at `cap_typ`.
+[Design calculation](../design/README.md#io_clamp_vddio-topology-and-sizing).
 
 **Guard rings, and how LU.2 is read.** LU.2 is written for devices tied to a
 pad; this cell has none. It is read as: a closed `pSD` ring to `VSSIO` around
@@ -907,7 +907,10 @@ The native runs exit 3, for the findings below.
 
 ### What the records show
 
-[`clamp/records/`](clamp/records/), taken 2026-12-29.
+The [2026-12-30 clamp check](clamp/records/20261230T023742Z-clamp.json)
+records each extracted plate's nets, area and perimeter for the cell and
+fixture. Both regenerated streams and both references reproduce the bytes
+checked on 2026-12-29. The [native DRC records](clamp/records/) are from that run.
 
 - On the cell and on the fixture (corner, `io_fill_05`, `io_pad_vddio`, clamp,
   `io_pad_vssio`, `io_fill_05`, `io_pad_vdd`, `io_pad_vss`): curated DRC

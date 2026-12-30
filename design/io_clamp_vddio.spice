@@ -15,7 +15,9 @@
 * Timer (ESD.3): rppd from VDDIO to NTRI, cap_cmim from NTRI to VSSIO.
 * The resistor bulk is the p-substrate, VSSIO. Eight legs of 48 um by 1 um.
 XTimer VDDIO NTRI VSSIO rppd w=1u l={rt_l} b={rt_b} m=1
-XCTimer NTRI VSSIO cap_cmim w={ct} l={ct}
+* Two parallel plates preserve the ct-squared area within MIM.g per device.
+XCTimer_0 NTRI VSSIO cap_cmim w={ct} l={ct/2}
+XCTimer_1 NTRI VSSIO cap_cmim w={ct} l={ct/2}
 * Driver inverter, powered from the clamped rail. Both bodies go to their
 * own rail: PMOS to VDDIO (n-well), NMOS to VSSIO (substrate). The PMOS is
 * wide and the NMOS narrow: the powered clamp triggers on a smaller rise.

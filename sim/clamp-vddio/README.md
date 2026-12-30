@@ -11,6 +11,11 @@ ruling of 2026-12-24 on #17. A limit is never relaxed here. A value over a
 limit is recorded with its value, its conditions and a proposed correction;
 a missing point, trace or control fails the milestone.
 
+The [two-plate timer check](records/20261230T023555Z-timer/record.md) records
+one local nominal ESD.9 run and identifies the clamp included by the TB.2
+generator. The earlier fleet records measured the single-plate DUT identified
+by the digest in each manifest.
+
 ## What runs
 
 One self-contained ngspice deck per point, carried to the batch fleet as

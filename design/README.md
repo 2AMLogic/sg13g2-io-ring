@@ -15,7 +15,7 @@ Simulation evidence is under [`sim/`](../sim/README.md).
 ## `io_clamp_vddio`: topology and sizing
 
 ```
-VDDIO ──XTimer (rppd, 101 kΩ)──┬── XCTimer (cap_cmim, 10.1 pF) ── VSSIO
+VDDIO ──XTimer (rppd, 101 kΩ)──┬── XCTimer_0 ∥ XCTimer_1 (10.1 pF total) ── VSSIO
                                │
                                └── gates of XPdrv (PMOS, 400 µm) and XNdrv (NMOS, 5 µm)
 VDDIO ── XPdrv ──┬── GCL ── XNdrv ── VSSIO
@@ -33,7 +33,7 @@ Pins `VDDIO VSSIO VDD VSS`: the cell passes all four rails and uses two.
 | `XPdrv` | `sg13_hv_pmos` | W = 400 µm in 8 fingers, L = 0.5 µm | Charges the 11 pF gate of `XClamp` in under 0.5 ns when the timer node lags. L meets SUP.4. |
 | `XNdrv` | `sg13_hv_nmos` | W = 5 µm, L = 0.6 µm | Pulls `GCL` down in standby. Narrow on purpose: on a powered rail the clamp triggers when the rail rises about 1.3 V above the timer node (W = 20 µm needed 1.7 V and a 5.0 V peak). |
 | `XTimer` | `rppd` | 1 µm wide, 8 legs of 48 µm (`b = 7`) | 101 kΩ at `res_typ` (the model gives 9.904 µA at 1.0 V). A serpentine as it would be drawn. |
-| `XCTimer` | `cap_cmim` | 82 µm × 82 µm | 10.1 pF at `cap_typ` (1.5 fF/µm² plus the perimeter term). RC ≈ 1.02 µs: 9 times the 110 ns pulse and a hundredth of the 100 µs ramp (ESD.3). At `res_wcs` × `cap_wcs` it is 1.23 µs, at `res_bcs` × `cap_bcs` 0.83 µs. |
+| `XCTimer_0`, `XCTimer_1` | `cap_cmim` | Two parallel 82 × 41 µm plates from `NTRI` to `VSSIO` | 10.1 pF total at `cap_typ`. RC ≈ 1.02 µs, about 9 times the 110 ns pulse and a hundredth of the 100 µs ramp (ESD.3). At `res_wcs` × `cap_wcs` it is about 1.23 µs, at `res_bcs` × `cap_bcs` 0.83 µs. |
 | `XCff` | `cap_cmim` | 58 µm × 58 µm | 5.1 pF from `VDDIO` to `GCL`. A builder addition, not in the ESD.2 text: it couples the fast edge onto the discharge gate and loads the rail, which keeps the powered TB.3 peak at 4.67 V instead of 5.0 V. It costs in-ramp current in TB.4 (0.33 µA with it). #17 ratifies or rejects it. |
 
 **Bodies.** `XClamp` and `XNdrv` have source and body at `VSSIO` (the
@@ -57,9 +57,16 @@ proposes in place of NC.2.
 **Sizes are exploratory.** They come from single-corner probes on ngspice-47
 and the full benches under `sim/clamp-vddio/records/`. The
 [exploratory layout](../layout/README.md#vddio-rail-clamp-cell-exploratory) is
-200 x 250 µm: the devices do not fit the 55 µm circuit zone, and the 82 µm
-timer capacitor is over the PDK's `MIM.g` limit for one device, so the layout
-draws it as two plates.
+200 × 250 µm and extends beyond the 55 µm circuit zone.
+
+Each timer plate is `ct` wide and `ct/2` long. At the default `ct=82u`, each
+occupies 3,362 µm², below the PDK's MIM.g limit of 5,625 µm² per device.
+The earlier single square and the two parallel plates both occupy 6,724 µm².
+Their total perimeter increases from 328 to 492 µm. At the pinned model's
+nominal temperature, 1.5 fF/µm² of area and 40 aF/µm of perimeter give
+10.10568 pF for the pair, up 6.56 fF (0.065%) from 10.09912 pF for the square.
+[IHP v0.3.0 capacitor model](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/5cccb161f7492697cfa52eb14dc03beb00bdca9e/ihp-sg13g2/libs.tech/ngspice/models/capacitors_mod.lib#L45-L63)
+and [typical corner](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/5cccb161f7492697cfa52eb14dc03beb00bdca9e/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib#L20-L26).
 
 ## `io_gpio`: pins, sizing and stress
 

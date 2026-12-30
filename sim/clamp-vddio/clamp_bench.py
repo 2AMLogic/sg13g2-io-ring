@@ -97,13 +97,12 @@ LIMITS = {
     "tb3_recovery_window": (5e-6, 6e-6),
 }
 
-#: The cell's sizing: the ``params:`` defaults of ``DUT_FILE``. A bench that
-#: needs another sizing (NC.2, NC.3, the no-feed-forward variant) overrides
-#: it on its instance line and says so in its unit id.
+#: DUT defaults used by the witnesses and fault variants. The timer plates
+#: take their sizing directly from the included subcircuit.
 DUT = {
     "wc": "4000u", "nfc": "80",
     "wdp": "400u", "ndp": "8", "wdn": "5u",
-    "rt_l": "48u", "rt_b": "7", "ct": "82u", "cff": "58u",
+    "rt_l": "48u", "rt_b": "7", "cff": "58u",
 }
 SEED_BASE = 20261224
 N_DRAWS = 1200

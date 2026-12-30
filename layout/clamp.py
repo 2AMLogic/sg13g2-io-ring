@@ -13,8 +13,7 @@ high and as wide as the discharge NMOS needs, rounded up to 5 µm (CELL.14):
   ``VDDIO``, straight through ``TopVia1``;
 - below it, left to right, the driver PMOS in its n-well with a closed N+ ring,
   the timer ``rppd`` as a folded body, and the driver NMOS in its own P+ ring;
-- at the die edge, the timer and feed-forward ``cap_cmim``. The timer capacitor
-  is over ``MIM.g``, so it is drawn as parallel plates (:func:`plates`);
+- at the die edge, one plate per timer and feed-forward ``cap_cmim`` instance;
 - ``VDD`` and ``VSS`` only pass through.
 
 Internal nets: ``GCL`` on a ``Metal3`` trunk, ``NTRI`` on another.
@@ -104,9 +103,10 @@ def _r(value: float) -> float:
 
 
 def _number(text: str, params: dict[str, float]) -> float:
-    """A SPICE value: ``4000u``, ``80``, ``{wc}``. Lengths come out in µm."""
-    if text.startswith("{") and text.endswith("}"):
-        return params[text[1:-1].lower()]
+    """A SPICE value: ``4000u``, ``80``, ``{wc}``, ``{ct/2}``. Lengths come out in µm."""
+    param = re.fullmatch(r"\{(\w+)(?:/([1-9]\d*))?\}", text.lower())
+    if param:
+        return params[param[1]] / int(param[2] or 1)
     match = re.fullmatch(r"([0-9.]+)u?", text)
     if not match:
         raise ValueError(f"not a plain value: {text!r}")
@@ -158,7 +158,7 @@ def read_design(path: Path = DESIGN) -> dict:
 #: (model, nodes) -> the place the floorplan gives it, and the instance parameters it has.
 PLACES = {
     ("rppd", ("VDDIO", "NTRI", "VSSIO")): ("resistor", {"w", "l", "b", "m"}),
-    ("cap_cmim", ("NTRI", "VSSIO")): ("timer_cap", {"w", "l"}),
+    ("cap_cmim", ("NTRI", "VSSIO")): ("timer_caps", {"w", "l"}),
     ("cap_cmim", ("VDDIO", "GCL")): ("cff_cap", {"w", "l"}),
     ("sg13_hv_nmos", ("GCL", "NTRI", "VSSIO", "VSSIO")): ("ndrv", {"w", "l", "ng", "m"}),
     ("sg13_hv_pmos", ("GCL", "NTRI", "VDDIO", "VDDIO")): ("pdrv", {"w", "l", "ng", "m"}),
@@ -174,12 +174,21 @@ def placed_devices(design: dict) -> dict:
         if key not in PLACES:
             raise ValueError(f"no place in the floorplan for {device}")
         place, wanted = PLACES[key]
-        if place in found:
-            raise ValueError(f"two devices for {place}")
         params = device["params"]
         if set(params) != wanted or params.get("m", 1) != 1:
             raise ValueError(f"{device['name']}: expected parameters {sorted(wanted)} with m=1, got {params}")
-        found[place] = device
+        if device["model"] == "cap_cmim":
+            if params["w"] * params["l"] > MIM_MAX_UM2:
+                raise ValueError(f"{device['name']}: {params} exceeds MIM.g ({MIM_MAX_UM2:g} um² per device)")
+            for side in (params["w"], params["l"]):
+                if side <= 0 or abs(side / rails.GRID_UM - round(side / rails.GRID_UM)) > 1e-6:
+                    raise ValueError(f"{device['name']}: expected positive dimensions on the grid, got {params}")
+        if place == "timer_caps":
+            found.setdefault(place, []).append(device)
+        elif place in found:
+            raise ValueError(f"two devices for {place}")
+        else:
+            found[place] = device
     missing = {place for place, _ in PLACES.values()} - set(found)
     if missing:
         raise ValueError(f"the design lacks {sorted(missing)}")
@@ -202,43 +211,23 @@ def rppd_length(params: dict) -> float:
     return (bends + 1) * params["l"] + (2 / RPPD_KAPPA * (params["w"] + RPPD_DW) + RPPD_PS) * bends
 
 
-def plates(params: dict) -> tuple[int, float, float]:
-    """``(count, width, height)`` of the equal MIM plates that draw one capacitor.
-
-    ``MIM.g`` limits one plate to :data:`MIM_MAX_UM2`, so a larger design
-    capacitor is drawn as parallel plates of the same total area. That keeps
-    ``w * l`` exactly and adds perimeter.
-    """
-    count = max(1, math.ceil(params["w"] * params["l"] / MIM_MAX_UM2 - 1e-9))
-    height = params["l"] / count
-    if abs(height * 1000 - round(height * 200) * 5) > 1e-6:
-        raise ValueError(f"{params} does not split into {count} plates on the grid")
-    return count, params["w"], _r(height)
-
-
 def reference_netlist(design: dict, name: str = CELL) -> str:
     """The LVS reference, one ``X`` card per design device, for ``subckt-call`` LVS.
 
     Sizes are the design's: MOS total width and length, capacitor sides, and the
-    folded resistor's model length. A capacitor over ``MIM.g`` has one card per
-    drawn plate (:func:`plates`). ``VDD`` and ``VSS`` connect to nothing.
+    folded resistor's model length. ``VDD`` and ``VSS`` connect to nothing.
     """
-    devices = placed_devices(design)
+    placed_devices(design)
     out = [
         f"* {name}: LVS reference derived from design/{CELL}.spice by layout/clamp.py.",
         f".subckt {name} {' '.join(design['pins'])}",
     ]
-    for place in ("resistor", "timer_cap", "ndrv", "pdrv", "cff_cap", "clamp"):
-        device = devices[place]
+    for device in design["devices"]:
         p = device["params"]
         head = f"X{device['name']} {' '.join(device['nodes'])} {device['model']}"
         if device["model"] == "rppd":
             out.append(f"{head} w={p['w']:g}u l={rppd_length(p):.6f}u b={int(p['b'])} ps={RPPD_PS:g}u")
-        elif device["model"] == "cap_cmim" and plates(p)[0] > 1:
-            count, width, height = plates(p)
-            out += [f"X{device['name']}_{i} {' '.join(device['nodes'])} cap_cmim w={width:g}u l={height:g}u"
-                    for i in range(count)]
-        else:  # MOS and an unsplit cap_cmim state the design's w and l
+        else:
             out.append(f"{head} w={p['w']:g}u l={p['l']:g}u")
     out.append(".ends")
     return "\n".join(out) + "\n"
@@ -521,36 +510,38 @@ def draw_resistor(canvas: Canvas, params: dict) -> dict:
     return {"vddio": vddio, "ntri": ntri, "box": [RES_X, low, right, max(high, top)]}
 
 
-def draw_cap(canvas: Canvas, x0: float, y0: float, params: dict, strip_y: tuple[float, float]) -> dict:
-    """One capacitor: its plates stacked over one ``Metal5``, a ``TopMetal1`` bar on each.
-
-    ``strip_y`` is the bar's span within the lowest plate. Returns the outline
-    of the plates and the bars.
-    """
-    count, width, height = plates(params)
-    x1 = _r(x0 + width)
+def draw_cap_stack(canvas: Canvas, x0: float, y0: float, devices: Sequence[dict],
+                   strip_y: tuple[float, float]) -> dict:
+    """Draw one MIM rectangle per device, with individual top bars and a common Metal5 bottom."""
     bars = []
-    for i in range(count):
-        low = _r(y0 + i * (height + MIM_SPACE))
-        canvas.rect(MIM, x0, low, x1, _r(low + height))
+    top = y0 - MIM_SPACE
+    right = x0
+    for device in devices:
+        p = device["params"]
+        low = _r(top + MIM_SPACE)
+        x1, top = _r(x0 + p["w"]), _r(low + p["l"])
+        canvas.rect(MIM, x0, low, x1, top)
         bar = [_r(x0 + 1.0), _r(low + strip_y[0]), _r(x1 - 1.0), _r(low + strip_y[1])]
         canvas.rect(TM1, *bar)
         canvas.vmim(*bar)
         bars.append(bar)
-    top = _r(y0 + count * height + (count - 1) * MIM_SPACE)
-    canvas.rect(M5, _r(x0 - MIM_ENC), _r(y0 - MIM_ENC), _r(x1 + MIM_ENC), _r(top + MIM_ENC))
-    return {"outline": [x0, y0, x1, top], "bars": bars}
+        right = max(right, x1)
+    canvas.rect(M5, _r(x0 - MIM_ENC), _r(y0 - MIM_ENC), _r(right + MIM_ENC), _r(top + MIM_ENC))
+    return {"outline": [x0, y0, right, top], "bars": bars}
 
 
 def draw_caps(canvas: Canvas, devices: dict) -> dict:
-    timer = devices["timer_cap"]["params"]
-    cff = devices["cff_cap"]["params"]
-    for params in (timer, cff):
-        if params["w"] != params["l"] or not 30 <= params["w"] <= 82:
-            raise ValueError(f"a square capacitor of side 30 to 82 um is drawn, got {params}")
-    if TIMER_CAP[0] + timer["w"] + MIM_ENC + 5 > CFF_CAP_X or plates(cff)[0] != 1:
-        raise ValueError("the capacitors do not fit their places")
-    first = draw_cap(canvas, *TIMER_CAP, timer, (18.0, 26.0))
+    timers = devices["timer_caps"]
+    cff = devices["cff_cap"]
+    if cff["params"]["w"] != cff["params"]["l"] or not 30 <= cff["params"]["w"] <= 82:
+        raise ValueError(f"the feed-forward capacitor must be square with side 30 to 82 um: {cff}")
+    first = draw_cap_stack(canvas, *TIMER_CAP, timers, (18.0, 26.0))
+    _, _, right, top = first["outline"]
+    if right + MIM_ENC + 5 > CFF_CAP_X or right < VSSIO_RISER[1] or top > 86.0:
+        raise ValueError("the timer plates do not fit their VSSIO connection")
+    if any(bar[2] < 42.0 or device["params"]["l"] < 26.0
+           for bar, device in zip(first["bars"], timers)):
+        raise ValueError("a timer plate does not fit its NTRI bar")
     # top plates: NTRI, one riser over the bars and up to the trunk
     canvas.rect(TM1, 38.0, first["bars"][0][1], 42.0, 89.6)
     canvas.pad(M3, TM1, 38.0, 87.6, 42.0, 89.6)
@@ -560,7 +551,7 @@ def draw_caps(canvas: Canvas, devices: dict) -> dict:
     canvas.pad(M5, TM1, VSSIO_RISER[0], 87.2, VSSIO_RISER[1], 89.4)
     canvas.rect(TM1, VSSIO_RISER[0], 87.2, VSSIO_RISER[1], rails.RAIL_BANDS["VSSIO"][1])
 
-    second = draw_cap(canvas, CFF_CAP_X, CAP_Y0, cff, (17.0, 25.0))
+    second = draw_cap_stack(canvas, CFF_CAP_X, CAP_Y0, [cff], (17.0, 25.0))
     # top plate: VDDIO, TopMetal2 strap over VSSIO into the rail
     strap = [121.0, 20.0, 127.0, rails.RAIL_BANDS["VDDIO"][1] - 1.0]
     canvas.rect(TM2, *strap)
