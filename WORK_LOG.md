@@ -4,6 +4,12 @@ Merged pull requests and closed issues.
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #101**: docs: record io_ana_lc TB.2 upload failure
+- **Issue #94** (closed): io_clamp_vddio timer capacitor exceeds MIM.g as one device
+- **PR #102**: fix: model each clamp timer plate in the schematic
+
 ### 2026-12-29
 
 - **PR #96**: sim: record the io_ana TB.2 run; io_ana_lc still refused capacity
