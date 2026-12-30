@@ -6,7 +6,7 @@ The generated timestamp dates the snapshot. Run `git log -1 -- WORK_PLAN.md` to 
 
 <!-- Maintained automatically by the Guide triage agent. -->
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-30T01:48:51Z (snapshot; compare against live labels)_
+_Generated: 2026-12-30T05:55:59Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -25,9 +25,8 @@ _None._
 
 - **#7**: Design and simulate the SG13G2 bidirectional GPIO cell *(held)*
 - **#17**: Ratify the DR-0001 schematic simulation targets *(held)*
-- **#84**: Run the ESD pulse bench (TB.2) on the analog pad cells with the rail clamp
+- **#84**: Run the ESD pulse bench (TB.2) on the analog pad cells with the rail clamp *(held)*
 - **#91**: Give the GPIO level shifter a defined state while VDD is down
-- **#94**: io_clamp_vddio timer capacitor exceeds MIM.g as one device
 - **#97**: Finish the TB.5 rerun of io_gpio on the power-sequencing netlist (60 GE.9 points, GE.1, GE.2, GE.7) *(held)*
 
 ## Ready
@@ -46,7 +45,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#84**: Run the ESD pulse bench (TB.2) on the analog pad cells with the rail clamp
+- **#84**: Run the ESD pulse bench (TB.2) on the analog pad cells with the rail clamp *(held)*
 - **#91**: Give the GPIO level shifter a defined state while VDD is down
 
 ## PRs Awaiting Review
@@ -68,7 +67,7 @@ Issues carrying `loom:curated`.
 - **#3**: Design SG13G2 1.2 V-to-3.3 V level shifter, Schmitt GPIO transceiver, and active VDDIO rail-clamp schematics across PVT *(curated)* *(held)*
 - **#7**: Design and simulate the SG13G2 bidirectional GPIO cell *(curated)* *(held)*
 - **#17**: Ratify the DR-0001 schematic simulation targets *(curated)* *(held)*
-- **#84**: Run the ESD pulse bench (TB.2) on the analog pad cells with the rail clamp *(curated)*
+- **#84**: Run the ESD pulse bench (TB.2) on the analog pad cells with the rail clamp *(curated)* *(held)*
 - **#91**: Give the GPIO level shifter a defined state while VDD is down *(curated)*
 - **#97**: Finish the TB.5 rerun of io_gpio on the power-sequencing netlist (60 GE.9 points, GE.1, GE.2, GE.7) *(curated)* *(held)*
 
@@ -79,6 +78,7 @@ Issues carrying `loom:curated`.
 - **#89**: Share closed-window peak calculations in the clamp and ESD extractors *(hermit)*
 - **#93**: Use one submission receipt parser for clamp attach and collect *(hermit)*
 - **#99**: Read the analog capacitance report once for grading and archival *(hermit)*
+- **#103**: Reuse the streaming file digest in six layout evidence runners *(hermit)*
 
 ## Epics
 
@@ -90,13 +90,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 1 |
 | Very important | 0 |
-| Important | 6 |
+| Important | 5 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 1 |
 | Curated | 6 |
-| Architect / Hermit proposals | 5 |
+| Architect / Hermit proposals | 6 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
