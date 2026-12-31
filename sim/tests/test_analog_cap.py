@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import math
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SIM = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SIM / "analog-cap"))
@@ -92,6 +95,40 @@ class Deck(unittest.TestCase):
         for value in ("dc 0 ac 0.01", "dc 1.65 ac 0.01", "dc 3.3 ac 0.01", "ac lin 1 1e+06 1e+06"):
             self.assertIn(value, text)
         self.assertEqual(text.count("io_ana_lc\n"), 6)
+
+
+class Collection(unittest.TestCase):
+    def test_archives_graded_report_when_input_is_replaced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            gen, out, record = root / "gen", root / "out", root / "record"
+            manifest = bench.generate(gen)
+            ids = [unit["id"] for unit in manifest["units"]]
+            stdout = "".join(f"m_{name} = {value}\n" for name, value in synthetic().items())
+            for uid in ids:
+                (out / uid).mkdir(parents=True)
+                (out / uid / "stdout.bin").write_text(stdout)
+
+            original = {"units": [{"id": uid, "status": "pass"} for uid in ids],
+                        "environment": {"klt_version": "original"}}
+            report_path = root / "report.json"
+            report_path.write_text(json.dumps(original))
+            load_report = gc.load_report
+
+            def load_then_replace(path):
+                report = load_report(path)
+                path.write_text('{"units": []}')
+                return report
+
+            with patch.object(gc, "load_report", side_effect=load_then_replace) as loader:
+                status = bench.main(["collect", str(gen), str(record), str(out), str(report_path)])
+
+            self.assertEqual(status, 0)
+            data = json.loads((record / "results.json").read_text())
+            self.assertEqual(list(data["results"]), ids)
+            self.assertEqual(data["environment"]["klt_version"], "original")
+            self.assertEqual(gc.load_report(record / "klt" / "report.json.gz"), original)
+            loader.assert_called_once_with(report_path)
 
 
 if __name__ == "__main__":
