@@ -154,11 +154,13 @@ class GatedMerge(unittest.TestCase):
         return next(line for line in self.SCRIPT.splitlines() if line.startswith(prefix))
 
     def merge(self, config: dict, *, native: bool, head_now: str = CHECKED, gate_rc: int = 0,
-              base_now: str = "main", pending: bool = False, merged_after: int = 99):
+              base_now: str = "main", pending: bool = False, merged_after: int = 99,
+              release: bool = False, dry_run: bool = False, base_later: str | None = None):
         """(exit status, merge calls, output). ``native`` picks the daemon paths over the shell fallbacks.
 
         ``pending`` answers the write with a merge already in progress, which completes after
-        ``merged_after`` waits.
+        ``merged_after`` waits. ``release`` leaves a Champion hold release pending; its forge writes
+        are collected in ``self.writes``. ``base_later`` retargets the PR during the precondition gate.
         """
         # What the real merge-exec and the forge each say (the former after its own wait).
         exec_fail = ("Merge API call returned but PR #7 is not merged" if pending else
@@ -175,6 +177,10 @@ class GatedMerge(unittest.TestCase):
             calls.touch()
             waits = root / "waits"
             waits.touch()
+            writes = root / "writes"
+            writes.touch()
+            moved = root / "moved"
+            later = base_now if base_later is None else base_later
             verbs = "printf '  merge-precondition\\n  merge-exec\\n'" if native else "true"
             gate = "echo LOOM-TREE-CHECKS-CLEAN" if gate_rc == 0 else f"echo 'Merge blocked: STALE'; exit {gate_rc}"
             daemon = root / "daemon"
@@ -185,6 +191,11 @@ case "$2" in
   merge-precondition)
     for a in "$@"; do [[ "$a" != --expected-head-sha=* ]] || pin="${{a#*=}}"; done
     if [[ -n "$pin" && "$pin" != {head_now} ]]; then echo 'LOOM-MERGE-PRECONDITION HEAD-MISMATCH'; exit 8; fi
+    touch '{moved}'
+    if [[ " $* " == *" --dry-run "* ]]; then printf 'INFO\\t[dry-run] Would merge PR #7\\nLOOM-MERGE-PRECONDITION DRY-RUN\\n'; exit 0; fi
+    if [[ " $* " == *" --release-hold-pending "* ]]; then
+      printf 'comment\\nunlabel\\n' >> '{writes}'; echo HOLD-RELEASE
+    fi
     printf 'PRECONDITION\\t{head_now}\\nLOOM-MERGE-PRECONDITION DONE\\n' ;;
   merge-exec)
     echo "$*" >> '{calls}'
@@ -196,27 +207,35 @@ esac
             daemon.chmod(0o755)
             script = "\n".join([
                 "set -euo pipefail",
-                "info() { :; }; success() { :; }; warning() { echo \"$*\"; }",
+                "info() { echo \"$*\"; }; success() { :; }; warning() { echo \"$*\"; }",
                 f"sleep() {{ echo >> '{waits}'; }}",
                 "error() { echo \"$*\" >&2; exit 1; }",
                 "_mr_say() { :; }; _mp_daemon_roll_hint() { :; }; SCRIPT_DIR=.; RED=; NC=",
-                "_check_required_checks() { :; }; _apply_champion_hold_release() { :; }",
+                f"_check_required_checks() {{ touch '{moved}'; }}",
+                f"forge_gh_comment_rl_safe() {{ echo comment >> '{writes}'; }}",
+                f"forge_gh_remove_label_rl_safe() {{ echo unlabel >> '{writes}'; }}",
                 f"_classify_merge_response() {{ echo {kind}; }}",
                 f"forge_get_pr_nocache() {{ local m=false; [[ $(wc -l < '{waits}') -lt {merged_after} ]] || m=true; "
-                f"echo '{{\"head\":{{\"sha\":\"{head_now}\"}},\"base\":{{\"ref\":\"{base_now}\"}},\"merged\":'$m'}}'; }}",
+                f"local b='{base_now}'; [[ ! -e '{moved}' ]] || b='{later}'; "
+                f"echo '{{\"head\":{{\"sha\":\"{head_now}\"}},\"base\":{{\"ref\":\"'$b'\"}},\"merged\":'$m'}}'; }}",
                 f"forge_merge_pr() {{ echo \"shell $3\" >> '{calls}'; echo '{forge_says}'; return 1; }}",
                 f"LOOM_DAEMON_BIN='{daemon}'; LOOM_DAEMON_SELF_BIN='{daemon}'; REPO_ROOT='{root}'",
                 f"PR_NUMBER=7; PR_JSON='{{}}'; PR_HEAD_SHA={self.CHECKED}; EXPECTED_HEAD_SHA=",
                 "PR_BRANCH=topic; REPO_NWO=o/r; REPO_MERGE_METHOD=merge; CLEANUP_WORKTREE=true",
-                "DRY_RUN=false; ALLOW_RED_TREE=false; RELEASE_HOLD=false; ALLOW_RED_REQUIRED=(); ALLOW_MISSING_REQUIRED=()",
-                "_HOLD_RELEASE_PENDING=false; _LOOM_FORGE_HELPERS_LIB_DIR=.; GH=false",
+                f"DRY_RUN={str(dry_run).lower()}; RELEASE_HOLD={str(release).lower()}",
+                "ALLOW_RED_TREE=false; ALLOW_RED_REQUIRED=(); ALLOW_MISSING_REQUIRED=()",
+                # As the review-signal guards leave it: a dry run only previews, nothing is left pending.
+                f"_HOLD_RELEASE_PENDING={str(release and not dry_run).lower()}; _HOLD_RELEASE_OP=op; _HOLD_RELEASE_COMMENT=audit",
+                "_LOOM_FORGE_HELPERS_LIB_DIR=.; GH=false",
                 self.line("_check_expected_head() {"),
                 self.line("TREE_GATED=false"), self.line("_hold_moved_base() {"),
                 self.line("_hold_retargeted() {"), self.line("_await_gated_merge() {"),
+                self.line("_apply_champion_hold_release() {"),
                 self.line("_check_tree_checks() {"), "_check_tree_checks",
                 flow, "fi",
             ])
             result = subprocess.run(["bash", "-c", script], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            self.writes = writes.read_text().splitlines()
             return result.returncode, calls.read_text().splitlines(), result.stdout + result.stderr
 
     def test_the_setup_precedes_the_gate_call(self):
@@ -253,6 +272,36 @@ esac
                 status, calls, output = self.merge(self.GATED, native=native, base_now="release")
                 self.assertEqual((status, calls), (5, []), output)
                 self.assertIn("now targets 'release'", output)
+
+    def test_a_changed_or_unreadable_target_keeps_the_champion_hold(self):
+        # Changed before the precondition gate, and changed while it ran; "" is an unreadable target.
+        for native in (False, True):
+            for moved in ({"base_now": "release"}, {"base_now": ""},
+                          {"base_later": "release"}, {"base_later": ""}):
+                with self.subTest(native=native, **moved):
+                    status, calls, output = self.merge(self.GATED, native=native, release=True, **moved)
+                    self.assertEqual((status, calls, self.writes), (5, [], []), output)
+
+    def test_a_pending_release_is_written_once_when_the_target_is_unchanged(self):
+        for config in (self.GATED, {}):
+            for native in (False, True):
+                with self.subTest(gated=bool(config), native=native):
+                    status, calls, output = self.merge(config, native=native, release=True)
+                    self.assertEqual(self.writes, ["comment", "unlabel"], output)
+                    self.assertTrue(calls, output)
+
+    def test_a_dry_run_previews_the_retarget_hold(self):
+        for native in (False, True):
+            for target in ("release", ""):
+                with self.subTest(native=native, target=target):
+                    status, calls, output = self.merge(
+                        self.GATED, native=native, release=True, dry_run=True, base_now=target)
+                    self.assertEqual((status, calls, self.writes), (0, [], []), output)
+                    self.assertIn("[dry-run] Would HOLD merge of PR #7", output)
+                    self.assertNotIn("Would merge", output)
+            status, calls, output = self.merge(self.GATED, native=native, dry_run=True)
+            self.assertEqual((status, calls), (0, []), output)
+            self.assertIn("Would merge PR #7", output)
 
     def test_a_merge_in_progress_is_written_once_then_awaited(self):
         for native in (False, True):

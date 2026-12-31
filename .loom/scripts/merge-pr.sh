@@ -1131,9 +1131,11 @@ _check_tree_checks() { local n msg rc=0 base_ref flags=(); n="$(jq -r '(.merge.t
 # on. A gated merge is pinned to that head (a later push refuses, exit 8) and gets ONE write; "Base branch was modified"
 # then holds (exit 5) and the next merge-pr.sh pass rechecks the new base. So does a PR retargeted since the check. A
 # merge already in progress is polled, not written again, and holds (exit 5) while it is still pending.
+# The target is read before the precondition gate (--dry-run previews the hold there) and again before the first write; a
+# gated --release-hold is written after that second read, on both paths, so a held PR keeps its Champion hold.
 TREE_GATED=false; MAX_MERGE_RETRIES=3
 _hold_moved_base() { [[ "$TREE_GATED" == "true" && ( "$1" == *"Base branch was modified"* || "$1" == *"Branch remains behind base branch"* ) ]] || return 0; warning "Merge held: PR #$PR_NUMBER's base moved after merge.treeChecks ran; the new base is unchecked. Forge: ${1:0:300}" >&2; warning "Exiting 5: not merged this pass. Re-attempt on a later pass." >&2; exit 5; }
-_hold_retargeted() { [[ "$TREE_GATED" == "true" ]] || return 0; local now; now="$(forge_get_pr_nocache "$REPO_NWO" "$PR_NUMBER" "$GH" 2>/dev/null | jq -r '.base.ref // empty' 2>/dev/null)" || now=""; [[ "$now" != "$TREE_BASE_REF" ]] || return 0; warning "Merge held: merge.treeChecks ran against '$TREE_BASE_REF', but PR #$PR_NUMBER now targets '${now:-(unreadable)}'." >&2; warning "Exiting 5: not merged this pass. Re-attempt on a later pass." >&2; exit 5; }
+_hold_retargeted() { [[ "$TREE_GATED" == "true" ]] || return 0; local now msg; now="$(forge_get_pr_nocache "$REPO_NWO" "$PR_NUMBER" "$GH" 2>/dev/null | jq -r '.base.ref // empty' 2>/dev/null)" || now=""; [[ "$now" != "$TREE_BASE_REF" ]] || return 0; msg="merge.treeChecks ran against '$TREE_BASE_REF', but PR #$PR_NUMBER now targets '${now:-(unreadable)}'."; [[ "$DRY_RUN" != "true" ]] || { warning "[dry-run] Would HOLD merge of PR #$PR_NUMBER (exit 5): $msg"; exit 0; }; warning "Merge held: $msg" >&2; warning "Exiting 5: not merged this pass. Re-attempt on a later pass." >&2; exit 5; }
 # 0 = the pending merge completed; 1 = not a pending merge (or ungated), so the caller refuses as before.
 _await_gated_merge() { [[ "$TREE_GATED" == "true" && ( "$1" == *"already in progress"* || "$1" == *"returned but PR #$PR_NUMBER is not merged"* ) ]] || return 1; local i; for i in 1 2 3; do sleep 5; [[ "$(forge_get_pr_nocache "$REPO_NWO" "$PR_NUMBER" "$GH" 2>/dev/null | jq -r '.merged // false' 2>/dev/null)" != "true" ]] || { success "PR #$PR_NUMBER merged (concurrent merge completed)"; return 0; }; done; warning "Merge held: PR #$PR_NUMBER has a merge still pending. Forge: ${1:0:300}" >&2; warning "Exiting 5: not merged this pass. Re-attempt on a later pass." >&2; exit 5; }
 _check_tree_checks
@@ -1684,7 +1686,7 @@ _run_merge_precondition() {
   if ! help="$("$bin" merge-pr --help 2>/dev/null)" || ! grep -Eq '^[[:blank:]]+merge-precondition([[:blank:]]|$)' <<<"$help"; then
     return 1
   fi
-  if [[ "${_HOLD_RELEASE_PENDING:-}" == "true" ]]; then
+  if [[ "${_HOLD_RELEASE_PENDING:-}" == "true" && "${TREE_GATED:-false}" != "true" ]]; then
     out="$(printf '%s' "$_HOLD_RELEASE_COMMENT" | "$bin" "${base[@]}" --release-hold-pending --release-operator="$_HOLD_RELEASE_OP")" || rc=$?
   else
     out="$("$bin" "${base[@]}")" || rc=$?
@@ -1742,6 +1744,7 @@ _run_merge_precondition() {
 # 2 = it started and gave no result (said out loud, then the same -- unless it
 # claimed a forge write, which stops the merge instead).
 _MP_WRITE_CLAIMED=false; _MP_RC=0
+_hold_retargeted  # #119: before any precondition write, and ahead of both --dry-run exits
 _run_merge_precondition || _MP_RC=$?
 if [[ "$_MP_RC" -eq 2 && "$_MP_WRITE_CLAIMED" == "true" ]]; then
   error "The merge-precondition gate (#8191) stopped after '${LOOM_DAEMON_SELF_BIN:-${LOOM_DAEMON_BIN:-loom-daemon}}' claimed a forge write and ended without its LOOM-MERGE-PRECONDITION terminator. Nothing was merged, and whether that write landed is unknown, so no step is re-run: a second attempt could post the audit comment twice or merge past a half-applied --release-hold. Re-run this merge."
@@ -1754,7 +1757,6 @@ _MPS_FRESH_SHA="$(echo "$_MPS_JSON" | jq -r '.head.sha // empty' 2>/dev/null || 
 # #11859: under --expected-head the fresh read must equal the caller's SHA, and the caller's SHA is what the forge merge call is gated on.
 [[ -n "$_MPS_FRESH_SHA" ]] && MERGE_PRECONDITION_SHA="$_MPS_FRESH_SHA"; _check_expected_head "$MERGE_PRECONDITION_SHA"; MERGE_PRECONDITION_SHA="${EXPECTED_HEAD_SHA:-$MERGE_PRECONDITION_SHA}"
 unset _MPS_JSON _MPS_FRESH_SHA; _check_required_checks
-_apply_champion_hold_release  # #14101: release writes only once the required-context gate passed
 
 # Re-pin refs/loom/parent/<branch> to the SHA actually being merged (#8010
 # item 3), when the merge-ordering guard above pinned one. That guard pinned
@@ -1794,6 +1796,7 @@ fi
 fi
 unset _MP_RC _MP_WRITE_CLAIMED
 _hold_retargeted  # #119: the last read before either merge path writes
+_apply_champion_hold_release  # #14101: release writes only once the required-context gate passed; #119: and after the target read (no-op if the daemon wrote it)
 
 # Synchronous merge-retry loop and post-merge verification, ported to Rust
 # (#8191 orchestrator slice; loom-daemon/src/merge_pr/merge_exec.rs): executes
