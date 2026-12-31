@@ -23,6 +23,10 @@ hygiene failure (``reuse-check.py`` at the repository root).
 - :func:`check` compares the two; :func:`ensure_capabilities` adds the
   ``klt --help`` run and raises on any failure.
 
+It also holds the two klt invocations the runners share, so each has one
+implementation: :func:`draw` (``klt draw``) and :func:`klt_json` (a command's
+JSON report). Neither runs the capability check; the runner does that first.
+
 Every failure is a :class:`PinError` whose message names what is wrong and
 how to install the pinned build. As a script any failure exits 1::
 
@@ -39,6 +43,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import textwrap
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -409,6 +414,32 @@ def ensure_capabilities(
     if not result.ok:
         raise PinError(format_failure(result))
     return result
+
+
+def draw(klt: Sequence[str], cell: str, params: dict, target: Path) -> None:
+    """Write one cell with ``klt draw``; raise ``RuntimeError`` if it does not."""
+    with tempfile.TemporaryDirectory() as scratch:
+        request = Path(scratch) / "params.json"
+        request.write_text(json.dumps(params))
+        done = subprocess.run(
+            [*klt, "draw", "--params", str(request), "--cell-name", cell,
+             "-o", str(target.resolve()), "--format", "json"],
+            capture_output=True, text=True, check=False,
+        )
+    if done.returncode != 0:
+        raise RuntimeError(f"klt draw failed for {cell}: {done.stderr.strip()[-800:]}")
+
+
+def klt_json(klt: Sequence[str], arguments: Sequence[str], ok: tuple[int, ...] = (0,)) -> dict:
+    """Run one klt command and decode its JSON report.
+
+    ``ok`` lists the exit statuses that carry a report; any other one raises
+    ``RuntimeError``.
+    """
+    done = subprocess.run([*klt, *arguments, "--format", "json"], capture_output=True, text=True, check=False)
+    if done.returncode not in ok:
+        raise RuntimeError(f"klt {arguments[0]} exited {done.returncode}: {done.stderr.strip()[-800:]}")
+    return json.loads(done.stdout)
 
 
 def _read_help_file(path: Path) -> str:

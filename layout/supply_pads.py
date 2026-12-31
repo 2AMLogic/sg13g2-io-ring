@@ -20,11 +20,8 @@ Exit status: 0 when all four streams were written, 1 otherwise.
 from __future__ import annotations
 
 import argparse
-import json
 import shlex
-import subprocess
 import sys
-import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -120,18 +117,7 @@ def draw_params(rail: str, extra_shapes: Sequence[dict] = ()) -> dict:
     return {"dbu_um": 0.001, "shapes": shapes, "labels": labels}
 
 
-def draw(klt: Sequence[str], cell: str, params: dict, target: Path) -> None:
-    """Write one cell with ``klt draw``; raise ``RuntimeError`` if it does not."""
-    with tempfile.TemporaryDirectory() as scratch:
-        request = Path(scratch) / "params.json"
-        request.write_text(json.dumps(params))
-        done = subprocess.run(
-            [*klt, "draw", "--params", str(request), "--cell-name", cell,
-             "-o", str(target.resolve()), "--format", "json"],
-            capture_output=True, text=True, check=False,
-        )
-    if done.returncode != 0:
-        raise RuntimeError(f"klt draw failed for {cell}: {done.stderr.strip()[-800:]}")
+draw = toolchain_pin.draw
 
 
 def generate(klt: Sequence[str], out: Path) -> dict[str, Path]:

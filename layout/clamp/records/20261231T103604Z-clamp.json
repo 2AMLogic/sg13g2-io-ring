@@ -1,0 +1,637 @@
+{
+ "schema": "sg13g2-io-ring/clamp-record/1",
+ "exploratory": "exploratory: the sizes and the rows measured are proposed; this record claims no spec row",
+ "generated_utc": "20261231T103910Z",
+ "klt": {
+  "version": "0.10.8.dev243+g14ac9485f78e",
+  "git_commit": "14ac9485f78e7515be806b39154ee676270d2691"
+ },
+ "pdk": {
+  "release": "0.3.0",
+  "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e"
+ },
+ "spec_sha256": "dfd8bc98dd7c0f5303f23f57abc4a5fe379941a7d188724d0164835793398ca0",
+ "design_sha256": "1c7c5d5edc5e12305ad64f3dfc4b246ef9cc2097efa0c8bcd58ed3cac1f12170",
+ "source_sha256": {
+  "rails.py": "643b1733374229514fd0995b29f3267b5efdd7889b43b1099da46ee6a841930d",
+  "supply_pads.py": "7d32e36ad03d167b97a81d5b4fda69713a3377e813791deb734faa19d5e8734b",
+  "ring_cells.py": "2aec2c98b8d164d4a818c7f7ee32f25d7a95b66e1d8d796f1428230ae49cd57b",
+  "analog_pads.py": "30381d605cbd6296154219309c8387d4a8ad014bd19fa85b0b7911c43cac17a8",
+  "check_analog_pads.py": "a31c1f3103f6aa6370445b20e567c47c34d3fdfc40a207ebabc0390480c72bbd",
+  "check_mini_ring.py": "bfdef31ff5d7151a61e85cb8f30377cbb4d2ffecbbc4a541e6fe001943333057",
+  "gds_compose.py": "9aeadb6db7ee54d22e95917f08db6e96e6639b77ef0aeb9a88a53d8bcefc8310",
+  "clamp.py": "57749397c492572213a98dbaebcad9742af04bb018ef549aa107d351902bc3a8",
+  "check_clamp.py": "888ae22d2fb4f59447310781b7e5e6c25d4829203236d27c013c82537aa19f3c",
+  "toolchain_pin.py": "80e92bcfcde589bc8970862a2eea9e8d3b93f10596a8309a880eb12aa300aecf"
+ },
+ "cell": {
+  "layout_sha256": "e00d0fb6d9a31a55aab07484236d8a80832e31a175ae55a517a2152e40707230",
+  "reference_sha256": "6f1a57629c1b3f34dfbe88fe78ef321d0907d49298b3fba028019e7a431536f4",
+  "extract": {
+   "nets": [
+    "VDD",
+    "VDDIO",
+    "VSS",
+    "VSSIO",
+    "\\$1",
+    "\\$2"
+   ],
+   "device_counts": {
+    "cap_cmim": 3,
+    "nfet": 81,
+    "pfet": 8,
+    "rppd": 1
+   },
+   "mim_plates": [
+    {
+     "nets": [
+      "NTRI",
+      "VSSIO"
+     ],
+     "area_um2": 3362.0,
+     "perimeter_um": 246.0
+    },
+    {
+     "nets": [
+      "NTRI",
+      "VSSIO"
+     ],
+     "area_um2": 3362.0,
+     "perimeter_um": 246.0
+    },
+    {
+     "nets": [
+      "GCL",
+      "VDDIO"
+     ],
+     "area_um2": 3364.0,
+     "perimeter_um": 232.0
+    }
+   ]
+  },
+  "components": {
+   "count": 6,
+   "labels": [
+    [
+     "VSSIO"
+    ],
+    [
+     "VDDIO"
+    ],
+    [
+     "VSS"
+    ],
+    [
+     "VDD"
+    ],
+    [],
+    []
+   ]
+  },
+  "curated_drc": {
+   "status": "clean",
+   "violation_count": 0,
+   "rules_checked": [
+    "activ.enclosing.cont.1",
+    "activ.space.1",
+    "activ.width.1",
+    "cont.ongrid.1",
+    "cont.space.1",
+    "cont.width.1",
+    "gatpoly.enclosing.cont.1",
+    "gatpoly.separation.activ.1",
+    "gatpoly.space.1",
+    "gatpoly.width.1",
+    "metal1.enclosing.cont.1",
+    "metal1.enclosing.via1.1",
+    "metal1.space.1",
+    "metal1.width.1",
+    "metal2.enclosing.via1.1",
+    "metal2.enclosing.via2.1",
+    "metal2.space.1",
+    "metal2.width.1",
+    "metal3.enclosing.via2.1",
+    "metal3.enclosing.via3.1",
+    "metal3.space.1",
+    "metal3.width.1",
+    "metal4.enclosing.via3.1",
+    "metal4.enclosing.via4.1",
+    "metal4.space.1",
+    "metal4.width.1",
+    "metal5.enclosing.mim.1",
+    "metal5.enclosing.topvia1.1",
+    "metal5.enclosing.via4.1",
+    "metal5.space.1",
+    "metal5.width.1",
+    "mim.enclosing.topvia1.1",
+    "nwell.enclosing.pactiv.1",
+    "nwell.enclosing.pactiv.dig.1",
+    "nwell.enclosing.pactiv.hv.1",
+    "nwell.space.1",
+    "nwell.space.pactiv.1",
+    "nwell.space.pactiv.dig.1",
+    "nwell.space.pactiv.hv.1",
+    "nwell.width.1",
+    "psd.area.1",
+    "psd.space.1",
+    "psd.width.1",
+    "topmetal1.enclosing.topvia1.1",
+    "topmetal1.enclosing.topvia2.1",
+    "topmetal1.space.1",
+    "topmetal1.width.1",
+    "topmetal2.enclosing.topvia2.1",
+    "topmetal2.space.1",
+    "topmetal2.width.1",
+    "topvia1.space.1",
+    "topvia1.width.1",
+    "topvia2.space.1",
+    "topvia2.width.1",
+    "via1.space.1",
+    "via1.width.1",
+    "via2.space.1",
+    "via2.width.1",
+    "via3.space.1",
+    "via3.width.1",
+    "via4.space.1",
+    "via4.width.1"
+   ],
+   "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+  },
+  "lvs": {
+   "ok": true,
+   "status": "match",
+   "problems": [],
+   "errors": [],
+   "compared": {
+    "cap_cmim": [
+     "A",
+     "P"
+    ],
+    "nfet__hv": [
+     "L",
+     "W"
+    ],
+    "pfet__hv": [
+     "L",
+     "W"
+    ],
+    "rppd": [
+     "L",
+     "W"
+    ]
+   },
+   "compared_problems": []
+  },
+  "problems": [],
+  "geometry": {
+   "cell_um": [
+    200,
+    250
+   ],
+   "area_mm2": 0.05
+  },
+  "guard_rings": [
+   {
+    "activ_um": [
+     8.5,
+     153.0,
+     24.1,
+     203.0
+    ],
+    "type": "n+ in substrate",
+    "ring_to": "VSSIO",
+    "ring_closed": true,
+    "max_distance_um": 8.8
+   },
+   {
+    "activ_um": [
+     10.0,
+     92.0,
+     24.8,
+     142.0
+    ],
+    "type": "p+ in NWell",
+    "ring_to": "VDDIO",
+    "ring_closed": true,
+    "max_distance_um": 8.4
+   },
+   {
+    "activ_um": [
+     27.1,
+     153.0,
+     42.7,
+     203.0
+    ],
+    "type": "n+ in substrate",
+    "ring_to": "VSSIO",
+    "ring_closed": true,
+    "max_distance_um": 8.8
+   },
+   {
+    "activ_um": [
+     45.7,
+     153.0,
+     61.3,
+     203.0
+    ],
+    "type": "n+ in substrate",
+    "ring_to": "VSSIO",
+    "ring_closed": true,
+    "max_distance_um": 8.8
+   },
+   {
+    "activ_um": [
+     60.0,
+     95.0,
+     63.0,
+     100.0
+    ],
+    "type": "n+ in substrate",
+    "ring_to": "VSSIO",
+    "ring_closed": true,
+    "max_distance_um": 2.4
+   },
+   {
+    "activ_um": [
+     64.3,
+     153.0,
+     79.9,
+     203.0
+    ],
+    "type": "n+ in substrate",
+    "ring_to": "VSSIO",
+    "ring_closed": true,
+    "max_distance_um": 8.8
+   },
+   {
+    "activ_um": [
+     82.9,
+     153.0,
+     98.5,
+     203.0
+    ],
+    "type": "n+ in substrate",
+    "ring_to": "VSSIO",
+    "ring_closed": true,
+    "max_distance_um": 8.8
+   },
+   {
+    "activ_um": [
+     101.5,
+     153.0,
+     117.1,
+     203.0
+    ],
+    "type": "n+ in substrate",
+    "ring_to": "VSSIO",
+    "ring_closed": true,
+    "max_distance_um": 8.8
+   },
+   {
+    "activ_um": [
+     120.1,
+     153.0,
+     135.7,
+     203.0
+    ],
+    "type": "n+ in substrate",
+    "ring_to": "VSSIO",
+    "ring_closed": true,
+    "max_distance_um": 8.8
+   },
+   {
+    "activ_um": [
+     138.7,
+     153.0,
+     154.3,
+     203.0
+    ],
+    "type": "n+ in substrate",
+    "ring_to": "VSSIO",
+    "ring_closed": true,
+    "max_distance_um": 8.8
+   },
+   {
+    "activ_um": [
+     157.3,
+     153.0,
+     172.9,
+     203.0
+    ],
+    "type": "n+ in substrate",
+    "ring_to": "VSSIO",
+    "ring_closed": true,
+    "max_distance_um": 8.8
+   },
+   {
+    "activ_um": [
+     175.9,
+     153.0,
+     191.5,
+     203.0
+    ],
+    "type": "n+ in substrate",
+    "ring_to": "VSSIO",
+    "ring_closed": true,
+    "max_distance_um": 8.8
+   }
+  ]
+ },
+ "planted_mismatches": {
+  "one clamp finger fewer": {
+   "status": "mismatch",
+   "errors": [
+    "device.property",
+    "topology"
+   ],
+   "caught": true
+  },
+  "clamp gate length": {
+   "status": "mismatch",
+   "errors": [
+    "device.property",
+    "topology"
+   ],
+   "caught": true
+  },
+  "driver PMOS width": {
+   "status": "mismatch",
+   "errors": [
+    "device.property",
+    "topology"
+   ],
+   "caught": true
+  },
+  "driver NMOS width": {
+   "status": "mismatch",
+   "errors": [
+    "device.property",
+    "topology"
+   ],
+   "caught": true
+  },
+  "driver PMOS in the LV flavour": {
+   "status": "mismatch",
+   "errors": [
+    "device.class",
+    "topology"
+   ],
+   "caught": true
+  },
+  "one resistor leg removed": {
+   "status": "mismatch",
+   "errors": [
+    "device.property",
+    "topology"
+   ],
+   "caught": true
+  },
+  "feed-forward capacitor size": {
+   "status": "mismatch",
+   "errors": [
+    "device.property",
+    "topology"
+   ],
+   "caught": true
+  },
+  "timer capacitor size": {
+   "status": "mismatch",
+   "errors": [
+    "device.property",
+    "topology"
+   ],
+   "caught": true
+  },
+  "one timer capacitor plate removed": {
+   "status": "mismatch",
+   "errors": [
+    "device.property",
+    "topology"
+   ],
+   "caught": true
+  }
+ },
+ "abutment": {
+  "layout_sha256": "3150c3bf987d854da38f97e510ece1f3d53c2a46bc86e09f97667ed6cdc79fce",
+  "reference_sha256": "7d5a49ead965b65a2a89e8f3c7d879154a1fcf8081de7918e9e99b4ab916a1fd",
+  "extract": {
+   "nets": [
+    "PAD|VDD",
+    "PAD|VDDIO",
+    "PAD|VSS",
+    "PAD|VSSIO",
+    "\\$1",
+    "\\$2"
+   ],
+   "device_counts": {
+    "cap_cmim": 3,
+    "nfet": 81,
+    "pfet": 8,
+    "rppd": 1
+   },
+   "mim_plates": [
+    {
+     "nets": [
+      "NTRI",
+      "VSSIO"
+     ],
+     "area_um2": 3362.0,
+     "perimeter_um": 246.0
+    },
+    {
+     "nets": [
+      "NTRI",
+      "VSSIO"
+     ],
+     "area_um2": 3362.0,
+     "perimeter_um": 246.0
+    },
+    {
+     "nets": [
+      "GCL",
+      "VDDIO"
+     ],
+     "area_um2": 3364.0,
+     "perimeter_um": 232.0
+    }
+   ]
+  },
+  "components": {
+   "count": 6,
+   "labels": [
+    [
+     "PAD",
+     "VSSIO"
+    ],
+    [
+     "PAD",
+     "VDDIO"
+    ],
+    [
+     "PAD",
+     "VSS"
+    ],
+    [
+     "PAD",
+     "VDD"
+    ],
+    [],
+    []
+   ]
+  },
+  "curated_drc": {
+   "status": "clean",
+   "violation_count": 0,
+   "rules_checked": [
+    "activ.enclosing.cont.1",
+    "activ.space.1",
+    "activ.width.1",
+    "cont.ongrid.1",
+    "cont.space.1",
+    "cont.width.1",
+    "gatpoly.enclosing.cont.1",
+    "gatpoly.separation.activ.1",
+    "gatpoly.space.1",
+    "gatpoly.width.1",
+    "metal1.enclosing.cont.1",
+    "metal1.enclosing.via1.1",
+    "metal1.space.1",
+    "metal1.width.1",
+    "metal2.enclosing.via1.1",
+    "metal2.enclosing.via2.1",
+    "metal2.space.1",
+    "metal2.width.1",
+    "metal3.enclosing.via2.1",
+    "metal3.enclosing.via3.1",
+    "metal3.space.1",
+    "metal3.width.1",
+    "metal4.enclosing.via3.1",
+    "metal4.enclosing.via4.1",
+    "metal4.space.1",
+    "metal4.width.1",
+    "metal5.enclosing.mim.1",
+    "metal5.enclosing.topvia1.1",
+    "metal5.enclosing.via4.1",
+    "metal5.space.1",
+    "metal5.width.1",
+    "mim.enclosing.topvia1.1",
+    "nwell.enclosing.pactiv.1",
+    "nwell.enclosing.pactiv.dig.1",
+    "nwell.enclosing.pactiv.hv.1",
+    "nwell.space.1",
+    "nwell.space.pactiv.1",
+    "nwell.space.pactiv.dig.1",
+    "nwell.space.pactiv.hv.1",
+    "nwell.width.1",
+    "psd.area.1",
+    "psd.space.1",
+    "psd.width.1",
+    "topmetal1.enclosing.topvia1.1",
+    "topmetal1.enclosing.topvia2.1",
+    "topmetal1.space.1",
+    "topmetal1.width.1",
+    "topmetal2.enclosing.topvia2.1",
+    "topmetal2.space.1",
+    "topmetal2.width.1",
+    "topvia1.space.1",
+    "topvia1.width.1",
+    "topvia2.space.1",
+    "topvia2.width.1",
+    "via1.space.1",
+    "via1.width.1",
+    "via2.space.1",
+    "via2.width.1",
+    "via3.space.1",
+    "via3.width.1",
+    "via4.space.1",
+    "via4.width.1"
+   ],
+   "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+  },
+  "lvs": {
+   "ok": true,
+   "status": "match",
+   "problems": [],
+   "errors": [],
+   "compared": {
+    "cap_cmim": [
+     "A",
+     "P"
+    ],
+    "nfet__hv": [
+     "L",
+     "W"
+    ],
+    "pfet__hv": [
+     "L",
+     "W"
+    ],
+    "rppd": [
+     "L",
+     "W"
+    ]
+   },
+   "compared_problems": []
+  },
+  "problems": [],
+  "cells": [
+   "io_corner",
+   "io_fill_05",
+   "io_pad_vddio",
+   "io_clamp_vddio",
+   "io_pad_vssio",
+   "io_fill_05",
+   "io_pad_vdd",
+   "io_pad_vss"
+  ]
+ },
+ "negative_layouts": {
+  "one resistor leg removed": {
+   "layout_sha256": "ac62ea5f6920c785c4104a0fc5e6aa3d880538d2ad945d9e0319f974d564384f",
+   "lvs_status": "mismatch",
+   "caught": true
+  },
+  "feed-forward capacitor 1 um small": {
+   "layout_sha256": "0d71061a8ed6c2d7ace9fc0823d1895d7b87182dac2fff1b3c2308ee7ad79f55",
+   "lvs_status": "mismatch",
+   "caught": true
+  },
+  "two clamp fingers removed": {
+   "layout_sha256": "5ef134a6cc2afb06f2a1879bb40a7dfd6a901ca4fead61111123ff3f6a9d8905",
+   "lvs_status": "mismatch",
+   "caught": true
+  },
+  "0.1 um Metal2 sliver": {
+   "layout_sha256": "eaaabd31dbe48826f050400b5dd4688b153cca9317f016352302f4203e0d0c30",
+   "drc_status": "violations",
+   "caught": true
+  },
+  "VDDIO cut in one abutted filler": {
+   "layout_sha256": "ad4647acfbd0414c95365ef92e843b772a429191bda3c8353353de7f5d90030b",
+   "extract_nets": [
+    "PAD|VDD",
+    "PAD|VDDIO",
+    "PAD|VSS",
+    "PAD|VSSIO",
+    "VDDIO",
+    "\\$1",
+    "\\$2"
+   ],
+   "caught": true
+  },
+  "VDD shorted to VSS": {
+   "layout_sha256": "6695407ce4de6c2d33c705e244a88ac79034a0bb85bd4352e5fb32fd682a1d85",
+   "merged_nets": [
+    "PAD|VDDIO",
+    "PAD|VDD|VSS",
+    "PAD|VSSIO"
+   ],
+   "caught": true
+  }
+ },
+ "verdict": "pass",
+ "supersedes": {
+  "record": "20261230T023742Z-clamp.json",
+  "reason": "Source-only consolidation (issue #86): the klt draw and JSON subprocess helpers moved into layout/toolchain_pin.py, which is now in source_sha256. Layout hashes, measurements and verdicts reproduce the prior run; only the timestamp and source hashes differ."
+ }
+}

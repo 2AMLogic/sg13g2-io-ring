@@ -53,7 +53,7 @@ from measurements import parse_measurements  # noqa: E402
 _sha256 = run_native_drc.file_digest
 
 SCHEMA = "sg13g2-io-ring/analog-pad-capacitance-record/1"
-SOURCES = ("analog_pads.py", "analog_pad_cap.py", "check_analog_pads.py")
+SOURCES = ("analog_pads.py", "analog_pad_cap.py", "check_analog_pads.py", "toolchain_pin.py")
 LIMIT_F = {"io_ana": 350e-15, "io_ana_lc": 150e-15}  # GE.8, proposed
 VDD, VDDIO = 1.2, 3.3  # supply code nn
 TEMP_C = 25

@@ -32,7 +32,6 @@ from __future__ import annotations
 import argparse
 import json
 import shlex
-import subprocess
 import sys
 import tempfile
 from collections.abc import Sequence
@@ -48,7 +47,7 @@ _sha256 = run_native_drc.file_digest
 
 SCHEMA = "sg13g2-io-ring/supply-pad-record/1"
 LAYOUT_DIR = Path(__file__).resolve().parent
-SOURCES = ("rails.py", "supply_pads.py", "check_supply_pads.py")
+SOURCES = ("rails.py", "supply_pads.py", "check_supply_pads.py", "toolchain_pin.py")
 
 #: Electromigration limits (spec CELL.7 and DR-0001, ``[PS]`` §2.15).
 EM_TOPMETAL2_MA_PER_UM = 16.0
@@ -257,11 +256,7 @@ def negative_variants() -> dict[str, tuple[str, dict]]:
     }
 
 
-def _klt_json(klt: Sequence[str], arguments: Sequence[str], ok: tuple[int, ...] = (0,)) -> dict:
-    done = subprocess.run([*klt, *arguments, "--format", "json"], capture_output=True, text=True, check=False)
-    if done.returncode not in ok:
-        raise RuntimeError(f"klt {arguments[0]} exited {done.returncode}: {done.stderr.strip()[-800:]}")
-    return json.loads(done.stdout)
+_klt_json = toolchain_pin.klt_json
 
 
 def _extract(klt: Sequence[str], path: Path) -> dict:
