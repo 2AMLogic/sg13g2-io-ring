@@ -70,37 +70,7 @@ EOF
     ;;
   attach)
     g="$2"
-    # A capacity refusal also prints an upload id. Only the receipt confirms launch.
-    # Without a job id the final attempt's receipt is the one that counts; with one,
-    # the named job must hold exactly one receipt in the log, which attaches the job
-    # of an earlier attempt when a later one was aborted (its "aborted:" line).
-    # Every receipt of the group's log, one job id per line.
-    receipt='/^=== / { active = ($(NF-1) == "submit" && $NF == group); next }
-      active && $1 == "submitted:" && $3 == "units:" && $4 ~ /^[1-9][0-9]*$/ { print $2 }'
-    if [[ -n "${3:-}" ]]; then
-      if [[ ! "$3" =~ ^klt-sim-[0-9a-f]{12}$ ]]; then
-        echo "Not a job id: $3" >&2
-        exit 2
-      fi
-      target="$(awk -v group="$g" "$receipt" "$RECORD/klt/$g.submit.txt" | grep -cx "$3" || true)"
-      if [[ "$target" != 1 ]]; then
-        echo "Job $3 has $target submission receipt(s) in the $g log, not exactly one." >&2
-        exit 1
-      fi
-      target="$3"
-    else
-      target="$(awk -v group="$g" '
-        /^=== / { active = ($(NF-1) == "submit" && $NF == group); receipts = 0; next }
-        active && $1 == "submitted:" && $3 == "units:" && $4 ~ /^[1-9][0-9]*$/ {
-          job = $2; receipts++
-        }
-        END { if (active && receipts == 1) print job }
-      ' "$RECORD/klt/$g.submit.txt")"
-      if [[ ! "$target" =~ ^klt-sim-[0-9a-f]{12}$ ]]; then
-        echo "No successful submission receipt in the final $g attempt." >&2
-        exit 1
-      fi
-    fi
+    target="$(python3 "$HERE/clamp_bench.py" attach-target "$g" "$RECORD/klt/$g.submit.txt" "${3:-}")"
     pending_report="$(mktemp "$RECORD/klt/.$g.XXXXXXXX.report.json.gz")"
     trap 'rm -f -- "$pending_report"' EXIT
     rc=0

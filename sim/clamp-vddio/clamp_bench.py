@@ -2,6 +2,7 @@
 """Bench decks, batch requests, collection and checks for ``io_clamp_vddio``.
 
     python3 clamp_bench.py gen <gen-dir> [--only tb1,tb3,tb4,esd9,mc]
+    python3 clamp_bench.py attach-target <group> <submit-log> [job]
     python3 clamp_bench.py collect <gen-dir> <record-dir> <outdir>=<report>...
     python3 clamp_bench.py record <record-dir>
 
@@ -888,15 +889,42 @@ def environments_differ(*envs: dict) -> list[str]:
     return errors
 
 
-def verify_receipt(group: str, log: Path, report: dict, planned_count: int) -> None:
-    """Bind the report to its own group's successful submission in the attempt log."""
-    receipts = {}
+_JOB_ID_PATTERN = r"klt-sim-[0-9a-f]{12}"
+_RECEIPT_RE = re.compile(rf"submitted: ({_JOB_ID_PATTERN}) +units: ([1-9][0-9]*)")
+
+
+def submission_attempts(group: str, log: Path) -> list[list[tuple[str, int]]]:
+    """One entry per header, containing only complete receipts for the requested group."""
+    attempts = []
     active = False
     for line in log.read_text(errors="replace").splitlines():
         if line.startswith("=== "):
+            attempts.append([])
             active = line.split()[-2:] == ["submit", group]
-        elif active and (receipt := re.fullmatch(r"submitted: (klt-sim-[0-9a-f]{12}) +units: ([1-9][0-9]*)", line)):
-            receipts.setdefault(receipt[1], []).append(int(receipt[2]))
+        elif active and (receipt := _RECEIPT_RE.fullmatch(line)):
+            attempts[-1].append((receipt[1], int(receipt[2])))
+    return attempts
+
+
+def attach_target(group: str, log: Path, job: str) -> str:
+    attempts = submission_attempts(group, log)
+    if job:
+        count = sum(receipt_job == job for attempt in attempts for receipt_job, _ in attempt)
+        if count != 1:
+            raise ValueError(f"Job {job} has {count} submission receipt(s) in the {group} log, not exactly one.")
+        return job
+    if not attempts or len(attempts[-1]) != 1:
+        raise ValueError(f"No successful submission receipt in the final {group} attempt.")
+    job, _ = attempts[-1][0]
+    return job
+
+
+def verify_receipt(group: str, log: Path, report: dict, planned_count: int) -> None:
+    """Bind the report to its own group's successful submission in the attempt log."""
+    receipts = {}
+    for attempt in submission_attempts(group, log):
+        for job, count in attempt:
+            receipts.setdefault(job, []).append(count)
     remote = (report.get("environment") or {}).get("remote") or {}
     job = remote.get("job_id")
     report_jobs = {w.get("job_id") for w in remote_workers(report)}
@@ -1164,6 +1192,13 @@ def main(argv: list[str]) -> int:
                "--report-out", str(out_dir / f"{uid}.report.json")]
         print(" ".join(cmd), file=sys.stderr)
         return subprocess.run(cmd).returncode
+    if len(argv) in (4, 5) and argv[1] == "attach-target":
+        job = argv[4] if len(argv) == 5 else ""
+        if job and not re.fullmatch(_JOB_ID_PATTERN, job):
+            print(f"Not a job id: {job}", file=sys.stderr)
+            return 2
+        print(attach_target(argv[2], Path(argv[3]), job))
+        return 0
     if len(argv) >= 4 and argv[1] == "collect":
         gen_dir, record_dir = Path(argv[2]), Path(argv[3])
         manifest = json.loads((gen_dir / "manifest.json").read_text())
