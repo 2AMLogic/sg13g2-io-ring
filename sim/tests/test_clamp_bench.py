@@ -571,11 +571,19 @@ class TestRecordCollection(unittest.TestCase):
 
 
 class TestAttach(unittest.TestCase):
-    def test_only_final_receipt_can_attach_and_collection_errors_survive(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            klt = root / "klt"
-            klt.write_text("""#!/bin/bash
+    job = "klt-sim-123456789abc"
+    success = f"=== timestamp submit mc\nsubmitted: {job}  units: 7218\n"
+    refusal = "=== later submit mc\nupload klt-sim-ffffffffffff\nlaunch refused [batch_no_capacity]\n"
+    extra_field = success.rstrip() + " trailing\n"
+    other_group = success.replace("submit mc", "submit tb4")
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        klt = root / "klt"
+        klt.write_text("""#!/bin/bash
+set -eu
 echo "$@" >> "$CLAMP_SCRATCH/invocations"
 echo 'worker collection diagnostics'
 while [[ "$1" != "--report-out" ]]; do shift; done
@@ -584,34 +592,55 @@ if [[ "$WRITE_REPORT" == 1 ]]; then
 fi
 exit "$KLT_EXIT"
 """)
-            klt.chmod(0o755)
-            logs = root / "record" / "klt"
-            logs.mkdir(parents=True)
-            receipt = logs / "mc.submit.txt"
-            success = "=== timestamp submit mc\nsubmitted: klt-sim-123456789abc  units: 7218\n"
-            refusal = "=== later submit mc\nupload klt-sim-ffffffffffff\nlaunch refused [batch_no_capacity]\n"
-            env = dict(os.environ, CLAMP_SCRATCH=tmp, CLAMP_RECORD=str(logs.parent),
-                       PATH=f"{root}:{os.environ['PATH']}", KLT_EXIT="17", WRITE_REPORT="1")
-            cmd = [str(SIM / "clamp-vddio" / "run.sh"), "attach", "mc"]
-            for history in (refusal, success + refusal):
-                receipt.write_text(history)
-                proc = subprocess.run(cmd, env=env, capture_output=True, text=True)
-                self.assertNotEqual(proc.returncode, 0)
+        klt.chmod(0o755)
+        self.logs = root / "record" / "klt"
+        self.logs.mkdir(parents=True)
+        self.invocations = root / "invocations"
+        self.env = dict(os.environ, CLAMP_SCRATCH=tmp.name, CLAMP_RECORD=str(self.logs.parent),
+                        PATH=f"{root}:{os.environ['PATH']}", KLT_EXIT="0", WRITE_REPORT="1")
+
+    def attach(self, history, *args, **env):
+        (self.logs / "mc.submit.txt").write_text(history)
+        self.invocations.unlink(missing_ok=True)
+        cmd = [str(SIM / "clamp-vddio" / "run.sh"), "attach", "mc", *args]
+        return subprocess.run(cmd, env=dict(self.env, **env), capture_output=True, text=True)
+
+    def test_default_requires_one_whole_receipt_in_final_attempt(self):
+        duplicate = self.success + f"submitted: {self.job}  units: 7218\n"
+        for history in (self.refusal, self.success + self.refusal, self.extra_field, duplicate,
+                        self.success + self.other_group):
+            with self.subTest(history=history):
+                proc = self.attach(history)
                 self.assertIn("No successful submission receipt", proc.stderr)
-                self.assertFalse((root / "invocations").exists())
-            receipt.write_text(refusal + success)
-            proc = subprocess.run(cmd, env=env, capture_output=True, text=True)
-            self.assertEqual(proc.returncode, 17)
-            self.assertIn("worker collection diagnostics", (logs / "mc.attach.txt").read_text())
-            self.assertIn("--attach klt-sim-123456789abc", (root / "invocations").read_text())
-            self.assertFalse((logs / "mc.report.json.gz").exists())
-            self.assertEqual(gzip.decompress((logs / "mc.attach-failed.json.gz").read_bytes()), b'{"units":[]}\n')
-            proc = subprocess.run(cmd, env=dict(env, KLT_EXIT="0", WRITE_REPORT="0"), capture_output=True)
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertFalse((logs / "mc.report.json.gz").exists())
-            proc = subprocess.run(cmd, env=dict(env, KLT_EXIT="0"), capture_output=True)
-            self.assertEqual(proc.returncode, 0)
-            self.assertEqual(gzip.decompress((logs / "mc.report.json.gz").read_bytes()), b'{"units":[]}\n')
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertFalse(self.invocations.exists())
+
+    def test_named_job_requires_one_whole_receipt_across_group_attempts(self):
+        other_job = self.success.replace(self.job, "klt-sim-000000000001")
+        for history in (self.extra_field, self.other_group, other_job, self.success + self.success):
+            with self.subTest(history=history):
+                proc = self.attach(history, self.job)
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertFalse(self.invocations.exists())
+
+        proc = self.attach(self.success + other_job + self.other_group + self.refusal, self.job)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn(f"--attach {self.job}", self.invocations.read_text())
+
+    def test_collection_errors_survive_and_only_success_publishes_report(self):
+        history = self.refusal + self.success
+        proc = self.attach(history, KLT_EXIT="17")
+        self.assertEqual(proc.returncode, 17)
+        self.assertIn("worker collection diagnostics", (self.logs / "mc.attach.txt").read_text())
+        self.assertIn(f"--attach {self.job}", self.invocations.read_text())
+        self.assertFalse((self.logs / "mc.report.json.gz").exists())
+        self.assertEqual(gzip.decompress((self.logs / "mc.attach-failed.json.gz").read_bytes()), b'{"units":[]}\n')
+        proc = self.attach(history, WRITE_REPORT="0")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertFalse((self.logs / "mc.report.json.gz").exists())
+        proc = self.attach(history)
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(gzip.decompress((self.logs / "mc.report.json.gz").read_bytes()), b'{"units":[]}\n')
 
 
 class TestGenerate(unittest.TestCase):
