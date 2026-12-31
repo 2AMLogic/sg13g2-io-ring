@@ -28,7 +28,6 @@ Usage::
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import shlex
@@ -50,6 +49,8 @@ sys.path.insert(0, str(REPO / "sim"))
 
 from harness.extract_pad import CapacitanceLimits, extract_pad_capacitance  # noqa: E402
 from measurements import parse_measurements  # noqa: E402
+
+_sha256 = run_native_drc.file_digest
 
 SCHEMA = "sg13g2-io-ring/analog-pad-capacitance-record/1"
 SOURCES = ("analog_pads.py", "analog_pad_cap.py", "check_analog_pads.py")
@@ -194,10 +195,6 @@ def evaluate(measured: dict[str, float], cells: Sequence[str]) -> dict:
             "ge8": "not established" if not control_pass else ("pass" if worst <= LIMIT_F[cell] else "fail"),
         }
     return out
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def run(klt: Sequence[str], pdk_dir: Path, out: Path, ngspice: str) -> dict:

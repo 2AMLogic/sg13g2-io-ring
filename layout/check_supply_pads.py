@@ -30,7 +30,6 @@ every negative variant failed, 1 otherwise.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import shlex
 import subprocess
@@ -44,6 +43,8 @@ import rails
 import run_native_drc
 import supply_pads
 import toolchain_pin
+
+_sha256 = run_native_drc.file_digest
 
 SCHEMA = "sg13g2-io-ring/supply-pad-record/1"
 LAYOUT_DIR = Path(__file__).resolve().parent
@@ -265,10 +266,6 @@ def _klt_json(klt: Sequence[str], arguments: Sequence[str], ok: tuple[int, ...] 
 
 def _extract(klt: Sequence[str], path: Path) -> dict:
     return _klt_json(klt, ["extract", str(path), "--deck", "sg13g2", "--no-netlist"])
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def check(klt: Sequence[str], cells_dir: Path) -> dict:
