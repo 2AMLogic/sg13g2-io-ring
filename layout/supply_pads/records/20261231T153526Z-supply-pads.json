@@ -1,0 +1,512 @@
+{
+ "schema": "sg13g2-io-ring/supply-pad-record/1",
+ "generated_utc": "20261231T153652Z",
+ "klt": {
+  "version": "0.10.8.dev243+g14ac9485f78e",
+  "git_commit": "14ac9485f78e7515be806b39154ee676270d2691"
+ },
+ "pdk": {
+  "release": "0.3.0",
+  "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e"
+ },
+ "source_sha256": {
+  "rails.py": "643b1733374229514fd0995b29f3267b5efdd7889b43b1099da46ee6a841930d",
+  "supply_pads.py": "7d32e36ad03d167b97a81d5b4fda69713a3377e813791deb734faa19d5e8734b",
+  "check_supply_pads.py": "ecd55d1f7ec817fa4388e33994987f6af6e91d7d2672a132608728a91e61adca",
+  "toolchain_pin.py": "80e92bcfcde589bc8970862a2eea9e8d3b93f10596a8309a880eb12aa300aecf"
+ },
+ "cells": {
+  "io_pad_vdd": {
+   "rail": "VDD",
+   "devices": "none: no pad-protection diodes (spec \u00a71; ESD.1 does not apply)",
+   "layout_sha256": "8a6eba1c19f444cfd4552b8a293a57163f060c598751803d53c2229afb3e8e8f",
+   "regenerates": true,
+   "geometry": {
+    "cell_um": [
+     80,
+     250
+    ],
+    "activ_shapes_within_keepout": 0,
+    "topvia2_cuts_under_opening": 0,
+    "device_layers_drawn": [],
+    "topvia2_cuts": 56,
+    "strap_bbox_um": [
+     25.0,
+     80.5,
+     55.0,
+     245.0
+    ],
+    "em": [
+     {
+      "stage": "TopMetal2 pad plate",
+      "drawn": 66.0,
+      "unit": "um",
+      "limit_ma_per_unit": 16.0,
+      "capacity_ma": 1056.0,
+      "required_ma": 150.0
+     },
+     {
+      "stage": "TopMetal2 strap",
+      "drawn": 30.0,
+      "unit": "um",
+      "limit_ma_per_unit": 16.0,
+      "capacity_ma": 480.0,
+      "required_ma": 150.0
+     },
+     {
+      "stage": "TopVia2 array",
+      "drawn": 56,
+      "unit": "cuts",
+      "limit_ma_per_unit": 10.0,
+      "capacity_ma": 560.0,
+      "required_ma": 150.0
+     },
+     {
+      "stage": "TopMetal1 rail",
+      "drawn": 10.0,
+      "unit": "um",
+      "limit_ma_per_unit": 15.0,
+      "capacity_ma": 150.0,
+      "required_ma": 150.0
+     }
+    ]
+   },
+   "extract": {
+    "nets": [
+     "PAD|VDD",
+     "VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [
+     {
+      "net": "PAD|VDD",
+      "labels": [
+       "PAD",
+       "VDD"
+      ]
+     }
+    ],
+    "device_count": 0
+   },
+   "curated_drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208",
+    "rules_checked": [
+     "topmetal1.enclosing.topvia2.1",
+     "topmetal1.space.1",
+     "topmetal1.width.1",
+     "topmetal2.enclosing.topvia2.1",
+     "topmetal2.space.1",
+     "topmetal2.width.1",
+     "topvia2.space.1",
+     "topvia2.width.1"
+    ]
+   },
+   "problems": []
+  },
+  "io_pad_vss": {
+   "rail": "VSS",
+   "devices": "none: no pad-protection diodes (spec \u00a71; ESD.1 does not apply)",
+   "layout_sha256": "b3e25fa820c44b932281efcfbe1fb5ca3d9eecf34fb040bfd42acb342a8b56ce",
+   "regenerates": true,
+   "geometry": {
+    "cell_um": [
+     80,
+     250
+    ],
+    "activ_shapes_within_keepout": 0,
+    "topvia2_cuts_under_opening": 0,
+    "device_layers_drawn": [],
+    "topvia2_cuts": 56,
+    "strap_bbox_um": [
+     25.0,
+     80.5,
+     55.0,
+     230.0
+    ],
+    "em": [
+     {
+      "stage": "TopMetal2 pad plate",
+      "drawn": 66.0,
+      "unit": "um",
+      "limit_ma_per_unit": 16.0,
+      "capacity_ma": 1056.0,
+      "required_ma": 150.0
+     },
+     {
+      "stage": "TopMetal2 strap",
+      "drawn": 30.0,
+      "unit": "um",
+      "limit_ma_per_unit": 16.0,
+      "capacity_ma": 480.0,
+      "required_ma": 150.0
+     },
+     {
+      "stage": "TopVia2 array",
+      "drawn": 56,
+      "unit": "cuts",
+      "limit_ma_per_unit": 10.0,
+      "capacity_ma": 560.0,
+      "required_ma": 150.0
+     },
+     {
+      "stage": "TopMetal1 rail",
+      "drawn": 10.0,
+      "unit": "um",
+      "limit_ma_per_unit": 15.0,
+      "capacity_ma": 150.0,
+      "required_ma": 150.0
+     }
+    ]
+   },
+   "extract": {
+    "nets": [
+     "PAD|VSS",
+     "VDD",
+     "VDDIO",
+     "VSSIO"
+    ],
+    "merged_net_labels": [
+     {
+      "net": "PAD|VSS",
+      "labels": [
+       "PAD",
+       "VSS"
+      ]
+     }
+    ],
+    "device_count": 0
+   },
+   "curated_drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208",
+    "rules_checked": [
+     "topmetal1.enclosing.topvia2.1",
+     "topmetal1.space.1",
+     "topmetal1.width.1",
+     "topmetal2.enclosing.topvia2.1",
+     "topmetal2.space.1",
+     "topmetal2.width.1",
+     "topvia2.space.1",
+     "topvia2.width.1"
+    ]
+   },
+   "problems": []
+  },
+  "io_pad_vddio": {
+   "rail": "VDDIO",
+   "devices": "none: no pad-protection diodes (spec \u00a71; ESD.1 does not apply)",
+   "layout_sha256": "5001ac0af47acebd74e941ed90fd73da324091a1d2b01647acefdce1ba7eba1b",
+   "regenerates": true,
+   "geometry": {
+    "cell_um": [
+     80,
+     250
+    ],
+    "activ_shapes_within_keepout": 0,
+    "topvia2_cuts_under_opening": 0,
+    "device_layers_drawn": [],
+    "topvia2_cuts": 196,
+    "strap_bbox_um": [
+     25.0,
+     80.5,
+     55.0,
+     215.0
+    ],
+    "em": [
+     {
+      "stage": "TopMetal2 pad plate",
+      "drawn": 66.0,
+      "unit": "um",
+      "limit_ma_per_unit": 16.0,
+      "capacity_ma": 1056.0,
+      "required_ma": 450.0
+     },
+     {
+      "stage": "TopMetal2 strap",
+      "drawn": 30.0,
+      "unit": "um",
+      "limit_ma_per_unit": 16.0,
+      "capacity_ma": 480.0,
+      "required_ma": 450.0
+     },
+     {
+      "stage": "TopVia2 array",
+      "drawn": 196,
+      "unit": "cuts",
+      "limit_ma_per_unit": 10.0,
+      "capacity_ma": 1960.0,
+      "required_ma": 450.0
+     },
+     {
+      "stage": "TopMetal1 rail",
+      "drawn": 30.0,
+      "unit": "um",
+      "limit_ma_per_unit": 15.0,
+      "capacity_ma": 450.0,
+      "required_ma": 450.0
+     }
+    ]
+   },
+   "extract": {
+    "nets": [
+     "PAD|VDDIO",
+     "VDD",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [
+     {
+      "net": "PAD|VDDIO",
+      "labels": [
+       "PAD",
+       "VDDIO"
+      ]
+     }
+    ],
+    "device_count": 0
+   },
+   "curated_drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208",
+    "rules_checked": [
+     "topmetal1.enclosing.topvia2.1",
+     "topmetal1.space.1",
+     "topmetal1.width.1",
+     "topmetal2.enclosing.topvia2.1",
+     "topmetal2.space.1",
+     "topmetal2.width.1",
+     "topvia2.space.1",
+     "topvia2.width.1"
+    ]
+   },
+   "problems": []
+  },
+  "io_pad_vssio": {
+   "rail": "VSSIO",
+   "devices": "none: no pad-protection diodes (spec \u00a71; ESD.1 does not apply)",
+   "layout_sha256": "d4045977233c102d8dccaf97936b798ca99a51166e5d6cc7303e17d68d2e1e37",
+   "regenerates": true,
+   "geometry": {
+    "cell_um": [
+     80,
+     250
+    ],
+    "activ_shapes_within_keepout": 0,
+    "topvia2_cuts_under_opening": 0,
+    "device_layers_drawn": [],
+    "topvia2_cuts": 196,
+    "strap_bbox_um": [
+     25.0,
+     80.5,
+     55.0,
+     180.0
+    ],
+    "em": [
+     {
+      "stage": "TopMetal2 pad plate",
+      "drawn": 66.0,
+      "unit": "um",
+      "limit_ma_per_unit": 16.0,
+      "capacity_ma": 1056.0,
+      "required_ma": 450.0
+     },
+     {
+      "stage": "TopMetal2 strap",
+      "drawn": 30.0,
+      "unit": "um",
+      "limit_ma_per_unit": 16.0,
+      "capacity_ma": 480.0,
+      "required_ma": 450.0
+     },
+     {
+      "stage": "TopVia2 array",
+      "drawn": 196,
+      "unit": "cuts",
+      "limit_ma_per_unit": 10.0,
+      "capacity_ma": 1960.0,
+      "required_ma": 450.0
+     },
+     {
+      "stage": "TopMetal1 rail",
+      "drawn": 30.0,
+      "unit": "um",
+      "limit_ma_per_unit": 15.0,
+      "capacity_ma": 450.0,
+      "required_ma": 450.0
+     }
+    ]
+   },
+   "extract": {
+    "nets": [
+     "PAD|VSSIO",
+     "VDD",
+     "VDDIO",
+     "VSS"
+    ],
+    "merged_net_labels": [
+     {
+      "net": "PAD|VSSIO",
+      "labels": [
+       "PAD",
+       "VSSIO"
+      ]
+     }
+    ],
+    "device_count": 0
+   },
+   "curated_drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208",
+    "rules_checked": [
+     "topmetal1.enclosing.topvia2.1",
+     "topmetal1.space.1",
+     "topmetal1.width.1",
+     "topmetal2.enclosing.topvia2.1",
+     "topmetal2.space.1",
+     "topmetal2.width.1",
+     "topvia2.space.1",
+     "topvia2.width.1"
+    ]
+   },
+   "problems": []
+  }
+ },
+ "comparison": {
+  "io_pad_vdd vs io_pad_vddio": {
+   "differing_layers": [
+    {
+     "layer": "133/0",
+     "xor_area_um2": 204.12
+    },
+    {
+     "layer": "134/0",
+     "xor_area_um2": 900.0
+    }
+   ],
+   "labels_equal": true,
+   "problems": []
+  },
+  "io_pad_vss vs io_pad_vddio": {
+   "differing_layers": [
+    {
+     "layer": "133/0",
+     "xor_area_um2": 204.12
+    },
+    {
+     "layer": "134/0",
+     "xor_area_um2": 450.0
+    }
+   ],
+   "labels_equal": true,
+   "problems": []
+  },
+  "io_pad_vssio vs io_pad_vddio": {
+   "differing_layers": [
+    {
+     "layer": "133/0",
+     "xor_area_um2": 317.52
+    },
+    {
+     "layer": "134/0",
+     "xor_area_um2": 1050.0
+    }
+   ],
+   "labels_equal": true,
+   "problems": []
+  }
+ },
+ "negative_variants": {
+  "wrong-rail (VDD cell strapped to VSS)": {
+   "intended_rail": "VDD",
+   "layout_sha256": "2838bae79b3fa762030a7b17ee541eef83f01704abdd3fff27bbb91944f1d148",
+   "extract": {
+    "nets": [
+     "PAD|VSS",
+     "VDD",
+     "VDDIO",
+     "VSSIO"
+    ],
+    "merged_net_labels": [
+     {
+      "net": "PAD|VSS",
+      "labels": [
+       "PAD",
+       "VSS"
+      ]
+     }
+    ],
+    "device_count": 0
+   },
+   "check_failed": true,
+   "problems": [
+    "nets are ['PAD|VSS', 'VDD', 'VDDIO', 'VSSIO']; expected PAD on VDD and three other separate rails",
+    "merged labels are ['PAD|VSS']; expected only PAD with VDD"
+   ]
+  },
+  "short-via (VDD strap also tied to VDDIO)": {
+   "intended_rail": "VDD",
+   "layout_sha256": "eb5e5b8d0301de3d0e0d346b4e656d78d7d75e576bf7f08a74001e4ab8fb9f89",
+   "extract": {
+    "nets": [
+     "PAD|VDD|VDDIO",
+     "VSS",
+     "VSSIO"
+    ],
+    "merged_net_labels": [
+     {
+      "net": "PAD|VDD|VDDIO",
+      "labels": [
+       "PAD",
+       "VDD",
+       "VDDIO"
+      ]
+     }
+    ],
+    "device_count": 0
+   },
+   "check_failed": true,
+   "problems": [
+    "nets are ['PAD|VDD|VDDIO', 'VSS', 'VSSIO']; expected PAD on VDD and three other separate rails",
+    "merged labels are ['PAD|VDD|VDDIO']; expected only PAD with VDD"
+   ]
+  },
+  "short-bridge (TopMetal1 from VSS to VDD)": {
+   "intended_rail": "VDD",
+   "layout_sha256": "e14806373b417f3575c7b919a906b31271fb6c9e7aeaa9013bb7ae730aa50107",
+   "extract": {
+    "nets": [
+     "PAD|VDD|VSS",
+     "VDDIO",
+     "VSSIO"
+    ],
+    "merged_net_labels": [
+     {
+      "net": "PAD|VDD|VSS",
+      "labels": [
+       "PAD",
+       "VDD",
+       "VSS"
+      ]
+     }
+    ],
+    "device_count": 0
+   },
+   "check_failed": true,
+   "problems": [
+    "nets are ['PAD|VDD|VSS', 'VDDIO', 'VSSIO']; expected PAD on VDD and three other separate rails",
+    "merged labels are ['PAD|VDD|VSS']; expected only PAD with VDD"
+   ]
+  }
+ },
+ "verdict": "pass",
+ "supersedes": {
+  "record": "20261231T103604Z-supply-pads.json",
+  "reason": "Rerun for issue #118: the superseded record's source_sha256 entry for the checker does not match the committed file. Geometry comparison against the committed streams (regeneration by klt diff, layout_sha256) and every measured result reproduce that record; only the timestamp and the checker digest differ."
+ }
+}
