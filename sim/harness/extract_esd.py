@@ -72,7 +72,14 @@ import math
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 
-from ._waveform import Window, _finite, _traces, _window
+from ._waveform import (
+    Window,
+    _closed_indices,
+    _finite,
+    _peak,
+    _traces,
+    _window,
+)
 
 HBM_PEAK_A = 1.3
 HBM_RISE_S = 10e-9
@@ -99,12 +106,7 @@ __all__ = [
 def _in_window(time: tuple[float, ...], window: Window, name: str) -> list[int]:
     """Indices of the samples inside the closed ``window``; never empty."""
     start, end = window
-    if time[0] > start or time[-1] < end:
-        raise ValueError(
-            f"the trace spans {time[0]:.6g}..{time[-1]:.6g} s and does not cover "
-            f"{name} {start:.6g}..{end:.6g} s"
-        )
-    indices = [i for i, t in enumerate(time) if start <= t <= end]
+    indices = _closed_indices(time, window, name)
     if not indices:
         raise ValueError(f"no sample falls inside {name} {start:.6g}..{end:.6g} s")
     return indices
@@ -266,14 +268,13 @@ def _peak_voltage(
 ) -> PeakVoltage:
     start, end = window
     indices = _in_window(time, window, name)
-    at = max(indices, key=lambda i: abs(voltage[i]))
-    samples = [voltage[i] for i in indices]
+    at, max_v, min_v = _peak(voltage, indices)
     return PeakVoltage(
         peak_v=voltage[at],
         peak_abs_v=abs(voltage[at]),
         peak_time_s=time[at],
-        max_v=max(samples),
-        min_v=min(samples),
+        max_v=max_v,
+        min_v=min_v,
         n_samples=len(indices),
         window=(start, end),
     )

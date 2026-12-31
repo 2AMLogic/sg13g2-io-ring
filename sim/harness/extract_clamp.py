@@ -25,7 +25,7 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from ._waveform import Window, _traces, _window
+from ._waveform import Window, _closed_indices, _peak, _traces, _window
 
 __all__ = ["PathCharge", "WindowPeak", "path_charge", "window_abs_max"]
 
@@ -64,13 +64,9 @@ class WindowPeak:
 
 
 def _indices(time: tuple[float, ...], window: Window, name: str) -> list[int]:
+    """Indices of the samples inside the closed ``window``; at least two."""
     start, end = window
-    if time[0] > start or time[-1] < end:
-        raise ValueError(
-            f"the trace spans {time[0]:.6g}..{time[-1]:.6g} s and does not cover "
-            f"{name} {start:.6g}..{end:.6g} s"
-        )
-    indices = [i for i, t in enumerate(time) if start <= t <= end]
+    indices = _closed_indices(time, window, name)
     if len(indices) < 2:
         raise ValueError(
             f"{name} {start:.6g}..{end:.6g} s holds {len(indices)} sample(s); "
@@ -116,19 +112,18 @@ def window_abs_max(
     trace (a channel current, a supply current): the peak is the sample with
     the largest absolute value, reported signed with its time (the first
     sample on a tie). The window must lie inside the trace and hold at least
-    one sample.
+    two samples.
     """
     time, series = _traces(time_s, values=values)
     start, end = _window(window, "the window")
     indices = _indices(time, (start, end), "the window")
-    at = max(indices, key=lambda i: abs(series[i]))
-    samples = [series[i] for i in indices]
+    at, max_value, min_value = _peak(series, indices)
     return WindowPeak(
         peak_v=series[at],
         peak_abs=abs(series[at]),
         peak_time_s=time[at],
-        max_value=max(samples),
-        min_value=min(samples),
+        max_value=max_value,
+        min_value=min_value,
         n_samples=len(indices),
         window=(start, end),
     )

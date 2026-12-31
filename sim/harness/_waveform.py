@@ -5,10 +5,10 @@ this package without editing it, and it reads no PDK, netlist or ngspice:
 the helpers are pure functions over already-sampled traces, so they are
 verified on synthetic data alone. Time is in seconds throughout.
 
-:mod:`extract_esd` and :mod:`extract_pad` both import these helpers, so each
-rule below is written once: a correction lands in one place and both
-extractors keep the same contract. Nothing here is public. :mod:`extract_esd`
-re-exports :data:`Window` as part of its own interface.
+:mod:`extract_esd`, :mod:`extract_clamp` and :mod:`extract_pad` import these
+helpers, so each rule below is written once: a correction lands in one place
+and the extractors keep the same contract. Nothing here is public.
+:mod:`extract_esd` re-exports :data:`Window` as part of its own interface.
 
 Rules
 -----
@@ -21,12 +21,14 @@ Rules
   caller passed it.
 * **Windows.** A window is a ``(start, end)`` pair of times in seconds that
   satisfies ``start < end``.
+* **Selection.** A window must lie inside the trace and selects the samples of
+  the exact closed interval ``start <= t <= end``. How many samples are enough
+  is the caller's rule, not this module's.
+* **Peaks.** The peak of a selection is its largest-magnitude sample, the
+  first one on a tie.
 
 Anything else raises ``ValueError`` naming the offending sample, column or
 window, so malformed input can never read as a passing result.
-
-Which samples a window selects is **not** shared: :mod:`extract_esd` keeps its
-own ``_in_window`` and uses the exact closed interval ``start <= t <= end``.
 """
 
 from __future__ import annotations
@@ -93,3 +95,24 @@ def _window(window: object, name: str) -> Window:
     if not start < end:
         raise ValueError(f"{name} must satisfy start < end, got ({start!r}, {end!r})")
     return start, end
+
+
+def _closed_indices(time: tuple[float, ...], window: Window, name: str) -> list[int]:
+    """Indices of the samples with ``start <= t <= end``; may be empty."""
+    start, end = window
+    if time[0] > start or time[-1] < end:
+        raise ValueError(
+            f"the trace spans {time[0]:.6g}..{time[-1]:.6g} s and does not cover "
+            f"{name} {start:.6g}..{end:.6g} s"
+        )
+    return [i for i, t in enumerate(time) if start <= t <= end]
+
+
+def _peak(series: tuple[float, ...], indices: list[int]) -> tuple[int, float, float]:
+    """``(index of the peak, largest sample, smallest sample)`` over ``indices``.
+
+    ``indices`` must not be empty.
+    """
+    at = max(indices, key=lambda i: abs(series[i]))
+    samples = [series[i] for i in indices]
+    return at, max(samples), min(samples)
