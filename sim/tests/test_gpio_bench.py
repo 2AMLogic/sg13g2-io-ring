@@ -351,6 +351,24 @@ class Collector(unittest.TestCase):
                 {"request": "/x/ge9_nn.json", "error": None}]}))
             self.assertEqual(collect.not_launched(Path(tmp)), ["drive_nn"])
 
+    def test_partial_not_launched_coverage_uses_the_remaining_evidence(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            klt_out = Path(tmp)
+            (klt_out / "set-report.json").write_text(json.dumps({"requests": [
+                {"request": "drive_nn.json", "error": {"code": "not_launched"}}]}))
+            missing = ["ge9_nn", "drive_nn"]
+            prefix = "- No report for: `ge9_nn`, `drive_nn`. "
+            self.assertEqual(g.missing_fleet_line(klt_out, missing), prefix +
+                             "No fleet launch is recorded in this bundle, and the host rules forbid running the grid "
+                             "on the launching host.")
+            (klt_out / "klt-sim.stderr").write_text("launch refused [batch_no_capacity]")
+            self.assertEqual(g.missing_fleet_line(klt_out, missing), prefix +
+                             "The batch fleet refused the launch (`batch_no_capacity`; see `klt/klt-sim.stderr`) and "
+                             "the host rules forbid running the grid on the launching host.")
+            self.assertIsNone(g.missing_fleet_line(klt_out, []))
+
     def test_record_is_written_without_klt_or_git(self):
         import os
         import tempfile

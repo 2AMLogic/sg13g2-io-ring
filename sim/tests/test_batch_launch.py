@@ -365,6 +365,22 @@ class EntryPoint(unittest.TestCase):
                 self.assertEqual(set(self.reports(out / "klt")), set(FLEET[bench]) | (set(LOCAL[bench]) - {failed}))
                 self.assertIn(f"No report for: `{failed}` ({LOCAL_MISSING[bench]}).", self.record(bench))
 
+    def test_set_report_covering_all_missing_fleet_requests_takes_precedence_over_stderr(self):
+        for bench in FLEET:
+            with self.subTest(bench=bench):
+                missing = sorted(FLEET[bench][:2])
+                local = LOCAL[bench][0]
+                proc, _ = self.launch(bench, STUB_KLT_SET_RC="4", STUB_KLT_UNLAUNCHED=",".join(missing),
+                                      STUB_KLT_SET_STDERR="batch_no_capacity", STUB_KLT_FAIL_LOCAL=local)
+                self.assertEqual(proc.returncode, 1)
+                names = ", ".join(f"`{name}`" for name in missing)
+                fleet_line = (f"- No report for: {names}. The batch fleet accepted the jobs but launched none of these "
+                              "within the capacity wait (`not_launched`; see `klt/set-report.json`), and the host rules "
+                              "forbid running the grid on the launching host.")
+                local_line = f"- No report for: `{local}` ({LOCAL_MISSING[bench]})."
+                lines = [line for line in self.record(bench).splitlines() if line.startswith("- No report for:")]
+                self.assertEqual(lines, [local_line, fleet_line] if bench == "gpio-dc" else [fleet_line, local_line])
+
     def test_a_generator_failure_exits_before_any_launch(self):
         for bench in FLEET:
             with self.subTest(bench=bench):
