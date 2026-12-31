@@ -12,6 +12,7 @@ import contextlib
 import io
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -410,6 +411,45 @@ class EnsureCapabilitiesTest(PinCase):
     def test_pinned_command_runs_the_pin_through_uvx(self):
         pin = toolchain_pin.load_pin(self.pin_path)
         self.assertEqual(toolchain_pin.pinned_command(pin), f"uvx --from {INSTALL} klt")
+
+
+class SharedInvocationTest(unittest.TestCase):
+    """``draw`` and ``klt_json``, with the klt subprocess simulated."""
+
+    def run_as(self, returncode, stdout="", stderr=""):
+        seen = []
+
+        def fake(argv, **kwargs):
+            if "--params" in argv:
+                request = Path(argv[argv.index("--params") + 1])
+                seen.append((argv, request, json.loads(request.read_text())))
+            else:
+                seen.append((argv, None, None))
+            return subprocess.CompletedProcess(argv, returncode, stdout, stderr)
+
+        return seen, mock.patch.object(toolchain_pin.subprocess, "run", side_effect=fake)
+
+    def test_a_failed_draw_names_the_cell_and_removes_the_request(self):
+        seen, patched = self.run_as(1, stderr="x" * 900 + "boom\n")
+        with patched, self.assertRaises(RuntimeError) as caught:
+            toolchain_pin.draw(["klt"], "cell", {"dbu_um": 0.001}, Path("out.gds"))
+        self.assertEqual(str(caught.exception), "klt draw failed for cell: " + "x" * 796 + "boom")
+        ((argv, request, params),) = seen
+        self.assertEqual(params, {"dbu_um": 0.001})
+        self.assertEqual(argv[-4:], ["-o", str(Path("out.gds").resolve()), "--format", "json"])
+        self.assertFalse(request.parent.exists())
+
+    def test_only_an_accepted_status_is_decoded(self):
+        _, patched = self.run_as(3, stdout='{"status": "different"}')
+        with patched:
+            self.assertEqual(toolchain_pin.klt_json(["klt"], ["diff"], ok=(0, 3)), {"status": "different"})
+            with self.assertRaisesRegex(RuntimeError, "klt diff exited 3"):
+                toolchain_pin.klt_json(["klt"], ["diff"])
+
+    def test_output_that_is_not_json_is_refused(self):
+        _, patched = self.run_as(0, stdout="not json")
+        with patched, self.assertRaises(json.JSONDecodeError):
+            toolchain_pin.klt_json(["klt"], ["drc"])
 
 
 class CliTest(PinCase):

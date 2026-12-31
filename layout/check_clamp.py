@@ -65,7 +65,8 @@ SCHEMA = "sg13g2-io-ring/clamp-record/1"
 LAYOUT_DIR = Path(__file__).resolve().parent
 REPO = LAYOUT_DIR.parent
 SOURCES = ("rails.py", "supply_pads.py", "ring_cells.py", "analog_pads.py", "check_analog_pads.py",
-           "check_mini_ring.py", "gds_compose.py", "clamp.py", "check_clamp.py")
+           "check_mini_ring.py", "gds_compose.py", "clamp.py", "check_clamp.py",
+           "toolchain_pin.py")
 
 COMPARE_PARAMETERS = {"nfet": ["W", "L"], "pfet": ["W", "L"], "cap_cmim": ["A", "P"], "rppd": ["W", "L"]}
 #: Report class (the HV flavour is part of its name) -> parameters it must compare.

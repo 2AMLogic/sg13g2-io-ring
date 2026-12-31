@@ -38,7 +38,6 @@ import hashlib
 import json
 import math
 import shlex
-import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -59,7 +58,7 @@ SCHEMA = "sg13g2-io-ring/analog-pad-record/2"
 LAYOUT_DIR = Path(__file__).resolve().parent
 REPO = LAYOUT_DIR.parent
 SOURCES = ("rails.py", "supply_pads.py", "analog_pads.py", "check_analog_pads.py",
-           "check_mini_ring.py", "gds_compose.py")
+           "check_mini_ring.py", "gds_compose.py", "toolchain_pin.py")
 
 FILLER = "io_fill_05"
 FILLER_UM = ring_cells.FILLERS[FILLER]
@@ -461,11 +460,7 @@ def mismatched_references(text: str) -> dict[str, str]:
 # --- klt -------------------------------------------------------------------
 
 
-def _klt_json(klt: Sequence[str], arguments: Sequence[str], ok: tuple[int, ...] = (0,)) -> dict:
-    done = subprocess.run([*klt, *arguments, "--format", "json"], capture_output=True, text=True, check=False)
-    if done.returncode not in ok:
-        raise RuntimeError(f"klt {arguments[0]} exited {done.returncode}: {done.stderr.strip()[-800:]}")
-    return json.loads(done.stdout)
+_klt_json = toolchain_pin.klt_json
 
 
 def lvs(klt: Sequence[str], layout: Path, netlist: Path) -> dict:

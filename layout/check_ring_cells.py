@@ -55,7 +55,8 @@ import toolchain_pin
 SCHEMA = "sg13g2-io-ring/ring-cell-record/1"
 LAYOUT_DIR = Path(__file__).resolve().parent
 SPEC = "spec/io-ring.md"
-SOURCES = ("rails.py", "ring_cells.py", "gds_compose.py", "check_ring_cells.py", "check_mini_ring.py")
+SOURCES = ("rails.py", "ring_cells.py", "gds_compose.py", "check_ring_cells.py", "check_mini_ring.py",
+           "toolchain_pin.py")
 HEALTHY = (*ring_cells.FILLERS, ring_cells.CORNER, *ring_cells.FIXTURES)
 
 
@@ -272,11 +273,7 @@ def judge_control(entry: dict) -> list[str]:
     return problems
 
 
-def _klt_json(klt: Sequence[str], arguments: Sequence[str], ok: tuple[int, ...] = (0,)) -> dict:
-    done = subprocess.run([*klt, *arguments, "--format", "json"], capture_output=True, text=True, check=False)
-    if done.returncode not in ok:
-        raise RuntimeError(f"klt {arguments[0]} exited {done.returncode}: {done.stderr.strip()[-800:]}")
-    return json.loads(done.stdout)
+_klt_json = toolchain_pin.klt_json
 
 
 def _sha256(path: Path) -> str:
