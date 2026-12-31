@@ -6,6 +6,9 @@ Merged pull requests and closed issues.
 
 ### 2026-12-30
 
+- **PR #104**: docs: Guide document maintenance update
+- **PR #105**: refactor: scope the GPIO probe selection to one build() call
+- **Issue #70** (closed): Remove shared probe state from the GPIO request generators
 - **PR #101**: docs: record io_ana_lc TB.2 upload failure
 - **Issue #94** (closed): io_clamp_vddio timer capacitor exceeds MIM.g as one device
 - **PR #102**: fix: model each clamp timer plate in the schematic
