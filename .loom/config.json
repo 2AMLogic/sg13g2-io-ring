@@ -58,6 +58,6 @@
     }
   ],
   "merge": {
-    "treeChecks": ["python3 layout/check_record_freshness.py"]
+    "treeChecks": ["python3 layout/check_record_freshness.py --root ."]
   }
 }

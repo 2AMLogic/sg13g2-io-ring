@@ -18,13 +18,13 @@ sys.path.insert(0, str(LAYOUT))
 
 import check_record_freshness as freshness  # noqa: E402
 
-COMMAND = "python3 layout/check_record_freshness.py"
+COMMAND = "python3 layout/check_record_freshness.py --root ."
 
 
 def run_check(tree: Path) -> subprocess.CompletedProcess:
     """The declared tree check, as the merge gate runs it: the tree's own copy, from its root."""
     return subprocess.run(
-        [sys.executable, "layout/check_record_freshness.py"], cwd=tree, capture_output=True, text=True,
+        [sys.executable, *COMMAND.split()[1:]], cwd=tree, capture_output=True, text=True,
     )
 
 
@@ -49,6 +49,23 @@ class CommittedTree(unittest.TestCase):
                         found = freshness.problems(tree)
                         source.write_bytes(original)
                         self.assertTrue(any(p.startswith(f"{label}: layout/{name}:") for p in found), found)
+
+    def test_the_declared_command_checks_the_tree_it_runs_in(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            tree, other = Path(scratch) / "candidate", Path(scratch) / "other"
+            for copy in (tree, other):
+                shutil.copytree(LAYOUT, copy / "layout", symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
+            # The candidate's entry point resolves into a clean checkout; its own sources are stale.
+            entry = tree / "layout" / "check_record_freshness.py"
+            entry.unlink()
+            entry.symlink_to(other / "layout" / entry.name)
+            record = freshness.newest_record(tree / "layout", "clamp", "clamp")
+            name = next(iter(json.loads(record.read_text())["source_sha256"]))
+            with (tree / "layout" / name).open("a") as source:
+                source.write("\n# altered\n")
+            result = run_check(tree)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn(f"layout/{name}: recorded sha256", result.stdout)
 
     def test_the_merge_gate_declares_the_check(self):
         config = json.loads((REPO / ".loom" / "config.json").read_text())
@@ -136,16 +153,28 @@ class GatedMerge(unittest.TestCase):
     def line(self, prefix: str) -> str:
         return next(line for line in self.SCRIPT.splitlines() if line.startswith(prefix))
 
-    def merge(self, config: dict, *, native: bool, head_now: str = CHECKED, gate_rc: int = 0):
-        """(exit status, merge calls, output). ``native`` picks the daemon paths over the shell fallbacks."""
+    def merge(self, config: dict, *, native: bool, head_now: str = CHECKED, gate_rc: int = 0,
+              base_now: str = "main", pending: bool = False, merged_after: int = 99):
+        """(exit status, merge calls, output). ``native`` picks the daemon paths over the shell fallbacks.
+
+        ``pending`` answers the write with a merge already in progress, which completes after
+        ``merged_after`` waits.
+        """
+        # What the real merge-exec and the forge each say (the former after its own wait).
+        exec_fail = ("Merge API call returned but PR #7 is not merged" if pending else
+                     "Failed to merge PR #7 after 1 attempts: Branch remains behind base branch")
+        forge_says = "Merge already in progress" if pending else "Base branch was modified"
+        kind = "merge-in-progress" if pending else "base-modified"
         flow = self.SCRIPT[self.SCRIPT.index("\n_run_merge_precondition() {"):
-                           self.SCRIPT.index("\n# Verify merge\n")]
+                           self.SCRIPT.index('\nsuccess "PR #$PR_NUMBER merged successfully"')]
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch)
             (root / ".loom").mkdir()
             (root / ".loom" / "config.json").write_text(json.dumps(config))
             calls = root / "calls"
             calls.touch()
+            waits = root / "waits"
+            waits.touch()
             verbs = "printf '  merge-precondition\\n  merge-exec\\n'" if native else "true"
             gate = "echo LOOM-TREE-CHECKS-CLEAN" if gate_rc == 0 else f"echo 'Merge blocked: STALE'; exit {gate_rc}"
             daemon = root / "daemon"
@@ -159,7 +188,7 @@ case "$2" in
     printf 'PRECONDITION\\t{head_now}\\nLOOM-MERGE-PRECONDITION DONE\\n' ;;
   merge-exec)
     echo "$*" >> '{calls}'
-    printf 'LOOM-MERGE-EXEC FAIL\\nFailed to merge PR #7 after 1 attempts: Branch remains behind base branch\\n'
+    printf 'LOOM-MERGE-EXEC FAIL\\n%s\\n' '{exec_fail}'
     exit 1 ;;
   *) exit 2 ;;
 esac
@@ -167,13 +196,15 @@ esac
             daemon.chmod(0o755)
             script = "\n".join([
                 "set -euo pipefail",
-                "info() { :; }; success() { :; }; sleep() { :; }; warning() { echo \"$*\"; }",
+                "info() { :; }; success() { :; }; warning() { echo \"$*\"; }",
+                f"sleep() {{ echo >> '{waits}'; }}",
                 "error() { echo \"$*\" >&2; exit 1; }",
                 "_mr_say() { :; }; _mp_daemon_roll_hint() { :; }; SCRIPT_DIR=.; RED=; NC=",
                 "_check_required_checks() { :; }; _apply_champion_hold_release() { :; }",
-                "_classify_merge_response() { echo base-modified; }",
-                f"forge_get_pr_nocache() {{ echo '{{\"head\":{{\"sha\":\"{head_now}\"}}}}'; }}",
-                f"forge_merge_pr() {{ echo \"shell $3\" >> '{calls}'; echo 'Base branch was modified'; return 1; }}",
+                f"_classify_merge_response() {{ echo {kind}; }}",
+                f"forge_get_pr_nocache() {{ local m=false; [[ $(wc -l < '{waits}') -lt {merged_after} ]] || m=true; "
+                f"echo '{{\"head\":{{\"sha\":\"{head_now}\"}},\"base\":{{\"ref\":\"{base_now}\"}},\"merged\":'$m'}}'; }}",
+                f"forge_merge_pr() {{ echo \"shell $3\" >> '{calls}'; echo '{forge_says}'; return 1; }}",
                 f"LOOM_DAEMON_BIN='{daemon}'; LOOM_DAEMON_SELF_BIN='{daemon}'; REPO_ROOT='{root}'",
                 f"PR_NUMBER=7; PR_JSON='{{}}'; PR_HEAD_SHA={self.CHECKED}; EXPECTED_HEAD_SHA=",
                 "PR_BRANCH=topic; REPO_NWO=o/r; REPO_MERGE_METHOD=merge; CLEANUP_WORKTREE=true",
@@ -181,6 +212,7 @@ esac
                 "_HOLD_RELEASE_PENDING=false; _LOOM_FORGE_HELPERS_LIB_DIR=.; GH=false",
                 self.line("_check_expected_head() {"),
                 self.line("TREE_GATED=false"), self.line("_hold_moved_base() {"),
+                self.line("_hold_retargeted() {"), self.line("_await_gated_merge() {"),
                 self.line("_check_tree_checks() {"), "_check_tree_checks",
                 flow, "fi",
             ])
@@ -214,6 +246,22 @@ esac
             with self.subTest(native=native):
                 status, calls, output = self.merge(self.GATED, native=native, head_now=self.PUSHED)
                 self.assertEqual((status, calls), (8, []), output)
+
+    def test_a_retargeted_pr_gets_no_merge_call(self):
+        for native in (False, True):
+            with self.subTest(native=native):
+                status, calls, output = self.merge(self.GATED, native=native, base_now="release")
+                self.assertEqual((status, calls), (5, []), output)
+                self.assertIn("now targets 'release'", output)
+
+    def test_a_merge_in_progress_is_written_once_then_awaited(self):
+        for native in (False, True):
+            with self.subTest(native=native):
+                status, calls, output = self.merge(self.GATED, native=native, pending=True)
+                self.assertEqual((status, len(calls)), (5, 1), output)
+                self.assertIn("still pending", output)
+                status, calls, output = self.merge(self.GATED, native=native, pending=True, merged_after=3)
+                self.assertEqual((status, len(calls)), (0, 1), output)
 
     def test_a_stale_digest_refusal_stays_a_failure(self):
         status, calls, output = self.merge(self.GATED, native=True, gate_rc=1)

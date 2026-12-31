@@ -1,4 +1,4 @@
 # merge-pr.sh: local patch (PR #119). When merge.treeChecks is declared, the merge is pinned
-# to the checked head and a moved base holds (exit 5), so no unchecked tree is retried or written.
+# to the checked head and written once; a moved or retargeted base, or a pending merge, holds (exit 5).
 # Loom resyncs skip the whole file while pinned (installed from Loom 49c70eba, v0.20.203). Drop the pin once 2AMLogic/loom#18111 ships.
 scripts/merge-pr.sh

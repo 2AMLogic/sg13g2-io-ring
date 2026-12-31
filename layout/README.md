@@ -950,7 +950,7 @@ refused. Older records and the native
 DRC records are not read. It needs no klt and no PDK and regenerates nothing:
 
 ```sh
-python3 layout/check_record_freshness.py
+python3 layout/check_record_freshness.py --root .
 ```
 
 It runs in two places:
@@ -969,6 +969,10 @@ attempt. With tree checks declared, `merge-pr.sh` makes one merge attempt: on
 "Base branch was modified" it does not retry but holds (exit 5, re-queue), and the
 next run checks the new base. The merge is also pinned to the head that was
 checked: a push after the check is refused (exit 8), as with `--expected-head`.
+Just before the write it reads the PR's target branch again, and holds (exit 5) if
+that is no longer the branch the check used. On "Merge already in progress" it
+does not write again: it waits for that merge, and holds (exit 5) if it is still
+pending.
 A stale record is still a refusal (exit 1). That is a local patch to the installed
 [`merge-pr.sh`](../.loom/scripts/merge-pr.sh), pinned in
 [`.loom/resync-ignore`](../.loom/resync-ignore) until 2AMLogic/loom#18111 ships;
