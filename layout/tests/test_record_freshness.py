@@ -35,7 +35,7 @@ class CommittedTree(unittest.TestCase):
     def test_altering_any_recorded_source_is_reported_with_record_and_path(self):
         with tempfile.TemporaryDirectory() as scratch:
             tree = Path(scratch)
-            shutil.copytree(LAYOUT, tree / "layout", ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copytree(LAYOUT, tree / "layout", symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
             self.assertEqual(run_check(tree).returncode, 0)
             for directory, kind in freshness.FAMILIES:
                 record = freshness.newest_record(tree / "layout", directory, kind)
@@ -105,67 +105,120 @@ class Selection(unittest.TestCase):
                 self.assertEqual(len(found), 1, found)
                 self.assertIn("not a file inside layout/", found[0])
 
+    def test_a_record_reached_through_a_link_out_of_layout_is_rejected(self):
+        outside = self.root / "evidence"
+        outside.mkdir()
+        name = "20260101T000000Z-clamp.json"
+        (outside / name).write_text(json.dumps({"source_sha256": {"a.py": self.digest}}))
+        expected = [f"layout/clamp/records/{name}: record is not a file inside layout/"]
+        (self.records / name).symlink_to(outside / name)
+        self.assertEqual(self.clamp_problems(), expected)
+        (self.records / name).unlink()
+        self.records.rmdir()
+        self.records.symlink_to(outside)
+        self.assertEqual(self.clamp_problems(), expected)
+
     def test_a_missing_record_fails(self):
         self.assertEqual(self.clamp_problems(), ["layout/clamp/records: no clamp record"])
 
 
 @unittest.skipUnless(shutil.which("bash") and shutil.which("jq"), "needs bash and jq")
-class MovedBaseIsNotRetried(unittest.TestCase):
-    """merge-pr.sh writes once when tree checks are declared: a retry would land on an unchecked base."""
+class GatedMerge(unittest.TestCase):
+    """merge-pr.sh from the tree check to the merge call, with the daemon and forge stubbed.
+
+    A gated merge writes only the head that was checked, once, and a moved base is re-queued (exit 5).
+    """
 
     SCRIPT = (REPO / ".loom" / "scripts" / "merge-pr.sh").read_text()
-    # The gate line, merge-exec wrapper and shell merge loop are run from the script, with the forge stubbed.
-    START = "\nMAX_MERGE_RETRIES=3\n"
+    GATED = {"merge": {"treeChecks": [COMMAND]}}
+    CHECKED, PUSHED = "a" * 40, "b" * 40
 
-    def merge_calls(self, config: dict, daemon_has_merge_exec: bool) -> list[str]:
-        gate = next(line for line in self.SCRIPT.splitlines() if line.startswith("_check_tree_checks() {"))
-        merge_exec = self.SCRIPT[self.SCRIPT.index("\n_execute_merge_and_verify() {"):
-                                 self.SCRIPT.index("\n# Verify merge\n")]
+    def line(self, prefix: str) -> str:
+        return next(line for line in self.SCRIPT.splitlines() if line.startswith(prefix))
+
+    def merge(self, config: dict, *, native: bool, head_now: str = CHECKED, gate_rc: int = 0):
+        """(exit status, merge calls, output). ``native`` picks the daemon paths over the shell fallbacks."""
+        flow = self.SCRIPT[self.SCRIPT.index("\n_run_merge_precondition() {"):
+                           self.SCRIPT.index("\n# Verify merge\n")]
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch)
             (root / ".loom").mkdir()
             (root / ".loom" / "config.json").write_text(json.dumps(config))
             calls = root / "calls"
+            calls.touch()
+            verbs = "printf '  merge-precondition\\n  merge-exec\\n'" if native else "true"
+            gate = "echo LOOM-TREE-CHECKS-CLEAN" if gate_rc == 0 else f"echo 'Merge blocked: STALE'; exit {gate_rc}"
             daemon = root / "daemon"
             daemon.write_text(f"""#!/usr/bin/env bash
 case "$2" in
-  tree-checks) echo LOOM-TREE-CHECKS-CLEAN ;;
-  --help) {'echo "  merge-exec"' if daemon_has_merge_exec else 'true'} ;;
-  merge-exec) echo "$*" >> '{calls}'; printf 'LOOM-MERGE-EXEC FAIL\\nBase branch was modified\\n'; exit 1 ;;
+  tree-checks) {gate} ;;
+  --help) {verbs} ;;
+  merge-precondition)
+    for a in "$@"; do [[ "$a" != --expected-head-sha=* ]] || pin="${{a#*=}}"; done
+    if [[ -n "$pin" && "$pin" != {head_now} ]]; then echo 'LOOM-MERGE-PRECONDITION HEAD-MISMATCH'; exit 8; fi
+    printf 'PRECONDITION\\t{head_now}\\nLOOM-MERGE-PRECONDITION DONE\\n' ;;
+  merge-exec)
+    echo "$*" >> '{calls}'
+    printf 'LOOM-MERGE-EXEC FAIL\\nFailed to merge PR #7 after 1 attempts: Branch remains behind base branch\\n'
+    exit 1 ;;
   *) exit 2 ;;
 esac
 """)
             daemon.chmod(0o755)
             script = "\n".join([
                 "set -euo pipefail",
-                "info() { :; }; warning() { :; }; success() { :; }; sleep() { :; }",
+                "info() { :; }; success() { :; }; sleep() { :; }; warning() { echo \"$*\"; }",
                 "error() { echo \"$*\" >&2; exit 1; }",
-                "_mr_say() { :; }; _mp_daemon_roll_hint() { :; }; SCRIPT_DIR=.; forge_get_pr_nocache() { echo '{}'; }",
+                "_mr_say() { :; }; _mp_daemon_roll_hint() { :; }; SCRIPT_DIR=.; RED=; NC=",
+                "_check_required_checks() { :; }; _apply_champion_hold_release() { :; }",
                 "_classify_merge_response() { echo base-modified; }",
-                f"forge_merge_pr() {{ echo shell >> '{calls}'; echo 'Base branch was modified'; return 1; }}",
+                f"forge_get_pr_nocache() {{ echo '{{\"head\":{{\"sha\":\"{head_now}\"}}}}'; }}",
+                f"forge_merge_pr() {{ echo \"shell $3\" >> '{calls}'; echo 'Base branch was modified'; return 1; }}",
                 f"LOOM_DAEMON_BIN='{daemon}'; LOOM_DAEMON_SELF_BIN='{daemon}'; REPO_ROOT='{root}'",
-                "PR_NUMBER=7; PR_JSON='{}'; PR_HEAD_SHA=a; MERGE_PRECONDITION_SHA=a; REPO_NWO=o/r; REPO_MERGE_METHOD=merge",
-                "DRY_RUN=false; ALLOW_RED_TREE=false; _LOOM_FORGE_HELPERS_LIB_DIR=.; GH=false",
-                gate, "MAX_MERGE_RETRIES=3", "_check_tree_checks", merge_exec, "fi",
+                f"PR_NUMBER=7; PR_JSON='{{}}'; PR_HEAD_SHA={self.CHECKED}; EXPECTED_HEAD_SHA=",
+                "PR_BRANCH=topic; REPO_NWO=o/r; REPO_MERGE_METHOD=merge; CLEANUP_WORKTREE=true",
+                "DRY_RUN=false; ALLOW_RED_TREE=false; RELEASE_HOLD=false; ALLOW_RED_REQUIRED=(); ALLOW_MISSING_REQUIRED=()",
+                "_HOLD_RELEASE_PENDING=false; _LOOM_FORGE_HELPERS_LIB_DIR=.; GH=false",
+                self.line("_check_expected_head() {"),
+                self.line("TREE_GATED=false"), self.line("_hold_moved_base() {"),
+                self.line("_check_tree_checks() {"), "_check_tree_checks",
+                flow, "fi",
             ])
             result = subprocess.run(["bash", "-c", script], capture_output=True, text=True, stdin=subprocess.DEVNULL)
-            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-            self.assertIn("Base branch was modified", result.stderr)
-            return calls.read_text().splitlines()
-
-    GATED = {"merge": {"treeChecks": [COMMAND]}}
+            return result.returncode, calls.read_text().splitlines(), result.stdout + result.stderr
 
     def test_the_setup_precedes_the_gate_call(self):
-        self.assertIn("\n_check_tree_checks\n", self.SCRIPT[self.SCRIPT.index(self.START):])
+        self.assertLess(self.SCRIPT.index("\nTREE_GATED=false"), self.SCRIPT.index("\n_check_tree_checks\n"))
+        self.assertLess(self.SCRIPT.index("\n_check_tree_checks\n"), self.SCRIPT.index("\n_run_merge_precondition()"))
 
-    def test_the_shell_loop_writes_once_when_gated(self):
-        self.assertEqual(self.merge_calls(self.GATED, False), ["shell"])
-        self.assertEqual(self.merge_calls({}, False), ["shell"] * 3)
+    def test_a_moved_base_is_written_once_and_requeued(self):
+        for native in (False, True):
+            with self.subTest(native=native):
+                status, calls, output = self.merge(self.GATED, native=native)
+                self.assertEqual(status, 5, output)
+                self.assertEqual(len(calls), 1, calls)
+                self.assertIn("the new base is unchecked", output)
+        self.assertIn("--max-retries 1", calls[0])
 
-    def test_merge_exec_is_limited_to_one_attempt_when_gated(self):
-        for config, attempts in ((self.GATED, "1"), ({}, "3")):
-            (argv,) = self.merge_calls(config, True)
-            self.assertIn(f"--max-retries {attempts}", argv)
+    def test_without_tree_checks_nothing_changes(self):
+        status, calls, output = self.merge({}, native=False)
+        self.assertEqual((status, calls), (1, [f"shell {self.CHECKED}"] * 3), output)
+        status, calls, output = self.merge({}, native=True)
+        self.assertEqual(status, 1, output)
+        self.assertIn("--max-retries 3", calls[0])
+        status, calls, output = self.merge({}, native=False, head_now=self.PUSHED)
+        self.assertEqual(calls[0], f"shell {self.PUSHED}", output)
+
+    def test_a_head_pushed_after_the_check_gets_no_merge_call(self):
+        for native in (False, True):
+            with self.subTest(native=native):
+                status, calls, output = self.merge(self.GATED, native=native, head_now=self.PUSHED)
+                self.assertEqual((status, calls), (8, []), output)
+
+    def test_a_stale_digest_refusal_stays_a_failure(self):
+        status, calls, output = self.merge(self.GATED, native=True, gate_rc=1)
+        self.assertEqual((status, calls), (1, []), output)
+        self.assertIn("STALE", output)
 
 
 class TwoBranches(unittest.TestCase):

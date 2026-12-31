@@ -966,8 +966,10 @@ It runs in two places:
 **When the base moves.** Each `merge-pr.sh` run fetches the base and builds the
 tree again, so a refused or deferred PR is judged against the base of its next
 attempt. With tree checks declared, `merge-pr.sh` makes one merge attempt: on
-"Base branch was modified" it fails instead of retrying, and the next run checks
-the new base. That is a local patch to the installed
+"Base branch was modified" it does not retry but holds (exit 5, re-queue), and the
+next run checks the new base. The merge is also pinned to the head that was
+checked: a push after the check is refused (exit 8), as with `--expected-head`.
+A stale record is still a refusal (exit 1). That is a local patch to the installed
 [`merge-pr.sh`](../.loom/scripts/merge-pr.sh), pinned in
 [`.loom/resync-ignore`](../.loom/resync-ignore) until 2AMLogic/loom#18111 ships;
 while pinned, the script gets no Loom updates.

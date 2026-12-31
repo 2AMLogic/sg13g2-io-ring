@@ -63,7 +63,7 @@ def misnamed_records(root: Path, directory: str, kind: str) -> list[str]:
 
 def source_path(root: Path, name: str) -> Path | None:
     """``name`` resolved, if it is a regular file inside ``root``'s layout/."""
-    layout = (root / "layout").resolve()
+    layout = root.resolve() / "layout"  # a symlinked layout/ contains nothing
     source = (layout / name).resolve()
     return source if layout in source.parents and source.is_file() else None
 
@@ -71,6 +71,8 @@ def source_path(root: Path, name: str) -> Path | None:
 def record_problems(root: Path, record: Path) -> list[str]:
     """Why ``record`` does not describe the sources under ``root``."""
     label = record.relative_to(root).as_posix()
+    if source_path(root, record.relative_to(root / "layout").as_posix()) is None:
+        return [f"{label}: record is not a file inside layout/"]
     try:
         sources = json.loads(record.read_text())["source_sha256"]
     except (OSError, ValueError, KeyError, TypeError) as exc:
