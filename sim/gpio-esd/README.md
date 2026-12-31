@@ -94,16 +94,38 @@ proposed limits, pinned diode models (no high-current forward validation, §6.1)
 The kilovolt pad peaks are consistent with the diode series resistance described
 under the GPIO probes below; no altered-model run on this pad tests that.
 
-### `io_ana_lc`: not run
+### `io_ana_lc`: run, FAIL, mostly incomplete
 
-The 54 healthy runs and 54 NC.3 controls remain unmeasured. On 2026-12-30 the
-submitter lacked the `batch-runner-submit` profile and the upload stopped before
-the fleet could assess capacity. [Submission log and request provenance](attempts/20261230-015133-58d1190/record.md)
+[Record `20261231-133820-ea38b9d`](records/io_ana_lc/20261231-133820-ea38b9d/record.md), 2026-12-31, job
+`klt-sim-020fd67430f4` (submitter klt `0.10.18.dev37+gb68c90200fa5`, runner klt `0.10.9`, ngspice 47).
+Schematic simulation, proposed limits, pinned diode models (no high-current forward validation, §6.1).
 
-On 2026-12-29 the request reached the queue, but the fleet refused every launch
-in [three rounds](attempts/20261229-211602-f14bffe/record.md).
+| 27 runs each | Reached 1 µs | What stopped the rest |
+|---|---|---|
+| healthy, positive | 18 (all of `tt` and `ff`) | the 300 s unit timeout (all nine `ss` 125 °C) |
+| healthy, negative | 0 | `timestep too small`, or the 300 s unit timeout |
+| NC.3, positive | 24 (all of `tt` and `ff`, six `ss`) | `timestep too small` |
+| NC.3, negative | 0 | `timestep too small`, or the 300 s unit timeout |
 
-### Earlier attempts
+- In all 18 complete healthy runs `PAD` peaks far above ESD.11's +5 V (worst about
+  +2.6 kV), and the upper primary diode carries 35.51 to 35.58 nC, just under the
+  35.75 nC floor. The clamp channel (about 40.2 nC), rail peak (2.11 V against 4 V,
+  ESD.5) and clamp MOS stresses are within limits in those runs. Those rows stay
+  "incomplete", not passed.
+- Negative stress has no graded result. Runs that reached 110 ns and then stopped
+  show `PAD` near −2.7 kV in `results.json` (`window_only`); this grades nothing.
+- NC.3 is **not demonstrated**. In the 18 completed positive pairs the faulted clamp
+  raises the rail from about 1.85–2.11 V to 7.18–8.17 V and fails ESD.5 and ESD.6,
+  but every healthy run fails two other checks (§8.1).
+
+### Earlier attempts on `io_ana_lc`
+
+No transients ran in these. The fleet refused every launch in
+[three rounds](attempts/20261229-211602-f14bffe/record.md) on 2026-12-29, and on
+2026-12-30 [the upload stopped](attempts/20261230-015133-58d1190/record.md) because the
+submitter lacked the `batch-runner-submit` profile.
+
+### Earlier attempts on both analog pads
 
 - [First submission](attempts/20261229-120402-9bc7815/record.md): upload stopped
   because the submitter lacked the `batch-runner-submit` profile. The record

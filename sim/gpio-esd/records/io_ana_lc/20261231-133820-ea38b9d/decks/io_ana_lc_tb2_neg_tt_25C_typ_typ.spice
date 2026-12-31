@@ -1,0 +1,96 @@
+* tb2: io_ana_lc + io_clamp_vddio unpowered, tt 25C, res_typ, cap_typ, neg ESD.4 pulse at PAD, to 1u
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib" mos_tt
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib" mos_tt
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib" res_typ
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib" cap_typ
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerDIO.lib" dio_tt
+.temp 25
+.include io_ana_lc.spice
+.include io_clamp_vddio.spice
+Vssio vssio 0 0
+Iesd padf 0 pwl(0 0 10n 1.3 110n 0)
+Vpad padf pad 0
+Xdut pad a vdd vss vddio vssio io_ana_lc
+Xclamp vddio vssio vdd vss io_clamp_vddio
+.save all @d.xdut.xdpu.d1[id] @d.xdut.xdpu.d1[capcur] @d.xdut.xdpu.d2[id] @d.xdut.xdpu.d2[capcur] @d.xdut.xdpu.d3[id] @d.xdut.xdpu.d3[capcur] @d.xdut.xdpl.d1[id] @d.xdut.xdpl.d1[capcur] @d.xdut.xdpl.d2[id] @d.xdut.xdpl.d2[capcur] @d.xdut.xdpl.d3[id] @d.xdut.xdpl.d3[capcur] @n.xclamp.xclamp.nsg13_hv_nmos[ids] @n.xclamp.xclamp.nsg13_hv_nmos[idedge]
+.control
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi'
+set num_threads=1
+set numdgt=10
+tran 1n 1u 0 50p
+let tlast = time[length(time)-1]
+let m_tlast = tlast
+print m_tlast
+let vrail = v(vddio) - v(vssio)
+let vpad = v(pad) - v(vssio)
+let vprot = v(a) - v(vssio)
+let i_dpu = @d.xdut.xdpu.d1[id] + @d.xdut.xdpu.d2[id] + @d.xdut.xdpu.d3[id] - (@d.xdut.xdpu.d1[capcur] + @d.xdut.xdpu.d2[capcur] + @d.xdut.xdpu.d3[capcur])
+let i_dpl = @d.xdut.xdpl.d1[id] + @d.xdut.xdpl.d2[id] + @d.xdut.xdpl.d3[id] - (@d.xdut.xdpl.d1[capcur] + @d.xdut.xdpl.d2[capcur] + @d.xdut.xdpl.d3[capcur])
+let i_clamp = @n.xclamp.xclamp.nsg13_hv_nmos[ids] + @n.xclamp.xclamp.nsg13_hv_nmos[idedge]
+let i_src = i(vpad)
+let q_dpu = integ(i_dpu)
+meas tran m_q_dpu FIND q_dpu AT=110n
+let q_dpl = integ(i_dpl)
+meas tran m_q_dpl FIND q_dpl AT=110n
+let q_clamp = integ(i_clamp)
+meas tran m_q_clamp FIND q_clamp AT=110n
+let q_src = integ(i_src)
+meas tran m_q_src FIND q_src AT=110n
+meas tran m_vpad_w_max MAX vpad FROM=0 TO=110n
+meas tran m_vpad_w_min MIN vpad FROM=0 TO=110n
+meas tran m_vprot_w_max MAX vprot FROM=0 TO=110n
+meas tran m_vprot_w_min MIN vprot FROM=0 TO=110n
+meas tran m_vrail_w_max MAX vrail FROM=0 TO=110n
+meas tran m_vrail_w_min MIN vrail FROM=0 TO=110n
+let d0_vgs = v(xclamp.ntri) - v(vssio)
+let d0_vgd = v(xclamp.ntri) - v(xclamp.gcl)
+let d0_vds = v(xclamp.gcl) - v(vssio)
+let d1_vgs = v(xclamp.ntri) - v(vddio)
+let d1_vgd = v(xclamp.ntri) - v(xclamp.gcl)
+let d1_vds = v(xclamp.gcl) - v(vddio)
+let d2_vgs = v(xclamp.gcl) - v(vssio)
+let d2_vgd = v(xclamp.gcl) - v(vddio)
+let d2_vds = v(vddio) - v(vssio)
+meas tran m_d0_vgs_w_max MAX d0_vgs FROM=0 TO=110n
+meas tran m_d0_vgs_w_min MIN d0_vgs FROM=0 TO=110n
+meas tran m_d0_vgd_w_max MAX d0_vgd FROM=0 TO=110n
+meas tran m_d0_vgd_w_min MIN d0_vgd FROM=0 TO=110n
+meas tran m_d0_vds_w_max MAX d0_vds FROM=0 TO=110n
+meas tran m_d0_vds_w_min MIN d0_vds FROM=0 TO=110n
+meas tran m_d1_vgs_w_max MAX d1_vgs FROM=0 TO=110n
+meas tran m_d1_vgs_w_min MIN d1_vgs FROM=0 TO=110n
+meas tran m_d1_vgd_w_max MAX d1_vgd FROM=0 TO=110n
+meas tran m_d1_vgd_w_min MIN d1_vgd FROM=0 TO=110n
+meas tran m_d1_vds_w_max MAX d1_vds FROM=0 TO=110n
+meas tran m_d1_vds_w_min MIN d1_vds FROM=0 TO=110n
+meas tran m_d2_vgs_w_max MAX d2_vgs FROM=0 TO=110n
+meas tran m_d2_vgs_w_min MIN d2_vgs FROM=0 TO=110n
+meas tran m_d2_vgd_w_max MAX d2_vgd FROM=0 TO=110n
+meas tran m_d2_vgd_w_min MIN d2_vgd FROM=0 TO=110n
+meas tran m_d2_vds_w_max MAX d2_vds FROM=0 TO=110n
+meas tran m_d2_vds_w_min MIN d2_vds FROM=0 TO=110n
+meas tran m_d0_vgs_p_max MAX d0_vgs FROM=110n TO=1u
+meas tran m_d0_vgs_p_min MIN d0_vgs FROM=110n TO=1u
+meas tran m_d0_vgd_p_max MAX d0_vgd FROM=110n TO=1u
+meas tran m_d0_vgd_p_min MIN d0_vgd FROM=110n TO=1u
+meas tran m_d0_vds_p_max MAX d0_vds FROM=110n TO=1u
+meas tran m_d0_vds_p_min MIN d0_vds FROM=110n TO=1u
+meas tran m_d1_vgs_p_max MAX d1_vgs FROM=110n TO=1u
+meas tran m_d1_vgs_p_min MIN d1_vgs FROM=110n TO=1u
+meas tran m_d1_vgd_p_max MAX d1_vgd FROM=110n TO=1u
+meas tran m_d1_vgd_p_min MIN d1_vgd FROM=110n TO=1u
+meas tran m_d1_vds_p_max MAX d1_vds FROM=110n TO=1u
+meas tran m_d1_vds_p_min MIN d1_vds FROM=110n TO=1u
+meas tran m_d2_vgs_p_max MAX d2_vgs FROM=110n TO=1u
+meas tran m_d2_vgs_p_min MIN d2_vgs FROM=110n TO=1u
+meas tran m_d2_vgd_p_max MAX d2_vgd FROM=110n TO=1u
+meas tran m_d2_vgd_p_min MIN d2_vgd FROM=110n TO=1u
+meas tran m_d2_vds_p_max MAX d2_vds FROM=110n TO=1u
+meas tran m_d2_vds_p_min MIN d2_vds FROM=110n TO=1u
+linearize vpad vprot vrail i_dpu i_dpl i_clamp
+wrdata out/trace.csv vpad vprot vrail i_dpu i_dpl i_clamp
+.endc
+.end
