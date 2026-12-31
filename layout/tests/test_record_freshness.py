@@ -42,7 +42,8 @@ class CommittedTree(unittest.TestCase):
                 label = record.relative_to(tree).as_posix()
                 for name in json.loads(record.read_text())["source_sha256"]:
                     with self.subTest(record=label, source=name):
-                        source = tree / "layout" / name
+                        source = freshness.source_path(tree, name)
+                        self.assertIsNotNone(source, "refusing to write outside the copy's layout/")
                         original = source.read_bytes()
                         source.write_bytes(original + b"\n# altered\n")
                         found = freshness.problems(tree)
@@ -82,8 +83,89 @@ class Selection(unittest.TestCase):
                 self.record("20260101T000000Z-clamp.json", content)
                 self.assertEqual(len(self.clamp_problems()), 1)
 
+    def test_a_misnamed_record_is_rejected_and_still_read_as_newest(self):
+        self.record("20260101T000000Z-clamp.json", {"source_sha256": {"a.py": self.digest}})
+        self.record("20270101T000000Z-rerun-clamp.json", {"source_sha256": {"a.py": "0" * 64}})
+        # The layout tests select through newest_record; the gate must see the same file.
+        newest = freshness.newest_record(self.root / "layout", "clamp", "clamp")
+        self.assertEqual(newest.name, "20270101T000000Z-rerun-clamp.json")
+        found = self.clamp_problems()
+        self.assertTrue(any("not named <UTC stamp>-clamp.json" in p for p in found), found)
+        self.assertTrue(any("rerun-clamp.json: layout/a.py: recorded sha256" in p for p in found), found)
+
+    def test_a_source_outside_layout_is_rejected_even_when_its_digest_matches(self):
+        outside = self.root / "outside.py"
+        outside.write_text("a\n")
+        (self.root / "layout" / "link.py").symlink_to(outside)
+        for name in (str(outside), "../outside.py", "link.py"):
+            with self.subTest(name=name):
+                self.assertIsNone(freshness.source_path(self.root, name))
+                self.record("20260101T000000Z-clamp.json", {"source_sha256": {name: self.digest}})
+                found = self.clamp_problems()
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("not a file inside layout/", found[0])
+
     def test_a_missing_record_fails(self):
         self.assertEqual(self.clamp_problems(), ["layout/clamp/records: no clamp record"])
+
+
+@unittest.skipUnless(shutil.which("bash") and shutil.which("jq"), "needs bash and jq")
+class MovedBaseIsNotRetried(unittest.TestCase):
+    """merge-pr.sh writes once when tree checks are declared: a retry would land on an unchecked base."""
+
+    SCRIPT = (REPO / ".loom" / "scripts" / "merge-pr.sh").read_text()
+    # The gate line, merge-exec wrapper and shell merge loop are run from the script, with the forge stubbed.
+    START = "\nMAX_MERGE_RETRIES=3\n"
+
+    def merge_calls(self, config: dict, daemon_has_merge_exec: bool) -> list[str]:
+        gate = next(line for line in self.SCRIPT.splitlines() if line.startswith("_check_tree_checks() {"))
+        merge_exec = self.SCRIPT[self.SCRIPT.index("\n_execute_merge_and_verify() {"):
+                                 self.SCRIPT.index("\n# Verify merge\n")]
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            (root / ".loom").mkdir()
+            (root / ".loom" / "config.json").write_text(json.dumps(config))
+            calls = root / "calls"
+            daemon = root / "daemon"
+            daemon.write_text(f"""#!/usr/bin/env bash
+case "$2" in
+  tree-checks) echo LOOM-TREE-CHECKS-CLEAN ;;
+  --help) {'echo "  merge-exec"' if daemon_has_merge_exec else 'true'} ;;
+  merge-exec) echo "$*" >> '{calls}'; printf 'LOOM-MERGE-EXEC FAIL\\nBase branch was modified\\n'; exit 1 ;;
+  *) exit 2 ;;
+esac
+""")
+            daemon.chmod(0o755)
+            script = "\n".join([
+                "set -euo pipefail",
+                "info() { :; }; warning() { :; }; success() { :; }; sleep() { :; }",
+                "error() { echo \"$*\" >&2; exit 1; }",
+                "_mr_say() { :; }; _mp_daemon_roll_hint() { :; }; SCRIPT_DIR=.; forge_get_pr_nocache() { echo '{}'; }",
+                "_classify_merge_response() { echo base-modified; }",
+                f"forge_merge_pr() {{ echo shell >> '{calls}'; echo 'Base branch was modified'; return 1; }}",
+                f"LOOM_DAEMON_BIN='{daemon}'; LOOM_DAEMON_SELF_BIN='{daemon}'; REPO_ROOT='{root}'",
+                "PR_NUMBER=7; PR_JSON='{}'; PR_HEAD_SHA=a; MERGE_PRECONDITION_SHA=a; REPO_NWO=o/r; REPO_MERGE_METHOD=merge",
+                "DRY_RUN=false; ALLOW_RED_TREE=false; _LOOM_FORGE_HELPERS_LIB_DIR=.; GH=false",
+                gate, "MAX_MERGE_RETRIES=3", "_check_tree_checks", merge_exec, "fi",
+            ])
+            result = subprocess.run(["bash", "-c", script], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("Base branch was modified", result.stderr)
+            return calls.read_text().splitlines()
+
+    GATED = {"merge": {"treeChecks": [COMMAND]}}
+
+    def test_the_setup_precedes_the_gate_call(self):
+        self.assertIn("\n_check_tree_checks\n", self.SCRIPT[self.SCRIPT.index(self.START):])
+
+    def test_the_shell_loop_writes_once_when_gated(self):
+        self.assertEqual(self.merge_calls(self.GATED, False), ["shell"])
+        self.assertEqual(self.merge_calls({}, False), ["shell"] * 3)
+
+    def test_merge_exec_is_limited_to_one_attempt_when_gated(self):
+        for config, attempts in ((self.GATED, "1"), ({}, "3")):
+            (argv,) = self.merge_calls(config, True)
+            self.assertIn(f"--max-retries {attempts}", argv)
 
 
 class TwoBranches(unittest.TestCase):

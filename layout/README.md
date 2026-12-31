@@ -944,7 +944,9 @@ checker or generator, the other adds a record taken before that change
 [`check_record_freshness.py`](check_record_freshness.py) takes the newest
 combined checker record of each of the six families (analog pads, analog
 capacitance, clamp, passive ring, ring cells, supply pads) and compares every
-`source_sha256` entry with the file in the tree. Older records and the native
+`source_sha256` entry with the file in the tree. Each entry must name a file
+inside `layout/`, and a combined record not named `<UTC stamp>-<kind>.json` is
+refused. Older records and the native
 DRC records are not read. It needs no klt and no PDK and regenerates nothing:
 
 ```sh
@@ -963,10 +965,18 @@ It runs in two places:
 
 **When the base moves.** Each `merge-pr.sh` run fetches the base and builds the
 tree again, so a refused or deferred PR is judged against the base of its next
-attempt. The gate does not lock the base. A merge that lands between this check
-and the merge call, including during `merge-pr.sh`'s own retry after "Base
-branch was modified", is not re-checked. Neither is a merge made without
-`merge-pr.sh`. For those, the same check in the push run on `main` is what
+attempt. With tree checks declared, `merge-pr.sh` makes one merge attempt: on
+"Base branch was modified" it fails instead of retrying, and the next run checks
+the new base. That is a local patch to the installed
+[`merge-pr.sh`](../.loom/scripts/merge-pr.sh), pinned in
+[`.loom/resync-ignore`](../.loom/resync-ignore) until 2AMLogic/loom#18111 ships;
+while pinned, the script gets no Loom updates.
+[`test_record_freshness.py`](tests/test_record_freshness.py) fails if the patch
+is lost.
+
+The gate does not lock the base. A merge that lands between this check and the
+first merge call is not re-checked if the forge accepts the call. Neither is a
+merge made without `merge-pr.sh`. For those, the same check in the push run on `main` is what
 reports the stale tree, after the fact. Closing that window needs a forge
 setting that requires branches to be up to date (or a merge queue), which this
 repository does not have.

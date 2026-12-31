@@ -40,10 +40,32 @@ FAMILIES = (
 )
 
 
+def family_records(layout: Path, directory: str, kind: str) -> list[Path]:
+    """Every file that counts as a ``kind`` record, by suffix, oldest name first."""
+    return sorted((layout / directory / "records").glob(f"*-{kind}.json"))
+
+
 def newest_record(layout: Path, directory: str, kind: str) -> Path | None:
-    name = re.compile(rf"\d{{8}}T\d{{6}}Z-{re.escape(kind)}\.json")
-    found = sorted(p for p in (layout / directory / "records").glob("*.json") if name.fullmatch(p.name))
+    """The one selection rule, shared by this check and the layout tests."""
+    found = family_records(layout, directory, kind)
     return found[-1] if found else None
+
+
+def misnamed_records(root: Path, directory: str, kind: str) -> list[str]:
+    """Names outside ``<UTC stamp>-<kind>.json``, which would not sort by age."""
+    name = re.compile(rf"\d{{8}}T\d{{6}}Z-{re.escape(kind)}\.json")
+    return [
+        f"{p.relative_to(root).as_posix()}: not named <UTC stamp>-{kind}.json"
+        for p in family_records(root / "layout", directory, kind)
+        if not name.fullmatch(p.name)
+    ]
+
+
+def source_path(root: Path, name: str) -> Path | None:
+    """``name`` resolved, if it is a regular file inside ``root``'s layout/."""
+    layout = (root / "layout").resolve()
+    source = (layout / name).resolve()
+    return source if layout in source.parents and source.is_file() else None
 
 
 def record_problems(root: Path, record: Path) -> list[str]:
@@ -57,9 +79,9 @@ def record_problems(root: Path, record: Path) -> list[str]:
         return [f"{label}: source_sha256 names no source"]
     problems = []
     for name, recorded in sorted(sources.items()):
-        source = root / "layout" / name
-        if not source.is_file():
-            problems.append(f"{label}: layout/{name}: recorded source is missing")
+        source = source_path(root, name)
+        if source is None:
+            problems.append(f"{label}: layout/{name}: recorded source is not a file inside layout/")
             continue
         current = hashlib.sha256(source.read_bytes()).hexdigest()
         if current != recorded:
@@ -72,6 +94,7 @@ def record_problems(root: Path, record: Path) -> list[str]:
 def problems(root: Path) -> list[str]:
     found = []
     for directory, kind in FAMILIES:
+        found += misnamed_records(root, directory, kind)
         record = newest_record(root / "layout", directory, kind)
         if record is None:
             found.append(f"layout/{directory}/records: no {kind} record")

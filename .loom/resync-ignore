@@ -1,0 +1,4 @@
+# merge-pr.sh: local patch (PR #119). One merge attempt when merge.treeChecks is declared, so a
+# moved base is never merged unchecked. Loom resyncs skip the whole file while pinned (installed
+# from Loom 49c70eba, v0.20.203). Drop the pin once 2AMLogic/loom#18111 ships.
+scripts/merge-pr.sh
