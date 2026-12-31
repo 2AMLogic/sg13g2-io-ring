@@ -104,7 +104,7 @@ An incomplete transient fails the bench. Its stress-window values grade nothing:
 | ESD.11 PAD maximum 0-110 ns | 2597 V | 5 V | -2592 V | `tt_25C_res_wcs_cap_typ` | 18 of 18 | FAIL |
 | ESD.6 sg13_hv gate, 0-110 ns | 2.095 V | 4 V | +1.905 V | `tt_25C_res_bcs_cap_wcs`, `xclamp.xclamp vgs` | 0 of 18 | incomplete |
 | ESD.6 sg13_hv gate, 110 ns-1 us | 0.7404 V | 3.3 V | +2.56 V | `tt_25C_res_bcs_cap_bcs`, `xclamp.xclamp vgs` | 0 of 18 | incomplete |
-| ESD.7 sg13_hv |VDS| | 2.114 V | 5.3 V | +3.186 V | `tt_25C_res_bcs_cap_bcs`, `xclamp.xclamp vds` | 0 of 18 | incomplete |
+| ESD.7 sg13_hv \|VDS\| | 2.114 V | 5.3 V | +3.186 V | `tt_25C_res_bcs_cap_bcs`, `xclamp.xclamp vds` | 0 of 18 | incomplete |
 
 ## Negative stress
 

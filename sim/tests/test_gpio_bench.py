@@ -192,6 +192,13 @@ class Stress(unittest.TestCase):
         self.assertEqual(collect.claim([("ESD.6", verdicts)]), "not established (no or partial data): ESD.6.")
 
 
+class Tables(unittest.TestCase):
+    def test_a_literal_pipe_stays_in_its_cell(self):
+        text = g.table(["max |VDS|", "Verdict"], [["ESD.7 |VDS|", "pass"], [r"max \|VGS\|", "FAIL"]])
+        self.assertEqual(text.splitlines(), [r"| max \|VDS\| | Verdict |", "|---|---|",
+                                             r"| ESD.7 \|VDS\| | pass |", r"| max \|VGS\| | FAIL |"])
+
+
 class Intake(unittest.TestCase):
     """The report intake both GPIO collectors share: `load_reports` and `short_reports`."""
 
