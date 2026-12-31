@@ -300,10 +300,9 @@ def markdown(data: dict) -> str:
     return "\n".join(lines)
 
 
-def collect(gen_dir: Path, outdir: Path, report_path: Path) -> dict:
+def collect(gen_dir: Path, outdir: Path, report: dict) -> dict:
     manifest = json.loads((gen_dir / "manifest.json").read_text())
     planned = {u["id"]: u for u in manifest["units"]}
-    report = gc.load_report(report_path)
     results, failures, raw = {}, {}, {}
     for unit in report.get("units", []):
         uid = unit["id"]
@@ -336,7 +335,8 @@ def main(argv: list[str]) -> int:
         generate(Path(argv[1]))
         return 0
     if len(argv) == 5 and argv[0] == "collect":
-        gen_dir, record, outdir, report = (Path(a) for a in argv[1:])
+        gen_dir, record, outdir, report_path = (Path(a) for a in argv[1:])
+        report = gc.load_report(report_path)
         data = collect(gen_dir, outdir, report)
         (record / "klt").mkdir(parents=True, exist_ok=True)
         (record / "decks").mkdir(exist_ok=True)
@@ -345,7 +345,7 @@ def main(argv: list[str]) -> int:
         for name in (*DUT_FILES, f"{NOMINAL_ID}.spice"):
             shutil.copy(gen_dir / name, record / "decks" / name)
         with gzip.open(record / "klt" / "report.json.gz", "wt") as handle:
-            json.dump(gc.load_report(report), handle)
+            json.dump(report, handle)
         (record / "results.json").write_text(json.dumps(data, indent=1) + "\n")
         (record / "record.md").write_text(markdown(data))
         controls = all(r["cells"][c]["control_pass"] for r in data["results"].values() for c in CELLS)
