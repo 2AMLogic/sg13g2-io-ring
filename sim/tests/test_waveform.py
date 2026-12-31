@@ -4,11 +4,11 @@ Run from the repository root::
 
     python3 -m unittest discover -s sim/tests -p test_waveform.py
 
-``extract_esd.py`` and ``extract_pad.py`` must validate their input with one
-shared implementation of each waveform rule (finite reals, whole traces,
-window bounds), so that a correction is made in one place and both extractors
-keep the same contract. The shared helpers are private by design, so this is
-the one test module that reaches for private names: that the two extractors
+``extract_esd.py``, ``extract_clamp.py`` and ``extract_pad.py`` must share one
+implementation of each waveform rule (finite reals, whole traces, window
+bounds, closed-window selection, peak), so that a correction is made in one
+place and the extractors keep the same contract. The shared helpers are private by design, so this is
+the one test module that reaches for private names: that the extractors
 bind the same object cannot be seen through the public interface, where each
 continues to behave exactly as before. The extractors' own test modules cover
 that behaviour; these tests only pin the sharing and the public exports.
@@ -30,29 +30,42 @@ from pathlib import Path
 SIM_DIR = Path(__file__).resolve().parents[1]
 
 SHARED = {
-    "extract_esd": ("Window", "_finite", "_traces", "_window"),
+    "extract_clamp": ("Window", "_closed_indices", "_peak", "_traces", "_window"),
+    "extract_esd": (
+        "Window",
+        "_closed_indices",
+        "_finite",
+        "_peak",
+        "_traces",
+        "_window",
+    ),
     "extract_pad": ("_finite",),
 }
 EXPORTS_WINDOW = ("extract_esd",)
 
 
 def _load_extractors():
-    """Import the shared module and both extractors as the ``harness`` package.
+    """Import the shared module and the extractors as the ``harness`` package.
 
     The path is added here so the import works however the test was launched
     (unittest discovery, pytest, or another directory).
     """
     sys.path.insert(0, str(SIM_DIR))
-    from harness import _waveform, extract_esd, extract_pad
+    from harness import _waveform, extract_clamp, extract_esd, extract_pad
 
-    return {"extract_esd": extract_esd, "extract_pad": extract_pad}, _waveform
+    extractors = {
+        "extract_clamp": extract_clamp,
+        "extract_esd": extract_esd,
+        "extract_pad": extract_pad,
+    }
+    return extractors, _waveform
 
 
 EXTRACTORS, _waveform = _load_extractors()
 
 
 class SharedValidationTest(unittest.TestCase):
-    def test_both_extractors_bind_the_same_rules(self):
+    def test_extractors_bind_the_same_rules(self):
         """One implementation per rule, bound by every extractor that uses it."""
         for name, module in EXTRACTORS.items():
             for rule in SHARED[name]:
