@@ -243,8 +243,6 @@ def main() -> int:
 
     # ---- record -------------------------------------------------------------------------------
     prov = g.provenance(reports)
-    refusal = klt_out / "klt-sim.stderr"
-    refused = refusal.is_file() and "batch_no_capacity" in refusal.read_text(encoding="utf-8", errors="replace")
     ll = [ge5s[n]["verdict"] for n in ("tog_out_ll", "tog_in_ll")]
     hl = [ge5s[n]["verdict"] for n in ("tog_out_hl", "tog_in_hl")]
     groups = [("GE.3", [vih[5], vil[5], din_max[5], din_min[5]]), ("GE.4", [hyst[5]]),
@@ -279,15 +277,9 @@ def main() -> int:
         md += ["", finding]
     md += ["", "## Not run", ""]
     fleet_missing = [m for m in missing if m in gen.FLEET]
-    if fleet_missing:
-        unlaunched = g.not_launched(klt_out)
-        why = ("The batch fleet accepted the jobs but launched none of these within the capacity wait (`not_launched`; "
-               "see `klt/set-report.json`), and the host rules forbid running the grid on the launching host."
-               if set(fleet_missing) <= set(unlaunched) else
-               "The batch fleet refused the launch (`batch_no_capacity`; see `klt/klt-sim.stderr`) and the host rules "
-               "forbid running the grid on the launching host." if refused else
-               "No fleet launch is recorded in this bundle, and the host rules forbid running the grid on the launching host.")
-        md.append(f"- No report for: {', '.join(f'`{m}`' for m in fleet_missing)}. {why}")
+    fleet_line = g.missing_fleet_line(klt_out, fleet_missing)
+    if fleet_line:
+        md.append(fleet_line)
     local_missing = [m for m in missing if m in gen.LOCAL]
     if local_missing:
         md.append(f"- No report for: {', '.join(f'`{m}`' for m in local_missing)} (single points, run on the launching host; they did not finish).")

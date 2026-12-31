@@ -249,8 +249,6 @@ def main() -> int:
 
     # ---- record -------------------------------------------------------------------------------
     prov = g.provenance(reports)
-    refusal = klt_out / "klt-sim.stderr"
-    refused = refusal.is_file() and "batch_no_capacity" in refusal.read_text(encoding="utf-8", errors="replace")
 
     H = ["| Row | Worst measured | Limit (proposed) | Margin | Binding corner | Verdict | Points |", "|---|---|---|---|---|---|---|"]
     # The NC.4 fault rows are meant to fail, so they enter through the control's verdict.
@@ -289,15 +287,9 @@ def main() -> int:
     if local:
         md.append(f"- No report for: {', '.join(f'`{m}`' for m in local)} (single point, run on the launching host; it did not finish).")
     missing_fleet = [m for m in missing if m not in local]
-    if missing_fleet:
-        unlaunched = g.not_launched(klt_out)
-        why = ("The batch fleet accepted the jobs but launched none of these within the capacity wait (`not_launched`; "
-               "see `klt/set-report.json`), and the host rules forbid running the grid on the launching host."
-               if set(missing_fleet) <= set(unlaunched) else
-               "The batch fleet refused the launch (`batch_no_capacity`; see `klt/klt-sim.stderr`) and the host rules "
-               "forbid running the grid on the launching host." if refused else
-               "No fleet launch is recorded in this bundle, and the host rules forbid running the grid on the launching host.")
-        md.append(f"- No report for: {', '.join(f'`{m}`' for m in missing_fleet)}. {why}")
+    fleet_line = g.missing_fleet_line(klt_out, missing_fleet)
+    if fleet_line:
+        md.append(fleet_line)
     if stale:
         md.append(f"- Ignored, run against a different design netlist or without naming it in the report's closure: {', '.join(f'`{m}`' for m in stale)}.")
     if short:

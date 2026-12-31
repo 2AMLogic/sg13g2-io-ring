@@ -372,6 +372,24 @@ def not_launched(klt_out):
             if (r.get("error") or {}).get("code") == "not_launched"]
 
 
+def missing_fleet_line(klt_out: Path, missing: list[str]) -> str | None:
+    """The record line for missing fleet reports, in the collector's request order."""
+    if not missing:
+        return None
+
+    stderr = klt_out / "klt-sim.stderr"
+    if set(missing).issubset(not_launched(klt_out)):
+        why = ("The batch fleet accepted the jobs but launched none of these within the capacity wait (`not_launched`; "
+               "see `klt/set-report.json`), and the host rules forbid running the grid on the launching host.")
+    elif stderr.is_file() and "batch_no_capacity" in stderr.read_text(encoding="utf-8", errors="replace"):
+        why = ("The batch fleet refused the launch (`batch_no_capacity`; see `klt/klt-sim.stderr`) and the host rules "
+               "forbid running the grid on the launching host.")
+    else:
+        why = "No fleet launch is recorded in this bundle, and the host rules forbid running the grid on the launching host."
+    names = ", ".join(f"`{name}`" for name in missing)
+    return f"- No report for: {names}. {why}"
+
+
 def report_path(klt_out, name: str) -> Path | None:
     """Where a request's report is, the gzip form first; None when there is none."""
     for candidate in (Path(klt_out) / name / "report.json.gz", Path(klt_out) / name / "report.json"):
