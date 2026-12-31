@@ -18,6 +18,7 @@ import gzip
 import hashlib
 import json
 import math
+import re
 import subprocess
 from pathlib import Path
 
@@ -277,9 +278,12 @@ def fmt(value, digits=6) -> str:
 
 
 def table(header: list[str], rows: list[list]) -> str:
-    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-    lines += ["| " + " | ".join(str(c) for c in row) + " |" for row in rows]
-    return "\n".join(lines)
+    """A GFM table. A literal `|` in a cell (`|VDS|`) is escaped so it cannot
+    split the cell; one the caller already escaped is left alone."""
+    def line(cells):
+        return "| " + " | ".join(re.sub(r"(?<!\\)\|", r"\\|", str(c)) for c in cells) + " |"
+
+    return "\n".join([line(header), "|" + "---|" * len(header), *map(line, rows)])
 
 
 # --- Grading, shared by the benches --------------------------------------------------------

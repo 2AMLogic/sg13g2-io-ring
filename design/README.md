@@ -248,7 +248,8 @@ cell is a precedent for the diode sizes, not evidence that this smaller circuit 
 how much pulse charge each primary diode carries and how far `PAD` and `A` move with the clamp
 on the shared rails. `io_ana` has a
 [TB.2 record](../sim/gpio-esd/records/io_ana/20261229-193648-f14bffe/record.md): FAIL on ESD.11, with most runs
-incomplete and no negative-polarity result. Both pulse polarities and their NC.3
-controls remain unmeasured on `io_ana_lc`. Its [latest submission](../sim/gpio-esd/attempts/20261230-015133-58d1190/record.md)
-stopped at upload because the submitter lacked the batch profile. The pinned diode models lack
+incomplete and no negative-polarity result. `io_ana_lc` has a
+[TB.2 record](../sim/gpio-esd/records/io_ana_lc/20261231-133820-ea38b9d/record.md): FAIL on ESD.11 and on the
+upper primary diode's charge floor (35.51 nC against 35.75 nC), with 18 of 54 healthy runs complete,
+no negative-polarity result and NC.3 not demonstrated. The pinned diode models lack
 validation in high-current forward conduction.
