@@ -1,0 +1,999 @@
+{
+ "schema": "sg13g2-io-ring/passive-ring-record/1",
+ "generated_utc": "20261231T135554Z",
+ "status": "exploratory: the passive part of TB.8 and NC.1 only; ratifies nothing, not signoff",
+ "spec": {
+  "path": "spec/io-ring.md",
+  "commit": "bc94762df88ab6d67e45b1597fb1d64d1726b6f6",
+  "sha256": "dfd8bc98dd7c0f5303f23f57abc4a5fe379941a7d188724d0164835793398ca0"
+ },
+ "klt": {
+  "version": "0.10.8.dev243+g14ac9485f78e",
+  "git_commit": "14ac9485f78e7515be806b39154ee676270d2691"
+ },
+ "pdk": {
+  "release": "0.3.0",
+  "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e"
+ },
+ "source_sha256": {
+  "rails.py": "643b1733374229514fd0995b29f3267b5efdd7889b43b1099da46ee6a841930d",
+  "ring_cells.py": "2aec2c98b8d164d4a818c7f7ee32f25d7a95b66e1d8d796f1428230ae49cd57b",
+  "supply_pads.py": "7d32e36ad03d167b97a81d5b4fda69713a3377e813791deb734faa19d5e8734b",
+  "gds_compose.py": "9aeadb6db7ee54d22e95917f08db6e96e6639b77ef0aeb9a88a53d8bcefc8310",
+  "passive_ring.py": "84376116366cbabaa31fd36277cd23cd5d15171edbb4df0fda73ceccd78899af",
+  "check_passive_ring.py": "7745a446f4e04cc531eb237826a0ec879987bd6d97489322bbbe6c2fbf6907fd",
+  "check_mini_ring.py": "bfdef31ff5d7151a61e85cb8f30377cbb4d2ffecbbc4a541e6fe001943333057",
+  "toolchain_pin.py": "80e92bcfcde589bc8970862a2eea9e8d3b93f10596a8309a880eb12aa300aecf"
+ },
+ "regeneration": {
+  "nc_bridge_vss_vdd": [],
+  "io_passive_ring": [],
+  "io_passive_ring_nc_vddio_cut2": [],
+  "io_passive_ring_nc_vss_vdd_short": [],
+  "diag_corner_r0": [],
+  "diag_corner_r90": [],
+  "diag_corner_r180": [],
+  "diag_corner_r270": [],
+  "diag_corner_fill_20_r90": [],
+  "diag_corner_fill_20_r180": [],
+  "diag_corner_fill_20_r270": []
+ },
+ "negative_controls": {
+  "io_passive_ring_nc_vddio_cut2": {
+   "top": "io_passive_ring_nc_vddio_cut2",
+   "layout_sha256": "078a746cbb1feec8b5d7d374f9a1e7c2eede792e6aff86b3ef6e588c0694f438",
+   "reference_sha256": "1fb08a8b9cce87a492f1161b3ac4978ae766215c2edf626cc34b7c176c122a0b",
+   "assembly": {
+    "die_um": 665,
+    "instances": [
+     [
+      "io_corner",
+      0,
+      0,
+      0
+     ],
+     [
+      "io_fill_05",
+      0,
+      250000,
+      0
+     ],
+     [
+      "io_fill_10",
+      0,
+      255000,
+      0
+     ],
+     [
+      "io_pad_vdd",
+      0,
+      265000,
+      0
+     ],
+     [
+      "io_fill_20_nc_vddio_gap",
+      0,
+      345000,
+      0
+     ],
+     [
+      "io_fill_50",
+      0,
+      365000,
+      0
+     ],
+     [
+      "io_corner",
+      90,
+      665000,
+      0
+     ],
+     [
+      "io_fill_05",
+      90,
+      665000,
+      250000
+     ],
+     [
+      "io_fill_10",
+      90,
+      665000,
+      255000
+     ],
+     [
+      "io_pad_vss",
+      90,
+      665000,
+      265000
+     ],
+     [
+      "io_fill_20",
+      90,
+      665000,
+      345000
+     ],
+     [
+      "io_fill_50",
+      90,
+      665000,
+      365000
+     ],
+     [
+      "io_corner",
+      180,
+      665000,
+      665000
+     ],
+     [
+      "io_fill_05",
+      180,
+      415000,
+      665000
+     ],
+     [
+      "io_fill_10",
+      180,
+      410000,
+      665000
+     ],
+     [
+      "io_pad_vddio",
+      180,
+      400000,
+      665000
+     ],
+     [
+      "io_fill_20_nc_vddio_gap",
+      180,
+      320000,
+      665000
+     ],
+     [
+      "io_fill_50",
+      180,
+      300000,
+      665000
+     ],
+     [
+      "io_corner",
+      270,
+      0,
+      665000
+     ],
+     [
+      "io_fill_05",
+      270,
+      0,
+      415000
+     ],
+     [
+      "io_fill_10",
+      270,
+      0,
+      410000
+     ],
+     [
+      "io_pad_vssio",
+      270,
+      0,
+      400000
+     ],
+     [
+      "io_fill_20",
+      270,
+      0,
+      320000
+     ],
+     [
+      "io_fill_50",
+      270,
+      0,
+      300000
+     ]
+    ],
+    "cells_sha256": {
+     "io_corner": "78e394437d0316b5b023dc72e09b80c801984e35e223be98c9411dd06743ede1",
+     "io_fill_05": "6f57c14cd223d4f944deb294e32354dd1214834a56e3f45f6e83a10122bda675",
+     "io_fill_10": "fafac015bf99190c29a3b8e0df9fc6df7f47cad1bf2e3c20516ac06c9ede92ab",
+     "io_fill_20": "fe4cbf1d264941d29418adc79ed46da800650ac15c9af179f466c812d44376b9",
+     "io_fill_20_nc_vddio_gap": "28bb4e6155c1f1c75686eff0e50690d03341322fa72deb9e992fcfaa122683f8",
+     "io_fill_50": "1413a532ecba80e442e4ac8013f9dad7ecaf9aafde8dad9f63e2112bcdbec0d7",
+     "io_pad_vdd": "8a6eba1c19f444cfd4552b8a293a57163f060c598751803d53c2229afb3e8e8f",
+     "io_pad_vddio": "5001ac0af47acebd74e941ed90fd73da324091a1d2b01647acefdce1ba7eba1b",
+     "io_pad_vss": "b3e25fa820c44b932281efcfbe1fb5ca3d9eecf34fb040bfd42acb342a8b56ce",
+     "io_pad_vssio": "d4045977233c102d8dccaf97936b798ca99a51166e5d6cc7303e17d68d2e1e37"
+    }
+   },
+   "assembly_problems": [],
+   "components": {
+    "count": 5,
+    "components": [
+     {
+      "labels": [
+       "PAD",
+       "VSSIO"
+      ],
+      "bbox_um": {
+       "left": 14.5,
+       "bottom": 150.0,
+       "right": 515.0,
+       "top": 515.0
+      },
+      "area_um2": {
+       "TopMetal1": 36730.0596,
+       "TopMetal2": 7341.0
+      }
+     },
+     {
+      "labels": [
+       "VDDIO"
+      ],
+      "bbox_um": {
+       "left": 185.0,
+       "bottom": 185.0,
+       "right": 354.0,
+       "top": 480.0
+      },
+      "area_um2": {
+       "TopMetal1": 14825.9856
+      }
+     },
+     {
+      "labels": [
+       "PAD",
+       "VSS"
+      ],
+      "bbox_um": {
+       "left": 220.0,
+       "bottom": 220.0,
+       "right": 650.5,
+       "top": 445.0
+      },
+      "area_um2": {
+       "TopMetal1": 8266.92665,
+       "TopMetal2": 8841.0
+      }
+     },
+     {
+      "labels": [
+       "PAD",
+       "VDD"
+      ],
+      "bbox_um": {
+       "left": 235.0,
+       "bottom": 14.5,
+       "right": 430.0,
+       "top": 430.0
+      },
+      "area_um2": {
+       "TopMetal1": 7273.02275,
+       "TopMetal2": 9291.0
+      }
+     },
+     {
+      "labels": [
+       "PAD",
+       "VDDIO"
+      ],
+      "bbox_um": {
+       "left": 311.0,
+       "bottom": 185.0,
+       "right": 480.0,
+       "top": 650.5
+      },
+      "area_um2": {
+       "TopMetal1": 14825.9856,
+       "TopMetal2": 8391.0
+      }
+     }
+    ],
+    "pad_probes": {
+     "io_pad_vdd": [
+      "PAD",
+      "VDD"
+     ],
+     "io_pad_vss": [
+      "PAD",
+      "VSS"
+     ],
+     "io_pad_vddio": [
+      "PAD",
+      "VDDIO"
+     ],
+     "io_pad_vssio": [
+      "PAD",
+      "VSSIO"
+     ]
+    }
+   },
+   "component_problems": [
+    "5 connected pieces of metal, expected 4",
+    "VDDIO: 2 pieces carry this label"
+   ],
+   "extract": {
+    "nets": [
+     "PAD|VDD",
+     "PAD|VDDIO",
+     "PAD|VSS",
+     "PAD|VSSIO",
+     "VDDIO"
+    ],
+    "split_net_labels": [
+     {
+      "label": "PAD",
+      "nets": [
+       1,
+       3,
+       4,
+       5
+      ],
+      "count": 4
+     },
+     {
+      "label": "VDDIO",
+      "nets": [
+       2,
+       3
+      ],
+      "count": 2
+     }
+    ],
+    "device_count": 0
+   },
+   "extract_problems": [
+    "5 nets, expected 4",
+    "VDDIO: 2 nets carry this name"
+   ],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "topmetal1.enclosing.topvia2.1",
+     "topmetal1.space.1",
+     "topmetal1.width.1",
+     "topmetal2.enclosing.topvia2.1",
+     "topmetal2.space.1",
+     "topmetal2.width.1",
+     "topvia2.space.1",
+     "topvia2.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "rail2": {
+    "entry": "check_mini_ring.py ring",
+    "drc": {
+     "ok": true,
+     "status": "clean",
+     "problems": []
+    },
+    "lvs": {
+     "ok": false,
+     "status": "match",
+     "problems": [
+      "rail VDDIO is fragmented into 2 disconnected layout nets"
+     ]
+    }
+   },
+   "planted_fault": "VDDIO cut twice: io_fill_20_nc_vddio_gap for io_fill_20 on the bottom and top sides",
+   "problems": []
+  },
+  "io_passive_ring_nc_vss_vdd_short": {
+   "top": "io_passive_ring_nc_vss_vdd_short",
+   "layout_sha256": "d2dd4e22f1a0133f69ec2866028c76df50a66cda6fb53ff3817767de8db03f52",
+   "reference_sha256": "51dd071ec708daa3439d70557e2e6bde6d65dfd067a3e2c9026ae756c0f8785d",
+   "assembly": {
+    "die_um": 665,
+    "instances": [
+     [
+      "io_corner",
+      0,
+      0,
+      0
+     ],
+     [
+      "io_fill_05",
+      0,
+      250000,
+      0
+     ],
+     [
+      "io_fill_10",
+      0,
+      255000,
+      0
+     ],
+     [
+      "io_pad_vdd",
+      0,
+      265000,
+      0
+     ],
+     [
+      "io_fill_20",
+      0,
+      345000,
+      0
+     ],
+     [
+      "io_fill_50",
+      0,
+      365000,
+      0
+     ],
+     [
+      "io_corner",
+      90,
+      665000,
+      0
+     ],
+     [
+      "io_fill_05",
+      90,
+      665000,
+      250000
+     ],
+     [
+      "io_fill_10",
+      90,
+      665000,
+      255000
+     ],
+     [
+      "io_pad_vss",
+      90,
+      665000,
+      265000
+     ],
+     [
+      "io_fill_20",
+      90,
+      665000,
+      345000
+     ],
+     [
+      "io_fill_50",
+      90,
+      665000,
+      365000
+     ],
+     [
+      "io_corner",
+      180,
+      665000,
+      665000
+     ],
+     [
+      "io_fill_05",
+      180,
+      415000,
+      665000
+     ],
+     [
+      "io_fill_10",
+      180,
+      410000,
+      665000
+     ],
+     [
+      "io_pad_vddio",
+      180,
+      400000,
+      665000
+     ],
+     [
+      "io_fill_20",
+      180,
+      320000,
+      665000
+     ],
+     [
+      "io_fill_50",
+      180,
+      300000,
+      665000
+     ],
+     [
+      "io_corner",
+      270,
+      0,
+      665000
+     ],
+     [
+      "io_fill_05",
+      270,
+      0,
+      415000
+     ],
+     [
+      "io_fill_10",
+      270,
+      0,
+      410000
+     ],
+     [
+      "io_pad_vssio",
+      270,
+      0,
+      400000
+     ],
+     [
+      "io_fill_20",
+      270,
+      0,
+      320000
+     ],
+     [
+      "io_fill_50",
+      270,
+      0,
+      300000
+     ],
+     [
+      "nc_bridge_vss_vdd",
+      0,
+      375000,
+      0
+     ]
+    ],
+    "cells_sha256": {
+     "io_corner": "78e394437d0316b5b023dc72e09b80c801984e35e223be98c9411dd06743ede1",
+     "io_fill_05": "6f57c14cd223d4f944deb294e32354dd1214834a56e3f45f6e83a10122bda675",
+     "io_fill_10": "fafac015bf99190c29a3b8e0df9fc6df7f47cad1bf2e3c20516ac06c9ede92ab",
+     "io_fill_20": "fe4cbf1d264941d29418adc79ed46da800650ac15c9af179f466c812d44376b9",
+     "io_fill_50": "1413a532ecba80e442e4ac8013f9dad7ecaf9aafde8dad9f63e2112bcdbec0d7",
+     "io_pad_vdd": "8a6eba1c19f444cfd4552b8a293a57163f060c598751803d53c2229afb3e8e8f",
+     "io_pad_vddio": "5001ac0af47acebd74e941ed90fd73da324091a1d2b01647acefdce1ba7eba1b",
+     "io_pad_vss": "b3e25fa820c44b932281efcfbe1fb5ca3d9eecf34fb040bfd42acb342a8b56ce",
+     "io_pad_vssio": "d4045977233c102d8dccaf97936b798ca99a51166e5d6cc7303e17d68d2e1e37",
+     "nc_bridge_vss_vdd": "efdf91befe2c8c0d4088c547453899f2ead523666ffd09a7e813c39df7657cef"
+    }
+   },
+   "assembly_problems": [],
+   "components": {
+    "count": 3,
+    "components": [
+     {
+      "labels": [
+       "PAD",
+       "VSSIO"
+      ],
+      "bbox_um": {
+       "left": 14.5,
+       "bottom": 150.0,
+       "right": 515.0,
+       "top": 515.0
+      },
+      "area_um2": {
+       "TopMetal1": 36730.0596,
+       "TopMetal2": 7341.0
+      }
+     },
+     {
+      "labels": [
+       "PAD",
+       "VDDIO"
+      ],
+      "bbox_um": {
+       "left": 185.0,
+       "bottom": 185.0,
+       "right": 480.0,
+       "top": 650.5
+      },
+      "area_um2": {
+       "TopMetal1": 29771.9712,
+       "TopMetal2": 8391.0
+      }
+     },
+     {
+      "labels": [
+       "PAD",
+       "VDD",
+       "VSS"
+      ],
+      "bbox_um": {
+       "left": 220.0,
+       "bottom": 14.5,
+       "right": 650.5,
+       "top": 445.0
+      },
+      "area_um2": {
+       "TopMetal1": 15554.9494,
+       "TopMetal2": 18132.0
+      }
+     }
+    ],
+    "pad_probes": {
+     "io_pad_vdd": [
+      "PAD",
+      "VDD",
+      "VSS"
+     ],
+     "io_pad_vss": [
+      "PAD",
+      "VDD",
+      "VSS"
+     ],
+     "io_pad_vddio": [
+      "PAD",
+      "VDDIO"
+     ],
+     "io_pad_vssio": [
+      "PAD",
+      "VSSIO"
+     ]
+    }
+   },
+   "component_problems": [
+    "3 connected pieces of metal, expected 4",
+    "VDD: its piece carries ['PAD', 'VDD', 'VSS']",
+    "VDD: the io_pad_vdd pad lands on a piece carrying ['PAD', 'VDD', 'VSS']",
+    "VSS: its piece carries ['PAD', 'VDD', 'VSS']",
+    "VSS: the io_pad_vss pad lands on a piece carrying ['PAD', 'VDD', 'VSS']"
+   ],
+   "extract": {
+    "nets": [
+     "PAD|VDDIO",
+     "PAD|VDD|VSS",
+     "PAD|VSSIO"
+    ],
+    "split_net_labels": [
+     {
+      "label": "PAD",
+      "nets": [
+       1,
+       2,
+       3
+      ],
+      "count": 3
+     }
+    ],
+    "device_count": 0
+   },
+   "extract_problems": [
+    "3 nets, expected 4",
+    "VSS: its net is ['PAD', 'VDD', 'VSS'], expected PAD and VSS only",
+    "VDD: its net is ['PAD', 'VDD', 'VSS'], expected PAD and VDD only"
+   ],
+   "drc": {
+    "status": "clean",
+    "violation_count": 0,
+    "rules_checked": [
+     "topmetal1.enclosing.topvia2.1",
+     "topmetal1.space.1",
+     "topmetal1.width.1",
+     "topmetal2.enclosing.topvia2.1",
+     "topmetal2.space.1",
+     "topmetal2.width.1",
+     "topvia2.space.1",
+     "topvia2.width.1"
+    ],
+    "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+   },
+   "rail2": {
+    "entry": "check_mini_ring.py ring",
+    "drc": {
+     "ok": true,
+     "status": "clean",
+     "problems": []
+    },
+    "lvs": {
+     "ok": true,
+     "status": "match",
+     "problems": []
+    }
+   },
+   "planted_fault": "nc_bridge_vss_vdd: TopMetal1 from VSS to VDD on the bottom side",
+   "problems": []
+  }
+ },
+ "ring": {
+  "top": "io_passive_ring",
+  "layout_sha256": "08b30196e047ee7a0a27cf02940a4ed644b35b5ad99dd67f5e14b5e72bf15fe6",
+  "reference_sha256": "7330dee49accb0d543caac657bb798285ca5c13ace9baf942f582a5ec06d1bc7",
+  "assembly": {
+   "die_um": 665,
+   "instances": [
+    [
+     "io_corner",
+     0,
+     0,
+     0
+    ],
+    [
+     "io_fill_05",
+     0,
+     250000,
+     0
+    ],
+    [
+     "io_fill_10",
+     0,
+     255000,
+     0
+    ],
+    [
+     "io_pad_vdd",
+     0,
+     265000,
+     0
+    ],
+    [
+     "io_fill_20",
+     0,
+     345000,
+     0
+    ],
+    [
+     "io_fill_50",
+     0,
+     365000,
+     0
+    ],
+    [
+     "io_corner",
+     90,
+     665000,
+     0
+    ],
+    [
+     "io_fill_05",
+     90,
+     665000,
+     250000
+    ],
+    [
+     "io_fill_10",
+     90,
+     665000,
+     255000
+    ],
+    [
+     "io_pad_vss",
+     90,
+     665000,
+     265000
+    ],
+    [
+     "io_fill_20",
+     90,
+     665000,
+     345000
+    ],
+    [
+     "io_fill_50",
+     90,
+     665000,
+     365000
+    ],
+    [
+     "io_corner",
+     180,
+     665000,
+     665000
+    ],
+    [
+     "io_fill_05",
+     180,
+     415000,
+     665000
+    ],
+    [
+     "io_fill_10",
+     180,
+     410000,
+     665000
+    ],
+    [
+     "io_pad_vddio",
+     180,
+     400000,
+     665000
+    ],
+    [
+     "io_fill_20",
+     180,
+     320000,
+     665000
+    ],
+    [
+     "io_fill_50",
+     180,
+     300000,
+     665000
+    ],
+    [
+     "io_corner",
+     270,
+     0,
+     665000
+    ],
+    [
+     "io_fill_05",
+     270,
+     0,
+     415000
+    ],
+    [
+     "io_fill_10",
+     270,
+     0,
+     410000
+    ],
+    [
+     "io_pad_vssio",
+     270,
+     0,
+     400000
+    ],
+    [
+     "io_fill_20",
+     270,
+     0,
+     320000
+    ],
+    [
+     "io_fill_50",
+     270,
+     0,
+     300000
+    ]
+   ],
+   "cells_sha256": {
+    "io_corner": "78e394437d0316b5b023dc72e09b80c801984e35e223be98c9411dd06743ede1",
+    "io_fill_05": "6f57c14cd223d4f944deb294e32354dd1214834a56e3f45f6e83a10122bda675",
+    "io_fill_10": "fafac015bf99190c29a3b8e0df9fc6df7f47cad1bf2e3c20516ac06c9ede92ab",
+    "io_fill_20": "fe4cbf1d264941d29418adc79ed46da800650ac15c9af179f466c812d44376b9",
+    "io_fill_50": "1413a532ecba80e442e4ac8013f9dad7ecaf9aafde8dad9f63e2112bcdbec0d7",
+    "io_pad_vdd": "8a6eba1c19f444cfd4552b8a293a57163f060c598751803d53c2229afb3e8e8f",
+    "io_pad_vddio": "5001ac0af47acebd74e941ed90fd73da324091a1d2b01647acefdce1ba7eba1b",
+    "io_pad_vss": "b3e25fa820c44b932281efcfbe1fb5ca3d9eecf34fb040bfd42acb342a8b56ce",
+    "io_pad_vssio": "d4045977233c102d8dccaf97936b798ca99a51166e5d6cc7303e17d68d2e1e37"
+   }
+  },
+  "assembly_problems": [],
+  "components": {
+   "count": 4,
+   "components": [
+    {
+     "labels": [
+      "PAD",
+      "VSSIO"
+     ],
+     "bbox_um": {
+      "left": 14.5,
+      "bottom": 150.0,
+      "right": 515.0,
+      "top": 515.0
+     },
+     "area_um2": {
+      "TopMetal1": 36730.0596,
+      "TopMetal2": 7341.0
+     }
+    },
+    {
+     "labels": [
+      "PAD",
+      "VDDIO"
+     ],
+     "bbox_um": {
+      "left": 185.0,
+      "bottom": 185.0,
+      "right": 480.0,
+      "top": 650.5
+     },
+     "area_um2": {
+      "TopMetal1": 29771.9712,
+      "TopMetal2": 8391.0
+     }
+    },
+    {
+     "labels": [
+      "PAD",
+      "VSS"
+     ],
+     "bbox_um": {
+      "left": 220.0,
+      "bottom": 220.0,
+      "right": 650.5,
+      "top": 445.0
+     },
+     "area_um2": {
+      "TopMetal1": 8266.92665,
+      "TopMetal2": 8841.0
+     }
+    },
+    {
+     "labels": [
+      "PAD",
+      "VDD"
+     ],
+     "bbox_um": {
+      "left": 235.0,
+      "bottom": 14.5,
+      "right": 430.0,
+      "top": 430.0
+     },
+     "area_um2": {
+      "TopMetal1": 7273.02275,
+      "TopMetal2": 9291.0
+     }
+    }
+   ],
+   "pad_probes": {
+    "io_pad_vdd": [
+     "PAD",
+     "VDD"
+    ],
+    "io_pad_vss": [
+     "PAD",
+     "VSS"
+    ],
+    "io_pad_vddio": [
+     "PAD",
+     "VDDIO"
+    ],
+    "io_pad_vssio": [
+     "PAD",
+     "VSSIO"
+    ]
+   }
+  },
+  "component_problems": [],
+  "extract": {
+   "nets": [
+    "PAD|VDD",
+    "PAD|VDDIO",
+    "PAD|VSS",
+    "PAD|VSSIO"
+   ],
+   "split_net_labels": [
+    {
+     "label": "PAD",
+     "nets": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "count": 4
+    }
+   ],
+   "device_count": 0
+  },
+  "extract_problems": [],
+  "drc": {
+   "status": "clean",
+   "violation_count": 0,
+   "rules_checked": [
+    "topmetal1.enclosing.topvia2.1",
+    "topmetal1.space.1",
+    "topmetal1.width.1",
+    "topmetal2.enclosing.topvia2.1",
+    "topmetal2.space.1",
+    "topmetal2.width.1",
+    "topvia2.space.1",
+    "topvia2.width.1"
+   ],
+   "deck_content_hash": "sha256:bcfa8067d9f73bdf8a5918df39d0209799a1b422e7191274f401bd5e8b01d208"
+  },
+  "rail2": {
+   "entry": "check_mini_ring.py ring",
+   "drc": {
+    "ok": true,
+    "status": "clean",
+    "problems": []
+   },
+   "lvs": {
+    "ok": true,
+    "status": "match",
+    "problems": []
+   }
+  },
+  "problems": []
+ },
+ "verdict": "pass",
+ "supersedes": {
+  "record": "20261231T104436Z-passive-ring.json",
+  "reason": "Rerun for issue #116: the superseded record was taken on a base without the #110 draw-helper refactor, so its source_sha256 does not match the committed generators and checkers. Committed streams are unchanged and the measured results reproduce that record."
+ }
+}
