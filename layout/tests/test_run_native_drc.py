@@ -129,6 +129,29 @@ def write(path: Path, text: str) -> None:
     path.write_text(text)
 
 
+class FileDigestTest(unittest.TestCase):
+    def test_hashes_all_bytes_with_bounded_reads(self):
+        for data in (b"", b"abc", bytes(range(256)) * 8192 + b"tail"):
+            with self.subTest(length=len(data)):
+                with mock.patch("builtins.open", mock.mock_open(read_data=data)) as opened:
+                    digest = run_native_drc.file_digest("layout.gds")
+                self.assertEqual(digest, hashlib.sha256(data).hexdigest())
+                opened.assert_called_once_with("layout.gds", "rb")
+                for call in opened.return_value.read.call_args_list:
+                    size, = call.args
+                    self.assertGreater(size, 0)
+                    self.assertLessEqual(size, 1 << 20)
+
+    def test_missing_file_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "missing.gds"
+            with self.assertRaises(FileNotFoundError):
+                run_native_drc.file_digest(path)
+            with self.assertRaisesRegex(run_native_drc.NativeDrcError, r"missing\.gds cannot be read") as cm:
+                run_native_drc.sha256_file(path)
+            self.assertIsInstance(cm.exception.__cause__, FileNotFoundError)
+
+
 class Harness(unittest.TestCase):
     #: The controls besides Pas.a: name, family, and the rule each targets.
     others = (("lu", "LU", "LU.x"), ("pad", "Pad", "Pad.a1"), ("slt", "Slt", "Slt.x"))

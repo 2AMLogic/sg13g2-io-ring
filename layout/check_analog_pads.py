@@ -34,7 +34,6 @@ passed and every planted fault was caught, 1 otherwise.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import shlex
@@ -54,6 +53,8 @@ import ring_cells
 import run_native_drc
 import supply_pads
 import toolchain_pin
+
+_sha256 = run_native_drc.file_digest
 
 SCHEMA = "sg13g2-io-ring/analog-pad-record/2"
 LAYOUT_DIR = Path(__file__).resolve().parent
@@ -506,10 +507,6 @@ def drc(klt: Sequence[str], path: Path) -> dict:
     return {"status": report["status"], "violation_count": report["violation_count"],
             "rules_checked": report["coverage"]["rules_checked"],
             "deck_content_hash": report["provenance"]["deck"]["content_hash"]}
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def fixture_name(cell: str) -> str:

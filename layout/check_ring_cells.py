@@ -34,7 +34,6 @@ passed and the control failed as described, 1 otherwise.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import shlex
@@ -51,6 +50,8 @@ import rails
 import ring_cells
 import run_native_drc
 import toolchain_pin
+
+_sha256 = run_native_drc.file_digest
 
 SCHEMA = "sg13g2-io-ring/ring-cell-record/1"
 LAYOUT_DIR = Path(__file__).resolve().parent
@@ -277,10 +278,6 @@ def _klt_json(klt: Sequence[str], arguments: Sequence[str], ok: tuple[int, ...] 
     if done.returncode not in ok:
         raise RuntimeError(f"klt {arguments[0]} exited {done.returncode}: {done.stderr.strip()[-800:]}")
     return json.loads(done.stdout)
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def examine(klt: Sequence[str], name: str, out: Path) -> dict:

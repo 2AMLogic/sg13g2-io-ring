@@ -128,15 +128,20 @@ def now_stamp() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
-def sha256_file(path: Path | str) -> str:
+def file_digest(path: Path | str) -> str:
+    """Return the SHA-256 hex digest of a file, reading at most 1 MiB at a time."""
     digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def sha256_file(path: Path | str) -> str:
     try:
-        with open(path, "rb") as handle:
-            for chunk in iter(lambda: handle.read(1 << 20), b""):
-                digest.update(chunk)
+        return file_digest(path)
     except OSError as exc:
         raise NativeDrcError(f"{path} cannot be read: {exc}") from exc
-    return digest.hexdigest()
 
 
 def _load(path: Path, what: str) -> dict:

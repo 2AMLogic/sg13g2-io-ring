@@ -41,7 +41,6 @@ from __future__ import annotations
 
 import argparse
 import copy
-import hashlib
 import json
 import math
 import shlex
@@ -60,6 +59,8 @@ import ring_cells
 import run_native_drc
 import supply_pads
 import toolchain_pin
+
+_sha256 = run_native_drc.file_digest
 
 SCHEMA = "sg13g2-io-ring/clamp-record/1"
 LAYOUT_DIR = Path(__file__).resolve().parent
@@ -510,10 +511,6 @@ def components(klt: Sequence[str], path: Path) -> dict:
     texts = [{"name": n, "layer": [layer[0], 25], "conductor": n} for n, layer in analog.METALS]
     return analog._klt_json(klt, ["components", str(path), "--conductors", json.dumps(conductors),
                                   "--vias", json.dumps(vias), "--label-layers", json.dumps(texts)])
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def examine(klt: Sequence[str], design: dict, path: Path, reference: Path, fixture: bool) -> dict:
