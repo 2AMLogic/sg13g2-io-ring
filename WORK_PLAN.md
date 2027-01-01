@@ -6,7 +6,7 @@ The generated timestamp dates the snapshot. Run `git log -1 -- WORK_PLAN.md` to 
 
 <!-- Maintained automatically by the Guide triage agent. -->
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-31T05:15:09Z (snapshot; compare against live labels)_
+_Generated: 2027-01-01T09:23:20Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -25,9 +25,9 @@ _None._
 
 - **#7**: Design and simulate the SG13G2 bidirectional GPIO cell *(held)*
 - **#17**: Ratify the DR-0001 schematic simulation targets *(held)*
-- **#84**: Run the ESD pulse bench (TB.2) on the analog pad cells with the rail clamp
 - **#91**: Give the GPIO level shifter a defined state while VDD is down
 - **#97**: Finish the TB.5 rerun of io_gpio on the power-sequencing netlist (60 GE.9 points, GE.1, GE.2, GE.7) *(held)*
+- **#121**: Cut a tagged release with layout renders and signoff files (Bronze requirement) *(held)*
 
 ## Ready
 
@@ -46,6 +46,7 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#91**: Give the GPIO level shifter a defined state while VDD is down
+- **#118**: Investigate how #110 and the streaming-digest change merged into a red main
 
 ## PRs Awaiting Review
 
@@ -66,18 +67,14 @@ Issues carrying `loom:curated`.
 - **#3**: Design SG13G2 1.2 V-to-3.3 V level shifter, Schmitt GPIO transceiver, and active VDDIO rail-clamp schematics across PVT *(curated)* *(held)*
 - **#7**: Design and simulate the SG13G2 bidirectional GPIO cell *(curated)* *(held)*
 - **#17**: Ratify the DR-0001 schematic simulation targets *(curated)* *(held)*
-- **#84**: Run the ESD pulse bench (TB.2) on the analog pad cells with the rail clamp *(curated)*
 - **#91**: Give the GPIO level shifter a defined state while VDD is down *(curated)*
 - **#97**: Finish the TB.5 rerun of io_gpio on the power-sequencing netlist (60 GE.9 points, GE.1, GE.2, GE.7) *(curated)* *(held)*
+- **#118**: Investigate how #110 and the streaming-digest change merged into a red main *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#86**: Share the klt draw and JSON subprocess helpers across layout runners *(hermit)*
-- **#89**: Share closed-window peak calculations in the clamp and ESD extractors *(hermit)*
-- **#93**: Use one submission receipt parser for clamp attach and collect *(hermit)*
-- **#99**: Read the analog capacitance report once for grading and archival *(hermit)*
-- **#103**: Reuse the streaming file digest in six layout evidence runners *(hermit)*
-- **#106**: Share the missing fleet report diagnostic in the GPIO collectors *(hermit)*
+- **#114**: Share the request-writing build() and main() of the two GPIO bench generators *(hermit)*
+- **#120**: Grade TB.2 from the fleet reports and manifest it archives *(hermit)*
 
 ## Epics
 
@@ -91,11 +88,11 @@ _None._
 | Very important | 0 |
 | Important | 5 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 1 |
 | Curated | 6 |
-| Architect / Hermit proposals | 6 |
+| Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
