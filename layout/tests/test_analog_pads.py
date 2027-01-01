@@ -22,6 +22,7 @@ sys.path.insert(0, str(LAYOUT))
 import analog_pad_cap  # noqa: E402
 import analog_pads  # noqa: E402
 import check_analog_pads as check  # noqa: E402
+import check_record_freshness as freshness  # noqa: E402
 
 OUT = analog_pads.DEFAULT_OUT
 
@@ -315,7 +316,7 @@ class Capacitance(unittest.TestCase):
 
 
 def latest(kind: str) -> dict:
-    return json.loads(sorted((OUT / "records").glob(f"*-{kind}.json"))[-1].read_text())
+    return json.loads(freshness.newest_record(LAYOUT, "analog_pads", kind).read_text())
 
 
 def sha(path: Path) -> str:

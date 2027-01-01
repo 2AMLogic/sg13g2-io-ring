@@ -13,6 +13,7 @@ LAYOUT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LAYOUT))
 
 import check_clamp as check  # noqa: E402
+import check_record_freshness as freshness  # noqa: E402
 import clamp  # noqa: E402
 
 OUT = clamp.DEFAULT_OUT
@@ -214,7 +215,7 @@ class Records(unittest.TestCase):
         return hashlib.sha256(path.read_bytes()).hexdigest()
 
     def test_the_check_record_passes_on_the_committed_streams(self):
-        record = self.latest("*-clamp.json")
+        record = json.loads(freshness.newest_record(LAYOUT, "clamp", "clamp").read_text())
         self.assertEqual(record["verdict"], "pass")
         self.assertTrue(check.passed(record))
         for key, name in (("cell", clamp.CELL), ("abutment", clamp.FIXTURE)):

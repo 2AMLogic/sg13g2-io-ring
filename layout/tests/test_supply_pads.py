@@ -17,6 +17,7 @@ LAYOUT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LAYOUT))
 
 import check_supply_pads as checker  # noqa: E402
+import check_record_freshness as freshness  # noqa: E402
 import rails  # noqa: E402
 import supply_pads  # noqa: E402
 
@@ -140,7 +141,7 @@ class NetTests(unittest.TestCase):
 
 class RecordTests(unittest.TestCase):
     def test_the_latest_record_passes_and_names_the_committed_layouts(self):
-        record = json.loads(sorted(RECORDS.glob("*-supply-pads.json"))[-1].read_text())
+        record = json.loads(freshness.newest_record(LAYOUT, "supply_pads", "supply-pads").read_text())
         self.assertEqual(record["verdict"], "pass")
         self.assertTrue(checker.passed(record))
         for cell, entry in record["cells"].items():

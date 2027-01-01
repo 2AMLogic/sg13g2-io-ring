@@ -33,6 +33,7 @@ clamp.
 | [`clamp.py`](clamp.py) | Generator for `io_clamp_vddio`, its LVS reference and its abutment fixture. **Exploratory.** |
 | [`check_clamp.py`](check_clamp.py) | Geometry, guard rings and LU.3, isolation, sized LVS, planted faults and abutment for that cell. |
 | [`clamp/`](clamp/) | Its streams, references, fixture and append-only records. **Exploratory.** |
+| [`check_record_freshness.py`](check_record_freshness.py) | Do the newest records still pin the sources in this tree? Run by the tests and before every merge ([below](#record-freshness-gate)). |
 | [`tests/`](tests/) | Hermetic tests for everything above. They need no klt, no KLayout, no PDK and no layout. |
 
 ## The pin is a capability list
@@ -935,6 +936,62 @@ checked on 2026-12-29. The [native DRC records](clamp/records/) are from that ru
 | `M1.j` to `M5.j` (outside the table) | Chip-level minimum `Metal1` to `Metal5` density. Left to chip-level fill. |
 | `Seal.l` | **Not checked**: no seal ring is drawn. |
 
+## Record freshness gate
+
+Two PRs can each pass CI and still combine into a stale tree: one changes a
+checker or generator, the other adds a record taken before that change
+(`c25fdce` + `6707547` gave `17a5b0a`, issue #118).
+[`check_record_freshness.py`](check_record_freshness.py) takes the newest
+combined checker record of each of the six families (analog pads, analog
+capacitance, clamp, passive ring, ring cells, supply pads) and compares every
+`source_sha256` entry with the file in the tree. Each entry must name a file
+inside `layout/`, and a combined record not named `<UTC stamp>-<kind>.json` is
+refused. Older records and the native
+DRC records are not read. It needs no klt and no PDK and regenerates nothing:
+
+```sh
+python3 layout/check_record_freshness.py --root .
+```
+
+It runs in two places:
+
+- in the layout tests, so on every PR, merge group and push to `main`;
+- as a `merge.treeChecks` entry in [`.loom/config.json`](../.loom/config.json)
+  ([how that gate works](../.loom/docs/merge-tree-checks.md)), where
+  `merge-pr.sh` runs it on the current base merged with the PR head, and
+  refuses before the merge call if it fails. An earlier green PR run does not
+  count. The command list is read from the merging checkout, so that checkout
+  has to hold this config.
+
+**When the base moves.** Each `merge-pr.sh` run fetches the base and builds the
+tree again, so a refused or deferred PR is judged against the base of its next
+attempt. With tree checks declared, `merge-pr.sh` makes one merge attempt: on
+"Base branch was modified" it does not retry but holds (exit 5, re-queue), and the
+next run checks the new base. The merge is also pinned to the head that was
+checked: a push after the check is refused (exit 8), as with `--expected-head`.
+Before its first write it reads the PR's target branch again, and holds (exit 5) if
+that is no longer the branch the check used. A pending `--release-hold` is written
+after that read, so a PR held this way keeps its Champion hold, and `--dry-run`
+reports the hold. On "Merge already in progress" it
+does not write again: it waits for that merge, and holds (exit 5) if it is still
+pending.
+A stale record is still a refusal (exit 1). That is a local patch to the installed
+[`merge-pr.sh`](../.loom/scripts/merge-pr.sh), pinned in
+[`.loom/resync-ignore`](../.loom/resync-ignore) until 2AMLogic/loom#18111 ships;
+while pinned, the script gets no Loom updates.
+[`test_record_freshness.py`](tests/test_record_freshness.py) fails if the patch
+is lost.
+
+The gate does not lock the base. A merge that lands between this check and the
+first merge call is not re-checked if the forge accepts the call. Neither is a
+merge made without `merge-pr.sh`. For those, the same check in the push run on `main` is what
+reports the stale tree, after the fact. Closing that window needs a forge
+setting that requires branches to be up to date (or a merge queue), which this
+repository does not have.
+
+To fix a refusal, update the branch from `main`, run the named record's checker
+with the pinned klt and commit the new record. Do not edit an old one.
+
 ## Tests
 
 From the repository root:
@@ -978,6 +1035,9 @@ python3 -m unittest discover -s layout/tests
 - `test_clamp.py` -- the clamp's netlist reading, resize and refusal, geometry,
   guard rings and tap distance (failing when a tie is removed), and the latest
   records against the committed streams.
+- `test_record_freshness.py` -- every `source_sha256` entry of the newest
+  records, each altered in a copy, and the two-branch sequence in a throwaway
+  git repository.
 - `test_reuse_check.py` -- the hygiene check below, over throwaway trees and
   over this repository.
 

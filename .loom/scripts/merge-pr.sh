@@ -1126,7 +1126,18 @@ _apply_champion_hold_release() { [[ "$_HOLD_RELEASE_PENDING" == "true" ]] || ret
 # are GitHub's to enforce (the ruleset's required contexts, strict=false), and
 # a semantic conflict that lands is main CI's to catch and revert.
 # #10026: repo-declared merge.treeChecks run on the merge tree (base + PR head) by `loom-daemon merge-pr tree-checks`. Strict no-op (no daemon call) unless .loom/config.json declares checks; once declared it fails CLOSED, so a missing/older daemon refuses (deliberately no requires-daemon floor: repos that do not opt in are unaffected). --allow-red-tree warns; the daemon records the audit comment. See defaults/docs/merge-tree-checks.md.
-_check_tree_checks() { local n msg rc=0 base_ref flags=(); n="$(jq -r '(.merge.treeChecks // []) | length' "${REPO_ROOT:-.}/.loom/config.json" 2>/dev/null)" || true; [[ -f "${REPO_ROOT:-.}/.loom/config.json" && "$n" != "0" ]] || return 0; base_ref="$(echo "$PR_JSON" | jq -r '.base.ref // empty')"; [[ "$DRY_RUN" != "true" ]] || flags+=(--dry-run); [[ "$ALLOW_RED_TREE" != "true" ]] || flags+=(--allow-red-tree); msg="$("${LOOM_DAEMON_BIN:-loom-daemon}" merge-pr tree-checks --pr "$PR_NUMBER" --repo "$REPO_NWO" --head-sha "$PR_HEAD_SHA" --base-ref "${base_ref:-${DEFAULT_BRANCH_NAME:-main}}" --config "${REPO_ROOT:-.}/.loom/config.json" ${flags[@]+"${flags[@]}"})" || rc=$?; [[ $rc -eq 0 && "$msg" == "LOOM-TREE-CHECKS-CLEAN" ]] && return 0; [[ $rc -eq 0 && "$msg" == "LOOM-TREE-CHECKS-BYPASSED"* ]] && { warning "$msg"; return 0; }; [[ $rc -eq 1 ]] || msg="Merge blocked: PR #$PR_NUMBER's merge.treeChecks gate (#10026) could not run (exit $rc): $msg. A gate that cannot run refuses the merge; fix the cause (build/roll loom-daemon, config, fetch); --allow-red-tree overrides only a failing check, not a gate that cannot run."; [[ "$DRY_RUN" != "true" ]] || { warning "[dry-run] Would BLOCK merge of PR #$PR_NUMBER: $msg"; return 0; }; error "$msg"; }
+_check_tree_checks() { local n msg rc=0 base_ref flags=(); n="$(jq -r '(.merge.treeChecks // []) | length' "${REPO_ROOT:-.}/.loom/config.json" 2>/dev/null)" || true; [[ -f "${REPO_ROOT:-.}/.loom/config.json" && "$n" != "0" ]] || return 0; TREE_GATED=true; MAX_MERGE_RETRIES=1; EXPECTED_HEAD_SHA="${EXPECTED_HEAD_SHA:-$PR_HEAD_SHA}"; base_ref="$(echo "$PR_JSON" | jq -r '.base.ref // empty')"; TREE_BASE_REF="${base_ref:-${DEFAULT_BRANCH_NAME:-main}}"; [[ "$DRY_RUN" != "true" ]] || flags+=(--dry-run); [[ "$ALLOW_RED_TREE" != "true" ]] || flags+=(--allow-red-tree); msg="$("${LOOM_DAEMON_BIN:-loom-daemon}" merge-pr tree-checks --pr "$PR_NUMBER" --repo "$REPO_NWO" --head-sha "$PR_HEAD_SHA" --base-ref "${base_ref:-${DEFAULT_BRANCH_NAME:-main}}" --config "${REPO_ROOT:-.}/.loom/config.json" ${flags[@]+"${flags[@]}"})" || rc=$?; [[ $rc -eq 0 && "$msg" == "LOOM-TREE-CHECKS-CLEAN" ]] && return 0; [[ $rc -eq 0 && "$msg" == "LOOM-TREE-CHECKS-BYPASSED"* ]] && { warning "$msg"; return 0; }; [[ $rc -eq 1 ]] || msg="Merge blocked: PR #$PR_NUMBER's merge.treeChecks gate (#10026) could not run (exit $rc): $msg. A gate that cannot run refuses the merge; fix the cause (build/roll loom-daemon, config, fetch); --allow-red-tree overrides only a failing check, not a gate that cannot run."; [[ "$DRY_RUN" != "true" ]] || { warning "[dry-run] Would BLOCK merge of PR #$PR_NUMBER: $msg"; return 0; }; error "$msg"; }
+# sg13g2-io-ring #119 (local patch; keep across Loom resyncs): a passing tree check covers only the base and head it ran
+# on. A gated merge is pinned to that head (a later push refuses, exit 8) and gets ONE write; "Base branch was modified"
+# then holds (exit 5) and the next merge-pr.sh pass rechecks the new base. So does a PR retargeted since the check. A
+# merge already in progress is polled, not written again, and holds (exit 5) while it is still pending.
+# The target is read before the precondition gate (--dry-run previews the hold there) and again before the first write; a
+# gated --release-hold is written after that second read, on both paths, so a held PR keeps its Champion hold.
+TREE_GATED=false; MAX_MERGE_RETRIES=3
+_hold_moved_base() { [[ "$TREE_GATED" == "true" && ( "$1" == *"Base branch was modified"* || "$1" == *"Branch remains behind base branch"* ) ]] || return 0; warning "Merge held: PR #$PR_NUMBER's base moved after merge.treeChecks ran; the new base is unchecked. Forge: ${1:0:300}" >&2; warning "Exiting 5: not merged this pass. Re-attempt on a later pass." >&2; exit 5; }
+_hold_retargeted() { [[ "$TREE_GATED" == "true" ]] || return 0; local now msg; now="$(forge_get_pr_nocache "$REPO_NWO" "$PR_NUMBER" "$GH" 2>/dev/null | jq -r '.base.ref // empty' 2>/dev/null)" || now=""; [[ "$now" != "$TREE_BASE_REF" ]] || return 0; msg="merge.treeChecks ran against '$TREE_BASE_REF', but PR #$PR_NUMBER now targets '${now:-(unreadable)}'."; [[ "$DRY_RUN" != "true" ]] || { warning "[dry-run] Would HOLD merge of PR #$PR_NUMBER (exit 5): $msg"; exit 0; }; warning "Merge held: $msg" >&2; warning "Exiting 5: not merged this pass. Re-attempt on a later pass." >&2; exit 5; }
+# 0 = the pending merge completed; 1 = not a pending merge (or ungated), so the caller refuses as before.
+_await_gated_merge() { [[ "$TREE_GATED" == "true" && ( "$1" == *"already in progress"* || "$1" == *"returned but PR #$PR_NUMBER is not merged"* ) ]] || return 1; local i; for i in 1 2 3; do sleep 5; [[ "$(forge_get_pr_nocache "$REPO_NWO" "$PR_NUMBER" "$GH" 2>/dev/null | jq -r '.merged // false' 2>/dev/null)" != "true" ]] || { success "PR #$PR_NUMBER merged (concurrent merge completed)"; return 0; }; done; warning "Merge held: PR #$PR_NUMBER has a merge still pending. Forge: ${1:0:300}" >&2; warning "Exiting 5: not merged this pass. Re-attempt on a later pass." >&2; exit 5; }
 _check_tree_checks
 # #10688: no required context may be red, missing or pending on the PLAIN path (called below, after the
 # merge-precondition read; --auto's wait loop already refuses red required checks via checks-failure),
@@ -1675,7 +1686,7 @@ _run_merge_precondition() {
   if ! help="$("$bin" merge-pr --help 2>/dev/null)" || ! grep -Eq '^[[:blank:]]+merge-precondition([[:blank:]]|$)' <<<"$help"; then
     return 1
   fi
-  if [[ "${_HOLD_RELEASE_PENDING:-}" == "true" ]]; then
+  if [[ "${_HOLD_RELEASE_PENDING:-}" == "true" && "${TREE_GATED:-false}" != "true" ]]; then
     out="$(printf '%s' "$_HOLD_RELEASE_COMMENT" | "$bin" "${base[@]}" --release-hold-pending --release-operator="$_HOLD_RELEASE_OP")" || rc=$?
   else
     out="$("$bin" "${base[@]}")" || rc=$?
@@ -1733,6 +1744,7 @@ _run_merge_precondition() {
 # 2 = it started and gave no result (said out loud, then the same -- unless it
 # claimed a forge write, which stops the merge instead).
 _MP_WRITE_CLAIMED=false; _MP_RC=0
+_hold_retargeted  # #119: before any precondition write, and ahead of both --dry-run exits
 _run_merge_precondition || _MP_RC=$?
 if [[ "$_MP_RC" -eq 2 && "$_MP_WRITE_CLAIMED" == "true" ]]; then
   error "The merge-precondition gate (#8191) stopped after '${LOOM_DAEMON_SELF_BIN:-${LOOM_DAEMON_BIN:-loom-daemon}}' claimed a forge write and ended without its LOOM-MERGE-PRECONDITION terminator. Nothing was merged, and whether that write landed is unknown, so no step is re-run: a second attempt could post the audit comment twice or merge past a half-applied --release-hold. Re-run this merge."
@@ -1745,7 +1757,6 @@ _MPS_FRESH_SHA="$(echo "$_MPS_JSON" | jq -r '.head.sha // empty' 2>/dev/null || 
 # #11859: under --expected-head the fresh read must equal the caller's SHA, and the caller's SHA is what the forge merge call is gated on.
 [[ -n "$_MPS_FRESH_SHA" ]] && MERGE_PRECONDITION_SHA="$_MPS_FRESH_SHA"; _check_expected_head "$MERGE_PRECONDITION_SHA"; MERGE_PRECONDITION_SHA="${EXPECTED_HEAD_SHA:-$MERGE_PRECONDITION_SHA}"
 unset _MPS_JSON _MPS_FRESH_SHA; _check_required_checks
-_apply_champion_hold_release  # #14101: release writes only once the required-context gate passed
 
 # Re-pin refs/loom/parent/<branch> to the SHA actually being merged (#8010
 # item 3), when the merge-ordering guard above pinned one. That guard pinned
@@ -1784,6 +1795,8 @@ if [[ "$DRY_RUN" == "true" ]]; then
 fi
 fi
 unset _MP_RC _MP_WRITE_CLAIMED
+_hold_retargeted  # #119: the last read before either merge path writes
+_apply_champion_hold_release  # #14101: release writes only once the required-context gate passed; #119: and after the target read (no-op if the daemon wrote it)
 
 # Synchronous merge-retry loop and post-merge verification, ported to Rust
 # (#8191 orchestrator slice; loom-daemon/src/merge_pr/merge_exec.rs): executes
@@ -1795,7 +1808,7 @@ unset _MP_RC _MP_WRITE_CLAIMED
 # Once merge-exec starts, a lost result cannot establish whether the PR merged.
 _execute_merge_and_verify() {
   local bin="${LOOM_DAEMON_SELF_BIN:-${LOOM_DAEMON_BIN:-loom-daemon}}"
-  local base=(merge-pr merge-exec --repo "$REPO_NWO" --pr "$PR_NUMBER" --precondition-sha "$MERGE_PRECONDITION_SHA" --merge-method "$REPO_MERGE_METHOD" --forge-helpers "$_LOOM_FORGE_HELPERS_LIB_DIR/forge-helpers.sh" --forge-type "${FORGE_TYPE:-github}" --gh-cmd "${GH:-gh}" --repo-root "$REPO_ROOT")
+  local base=(merge-pr merge-exec --repo "$REPO_NWO" --pr "$PR_NUMBER" --precondition-sha "$MERGE_PRECONDITION_SHA" --merge-method "$REPO_MERGE_METHOD" --forge-helpers "$_LOOM_FORGE_HELPERS_LIB_DIR/forge-helpers.sh" --forge-type "${FORGE_TYPE:-github}" --gh-cmd "${GH:-gh}" --repo-root "$REPO_ROOT" --max-retries "$MAX_MERGE_RETRIES")
   local out="" rc=0 nl=$'\n' seen=false sentinel="" payload="" payload_started=false line level text
   local pre_lines=() help valid=true
   if ! help="$("$bin" merge-pr --help 2>/dev/null)" || ! grep -Eq '^[[:blank:]]+merge-exec([[:blank:]]|$)' <<<"$help"; then
@@ -1853,7 +1866,8 @@ _execute_merge_and_verify() {
     printf '%s\n' "$payload" >&2
     exit "$rc"
   elif [[ "$sentinel" == "FAIL" ]]; then
-    error "$payload"
+    ! _await_gated_merge "$payload" || { _MERGE_EXEC_HANDLED=true; return 0; }
+    _hold_moved_base "$payload"; error "$payload"
   elif [[ "$sentinel" == "HOLD" ]]; then
     warning "$payload"
     warning "Exiting 5: not merged this pass. Re-attempt on a later pass." >&2
@@ -1871,7 +1885,7 @@ MERGED_AT=""
 _MERGE_EXEC_HANDLED=false
 _execute_merge_and_verify
 if [[ "$_MERGE_EXEC_HANDLED" != "true" ]]; then
-MAX_MERGE_RETRIES=3; MERGE_RETRY_DELAY=5
+MERGE_RETRY_DELAY=5
 
 for MERGE_ATTEMPT in $(seq 1 $MAX_MERGE_RETRIES); do
   MERGE_RESPONSE=$(forge_merge_pr "$REPO_NWO" "$PR_NUMBER" "$MERGE_PRECONDITION_SHA" "$REPO_MERGE_METHOD" 2>&1) && break  # Success, exit loop
@@ -1939,7 +1953,7 @@ for MERGE_ATTEMPT in $(seq 1 $MAX_MERGE_RETRIES); do
       MERGE_RETRY_DELAY="$_MR_NEXT_DELAY"; continue ;;
   esac
   # FAIL (or a route word this script does not know): refuse, quoting the reason.
-  error "${_MR#*$'\n'}"
+  _hold_moved_base "${_MR#*$'\n'}"; error "${_MR#*$'\n'}"
 done
 
 # Verify merge
@@ -1953,7 +1967,7 @@ if [[ "$VERIFY_MERGED" != "true" ]]; then
   VERIFY_JSON=$(forge_get_pr_nocache "$REPO_NWO" "$PR_NUMBER" "$GH" 2>/dev/null || echo '{}')
   VERIFY_MERGED=$(echo "$VERIFY_JSON" | jq -r '.merged // false')
   if [[ "$VERIFY_MERGED" != "true" ]]; then
-    error "Merge API call returned but PR #$PR_NUMBER is not merged"
+    _await_gated_merge "Merge API call returned but PR #$PR_NUMBER is not merged" || error "Merge API call returned but PR #$PR_NUMBER is not merged"
   fi
 fi
 

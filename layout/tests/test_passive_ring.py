@@ -18,6 +18,7 @@ LAYOUT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LAYOUT))
 
 import check_passive_ring as checker  # noqa: E402
+import check_record_freshness as freshness  # noqa: E402
 import passive_ring  # noqa: E402
 
 OUT = passive_ring.DEFAULT_OUT
@@ -108,7 +109,7 @@ class JudgeTests(unittest.TestCase):
             self.assertTrue(checker.judge_nets(report)[1], nets)
 
     def test_a_control_must_fail_on_its_own_rails_only(self):
-        record = json.loads(sorted(RECORDS.glob("*-passive-ring.json"))[-1].read_text())
+        record = json.loads(freshness.newest_record(LAYOUT, "passive_ring", "passive-ring").read_text())
         for top, entry in record["negative_controls"].items():
             self.assertEqual(checker.judge_control(top, entry), [], top)
             untouched = copy.deepcopy(entry)
@@ -124,7 +125,7 @@ class JudgeTests(unittest.TestCase):
 
 class RecordTests(unittest.TestCase):
     def test_the_latest_record_passes_and_names_the_committed_streams(self):
-        record = json.loads(sorted(RECORDS.glob("*-passive-ring.json"))[-1].read_text())
+        record = json.loads(freshness.newest_record(LAYOUT, "passive_ring", "passive-ring").read_text())
         self.assertEqual(record["verdict"], "pass")
         self.assertTrue(checker.passed(record))
         for entry in (record["ring"], *record["negative_controls"].values()):

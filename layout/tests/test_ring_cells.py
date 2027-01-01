@@ -19,6 +19,7 @@ LAYOUT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LAYOUT))
 
 import check_ring_cells as checker  # noqa: E402
+import check_record_freshness as freshness  # noqa: E402
 import gds_compose as gds  # noqa: E402
 import rails  # noqa: E402
 import ring_cells  # noqa: E402
@@ -173,7 +174,7 @@ class JudgeTests(unittest.TestCase):
 
 class RecordTests(unittest.TestCase):
     def test_the_latest_record_passes_and_names_the_committed_streams(self):
-        record = json.loads(sorted(RECORDS.glob("*-ring-cells.json"))[-1].read_text())
+        record = json.loads(freshness.newest_record(LAYOUT, "ring_cells", "ring-cells").read_text())
         self.assertEqual(record["verdict"], "pass")
         self.assertTrue(checker.passed(record))
         entries = [*record["layouts"].values(), record["negative_control"]]
