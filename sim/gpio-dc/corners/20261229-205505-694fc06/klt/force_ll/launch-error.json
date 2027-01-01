@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 75): error: 304 vCPU already running + 736 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 96 vCPU of it under 3 durable request(s) of finished job(s) \u2014 diagnostic only, still counted (2am#10251) + 32 vCPU held by 1 other launch(es) with unconfirmed admission, counted here (2am#10327) + 672 vCPU held by 21 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=1024, and only 0 type(s) fit the -48 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (image profile sim: shared vCPU budget exceeded) (capacity wait budget of 600s exhausted after 2 launch attempt(s))",
+    "code": "batch_no_capacity",
+    "image_profile": "sim",
+    "limit": "shared_vcpu_budget",
+    "pool_error_counts": {}
+  }
+}

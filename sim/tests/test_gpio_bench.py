@@ -446,7 +446,9 @@ class Requests(unittest.TestCase):
             lines = [l.split() for l in (Path(tmp) / "ge9_nn.spice").read_text().splitlines()]
         inst = {t[0]: t for t in lines if t and t[0].startswith("X")}
         self.assertEqual(inst["XLOAD"][4:6], ["vddio", "vssio"])
-        up, rx = set(inst["XUP"][3:6:2]), set(inst["XRX"][3:6:2])
+        # XUP's `set` and `clr` come before its rails; VDD is up here, so both are tied off.
+        self.assertEqual(inst["XUP"][3:5], ["vssio", "vssio"])
+        up, rx = set(inst["XUP"][5:8:2]), set(inst["XRX"][3:6:2])
         self.assertEqual((up, rx), ({"vup", "vupio"}, {"vrx", "vrxio"}))
 
     def test_drive_core_inputs_follow_the_corner_vdd(self):

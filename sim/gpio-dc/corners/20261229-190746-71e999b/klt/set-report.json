@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 11,
+  "max_in_flight": 3,
+  "submitted": 3,
+  "refused": 11,
+  "refused_codes": [
+    "batch_launch_unknown",
+    "set_interrupted"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/drive_hh.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-631e95cba73f",
+        "klt-sim-0905e1212d7c"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-631e95cba73f",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-0905e1212d7c",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    },
+    {
+      "index": 1,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/drive_ll.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-02f530012159",
+        "klt-sim-5628bb5040ea",
+        "klt-sim-f1668db9edf1"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-02f530012159",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-5628bb5040ea",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-f1668db9edf1",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 2
+    },
+    {
+      "index": 2,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/drive_nn.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: batch-fleet-provision.sh launch timed out after 900.0s. Job klt-sim-c9ce0b17c6fd may still start. Check `klt sim sim/gpio-dc/corners/20261229-190746-71e999b/drive_nn.json --job-status klt-sim-c9ce0b17c6fd`, collect with `klt sim sim/gpio-dc/corners/20261229-190746-71e999b/drive_nn.json --attach klt-sim-c9ce0b17c6fd --backend batch --hosts 1 --capacity-retries 8 -o sim/gpio-dc/corners/20261229-190746-71e999b/klt/drive_nn`, or cancel with `klt sim sim/gpio-dc/corners/20261229-190746-71e999b/drive_nn.json --cancel klt-sim-c9ce0b17c6fd`. Without a matching receipt or shard map, `--resume` can submit a new job.",
+        "code": "batch_launch_unknown",
+        "job_id": "klt-sim-c9ce0b17c6fd"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-c9ce0b17c6fd",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/force_hh.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-49cb9d6ff234",
+      "job_ids": [
+        "klt-sim-49cb9d6ff234"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-49cb9d6ff234",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/force_ll.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": []
+    },
+    {
+      "index": 5,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/force_nn.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": []
+    },
+    {
+      "index": 6,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/ge9_hh.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": []
+    },
+    {
+      "index": 7,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/ge9_hl.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": []
+    },
+    {
+      "index": 8,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/ge9_lh.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": []
+    },
+    {
+      "index": 9,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/ge9_ll.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": []
+    },
+    {
+      "index": 10,
+      "request": "sim/gpio-dc/corners/20261229-190746-71e999b/ge9_nn.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": []
+    }
+  ]
+}

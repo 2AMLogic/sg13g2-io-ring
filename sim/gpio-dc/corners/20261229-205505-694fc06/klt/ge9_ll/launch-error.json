@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: batch-fleet-provision.sh launch timed out after 900.0s. Job klt-sim-42add08a1ef8 may still start. Check `klt sim /home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-205505-694fc06/ge9_ll.json --job-status klt-sim-42add08a1ef8`, collect with `klt sim /home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-205505-694fc06/ge9_ll.json --attach klt-sim-42add08a1ef8 --backend batch --hosts 1 -o /home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-205505-694fc06/klt/ge9_ll/art`, or cancel with `klt sim /home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-205505-694fc06/ge9_ll.json --cancel klt-sim-42add08a1ef8`. Without a matching receipt or shard map, `--resume` can submit a new job.",
+    "code": "batch_launch_unknown",
+    "job_id": "klt-sim-42add08a1ef8"
+  }
+}

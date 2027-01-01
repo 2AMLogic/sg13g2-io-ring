@@ -1,0 +1,220 @@
+* gpio_seq vdd_first_drive_lo tt_25C_ll: VDD 1.08 V, VDDIO 2.97 V (sim/gpio-seq/seq_bench.py)
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib" mos_tt
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib" mos_tt
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib" res_typ
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib" cap_typ
+.lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerDIO.lib" dio_tt
+.temp 25
+.include io_gpio.spice
+* Gear integration: trapezoidal rings on the stiff pad source and reads as a false pad current.
+.options method=gear
+VVDD vdd 0 PWL(0 0 1e-06 0 1.1e-05 1.08)
+VVSS vss 0 0
+VVDDIO vddio 0 PWL(0 0 2e-05 0 3e-05 2.97)
+VVSSIO vssio 0 0
+* core inputs are core-domain signals: they follow the instantaneous VDD.
+Bdout dout vss V = v(vdd) * 0
+Boe oe vss V = v(vdd) * 1
+Bpd pd vss V = v(vdd) * 0
+Bdrv drv vss V = v(vdd) * 1
+* pad forced to a fraction of the instantaneous VDDIO; VSENSE reads the current into the pad.
+VFRAC frac 0 PWL(0 0.5 4e-05 0.5 4.1e-05 0 5e-05 0 5.1e-05 1)
+BPAD padf vssio V = v(frac) * v(vddio)
+VSENSE padf pad 0
+XDUT pad din dout oe pd drv vdd vss vddio vssio io_gpio
+.control
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi'
+pre_osdi '$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi'
+set num_threads=1
+set numdgt=10
+save v(vdd) v(vddio) v(pad) i(vsense) i(vvddio) v(xdut.ngate_a) v(xdut.pgate_a) v(xdut.ngate_b) v(xdut.pgate_b) v(xdut.pull_h) v(xdut.xs_na.la) v(xdut.xs_na.lb) v(xdut.xs_pa.la) v(xdut.xs_pa.lb) v(xdut.xs_nb.la) v(xdut.xs_nb.lb) v(xdut.xs_pb.la) v(xdut.xs_pb.lb) v(xdut.xs_pl.la) v(xdut.xs_pl.lb)
+tran 2e-07 6e-05 0 20n
+let ivddio = -i(vvddio)
+let meas = time ge 0
+let armed = meas and (v(vdd) lt 0.3) and (v(vddio) gt 2.673)
+let apad = meas * abs(i(vsense))
+let aivddio = meas * abs(ivddio)
+let pa = armed * (v(vddio) - v(xdut.pgate_a))
+let pb = armed * (v(vddio) - v(xdut.pgate_b))
+let na = armed * v(xdut.ngate_a)
+let nb = armed * v(xdut.ngate_b)
+let pl = armed * v(xdut.pull_h)
+let ai_armed = armed * apad
+let quiet = ((time lt 4e-05) or (time ge 4.15e-05)) and ((time lt 5e-05) or (time ge 5.15e-05))
+let ai_quiet = armed * quiet * apad
+let over = ai_quiet gt 1e-06
+let low = meas and (v(vdd) lt 0.3) and (v(vddio) le 2.673)
+let ai_low = low * apad
+let over_low = ai_low gt 1e-06
+let iv_armed = armed * aivddio
+let cont = aivddio gt 0.001
+let drvon = ((v(vddio) - v(xdut.pgate_a)) gt 1) or ((v(vddio) - v(xdut.pgate_b)) gt 1) or (v(xdut.ngate_a) gt 1) or (v(xdut.ngate_b) gt 1) or (v(xdut.pull_h) gt 1)
+let up = meas and (v(vddio) gt 2.673)
+let drv_armed = armed * drvon
+let popp = meas * ((((v(vddio) - v(xdut.pgate_a)) gt 1) or ((v(vddio) - v(xdut.pgate_b)) gt 1)) and ((v(xdut.ngate_a) gt 1) or (v(xdut.ngate_b) gt 1) or (v(xdut.pull_h) gt 1)))
+let cont_armed = armed * cont
+let cont_up = up * cont
+meas tran armed_s INTEG armed from=0 to=6e-05
+meas tran pa MAX pa from=0 to=6e-05
+meas tran pb MAX pb from=0 to=6e-05
+meas tran na MAX na from=0 to=6e-05
+meas tran nb MAX nb from=0 to=6e-05
+meas tran pl MAX pl from=0 to=6e-05
+meas tran ipad_armed_pk MAX ai_armed from=0 to=6e-05
+meas tran ivddio_armed_pk MAX iv_armed from=0 to=6e-05
+meas tran ivddio_pk MAX aivddio from=0 to=6e-05
+meas tran ipad_pk MAX apad from=0 to=6e-05
+meas tran ipad_quiet_pk MAX ai_quiet from=0 to=6e-05
+meas tran over_s INTEG over from=0 to=6e-05
+meas tran ipad_low_pk MAX ai_low from=0 to=6e-05
+meas tran over_low_s INTEG over_low from=0 to=6e-05
+meas tran opp_s INTEG popp from=0 to=6e-05
+meas tran cont_s INTEG cont_up from=0 to=6e-05
+meas tran cont_armed_s INTEG cont_armed from=0 to=6e-05
+meas tran drv_armed_s INTEG drv_armed from=0 to=6e-05
+meas tran on_mid__ipad FIND i(vsense) AT=3.99e-05
+meas tran on_mid__ivddio FIND ivddio AT=3.99e-05
+meas tran on_mid__vpad FIND v(pad) AT=3.99e-05
+meas tran on_mid__vdd FIND v(vdd) AT=3.99e-05
+meas tran on_mid__vddio FIND v(vddio) AT=3.99e-05
+meas tran on_mid__ngate_a FIND v(xdut.ngate_a) AT=3.99e-05
+meas tran on_mid__pgate_a FIND v(xdut.pgate_a) AT=3.99e-05
+meas tran on_mid__ngate_b FIND v(xdut.ngate_b) AT=3.99e-05
+meas tran on_mid__pgate_b FIND v(xdut.pgate_b) AT=3.99e-05
+meas tran on_mid__pull_h FIND v(xdut.pull_h) AT=3.99e-05
+meas tran on_mid__xs_na_la FIND v(xdut.xs_na.la) AT=3.99e-05
+meas tran on_mid__xs_na_lb FIND v(xdut.xs_na.lb) AT=3.99e-05
+meas tran on_mid__xs_pa_la FIND v(xdut.xs_pa.la) AT=3.99e-05
+meas tran on_mid__xs_pa_lb FIND v(xdut.xs_pa.lb) AT=3.99e-05
+meas tran on_mid__xs_nb_la FIND v(xdut.xs_nb.la) AT=3.99e-05
+meas tran on_mid__xs_nb_lb FIND v(xdut.xs_nb.lb) AT=3.99e-05
+meas tran on_mid__xs_pb_la FIND v(xdut.xs_pb.la) AT=3.99e-05
+meas tran on_mid__xs_pb_lb FIND v(xdut.xs_pb.lb) AT=3.99e-05
+meas tran on_mid__xs_pl_la FIND v(xdut.xs_pl.la) AT=3.99e-05
+meas tran on_mid__xs_pl_lb FIND v(xdut.xs_pl.lb) AT=3.99e-05
+meas tran on_0__ipad FIND i(vsense) AT=4.99e-05
+meas tran on_0__ivddio FIND ivddio AT=4.99e-05
+meas tran on_0__vpad FIND v(pad) AT=4.99e-05
+meas tran on_0__vdd FIND v(vdd) AT=4.99e-05
+meas tran on_0__vddio FIND v(vddio) AT=4.99e-05
+meas tran on_0__ngate_a FIND v(xdut.ngate_a) AT=4.99e-05
+meas tran on_0__pgate_a FIND v(xdut.pgate_a) AT=4.99e-05
+meas tran on_0__ngate_b FIND v(xdut.ngate_b) AT=4.99e-05
+meas tran on_0__pgate_b FIND v(xdut.pgate_b) AT=4.99e-05
+meas tran on_0__pull_h FIND v(xdut.pull_h) AT=4.99e-05
+meas tran on_0__xs_na_la FIND v(xdut.xs_na.la) AT=4.99e-05
+meas tran on_0__xs_na_lb FIND v(xdut.xs_na.lb) AT=4.99e-05
+meas tran on_0__xs_pa_la FIND v(xdut.xs_pa.la) AT=4.99e-05
+meas tran on_0__xs_pa_lb FIND v(xdut.xs_pa.lb) AT=4.99e-05
+meas tran on_0__xs_nb_la FIND v(xdut.xs_nb.la) AT=4.99e-05
+meas tran on_0__xs_nb_lb FIND v(xdut.xs_nb.lb) AT=4.99e-05
+meas tran on_0__xs_pb_la FIND v(xdut.xs_pb.la) AT=4.99e-05
+meas tran on_0__xs_pb_lb FIND v(xdut.xs_pb.lb) AT=4.99e-05
+meas tran on_0__xs_pl_la FIND v(xdut.xs_pl.la) AT=4.99e-05
+meas tran on_0__xs_pl_lb FIND v(xdut.xs_pl.lb) AT=4.99e-05
+meas tran on_hi__ipad FIND i(vsense) AT=5.99e-05
+meas tran on_hi__ivddio FIND ivddio AT=5.99e-05
+meas tran on_hi__vpad FIND v(pad) AT=5.99e-05
+meas tran on_hi__vdd FIND v(vdd) AT=5.99e-05
+meas tran on_hi__vddio FIND v(vddio) AT=5.99e-05
+meas tran on_hi__ngate_a FIND v(xdut.ngate_a) AT=5.99e-05
+meas tran on_hi__pgate_a FIND v(xdut.pgate_a) AT=5.99e-05
+meas tran on_hi__ngate_b FIND v(xdut.ngate_b) AT=5.99e-05
+meas tran on_hi__pgate_b FIND v(xdut.pgate_b) AT=5.99e-05
+meas tran on_hi__pull_h FIND v(xdut.pull_h) AT=5.99e-05
+meas tran on_hi__xs_na_la FIND v(xdut.xs_na.la) AT=5.99e-05
+meas tran on_hi__xs_na_lb FIND v(xdut.xs_na.lb) AT=5.99e-05
+meas tran on_hi__xs_pa_la FIND v(xdut.xs_pa.la) AT=5.99e-05
+meas tran on_hi__xs_pa_lb FIND v(xdut.xs_pa.lb) AT=5.99e-05
+meas tran on_hi__xs_nb_la FIND v(xdut.xs_nb.la) AT=5.99e-05
+meas tran on_hi__xs_nb_lb FIND v(xdut.xs_nb.lb) AT=5.99e-05
+meas tran on_hi__xs_pb_la FIND v(xdut.xs_pb.la) AT=5.99e-05
+meas tran on_hi__xs_pb_lb FIND v(xdut.xs_pb.lb) AT=5.99e-05
+meas tran on_hi__xs_pl_la FIND v(xdut.xs_pl.la) AT=5.99e-05
+meas tran on_hi__xs_pl_lb FIND v(xdut.xs_pl.lb) AT=5.99e-05
+echo "m_armed_s = $&armed_s"
+echo "m_pa = $&pa"
+echo "m_pb = $&pb"
+echo "m_na = $&na"
+echo "m_nb = $&nb"
+echo "m_pl = $&pl"
+echo "m_ipad_armed_pk = $&ipad_armed_pk"
+echo "m_ivddio_armed_pk = $&ivddio_armed_pk"
+echo "m_ivddio_pk = $&ivddio_pk"
+echo "m_ipad_pk = $&ipad_pk"
+echo "m_ipad_quiet_pk = $&ipad_quiet_pk"
+echo "m_over_s = $&over_s"
+echo "m_ipad_low_pk = $&ipad_low_pk"
+echo "m_over_low_s = $&over_low_s"
+echo "m_opp_s = $&opp_s"
+echo "m_cont_s = $&cont_s"
+echo "m_cont_armed_s = $&cont_armed_s"
+echo "m_drv_armed_s = $&drv_armed_s"
+echo "m_on_mid__ipad = $&on_mid__ipad"
+echo "m_on_mid__ivddio = $&on_mid__ivddio"
+echo "m_on_mid__vpad = $&on_mid__vpad"
+echo "m_on_mid__vdd = $&on_mid__vdd"
+echo "m_on_mid__vddio = $&on_mid__vddio"
+echo "m_on_mid__ngate_a = $&on_mid__ngate_a"
+echo "m_on_mid__pgate_a = $&on_mid__pgate_a"
+echo "m_on_mid__ngate_b = $&on_mid__ngate_b"
+echo "m_on_mid__pgate_b = $&on_mid__pgate_b"
+echo "m_on_mid__pull_h = $&on_mid__pull_h"
+echo "m_on_mid__xs_na_la = $&on_mid__xs_na_la"
+echo "m_on_mid__xs_na_lb = $&on_mid__xs_na_lb"
+echo "m_on_mid__xs_pa_la = $&on_mid__xs_pa_la"
+echo "m_on_mid__xs_pa_lb = $&on_mid__xs_pa_lb"
+echo "m_on_mid__xs_nb_la = $&on_mid__xs_nb_la"
+echo "m_on_mid__xs_nb_lb = $&on_mid__xs_nb_lb"
+echo "m_on_mid__xs_pb_la = $&on_mid__xs_pb_la"
+echo "m_on_mid__xs_pb_lb = $&on_mid__xs_pb_lb"
+echo "m_on_mid__xs_pl_la = $&on_mid__xs_pl_la"
+echo "m_on_mid__xs_pl_lb = $&on_mid__xs_pl_lb"
+echo "m_on_0__ipad = $&on_0__ipad"
+echo "m_on_0__ivddio = $&on_0__ivddio"
+echo "m_on_0__vpad = $&on_0__vpad"
+echo "m_on_0__vdd = $&on_0__vdd"
+echo "m_on_0__vddio = $&on_0__vddio"
+echo "m_on_0__ngate_a = $&on_0__ngate_a"
+echo "m_on_0__pgate_a = $&on_0__pgate_a"
+echo "m_on_0__ngate_b = $&on_0__ngate_b"
+echo "m_on_0__pgate_b = $&on_0__pgate_b"
+echo "m_on_0__pull_h = $&on_0__pull_h"
+echo "m_on_0__xs_na_la = $&on_0__xs_na_la"
+echo "m_on_0__xs_na_lb = $&on_0__xs_na_lb"
+echo "m_on_0__xs_pa_la = $&on_0__xs_pa_la"
+echo "m_on_0__xs_pa_lb = $&on_0__xs_pa_lb"
+echo "m_on_0__xs_nb_la = $&on_0__xs_nb_la"
+echo "m_on_0__xs_nb_lb = $&on_0__xs_nb_lb"
+echo "m_on_0__xs_pb_la = $&on_0__xs_pb_la"
+echo "m_on_0__xs_pb_lb = $&on_0__xs_pb_lb"
+echo "m_on_0__xs_pl_la = $&on_0__xs_pl_la"
+echo "m_on_0__xs_pl_lb = $&on_0__xs_pl_lb"
+echo "m_on_hi__ipad = $&on_hi__ipad"
+echo "m_on_hi__ivddio = $&on_hi__ivddio"
+echo "m_on_hi__vpad = $&on_hi__vpad"
+echo "m_on_hi__vdd = $&on_hi__vdd"
+echo "m_on_hi__vddio = $&on_hi__vddio"
+echo "m_on_hi__ngate_a = $&on_hi__ngate_a"
+echo "m_on_hi__pgate_a = $&on_hi__pgate_a"
+echo "m_on_hi__ngate_b = $&on_hi__ngate_b"
+echo "m_on_hi__pgate_b = $&on_hi__pgate_b"
+echo "m_on_hi__pull_h = $&on_hi__pull_h"
+echo "m_on_hi__xs_na_la = $&on_hi__xs_na_la"
+echo "m_on_hi__xs_na_lb = $&on_hi__xs_na_lb"
+echo "m_on_hi__xs_pa_la = $&on_hi__xs_pa_la"
+echo "m_on_hi__xs_pa_lb = $&on_hi__xs_pa_lb"
+echo "m_on_hi__xs_nb_la = $&on_hi__xs_nb_la"
+echo "m_on_hi__xs_nb_lb = $&on_hi__xs_nb_lb"
+echo "m_on_hi__xs_pb_la = $&on_hi__xs_pb_la"
+echo "m_on_hi__xs_pb_lb = $&on_hi__xs_pb_lb"
+echo "m_on_hi__xs_pl_la = $&on_hi__xs_pl_la"
+echo "m_on_hi__xs_pl_lb = $&on_hi__xs_pl_lb"
+set wr_singlescale
+set wr_vecnames
+linearize v(vdd) v(vddio) v(pad) i(vsense) ivddio v(xdut.ngate_a) v(xdut.pgate_a) v(xdut.ngate_b) v(xdut.pgate_b) v(xdut.pull_h)
+wrdata out/trace.txt v(vdd) v(vddio) v(pad) i(vsense) ivddio v(xdut.ngate_a) v(xdut.pgate_a) v(xdut.ngate_b) v(xdut.pgate_b) v(xdut.pull_h)
+.endc
+.end

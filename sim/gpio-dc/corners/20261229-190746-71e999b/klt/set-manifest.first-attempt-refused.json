@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/drive_hh.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/klt/drive_hh",
+      "status": "error",
+      "job_id": "klt-sim-d33b37071f52",
+      "job_ids": [
+        "klt-sim-d33b37071f52"
+      ],
+      "attempts": 1,
+      "error_code": "not_launched"
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/drive_ll.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/klt/drive_ll",
+      "status": "error",
+      "job_id": "klt-sim-573fe473c64c",
+      "job_ids": [
+        "klt-sim-573fe473c64c"
+      ],
+      "attempts": 1,
+      "error_code": "not_launched"
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/drive_nn.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/klt/drive_nn",
+      "status": "error",
+      "job_id": "klt-sim-0cef93412e9c",
+      "job_ids": [
+        "klt-sim-0cef93412e9c"
+      ],
+      "attempts": 1,
+      "error_code": "not_launched"
+    },
+    {
+      "index": 3,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/force_hh.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/klt/force_hh",
+      "status": "error",
+      "job_id": "klt-sim-78aceb65451c",
+      "job_ids": [
+        "klt-sim-78aceb65451c"
+      ],
+      "attempts": 1,
+      "error_code": "not_launched"
+    },
+    {
+      "index": 4,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/force_ll.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/klt/force_ll",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "not_launched"
+    },
+    {
+      "index": 5,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/force_nn.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/klt/force_nn",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "not_launched"
+    },
+    {
+      "index": 6,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/ge9_hh.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/klt/ge9_hh",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "not_launched"
+    },
+    {
+      "index": 7,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/ge9_hl.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/klt/ge9_hl",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "not_launched"
+    },
+    {
+      "index": 8,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/ge9_lh.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/klt/ge9_lh",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "not_launched"
+    },
+    {
+      "index": 9,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/ge9_ll.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/klt/ge9_ll",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "not_launched"
+    },
+    {
+      "index": 10,
+      "request": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/ge9_nn.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-io-ring/.loom/worktrees/issue-91/sim/gpio-dc/corners/20261229-190746-71e999b/klt/ge9_nn",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0,
+      "error_code": "not_launched"
+    }
+  ]
+}

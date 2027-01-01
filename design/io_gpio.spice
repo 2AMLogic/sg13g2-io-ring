@@ -31,9 +31,14 @@
 * at that point the shifter stops flipping between ratios 4 and 6: the healthy
 * ratio is about twice that, and the NC.4 fault (pull-down width / 4) gives 2.4,
 * below it (design/README.md).
+*
+* With VDD down both core pull-downs are off, so `set` and `clr` (I/O domain,
+* driven by io_gpio_poc) force the latch: `set` high forces out high, `clr` high
+* forces out low. A shifter uses one and ties the other to VSSIO; the two devices
+* are kept on both latch nodes so the latch stays balanced.
 * ---------------------------------------------------------------------------------------
-.subckt io_gpio_upshift in out vdd vss vddio vssio
-+ wpd=20u lpd=0.6u
+.subckt io_gpio_upshift in out set clr vdd vss vddio vssio
++ wpd=20u lpd=0.6u wrs=5u lrs=0.6u
 + wpl=1.75u lpl=0.5u
 + won=10u lons=0.6u wop=13u lop=0.5u
 + wlvn=1.0u wlvp=1.5u llv=0.13u
@@ -43,9 +48,28 @@ XMPD_A la nli vssio vssio sg13_hv_nmos w={wpd} l={lpd}
 XMPD_B lb in vssio vssio sg13_hv_nmos w={wpd} l={lpd}
 XMPL_A lb la vddio vddio sg13_hv_pmos w={wpl} l={lpl}
 XMPL_B la lb vddio vddio sg13_hv_pmos w={wpl} l={lpl}
+XMR_SET lb set vssio vssio sg13_hv_nmos w={wrs} l={lrs}
+XMR_CLR la clr vssio vssio sg13_hv_nmos w={wrs} l={lrs}
 XMO_N out lb vssio vssio sg13_hv_nmos w={won} l={lons}
 XMO_P out lb vddio vddio sg13_hv_pmos w={wop} l={lop}
 .ends io_gpio_upshift
+
+* ---------------------------------------------------------------------------------------
+* io_gpio_poc: core-supply detector in the I/O domain. `poc` is high while VDDIO is
+* up and VDD is down. A thick-oxide inverter skewed hard toward its NMOS has VDD as
+* its input: the long PMOS wins only when VDD is below about 0.45 V to 0.73 V (over
+* process and temperature, design/README.md), and two inverters restore the level.
+* With VDD up the long PMOS draws the only static current (about 1 uA).
+* ---------------------------------------------------------------------------------------
+.subckt io_gpio_poc poc vdd vddio vssio
++ wdn=10u ldn=0.6u wdp=0.3u ldp=20u
+XDN n1 vdd vssio vssio sg13_hv_nmos w={wdn} l={ldn}
+XDP n1 vdd vddio vddio sg13_hv_pmos w={wdp} l={ldp}
+XB1_N n2 n1 vssio vssio sg13_hv_nmos w=2.0u l=0.6u
+XB1_P n2 n1 vddio vddio sg13_hv_pmos w=3.0u l=0.5u
+XB2_N poc n2 vssio vssio sg13_hv_nmos w=4.0u l=0.6u
+XB2_P poc n2 vddio vddio sg13_hv_pmos w=6.6u l=0.5u
+.ends io_gpio_poc
 
 * ---------------------------------------------------------------------------------------
 * io_gpio_downshift: 3.3 V -> 1.2 V level shifter, non-inverting.
@@ -169,12 +193,15 @@ XNAND_B dout oe drv pgatelong_b vdd vss io_gpio_nand3
 * Pull-down enable: PD high and OE low.
 XNPD pd npd vdd vss io_gpio_inv
 XPULL npd oe pullen vdd vss io_gpio_nor2
-* Output path level shifters (1.2 V -> 3.3 V), non-inverting.
-XS_NA ngatelong_a ngate_a vdd vss vddio vssio io_gpio_upshift
-XS_PA pgatelong_a pgate_a vdd vss vddio vssio io_gpio_upshift
-XS_NB ngatelong_b ngate_b vdd vss vddio vssio io_gpio_upshift
-XS_PB pgatelong_b pgate_b vdd vss vddio vssio io_gpio_upshift
-XS_PL pullen pull_h vdd vss vddio vssio io_gpio_upshift
+* Core-supply detector: high while VDD is down.
+XPOC poc vdd vddio vssio io_gpio_poc
+* Output path level shifters (1.2 V -> 3.3 V), non-inverting. With VDD down, poc
+* forces the PMOS gates high and the NMOS and pull-down gates low (PAD high-Z).
+XS_NA ngatelong_a ngate_a vssio poc vdd vss vddio vssio io_gpio_upshift
+XS_PA pgatelong_a pgate_a poc vssio vdd vss vddio vssio io_gpio_upshift
+XS_NB ngatelong_b ngate_b vssio poc vdd vss vddio vssio io_gpio_upshift
+XS_PB pgatelong_b pgate_b poc vssio vdd vss vddio vssio io_gpio_upshift
+XS_PL pullen pull_h vssio poc vdd vss vddio vssio io_gpio_upshift
 * Driver: two 4 mA slices in parallel.
 XSLA pad ngate_a pgate_a vddio vssio io_gpio_driver_slice
 XSLB pad ngate_b pgate_b vddio vssio io_gpio_driver_slice
