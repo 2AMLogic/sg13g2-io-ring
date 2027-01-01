@@ -4,6 +4,25 @@ Merged pull requests and closed issues.
 
 ## Entries
 
+### 2026-12-31
+
+- **Issue #84** (closed): Run the ESD pulse bench (TB.2) on the analog pad cells with the rail clamp
+- **PR #115**: sim(gpio-esd): record TB.2 and NC.3 for io_ana_lc (FAIL, mostly incomplete)
+- **Issue #116** (closed): layout records pin stale supply_pads.py / ring_cells.py digests: main red since #110
+- **PR #117**: layout: append records matching current generators (main red since #110)
+- **Issue #93** (closed): Use one submission receipt parser for clamp attach and collect
+- **PR #109**: Use the collector’s receipt grammar for clamp attach
+- **Issue #89** (closed): Share closed-window peak calculations in the clamp and ESD extractors
+- **PR #113**: refactor(sim): share closed-window peak calculations in clamp and ESD extractors
+- **Issue #86** (closed): Share the klt draw and JSON subprocess helpers across layout runners
+- **PR #110**: refactor: share the klt draw and JSON subprocess helpers across layout runners
+- **Issue #103** (closed): Reuse the streaming file digest in six layout evidence runners
+- **PR #112**: Stream SHA-256 for layout evidence files
+- **Issue #99** (closed): Read the analog capacitance report once for grading and archival
+- **PR #111**: fix: archive the graded analog capacitance report
+- **Issue #106** (closed): Share the missing fleet report diagnostic in the GPIO collectors
+- **PR #108**: Share the missing fleet report diagnostic across GPIO collectors
+
 ### 2026-12-30
 
 - **PR #104**: docs: Guide document maintenance update
