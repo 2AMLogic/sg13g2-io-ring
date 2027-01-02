@@ -427,11 +427,18 @@ def archive_representative_decks(gen_dir: Path, decks_dir: Path, results: list[d
             shutil.copyfile(deck_path, decks_dir / deck_path.name)
 
 
+def archive_new(source: Path, target: Path) -> None:
+    """Copy ``source`` into the record; two inputs may not share one archived name."""
+    if target.exists():
+        raise FileExistsError(f"{source} would overwrite the archived {target.name}")
+    shutil.copyfile(source, target)
+
+
 def publish_record(gen_dir: Path, destination: Path, pairs: list) -> None:
-    """Publish a complete record once, including the request and original reports."""
+    """Publish a complete record once. The manifest and reports are archived
+    first and graded from those copies, so the results match the archived bytes."""
     if destination.exists():
         raise FileExistsError(f"records are append-only: {destination}")
-    payload = collect(gen_dir, pairs)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
         record_dir = Path(staging) / destination.name
@@ -440,13 +447,16 @@ def publish_record(gen_dir: Path, destination: Path, pairs: list) -> None:
         with gzip.open(archive / "all.request.json.gz", "wb") as handle:
             handle.write((gen_dir / "all.request.json").read_bytes())
         shutil.copyfile(gen_dir / "manifest.json", record_dir / "manifest.json")
+        staged = []
         for index, (outdir, report) in enumerate(pairs):
             source_dir = archive if len(pairs) == 1 else archive / str(index + 1)
             source_dir.mkdir(exist_ok=True)
-            shutil.copyfile(report, source_dir / report.name)
+            archive_new(report, source_dir / report.name)
+            staged.append((outdir, source_dir / report.name))
             log = outdir.with_suffix(".log")
             if log.is_file():
-                shutil.copyfile(log, source_dir / log.name)
+                archive_new(log, source_dir / log.name)
+        payload = collect(record_dir, staged)
         archive_representative_decks(gen_dir, record_dir / "decks", payload["results"])
         # Every measurement of every unit, the per-device terminal extrema among
         # them; `results.json` keeps each run's checks and what they were graded on.

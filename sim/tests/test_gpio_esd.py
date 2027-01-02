@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gpio-esd"))
 
@@ -300,6 +301,66 @@ class Record(unittest.TestCase):
         # A cause in the unit's own streams comes before the report's diagnostic.
         entry, _ = self.collect_one(unit, {"stdout.bin": "", "stderr.bin": "tran simulation(s) aborted\n"})
         self.assertEqual(entry["reason"], "tran simulation(s) aborted")
+
+    def test_results_match_the_archived_inputs_when_the_scratch_inputs_change(self):
+        """The scratch manifest and reports are replaced just before or just after grading."""
+        collect = eb.collect
+        for cell in (eb.GPIO, *eb.ANALOG):
+            for names in (("one.json",), ("one.json.gz",), ("one.json", "two.json.gz")):
+                for when in ("before", "after"):
+                    with self.subTest(cell=cell, reports=names, replaced=when), tempfile.TemporaryDirectory() as tmp:
+                        root = Path(tmp)
+                        gen, record = root / "gen", root / "record"
+                        planned = eb.generate(gen, cell)["groups"]["tb2"][:len(names)]
+                        uids = [unit["id"] for unit in planned]
+                        pairs = []
+                        for name, unit in zip(names, planned):
+                            report = root / name
+                            text = json.dumps({"units": [{"id": unit["id"], "status": "pass",
+                                                          "deck_sha256": unit["deck_sha256"]}]}).encode()
+                            report.write_bytes(gzip.compress(text) if report.suffix == ".gz" else text)
+                            pairs.append((root / f"out-{name}", report))
+                        manifest = (gen / "manifest.json").read_bytes()
+                        reports = [report.read_bytes() for _, report in pairs]
+
+                        def replace():
+                            (gen / "manifest.json").write_bytes(manifest + b"\n")
+                            for _, report in pairs:
+                                empty = b'{"units": []}'
+                                report.write_bytes(gzip.compress(empty) if report.suffix == ".gz" else empty)
+
+                        def racing(*args):
+                            if when == "before":
+                                replace()
+                            payload = collect(*args)
+                            replace()
+                            return payload
+
+                        with mock.patch.object(eb, "collect", racing):
+                            eb.publish_record(gen, record, pairs)
+                        data = json.loads((record / "results.json").read_text())
+                        self.assertEqual([r["id"] for r in data["results"] if r["status"] is not None], uids)
+                        self.assertEqual((record / "manifest.json").read_bytes(), manifest)
+                        self.assertEqual(data["manifest"]["manifest_sha256"],
+                                         eb.cb.sha256_file(record / "manifest.json"))
+                        folders = [record / "klt"] if len(names) == 1 else [record / "klt" / "1", record / "klt" / "2"]
+                        self.assertEqual([(d / name).read_bytes() for d, name in zip(folders, names)], reports)
+
+    def test_colliding_archive_names_publish_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            gen, out = root / "gen", root / "out"
+            eb.generate(gen)
+            (root / "out.log").write_text("fleet log\n")
+            (root / "in").mkdir()
+            for name in ("all.request.json.gz", "out.log"):
+                with self.subTest(report=name):
+                    report = root / "in" / name
+                    data = b'{"units": []}'
+                    report.write_bytes(gzip.compress(data) if report.suffix == ".gz" else data)
+                    with self.assertRaisesRegex(FileExistsError, f"overwrite the archived {name}"):
+                        eb.main(["esd_bench.py", "collect", str(gen), str(root / "records" / "r"), f"{out}={report}"])
+                    self.assertEqual(list((root / "records").iterdir()), [])
 
 
 if __name__ == "__main__":
