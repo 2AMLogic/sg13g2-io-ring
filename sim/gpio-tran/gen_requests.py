@@ -31,8 +31,6 @@ run.sh).
 
 from __future__ import annotations
 
-import argparse
-import json
 import os
 import sys
 from pathlib import Path
@@ -223,28 +221,11 @@ LOCAL = tuple(sorted(n for n in REQUESTS if n not in FLEET))   # one corner each
 
 
 def build(out: Path, names, *, probe: str | None = None) -> list[str]:
-    """Write each named request; the one named by ``probe`` is cut to one point."""
-    out.mkdir(parents=True, exist_ok=True)
-    include = os.path.relpath(g.DESIGN.resolve(), out.resolve())
-    written = []
-    for name in names:
-        entry = REQUESTS[name]
-        builder, args = entry[0], entry[1:]
-        req, body = builder(*args, include, name == probe)
-        (out / f"{name}.spice").write_text(body, encoding="utf-8")
-        (out / f"{name}.json").write_text(json.dumps(req, indent=1) + "\n", encoding="utf-8")
-        written.append(name)
-    return written
+    return g.write_requests(REQUESTS, out, names, probe=probe)
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("outdir")
-    ap.add_argument("--probe", choices=sorted(REQUESTS), help="write only this request, at one point")
-    args = ap.parse_args()
-    names = [args.probe] if args.probe else sorted(REQUESTS)
-    print("\n".join(build(Path(args.outdir), names, probe=args.probe)))
-    return 0
+    return g.generator_main(REQUESTS, __doc__)
 
 
 if __name__ == "__main__":
