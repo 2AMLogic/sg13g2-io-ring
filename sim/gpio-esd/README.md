@@ -60,7 +60,8 @@ Analog records are in `records/<cell>/<id>/` and GPIO records in `records/<id>/`
 `manifest.json` (every deck's SHA-256), `measurements.json.gz` (every `m_` value
 of every run, the terminal extrema of each device among them), `klt/` (requests
 and reports) and nominal decks for both TB.2 polarities, the positive NC.3
-control and, for GPIO, both positive diagnostic alterations.
+control and, for GPIO, both positive diagnostic alterations. `collect` archives the
+manifest and reports first and grades those copies.
 
 A unit's engine timeout is 300 s and the request states a whole-job wall bound
 of 2400 s (`batch.job_timeout_s`): the units of a job run concurrently, so the
