@@ -13,11 +13,13 @@ names the same pin facts.
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import gzip
 import hashlib
 import json
 import math
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -110,6 +112,36 @@ def request(netlist: str, corners: dict, measurements: list, **extra) -> dict:
     }
     req.update(extra)
     return req
+
+
+# --- Request generators (sim/gpio-dc, sim/gpio-tran) --------------------------------------
+def write_requests(requests: dict[str, tuple], out: Path, names, *, probe: str | None = None) -> list[str]:
+    """Write each named request of a bench's table as `<name>.spice` and
+    `<name>.json` in `out`, and return the names written. `requests` maps a name
+    to (builder, *args); the request named by `probe` is cut to one point."""
+    out.mkdir(parents=True, exist_ok=True)
+    include = os.path.relpath(DESIGN.resolve(), out.resolve())
+    written = []
+    for name in names:
+        builder, *args = requests[name]
+        req, body = builder(*args, include, name == probe)
+        (out / f"{name}.spice").write_text(body, encoding="utf-8")
+        (out / f"{name}.json").write_text(json.dumps(req, indent=1) + "\n", encoding="utf-8")
+        written.append(name)
+    return written
+
+
+def generator_main(requests: dict[str, tuple], doc: str) -> int:
+    """The command line of a bench's generator, `<outdir> [--probe NAME]`: write
+    every request of the table, or only the probe, and print the names written,
+    one per line (`sim/batch_launch.sh` reads them). `doc` is the `--help` text."""
+    ap = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("outdir")
+    ap.add_argument("--probe", choices=sorted(requests), help="write only this request, at one point")
+    args = ap.parse_args()
+    names = [args.probe] if args.probe else sorted(requests)
+    print("\n".join(write_requests(requests, Path(args.outdir), names, probe=args.probe)))
+    return 0
 
 
 # --- Proposed limits (spec/io-ring.md §4) ------------------------------------------------
